@@ -154,7 +154,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   et hors d'un ordre accepté (`onCatchUp`) : une visite, un ordre refusé, un duel réglé, alliés en
   renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, les coffres de ligue
   ouverts (`league:opened`, ADR 0250) et ceux du concours (`contest:opened`, ADR 0259), les concours finis avec au moins un point, par thème
-  (`contest:<thème>`, ADR 0271), les coffres de
+  (`contest:<thème>`, ADR 0271), ce que les humains ajoutent au score du premier
+  « meilleur tueur », en pourcentage de ce score, zéro compris (`slain:human` : la moyenne est `quantite`
+  divisée par `nombre`), les coffres de
   héros qu'ils donnent en s'ouvrant (`chests:contest` ; `chests:league`, seulement ceux d'avant
   l'ADR 0262), les accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées,
   les héros dévorés, les essences gagnées au combat (`essences:<source>`), celles gagnées sans héros
@@ -171,8 +173,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
 - `move.ts` : `/demenagement` (ADR 0132), le déménagement d'une partie vers la nouvelle adresse
   du jeu — l'ancienne adresse confie sa session, liée à l'empreinte du secret de l'appareil
   d'arrivée, contre un code à usage unique (`donner`) ; la nouvelle l'échange en présentant ce
-  secret (`prendre`), et redemande une réponse perdue ; l'ancienne reprend la main s'il n'a
-  jamais été pris (`reprendre`). La base n'a que les empreintes du code et du secret, et la
+  secret (`prendre`), et redemande une réponse perdue ; un compte d'arrivée qui a un courriel, une
+  récolte, une planche ou un nom choisi ne laisse pas sa place (`conflit`) ; l'ancienne reprend
+  la main s'il n'a pas été pris, ou s'il a été annulé depuis (`reprendre`). La base n'a que les empreintes du code et du secret, et la
   session chiffrée par le code ; le calcul (`crypto.subtle`) est branché par la fonction. Les
   issues sont comptées par jour (`stats_demenagements`), lues dans `/stats` (`stats.ts`).
 - `passage.ts` : `/passage` et `/passage-code` (ADR 0237), le passage d'une partie dans

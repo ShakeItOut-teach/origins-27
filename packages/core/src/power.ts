@@ -129,7 +129,7 @@ export function organismScore(
   { worldSeed, seasonStart }: Pick<PlayerState, "worldSeed" | "seasonStart">,
   slot: number,
   day: number,
-  category: RankingId,
+  category: RankingId | "slain",
 ): number {
   const data = BALANCE.ranking;
   const habits = organismHabits(worldSeed, slot);
@@ -152,6 +152,10 @@ export function organismScore(
       return troops;
     case "loot":
       return Math.round((grown(lootCurve(seasonStart), data.spread.loot) * habits.raider) / 100);
+    case "slain":
+      return Math.round(
+        (grown(BALANCE.contest.slain.specimens, data.spread.loot) * habits.raider) / 100,
+      );
     case "defense":
       return Math.floor(
         (along(data.median.defense, last) * lean(data.spread.defense) * habits.defender) / 10_000,

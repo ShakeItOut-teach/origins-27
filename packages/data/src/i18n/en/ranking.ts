@@ -53,7 +53,9 @@ export const enRanking = {
   "points.loot": "per resource looted and brought home",
   "points.defense": "per attack repelled",
   "points.duel": "per daughter cell destroyed in another human species",
-  "points.slain": "per point of strength beaten in your best victories",
+  "points.slain": "per point of strength destroyed in your best victories",
+  "points.slainFoes":
+    "The stronger both sides are, the more a victory counts. An attack counts when it returns. Humans count too, each only once, never above your best victory against a Specimen. Without a victory against a Specimen, they do not count. This season’s friends, hunts and the Leviathan do not count.",
   "points.lost": "A lost daughter cell takes its points away.",
   "points.mineCell": "your cell",
   "points.mineTroops": "your daughter cells",
@@ -123,7 +125,8 @@ export const enRanking = {
   "contest.counts.power": "Power gained by the cell and its daughter cells.",
   "contest.counts.troops": "Power gained by the daughter cells.",
   "contest.counts.loot": "What you took from others and brought home.",
-  "contest.counts.slain": "The strength you beat in your best victories, attacking or defending.",
+  "contest.counts.slain":
+    "The strength you destroy in your {n} best victories, attacking or defending.",
   "contest.yours": "Your progress: {score} · rank {n}",
   "contest.rewards": "Rewards",
   "contest.band": "Rank {a}",

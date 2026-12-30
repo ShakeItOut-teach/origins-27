@@ -38,6 +38,8 @@ export type {
   DailyRecord,
   Expedition,
   FirstHour,
+  Contest,
+  ContestWins,
   Sortie,
   Heroes,
   HeroEssences,

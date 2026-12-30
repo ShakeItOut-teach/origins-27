@@ -7209,6 +7209,53 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.
 
+## 2026-12-30 — Le calcul du « meilleur tueur » (ADR 0271, étape 2)
+
+**Intention.** Le troisième thème des concours, promis dans la version A : « les troupes ennemies tuées en attaque et en défense, robots et humains », avec une protection contre deux amis qui s'offrent des morts.
+
+**Changement** (`CONTEST.slain`, `packages/data/src/contest.ts`) : la force détruite dans les cinq plus grosses tueries du concours, humains compris. Un même humain compte une seule fois, sans dépasser la plus grosse contre un Spécimen. Total d'un Spécimen de force
+moyenne, depuis le début, par jour : 1 → 0 ; 4 → 35 ; 9 → 290 ; 13 → 860 ; 19 → 3 000 ; 27 → 8 200. La cinquième place de la saison en cours passe de « Cellules filles » à « Meilleur tueur ».
+
+**De six à cinq**, à la demande du propriétaire, avant toute mise en ligne. À la question « Au concours « Meilleur tueur », on compte tes six plus belles victoires : es-tu d'accord pour qu'une seule d'entre elles puisse être contre un humain ? », il a répondu « Pour les attaques on peut dire 5 plus grosses tueries ? ». La courbe était 40, 320, 950, 3 300 et 9 000, calée sur six. Coffres par concours, sur seize mondes, en rejouant le calcul sur les combats relevés :
+
+| Rythme                 | perte de score | concours 3 : six, cinq, cinq recalé | concours 6      | cette saison, jours 17 à 19 |
+| ---------------------- | -------------- | ----------------------------------- | --------------- | --------------------------- |
+| une visite             | 9 à 13 %       | 0 ; 0 ; 0                           | 0 ; 0 ; 0       | 0 ; 0 ; 0                   |
+| deux visites           | 10 à 11 %      | 3,3 ; 2,5 ; 3,1                     | 5,3 ; 3,8 ; 4,9 | 6,5 ; 5,3 ; 6,1             |
+| quatre visites         | 9 à 10 %       | 2,2 ; 1,8 ; 2,3                     | 4,9 ; 4,2 ; 4,9 | 6,8 ; 5,4 ; 6,9             |
+| dix visites            | 9 à 11 %       | 4,4 ; 3,4 ; 4,5                     | 5,9 ; 4,9 ; 5,9 | 7,1 ; 5,8 ; 7,1             |
+| grand pilleur          | 11 à 14 %      | 7,4 ; 6,3 ; 7,2                     | 8,3 ; 7,5 ; 8,1 | 9,4 ; 8,4 ; 9,4             |
+| récolteur, dix visites | 0 %            | 0 ; 0 ; 0                           | 1,1 ; 1,0 ; 1,9 | 0,9 ; 0,9 ; 1,5             |
+
+Sans toucher la courbe, chaque attaquant perdrait 0,4 à 1,4 coffre par concours dès deux visites. Avec elle, les places médianes reviennent à une près, sauf celles du récolteur, qui en gagne deux à dix : il ne se bat qu'en défense et gagne rarement plus de cinq combats, donc cinq ne lui enlèvent rien.
+
+**Mesure**, sur le code final, huit mondes, le dernier soir de chaque concours de ce thème. Scores : médianes. Coffres : moyenne par concours, au barème du concours, si la place du soir était gardée. Entre parenthèses, avec six.
+
+| Rythme                 | attaques par jour | score, concours 3 | coffres   | score, concours 6 | coffres   |
+| ---------------------- | ----------------- | ----------------- | --------- | ----------------- | --------- |
+| une visite             | 1                 | 1 524 (1 630)     | 0 (0)     | 6 795 (7 707)     | 0 (0)     |
+| deux visites           | 2                 | 2 306 (2 618)     | 2,0 (2,3) | 15 746 (17 276)   | 6,3 (6,6) |
+| quatre visites         | 1                 | 2 095 (2 326)     | 3,4 (3,3) | 14 036 (15 512)   | 5,3 (5,3) |
+| dix visites            | 2                 | 2 131 (2 448)     | 3,5 (3,5) | 14 896 (15 965)   | 6,4 (6,3) |
+| grand pilleur          | 6                 | 4 730 (5 289)     | 6,5 (6,6) | 16 916 (19 182)   | 8,3 (8,4) |
+| récolteur, dix visites | 0                 | 1 193 (1 193)     | 0 (0)     | 7 457 (7 457)     | 1,0 (0,6) |
+| premier Spécimen       |                   | 4 428 (4 889)     |           | 16 519 (18 124)   |           |
+| neuvième Spécimen      |                   | 2 563 (2 830)     |           | 10 447 (11 462)   |           |
+
+**Ce que ça dit.** Le thème récompense ceux qui attaquent, comme voulu, dès deux visites par jour ; une seule visite, avec une attaque, ne rapporte aucun coffre. Le nombre de visites compte peu : deux font jeu égal avec dix. Qui n'attaque jamais marque des points en se défendant, mais gagne peu de coffres : aucun au concours 3, 1,0 à 1,9 au concours 6, 1,5 cette saison, contre 4,9 au moins pour qui attaque dès deux visites à ces deux concours. D'un monde à l'autre, la place change beaucoup : dix visites
+finissent entre la 1re et la 33e place au concours 3.
+
+**Les huit mondes de la CI tiennent** (`pnpm test:mondes`), sans toucher une borne.
+
+**Ces mondes n'ont aucun autre humain** : la règle sur les humains n'y joue pas.
+
+**Les complices**, calculés sur les combats de seize mondes, pas dans des parties jouées. À deux ou dix visites, un complice ajoute 12 à 27 % au score, deux 23 à 54 %, trois 31 à 81 %, cinq 35 à 108 %. À qui n'attaque jamais, 18 à 45 %, 34 à 92 %, 48 à 123 % et 50 à 135 %. En place médiane, dix visites finissent 2e au concours 3, 2e au concours 6 et 1re cette saison avec un seul complice, et premières aux trois dès deux.
+Avec une seule victoire humaine, essayée puis refusée par le propriétaire (après « une seule des 5 peut être contre un humain, pour qu'un complice ne puisse pas t'en offrir plusieurs. », puis « Est-ce que ces trois points te vont ? », il a répondu « Non humains aussi »), c'était 13 à 25 %, quel que soit leur nombre (ADR 0271, scripts dans `C:/Users/thier/Desktop/origins-27/reports/concours-trois-jours/mesures/complices/`, hors du dépôt ; ceux de la courbe dans `tueur-final/`, à côté).
+
+**Pas mesuré** : un océan avec plusieurs humains actifs, puisque la courbe ne décrit que des Spécimens ; un joueur qui garde ses attaques pour ce concours.
+
+**À surveiller** : `slain:human` et `contest:slain` dans `/stats`, après le 10 janvier.
+
 ## 2026-12-30 — La recherche du rang 5 à 10 000 protéines (ADR 0274)
 
 **Intention.** Le propriétaire, le 30/12/2026 : « Mets 20000 protéines pour les t5, la recherche je veux dire », puis « Ok pour 10k » après le conseil. La recherche du rang 5 doit se sentir en protéines, sans fermer le rang 5 à qui vient deux fois par jour.

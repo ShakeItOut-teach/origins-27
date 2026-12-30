@@ -1,6 +1,7 @@
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
+  SAVE_VERSION,
   advance,
   applyOrder,
   contestEndsAt,
@@ -71,7 +72,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     const once = serializeState(deserializeState(SAVE_V53));
     expect(raw(once)).toEqual({
       ...before,
-      ...{ version: 54, energy: 10 },
+      ...{ version: SAVE_VERSION, energy: 10 },
       sorties: before.sorties.map((sortie) => ({ ...sortie, energy: 4 })),
       chests: before.chests.map((chest, index) => ({ ...chest, energy: [10, 0][index] })),
     });
@@ -88,7 +89,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     expect(opened.state.energy).toBe(24);
     const end = contestEndsAt(state, 2);
     const eve = advance(opened.state, end - 1).state;
-    expect(eve.contest).toEqual({ week: 2, base: 0 });
+    expect(eve.contest).toMatchObject({ week: 2, base: 0 });
     expect(advance(eve, end).state.contest?.week).toBe(3);
   });
 
@@ -97,7 +98,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     const state = deserializeState(SAVE_V54);
     expect(heldBy(state)).toEqual({ gauge: 13, sorties: [1, 2], chests: [10, 0] });
     expect(state.contest).toEqual({ week: 2, base: 0 });
-    expect(serializeState(state)).toBe(SAVE_V54);
+    expect(serializeState(state)).toBe(renumbered(SAVE_V54, 54));
   });
 
   it("les sorties gardées à l'ancienne, avant la version 34, doublent aussi", () => {

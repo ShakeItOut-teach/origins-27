@@ -260,6 +260,30 @@ describe("la page « Nouveautés »", () => {
     expect(tiersShowing("threeDays")).toEqual(TIERS.filter((tier) => isVisible("contest", tier)));
   });
 
+  it("la note du meilleur tueur dit quand il commence et finit, et combien de tueries comptent (ADR 0271)", () => {
+    const ongoing = { seasonStart: Date.UTC(2026, 11, 22, 15, 54) };
+    const paris = (week: number) =>
+      new Intl.DateTimeFormat("fr-FR", {
+        ...{ day: "numeric", hour: "numeric", minute: "numeric" },
+        timeZone: "Europe/Paris",
+      }).formatToParts(contestEndsAt(ongoing, week));
+    const part = (week: number, type: string) =>
+      paris(week).find((entry) => entry.type === type)?.value ?? "";
+    for (const week of [3, 4])
+      expect([part(week, "hour"), part(week, "minute")]).toEqual(["16", "54"]);
+    const days = [part(3, "day"), part(4, "day")];
+    const wins = String(BALANCE.contest.slain.bestWins);
+    expect(updateText("fr", "bestSlayer")).toContain(
+      `du ${days.join(" au ")} janvier, à 16\u00A0h\u00A054`,
+    );
+    expect(updateText("fr", "bestSlayer")).toContain(`dans vos ${wins} plus grosses tueries`);
+    expect(updateText("en", "bestSlayer")).toContain(`from ${days.join(" to ")} January, at 16:54`);
+    expect(updateText("en", "bestSlayer")).toContain(`in your ${wins} best victories`);
+    expect(updateText("fr", "bestSlayer")).toContain("Pendant ces jours-là, le «");
+    expect(updateText("en", "bestSlayer")).toContain("During those days, the “?”");
+    expect(tiersShowing("bestSlayer")).toEqual(TIERS.filter((tier) => isVisible("contest", tier)));
+  });
+
   it("la note du niveau 5 dit le prix de la table, à qui voit cette recherche et à personne d'autre (F-03, ADR 0274)", () => {
     const top = BALANCE.troopRanks.at(-1);
     const proteins = top?.cost.proteins ?? 0;

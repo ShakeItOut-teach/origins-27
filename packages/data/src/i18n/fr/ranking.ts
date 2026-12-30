@@ -51,7 +51,9 @@ export const frRanking = {
   "points.loot": "par ressource pillée et rapportée",
   "points.defense": "par attaque repoussée",
   "points.duel": "par cellule fille détruite à une autre espèce humaine",
-  "points.slain": "par point de force battu dans vos plus belles victoires",
+  "points.slain": "par point de force détruit dans vos plus grosses tueries",
+  "points.slainFoes":
+    "Seul un combat gagné compte. Plus les deux camps sont forts, plus une tuerie compte. Une attaque compte à son retour. Les humains comptent aussi, chacun une seule fois, sans dépasser votre plus grosse tuerie contre un Spécimen. Sans victoire contre un Spécimen, ils ne comptent pas. Amis de la saison, chasses et Léviathan ne comptent pas.",
   "points.lost": "Une cellule fille perdue retire ses points.",
   "points.mineCell": "votre cellule",
   "points.mineTroops": "vos cellules filles",
@@ -124,7 +126,7 @@ export const frRanking = {
   "contest.counts.troops": "La puissance gagnée par les cellules filles.",
   "contest.counts.loot": "Le butin pris aux autres et rapporté.",
   "contest.counts.slain":
-    "La force que vous battez dans vos plus belles victoires, en attaque comme en défense.",
+    "La force que vous détruisez dans vos {n} plus grosses tueries, en attaque comme en défense.",
   "contest.yours": "Votre progression\u00A0: {score} · rang {n}",
   "contest.rewards": "Récompenses",
   "contest.band": "Rang {a}",

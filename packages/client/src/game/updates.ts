@@ -75,6 +75,7 @@ const FIGURES = {
   contestDays: TUTORIAL_VALUES.contestDays ?? 0,
   ...{ contestTop: 50, contestLow: 2, contestHigh: 8, contestChestTop: 9, contestMost: 10 },
   ...{ contestEndDay: 1, contestEndHour: 16, contestEndMinute: 54, contestFormerDay: 5 },
+  ...{ slainFrom: 7, slainTo: 10, slainWins: 5 },
   dearFrom: BALANCE.organelles.nucleus.maxLevel + 1,
   slowFrom: BALANCE.higherRanks.late?.fromLevel ?? BALANCE.higherRanks.maxLevel,
   boostStart: BALANCE.boost.startMinutes,

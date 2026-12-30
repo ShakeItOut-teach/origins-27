@@ -10,7 +10,7 @@
       "packages/core/src/apply.ts › execute": 23,
       "packages/core/src/crowd.ts › readCard": 7,
       "packages/core/src/crowd.ts › readPolitics": 6,
-      "packages/core/src/player.ts › deserializeState": 33,
+      "packages/core/src/player.ts › deserializeState": 30,
       "packages/core/src/quests.ts › gain": 67
     },
     "C-03/fichier": {
@@ -24,7 +24,6 @@
       "packages/client/src/cell/draw.ts › drawScene": 380,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
-      "packages/core/src/player.ts › deserializeState": 2,
       "packages/core/src/player.ts › serializeState": 26,
       "packages/core/src/versus.ts › resolveDuel": 106
     },
@@ -1112,7 +1111,7 @@
       "packages/server/src/mark.test.ts": 9,
       "packages/server/src/mark.ts": 23,
       "packages/server/src/memory.ts": 7,
-      "packages/server/src/move.test.ts": 24,
+      "packages/server/src/move.test.ts": 23,
       "packages/server/src/move.ts": 34,
       "packages/server/src/mutationShare.test.ts": 4,
       "packages/server/src/mutationShare.ts": 17,

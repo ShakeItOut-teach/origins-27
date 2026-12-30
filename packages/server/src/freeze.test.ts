@@ -27,9 +27,9 @@ const END = START + SEASON_DAYS * DAY_MS;
 const CROWD = readCrowd({ cards: [], taken: {} });
 
 /** Une partie qui dort depuis le troisième jour. */
-function sleeper(slot: number): string {
+function sleeper(slot: number, harvests = 1): string {
   const born = createPlayer(slot, START, START + 2 * DAY_MS, { worldSeed: 27, slot });
-  return serializeState(born);
+  return serializeState({ ...born, counters: { ...born.counters, harvests } });
 }
 
 function taken(player: string, slot: number, state: unknown = JSON.parse(sleeper(slot))) {
@@ -80,6 +80,13 @@ describe("figer une partie", () => {
     );
     expect(row.carte).toEqual(humanCard(expected));
     expect(row.planche).toEqual(museumPlate(expected));
+  });
+
+  it("une partie sans récolte est figée sans planche : son compte reste vide", () => {
+    const row = frozenRow(inner(taken("vide", 4, JSON.parse(sleeper(4, 0)))), 2, CROWD, END);
+    expect(row.planche).toBeNull();
+    expect(row.resultat).not.toBeNull();
+    expect(row.carte).not.toBeNull();
   });
 
   it("figer deux fois donne la même ligne : rien n'est tiré au sort", () => {

@@ -1,8 +1,8 @@
 // Le déménagement vers la nouvelle adresse (ADR 0132), par la porte d'entrée du jeu : l'ancienne
 // adresse confie sa session, liée à l'appareil d'arrivée ; la nouvelle la prend avec le code et
 // le secret de l'appareil, ou l'ancienne la reprend. La
-// base est simulée ici, ligne par ligne, comme les fonctions de la migration
-// `20261218000001_demenagement_de_l_adresse.sql` (testées pour de bon dans `supabase/tests`) ;
+// base est simulée ici, ligne par ligne, comme les fonctions des migrations (testées pour de bon
+// dans `supabase/tests`) ;
 // le chiffrement est le vrai, celui de la plateforme.
 import { RATE_LIMITS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -34,6 +34,7 @@ interface Row {
   expire: number;
   etat: "attente" | "parti" | "annule";
   prisPar: string | null;
+  departSu: boolean;
 }
 
 /** Les comptes connus : l'ancien (anonyme), des visiteurs neufs, et des comptes qui ont joué. */
@@ -42,10 +43,10 @@ const ACCOUNTS = {
   NEUF: { id: "70000000-0000-4000-8000-000000000001", is_anonymous: true },
   NEUF2: { id: "80000000-0000-4000-8000-000000000001", is_anonymous: true },
   JOUE: { id: "90000000-0000-4000-8000-000000000001", is_anonymous: true },
+  NOMME: { id: "b0000000-0000-4000-8000-000000000001", is_anonymous: true },
   MAIL: { id: "a0000000-0000-4000-8000-000000000001", is_anonymous: false },
 } as const;
-/** Les comptes qui ont déjà récolté : leur partie ne laisse pas sa place. */
-const PLAYED = new Set(["90000000-0000-4000-8000-000000000001"]);
+const KEPT: readonly string[] = [ACCOUNTS.JOUE.id, ACCOUNTS.MAIL.id, ACCOUNTS.NOMME.id];
 
 /** Sans le secret de l'appareil : rien n'est pris ; un code en attente est annulé pour de bon. */
 function endOf(row: Row, now: number): unknown {
@@ -55,22 +56,30 @@ function endOf(row: Row, now: number): unknown {
   return { etat: row.expire > now ? "annule" : "expire" };
 }
 
-function takeRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
+function takeRow(
+  rows: Map<string, Row>,
+  kept: ReadonlySet<string>,
+  a: Readonly<Record<string, unknown>>,
+): unknown {
   const row = rows.get(String(a.p_empreinte));
   const now = Number(a.p_maintenant);
   const caller = String(a.p_joueur);
   if (row === undefined) return { etat: "inconnu" };
   if (row.appareil !== a.p_appareil) return endOf(row, now);
+  const close = (etat: Row["etat"], prisPar: string | null, secret: string): void => {
+    Object.assign(row, { etat, prisPar, secret });
+  };
   if (row.etat === "parti") {
     if (row.prisPar === caller && row.secret !== "" && row.cree > now - DAY) {
+      if (kept.has(caller) && !row.departSu) {
+        close("annule", null, "");
+        return { etat: "conflit" };
+      }
       return { etat: "parti", secret: row.secret };
     }
     return row.joueur === caller ? { etat: "meme" } : { etat: "deja" };
   }
   if (row.etat === "annule") return { etat: "annule" };
-  const close = (etat: Row["etat"], prisPar: string | null, secret: string): void => {
-    Object.assign(row, { etat, prisPar, secret });
-  };
   if (row.expire <= now) {
     close("annule", null, "");
     return { etat: "expire" };
@@ -79,7 +88,7 @@ function takeRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): 
     close("parti", caller, "");
     return { etat: "meme" };
   }
-  if (caller === "a0000000-0000-4000-8000-000000000001" || PLAYED.has(caller)) {
+  if (kept.has(caller)) {
     close("annule", null, "");
     return { etat: "conflit" };
   }
@@ -90,7 +99,10 @@ function takeRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): 
 function keepRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): unknown {
   const row = rows.get(String(a.p_empreinte));
   if (row === undefined || row.joueur !== a.p_joueur) return "inconnu";
-  if (row.etat === "parti") return "parti";
+  if (row.etat === "parti") {
+    row.departSu = true;
+    return "parti";
+  }
   if (row.etat === "attente" && row.expire > Number(a.p_maintenant)) return "attente";
   Object.assign(row, { etat: "annule", secret: "" });
   return "garde";
@@ -99,6 +111,7 @@ function keepRow(rows: Map<string, Row>, a: Readonly<Record<string, unknown>>): 
 function setup(withCrypto = true) {
   const db = createFakeDb();
   const rows = new Map<string, Row>();
+  const kept = new Set(KEPT);
   const time = { now: NOW };
   const logs: unknown[] = [];
   db.answer("donner_demenagement", (a) => {
@@ -113,10 +126,11 @@ function setup(withCrypto = true) {
       expire: Number(a.p_maintenant) + Number(a.p_duree_ms),
       etat: "attente",
       prisPar: null,
+      departSu: false,
     });
     return null;
   });
-  db.answer("prendre_demenagement", (a) => takeRow(rows, a));
+  db.answer("prendre_demenagement", (a) => takeRow(rows, kept, a));
   db.answer("reprendre_demenagement", (a) => keepRow(rows, a));
   const game = createGame({
     db,
@@ -150,7 +164,7 @@ function setup(withCrypto = true) {
   function take(code: string, token: string, proof = PROOF) {
     return post({ prendre: code, preuve: proof }, token);
   }
-  return { db, rows, time, logs, post, give, take };
+  return { db, rows, kept, time, logs, post, give, take };
 }
 
 describe("le corps de /demenagement", () => {
@@ -282,7 +296,7 @@ describe("/demenagement : prendre", () => {
   });
 
   it("une vraie partie déjà ouverte n'est jamais écrasée : le code est annulé", async () => {
-    for (const token of ["JOUE", "MAIL"]) {
+    for (const token of ["JOUE", "MAIL", "NOMME"]) {
       const t = setup();
       const code = await t.give();
       expect(await t.take(code, token)).toEqual({
@@ -298,6 +312,25 @@ describe("/demenagement : prendre", () => {
         body: { status: "kept" },
       });
     }
+  });
+
+  it("réponse perdue, puis le compte d'arrivée joue : chacune reste où elle est", async () => {
+    const t = setup();
+    const code = await t.give();
+    expect((await t.take(code, "NEUF")).body).toMatchObject({ status: "moved" });
+    t.kept.add(ACCOUNTS.NEUF.id);
+    expect(await t.take(code, "NEUF")).toEqual({ status: 200, body: { status: "conflict" } });
+    expect(await t.take(code, "NEUF")).toEqual({ status: 200, body: { status: "cancelled" } });
+    expect((await t.post({ reprendre: code }, "ANCIEN")).body).toEqual({ status: "kept" });
+  });
+
+  it("l'ancienne adresse a déjà oublié la partie : elle se redonne, sinon plus personne ne l'a", async () => {
+    const t = setup();
+    const code = await t.give();
+    const first = await t.take(code, "NEUF");
+    expect((await t.post({ reprendre: code }, "ANCIEN")).body).toEqual({ status: "gone" });
+    t.kept.add(ACCOUNTS.NEUF.id);
+    expect(await t.take(code, "NEUF")).toEqual(first);
   });
 
   it("le même compte des deux côtés : rien à faire", async () => {

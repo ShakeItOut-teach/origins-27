@@ -59,7 +59,7 @@ export function attackToAvenge(
 type Foe = Extract<GameEvent, { readonly type: "attackRepelled" | "attackSuffered" }>;
 type Pillage = Extract<GameEvent, { readonly type: "raidReturned" }>;
 
-const markOf = (state: PlayerState, event: Foe | Pillage): string =>
+export const markOf = (state: PlayerState, event: Foe | Pillage): string =>
   (event.type === "raidReturned" ? event.foe : undefined) ??
   foeMark(state, event.rival, event.versus === true);
 

@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.bestSlayer":
+    "The best slayer contest is coming: from {slainFrom} to {slainTo} January, at {contestEndHour}:{contestEndMinute}, Paris time, it counts the strength you destroy in your {slainWins} best victories, attacking or defending. It takes the place of the Daughter cells contest. During those days, the “?” on the Contest page says what counts.",
   "update.dearerRank":
     "Research for level {topRank} daughter cells now takes more proteins: {topRankProteins}. Research already started or finished does not change.",
   "update.threeDays":

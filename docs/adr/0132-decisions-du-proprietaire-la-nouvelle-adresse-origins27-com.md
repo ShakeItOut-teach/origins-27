@@ -6,6 +6,11 @@ marquée comme telle. Il change un fichier de la barrière : `.github/workflows/
 (règle C-02). Il ajoute deux tables (`demenagements`, `stats_demenagements`) et un chemin du
 serveur (`demenagement`), sans dépendance nouvelle.
 
+Complété le 30/12/2026 (choix de Claude, à confirmer) : le point 5 et « Ce qui reste ouvert », par la
+migration `20261231000000_garder_un_compte_nomme_ou_au_museum.sql`. Un compte d'arrivée qui a un nom
+choisi ou une planche du Muséum n'est plus pris pour un compte vide, et la base le revérifie quand
+un code est redemandé.
+
 ## Contexte
 
 Le propriétaire a acheté un nom de domaine chez Cloudflare pour le lancement du jeu, et l'a relié
@@ -65,20 +70,43 @@ prêt »**.
       empreintes du code et du secret, et la session chiffrée par le code (AES-GCM) : sans le code,
       ce qu'elle garde ne s'ouvre pas. Le secret ne quitte jamais l'appareil d'arrivée.
 
-5. **Un code est pris OU repris, jamais les deux** : la base en décide sous un verrou. La
-   session ne sert jamais aux deux adresses à la fois, donc jamais de jeton présenté deux fois.
+5. **Un code est pris OU repris, jamais les deux à la fois** : la base en décide sous un verrou.
+   Un code pris puis annulé par un conflit (plus bas) compte ensuite comme jamais pris. La session
+   ne sert jamais aux deux adresses à la fois, donc jamais de jeton présenté deux fois, sauf le cas
+   sans verrous d'onglets dit dans « Ce qui reste ouvert ».
    - Pris : la nouvelle adresse a la partie. Le compte vide qu'elle avait ouvert est supprimé
      (il garderait une place dans un monde). Si cette suppression échoue, la partie arrive quand
      même et le compte vide reste : l'appareil n'en a plus la session. L'échec est compté
      (`arrivalAccountKept`), envoyé avec la visite suivante et lu dans `/stats`.
    - **Une réponse perdue** : la nouvelle adresse garde le code jusqu'à une issue sûre, et le
      représente à chaque chargement. Le compte qui l'a pris le redemande et reçoit la même
-     session, même au-delà des 5 minutes, tant que la session gardée sert (un jour). La base ne
-     regarde plus alors si ce compte a récolté : c'est la page qui garantit qu'il n'a rien joué,
-     en n'ouvrant pas le jeu tant que l'issue n'est pas connue.
-   - Une vraie partie déjà ouverte à la nouvelle adresse (un courriel, ou une récolte) n'est
-     jamais écrasée : le code est annulé (`conflit`), et chacune reste où elle est. C'est la même
-     garde que `transferer`.
+     session, même au-delà des 5 minutes, tant que la session gardée sert (un jour). La page
+     n'ouvre pas le jeu tant que l'issue n'est pas connue, mais un autre onglet a pu y jouer : la
+     base revérifie donc que ce compte est encore vide. S'il ne l'est plus, le code est annulé
+     (`conflit`) et chacune reste où elle est, sauf si l'ancienne adresse sait déjà la partie
+     partie (`depart_su`, noté par `reprendre`) : elle a oublié sa session, et annuler le code
+     perdrait la partie pour de bon. La session se redonne alors, comme avant. Un code pris avant
+     cette migration est traité de même : rien ne dit ce que l'ancienne adresse sait.
+   - Une vraie partie déjà ouverte à la nouvelle adresse (un courriel, une récolte, une planche du
+     Muséum ou un nom choisi) n'est jamais écrasée : le code est annulé (`conflit`), et chacune
+     reste où elle est. La planche et le nom comptent même sans partie : ils survivent à une remise
+     à zéro des parties (ADR 0027, 0228), et la suppression du compte les emporterait. Une partie
+     sans récolte n'a pas de planche à la clôture (`freeze.ts`) : une planche dit donc toujours une
+     partie jouée.
+   - **Ce qui ne suffit pas à garder un compte d'arrivée** (choix de Claude, à confirmer) :
+     - **un ami**, à la différence du passage par code (ADR 0237, point 7) : là, le joueur choisit
+       entre deux parties ; ici, un conflit bloque son vrai jeu à l'ancienne adresse. Or un compte
+       né par le lien d'un ami en a un avant toute récolte, et une amitié se refait ;
+     - **avoir eu une partie, effacée depuis** (`comptes_ayant_joue`, ADR 0214), à la différence
+       aussi du passage par code : sans planche ni nom, ce compte n'a plus de partie à perdre, et un
+       conflit bloquerait le vrai jeu du joueur à l'ancienne adresse ;
+     - **les coffres d'ami** : qui en a gagné a joué, donc a une récolte pendant la saison et une
+       planche après sa clôture ;
+     - **un nom quitté ou retiré** (`noms_precedents`) : il n'est plus à lui ;
+     - **un avis** : sa note reste, son texte s'efface comme pour tout compte supprimé (ADR 0268) ;
+     - **un avertissement de triche** : ce n'est pas une perte pour le joueur ;
+     - **le droit de gardien** : il est donné à la main à un compte lié à un courriel (ADR 0012),
+       donc déjà gardé.
    - Trop tard (code périmé), ou annulé : la fenêtre ramène à l'ancienne adresse, qui demande au
      serveur ce qu'est devenu son code (`{ reprendre }`) ; jamais pris (ou inconnu : purgé), il
      est annulé pour de bon, et l'ancienne adresse reprend sa session. Elle ne relance pas le
@@ -105,8 +133,9 @@ prêt »**.
      (`gone`) ou reprise (`kept`).
    - Pas de réseau : rien n'est décidé. À l'ancienne adresse, la fenêtre bloque le jeu et propose
      de réessayer ; à la nouvelle, aussi, et le code reste gardé. Ni « Continuer », ni compte à
-     jouer en attendant : une partie commencée là serait remplacée, puis supprimée, par la
-     réponse suivante. **Réessayer recharge toujours la page**, et le fragment du déménagement
+     jouer en attendant : une partie commencée là ferait annuler le code, et la partie resterait à
+     l'ancienne adresse ; ou, si celle-ci la sait déjà partie, elle serait remplacée, puis
+     supprimée. **Réessayer recharge toujours la page**, et le fragment du déménagement
      revient dans l'adresse dès que la fenêtre bloque : au chargement suivant, tout est représenté
      comme la première fois, les codes gardés d'abord, puis celui de l'adresse. L'attente se voit de
      nouveau, bornée comme au premier essai, et un code qui n'a pas eu le temps d'être gardé n'est
@@ -214,7 +243,8 @@ prêt »**.
 12. **La mesure** (règle C-17) : `stats_demenagements` compte, par jour et sans joueur, les codes
     donnés, les parties parties, les « déjà ce compte », les conflits et les codes périmés. Le
     gardien les lit dans `/stats` (30 derniers jours) ; l'écran des statistiques de saison les
-    montre.
+    montre. Un code pris puis annulé à la demande suivante (point 5) ne compte plus que comme
+    conflit : la base le retire du jour où il a été pris (`pris_le`), jamais d'un autre.
 
 ## Ce qui est gardé, et combien de temps
 
@@ -243,19 +273,24 @@ prêt »**.
 
 ## Ce qui reste ouvert
 
-Trouvé le 28/12/2026, en corrigeant l'arrivée qui laissait jouer avant la réponse. Fermer les deux
-premiers cas demande une garde au serveur (revérifier les récoltes quand un code est redemandé),
-donc une migration, à concevoir à part : annuler un code déjà pris perdrait la partie si
-l'ancienne adresse a déjà oublié sa session.
+Trouvé le 28/12/2026, en corrigeant l'arrivée qui laissait jouer avant la réponse. La garde du
+30/12/2026 (point 5) ferme le cas d'un code redemandé après une récolte, sauf ce que dit le premier
+point.
 
 - **Un second onglet déjà ouvert** à la nouvelle adresse, sur le compte provisoire : s'il récolte
-  pendant que le premier attend la réponse, cette récolte part avec le compte supprimé.
-- **Un joueur qui a touché « Continuer » avant cette correction** : son code est encore gardé, et
-  rejoué au chargement suivant, pendant un jour au plus après la création du code.
+  entre la réponse de la base et la suppression de ce compte, cette récolte part avec lui. De même
+  s'il récolte avant que le code soit redemandé, quand l'ancienne adresse sait déjà la partie partie.
+- **Sans verrous d'onglets** (vieux navigateur), un onglet déjà ouvert sur le compte provisoire, qui
+  récolte puis se recharge pendant qu'un autre attend encore la réponse de la base : le code est
+  annulé, l'autre onglet reçoit quand même la session, et les deux adresses gardent la même, que la
+  rotation des jetons ferait tomber. Il faut deux onglets et une réponse en route à cet instant. Une
+  récolte demande `crypto.randomUUID`, que presque aucun navigateur sans verrous ne connaît.
 - **Une réponse perdue, puis plus d'un jour sans revenir**, ou un compte d'arrivée refusé après
   avoir pris le code : la base répond que la partie est partie, et plus aucun appareil n'en a la
   session. Seul un courriel la rouvre. Si le refus du compte n'était que passager, la partie est
-  redonnée à la visite suivante, et ce que ce compte aurait récolté entre-temps est remplacé.
+  redonnée à la visite suivante, sauf si ce compte a récolté entre-temps : le code est alors annulé
+  et la partie reste à l'ancienne adresse. Si l'ancienne adresse la sait déjà partie, elle est
+  redonnée quand même, et cette récolte est remplacée.
 - **Un lien par courriel ouvert à l'ancienne adresse à l'instant même où un autre onglet emporte
   la partie** : la page a pu lire « aucun déménagement noté » juste avant qu'il ne le soit.
 - **Une partie ramenée ou gardée ici par un second onglet, pendant qu'une arrivée attend sa
@@ -299,4 +334,5 @@ l'ancienne adresse a déjà oublié sa session.
 - L'application Android de la branche `app-mobile-essai` embarque le jeu et l'ouvre sous
   `https://localhost` : elle n'est pas concernée par le déménagement.
 - Les règles SQL sont testées dans `supabase/tests/acces.sql`, partie 8 quaterdecies, y compris
-  le plan de la purge.
+  le plan de la purge. L'ajout du 30/12/2026 n'a pas tourné sur le poste qui l'a écrit, faute de
+  base : la CI est la première à le jouer.

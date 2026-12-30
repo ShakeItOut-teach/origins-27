@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.bestSlayer":
+    "Le meilleur tueur arrive\u00A0: du {slainFrom} au {slainTo} janvier, à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, le concours compte la force que vous détruisez dans vos {slainWins} plus grosses tueries, en attaque comme en défense. Il prend la place des Cellules filles. Pendant ces jours-là, le «\u00A0?\u00A0» de la page Concours dit ce qui compte.",
   "update.dearerRank":
     "La recherche des cellules filles de niveau {topRank} demande maintenant plus de protéines\u00A0: {topRankProteins}. Une recherche déjà lancée ou finie ne change pas.",
   "update.threeDays":

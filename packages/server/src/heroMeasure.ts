@@ -49,6 +49,7 @@ const MEASURES: readonly string[] = [
   "league:opened",
   "contest:opened",
   ...CONTEST_THEME_IDS.map(themeMeasure),
+  "slain:human",
   ...CHEST_RANKS.map(rankMeasure),
   "boosts:chests",
   ...HERO_RARITIES.map(rarityMeasure),
@@ -74,6 +75,13 @@ function countReward(event: GameEvent, add: Add): void {
   add(`chests:${event.kind}`, event.loot.heroChests ?? 0);
 }
 
+function countContest(event: GameEvent, keep: Add): void {
+  if (event.type !== "contestEnded" || event.score === 0) return;
+  keep(themeMeasure(event.theme), 1);
+  if (event.theme !== "slain" || event.rank !== 1) return;
+  keep("slain:human", Math.round((100 * (event.human ?? 0)) / event.score));
+}
+
 function countEssences(event: GameEvent, add: Add): void {
   if (!("essences" in event)) return;
   for (const source of ESSENCE_SOURCES) {
@@ -85,14 +93,17 @@ function countEssences(event: GameEvent, add: Add): void {
 /** Les totaux des événements d'un ordre : ce qui se compte, et combien. */
 function totals(events: readonly GameEvent[]): Map<string, number> {
   const sums = new Map<string, number>();
+  const keep = (measure: string, amount: number) => {
+    sums.set(measure, (sums.get(measure) ?? 0) + amount);
+  };
   const add = (measure: string, amount: number) => {
-    if (amount > 0) sums.set(measure, (sums.get(measure) ?? 0) + amount);
+    if (amount > 0) keep(measure, amount);
   };
   for (const event of events) {
     add("amber:earned", amberOf(event));
     if (event.type === "heroChestsEarned") add("chests:earned", event.count);
     countReward(event, add);
-    if (event.type === "contestEnded" && event.score > 0) add(themeMeasure(event.theme), 1);
+    countContest(event, keep);
     if (event.type === "heroChestOpened") {
       add("chests:opened", 1);
       add(rankMeasure(event.rank), 1);

@@ -90,7 +90,7 @@ export function frozenRow(taken: Taken, world: number, crowd: Crowd, end: number
     resultat: result,
     cle: seasonRankKey(result, { world, slot: taken.slot, takenAt: taken.takenAt }),
     carte: humanCard(frozen),
-    planche: museumPlate(frozen),
+    planche: frozen.counters.harvests > 0 ? museumPlate(frozen) : null,
     tournoi: tournamentEntry(frozen),
   };
 }

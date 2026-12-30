@@ -14,6 +14,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import type * as rewardTexts from "../game/contestReward";
+import { contestCounts } from "../game/contestReward";
 import { humanCard } from "../game/human.fixture";
 import { atRank } from "../game/leagueRank.fixture";
 import { fillText, formatAmount, formatCountdown, translate } from "../game/text";
@@ -163,7 +164,8 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
       calendar.themes.forEach((theme, week) => {
         const html = during(week, lang);
         expect(html).toContain(`${translate(lang, `contest.theme.${theme}`)}</h3>`);
-        expect(html).toContain(translate(lang, `contest.counts.${theme}`));
+        expect(html).toContain(contestCounts(lang, theme));
+        expect(html).not.toMatch(/\{\w/);
         expect(html).toContain(
           lang === "fr"
             ? `Concours ${String(week + 1)} sur ${String(TOTAL)}`
@@ -201,6 +203,50 @@ describe("les gains du concours à l'écran (ADR 0259)", () => {
         expect(said).toContain(then);
       });
       expect(held.gestures).toContain("legendContestPoints");
+    },
+  );
+
+  it.each([
+    [
+      "fr",
+      "La force que vous détruisez dans vos 5 plus grosses tueries",
+      [
+        "Seul un combat gagné compte.",
+        "Plus les deux camps sont forts",
+        "Les humains comptent aussi, chacun une seule fois",
+      ],
+      [
+        "Sans victoire contre un Spécimen",
+        "Amis de la saison, chasses et Léviathan ne comptent pas",
+      ],
+    ],
+    [
+      "en",
+      "The strength you destroy in your 5 best victories",
+      ["The stronger both sides are", "Humans count too, each only once"],
+      [
+        "Without a victory against a Specimen",
+        "This season’s friends, hunts and the Leviathan do not count",
+      ],
+    ],
+  ] as const)(
+    "le meilleur tueur dit combien de tueries comptent, et lesquelles non (%s, ADR 0271)",
+    (lang, wins, counted, left) => {
+      const week = calendar.themes.indexOf("slain");
+      expect(during(week, lang)).toContain(wins);
+      const rules = legendOf(during(week, lang, true));
+      for (const rule of [...counted, ...left]) expect(rules).toContain(rule);
+      calendar.themes.forEach((theme, index) => {
+        const said = legendOf(during(index, lang, true));
+        expect(said.includes(translate(lang, "points.slainFoes"))).toBe(theme === "slain");
+      });
+      const won = {
+        ...atRank(1, openingOf(week)),
+        contest: { ...at(week), wins: { specimens: [900_000, 40], humans: {} } },
+      };
+      const html = page(won, lang);
+      expect(html).toContain(`+${formatAmount(900_040 * MICRO, lang)}<`);
+      expect(html).toContain('data-testid="contest-own"');
     },
   );
 

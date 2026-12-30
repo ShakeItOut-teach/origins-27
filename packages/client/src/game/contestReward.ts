@@ -1,6 +1,7 @@
 import { contestCalendar, contestGain } from "@o27/core";
 import type { ContestBoard, PlayerState, Ranking } from "@o27/core";
-import type { ContestPrizes } from "@o27/data";
+import { BALANCE } from "@o27/data";
+import type { ContestPrizes, ContestTheme } from "@o27/data";
 import { listText } from "./battleWords";
 import { chestGains } from "./chestGains";
 import type { ChestGain } from "./chestGains";
@@ -83,6 +84,12 @@ const said = (lang: Lang, key: "contest.places" | "contest.chests"): string =>
 
 export function contestPlaces(lang: Lang): string {
   return said(lang, "contest.places");
+}
+
+export function contestCounts(lang: Lang, theme: ContestTheme): string {
+  return fillText(translate(lang, `contest.counts.${theme}`), {
+    n: BALANCE.contest.slain.bestWins,
+  });
 }
 
 const themesOf = (seasonStart: number) => contestCalendar(seasonStart).themes;

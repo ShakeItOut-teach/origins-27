@@ -99,6 +99,11 @@ export function defeatedForce(battle: Battle, human: boolean): number {
   return Math.floor(Math.min(most, human ? slainForce(camps) : routedForce(camps)));
 }
 
+export function victoryOf(event: GameEvent): number {
+  const fight = fightOf(event);
+  return fight?.won === true ? defeatedForce(fight.battle, fight.foe === "human") : 0;
+}
+
 function lesson(fight: Fight): number {
   const force = defeatedForce(fight.battle, fight.foe === "human");
   return Math.floor(Math.sqrt(force * HEROES.experience.forceTimes));

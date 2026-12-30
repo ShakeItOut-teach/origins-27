@@ -383,6 +383,7 @@ export type GameEvent =
       readonly theme: ContestTheme;
       readonly rank: number;
       readonly score: number;
+      readonly human?: number;
     }
   | {
       readonly type: "rewardOpened";
