@@ -150,7 +150,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
-  { id: "bestSlayer", date: "2027-01-02", shows: "contest" },
+  { id: "bestSlayer", date: "2026-12-31", shows: "contest" },
   { id: "threeDays", date: "2026-12-30", shows: "contest" },
   { id: "boldSpecimens", date: "2026-12-30", shows: "ranking" },
   { id: "lightRaids", date: "2026-12-30", shows: "raid" },
