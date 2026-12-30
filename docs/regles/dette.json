@@ -1083,7 +1083,7 @@
       "packages/data/src/unlocks.ts": 30,
       "packages/data/src/updates.test.ts": 1,
       "packages/data/src/updates.ts": 15,
-      "packages/server/src/account.ts": 11,
+      "packages/server/src/account.ts": 10,
       "packages/server/src/apex-journal.test.ts": 2,
       "packages/server/src/apex-land.test.ts": 11,
       "packages/server/src/apex.test.ts": 5,
@@ -1226,7 +1226,7 @@
       "supabase/migrations/20261221000001_mesure_des_heros_en_un_appel.sql": 18,
       "supabase/operations/remise-a-zero-comptes.sql": 9,
       "supabase/operations/remise-a-zero-saison-1.sql": 70,
-      "supabase/tests/acces.sql": 447,
+      "supabase/tests/acces.sql": 446,
       "supabase/tests/remise-a-zero.sql": 48
     },
     "F-09/important": {

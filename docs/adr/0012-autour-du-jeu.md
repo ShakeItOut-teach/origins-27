@@ -2,6 +2,8 @@
 
 Date : 2026-11-25 · État : acceptée
 
+Mise à jour du 29/12/2026 : changé en partie par l'ADR 0268 (un compte supprimé ne laisse de ses avis que la note, le jour, le palier et la langue).
+
 ## Contexte
 
 Le bilan des jeux comparables (`docs/veille/2026-11-25-bilan-jeux-comparables.md`) conclut

@@ -131,7 +131,7 @@ après. R-69 n'attend plus que R-68.
 **D7 — Un relecteur indépendant lancé par la CI : plus tard.**
 
 **D5 — Les avis après la suppression d'un compte : la note seule, anonyme** (30/11/2026,
-ADR 0020). Le texte et tout lien avec le joueur sont effacés. R-23 peut commencer.
+ADR 0020). Le texte et tout lien avec le joueur sont effacés. Fait par R-23 (ADR 0268).
 
 **Les autres données d'une saison terminée : 30 jours après sa fin** (30/11/2026, ADR 0020).
 Espionnages, renforts, prises dans les gisements, votes, guerres et vitrines, comme les
@@ -740,13 +740,13 @@ Question : « garder aussi le jour, le palier et la langue, ou le chiffre seul ?
 - **Attend :** rien
 - **Écarts couverts :** serveur n° 15
 
-### R-23 — Supprimer son compte efface aussi le texte de ses avis
+### R-23 — Supprimer son compte efface aussi le texte de ses avis — fait le 29/12/2026
 
 - **Règles :** C-09
 - **Gravité :** majeur
 - **Rôle :** backend-senior
 - **Fichiers :** nouvelle migration, `supabase/tests/acces.sql`
-- **Constat :** les avis restent après suppression, texte libre compris
+- **Constat :** les avis restaient après suppression, texte libre compris
   (`mig/20261125000001`:47, `acces.sql`:961-963).
 - **Terminé quand :** test : après suppression, aucun avis de ce joueur n'a de texte ni de
   lien ; il reste la note, le jour (`jour` et `jour_saison`), le palier et la langue ;
@@ -2506,12 +2506,16 @@ ADR 0054, 0055, 0057 et 0058).
 - **Rôle :** backend-senior
 - **Fichiers :** migration (`transferer`), `supabase/tests/acces.sql`
 - **Constat :** `transferer` ne déplaçait que l'état et les ordres (`mig/20261123000003`:35-38).
-- **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui seuls
-  `etats_joueur`, `ordres`, `places`, `fins_de_saison`, `planches` (ADR 0187), `codes_ami`,
-  `invitations`, `amities`, `nouvelles_ami`, `marques_adresse` et `sanctions` (ADR 0209) suivent ; restent
-  sur l'ancien compte `sauvegardes`, `presences`, `arrivees`, `avis`, `vitrines`, `attaques`,
-  `renforts`, `espionnages`, `votes_chef`, `messages_alliance`, `signalements_messages`, `debits` et
-  `signalements_comptes`, qui suit en même temps que `attaques`, jamais avant. Pour
+- **Terminé quand :** tout ce qui est au joueur suit sa partie. Aujourd'hui suivent, par
+  `porter_la_partie` : `etats_joueur`, `ordres`, `places`, `fins_de_saison`, `planches` (ADR 0187), `codes_ami`,
+  `invitations`, `amities`, `nouvelles_ami`, `marques_adresse` et `sanctions` (ADR 0209) ; par `porter_le_nom`
+  (ADR 0228 et 0230) : `noms`, `noms_precedents`, `palmares_apex`, `vitrines`, `signalements_nom` et
+  `signalements_nom_joueurs` ; par un déclencheur sur `etats_joueur` : `rythmes_joueur` (ADR 0257) et `avis`
+  (ADR 0268). `demandes_ami` est effacée des deux côtés (ADR 0225). Restent sur l'ancien compte `sauvegardes`,
+  `presences`, `arrivees`, `gardiens`, `attaques`, `renforts`, `espionnages`, `votes_chef`,
+  `messages_alliance`, `signalements_messages`, `masques_discussion`, `debits`, `abonnements_push`,
+  `notifications_prevues`, `demenagements`, `passages` et `signalements_comptes`, qui suit en même temps que
+  `attaques`, jamais avant. Pour
   chaque table : elle suit, ou la raison pour laquelle elle ne suit pas est écrite. Puis, dans
   la même opération, l'ancien compte de visiteur est effacé seulement si plus aucune ligne ne
   lui est rattachée (ADR 0024) ; sinon il reste. La trace `comptes_ayant_joue` (ADR 0214) n'est pas

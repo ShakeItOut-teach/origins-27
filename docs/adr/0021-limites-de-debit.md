@@ -6,6 +6,8 @@ elle construit le contrôle que la règle promettait. Le propriétaire a demand�
 corriger les failles graves du lot 1, dont celle-ci ; il n'a pas lu cet ADR et n'a rien décidé
 sur les chiffres, qui sont une proposition technique qu'il peut changer.
 
+Changé en partie par l'ADR 0268 (29/12/2026) : `/avis` a une fenêtre d'un jour, plus d'une minute.
+
 Changé en partie par l'ADR 0214 (26/12/2026) : le jeton de débit est pris avant de vérifier la session (points 2 et 3) ; la purge des
 visiteurs garde un compte sans partie tant que son dernier appel connu dans `debits` a moins de trente jours, et après un arrêt brutal de la
 base, qui vide `debits`, seul l'âge du compte compte (point 5) ; la limite par adresse et le compte des refus existent. « Le coût d'un refus »
@@ -52,7 +54,7 @@ update`) qui verrouille la ligne. On compte par compte de joueur (anonyme ou non
 
 ## Les chiffres proposés
 
-Fenêtre d'une minute pour chaque chemin. « Rythme normal » : le plus soutenu trouvé dans le
+Fenêtre d'une minute pour chaque chemin, sauf `/avis`, un jour depuis l'ADR 0268. « Rythme normal » : le plus soutenu trouvé dans le
 client (`packages/client/src/game/store.ts`, `api.ts`, `community.ts`, `ChatPanel.tsx`,
 `FeedsPanel.tsx`), deux onglets ouverts compris.
 
@@ -65,7 +67,7 @@ client (`packages/client/src/game/store.ts`, `api.ts`, `community.ts`, `ChatPane
 | `/fils`       | ~10 : relus toutes les 30 s dans deux onglets, plus les rafraîchissements          | 60     | × 6   |
 | `/musee`      | ~5 : une lecture à chaque ouverture du Muséum                                      | 30     | × 6   |
 | `/stats`      | ~5 : une lecture à chaque ouverture, pour un gardien                               | 30     | × 6   |
-| `/avis`       | 1 à 2 (la base en garde au plus 5 par jour)                                        | 10     | × 5   |
+| `/avis`       | par jour : 5, ce que la base garde au plus                                         | 10     | × 2   |
 | `/supprimer`  | 1                                                                                  | 10     | × 10  |
 
 Un ordre refusé pour trop de demandes reste dans la file de l'appareil et repart avec le même
