@@ -154,7 +154,8 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   et hors d'un ordre accepté (`onCatchUp`) : une visite, un ordre refusé, un duel réglé, alliés en
   renfort compris. Elle compte les coffres gagnés et ouverts, leurs rangs, les coffres de ligue
   ouverts (`league:opened`, ADR 0250) et ceux du concours (`contest:opened`, ADR 0259), les concours finis avec au moins un point, par thème
-  (`contest:<thème>`, ADR 0271), les coffres de
+  (`contest:<thème>`, ADR 0271), la part du score du premier « meilleur tueur » prise aux humains, en
+  pourcentage (`slain:human`), les coffres de
   héros qu'ils donnent en s'ouvrant (`chests:contest` ; `chests:league`, seulement ceux d'avant
   l'ADR 0262), les accélérateurs, les raretés obtenues, les héros mis en place, les étoiles payées,
   les héros dévorés, les essences gagnées au combat (`essences:<source>`), celles gagnées sans héros

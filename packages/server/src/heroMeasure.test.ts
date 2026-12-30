@@ -217,6 +217,18 @@ describe("la mesure des héros", () => {
     expect(heroMeasures(body({ type: "harvest", taps: 1 }), done(events))).toEqual(expected);
   });
 
+  it("au meilleur tueur, la part du score du premier prise aux humains, en pourcentage (ADR 0271)", () => {
+    const over = (rank: number, human?: number): GameEvent => ({
+      ...{ type: "contestEnded", at: AT, week: 4, theme: "slain", rank, score: 900 },
+      ...(human === undefined ? {} : { human }),
+    });
+    expect(catchUpMeasures([over(1, 300), over(1)])).toEqual([
+      { measure: "contest:slain", amount: 2 },
+      { measure: "slain:human", amount: 33 },
+    ]);
+    expect(catchUpMeasures([over(2, 300)])).toEqual([{ measure: "contest:slain", amount: 1 }]);
+  });
+
   it("une des trois recherches des héros lancée compte ; une autre recherche, non (ADR 0145)", () => {
     expect(HERO_RESEARCH).toEqual(["ferocity", "rampart", "current"]);
     for (const evolution of HERO_RESEARCH) {
@@ -240,6 +252,7 @@ describe("la mesure des héros", () => {
       "league:opened",
       "contest:opened",
       ...CONTEST_THEME_IDS.map(themeMeasure),
+      "slain:human",
       "hero:placed",
       "hero:starred",
       "hero:devoured",
