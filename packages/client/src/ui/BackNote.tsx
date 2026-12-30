@@ -8,7 +8,7 @@ import { Spoken } from "./Spoken";
 import type { Speech } from "./Spoken";
 import "./BackNote.css";
 
-const IN_HEADER = { top: "calc(var(--counters-room) - var(--back-room) - var(--space-2))" };
+const IN_HEADER = { top: "calc(var(--counters-room) - var(--back-room) - var(--space-3))" };
 
 function HeaderLine({ children }: { readonly children: ReactNode }) {
   const line = useRef<HTMLParagraphElement>(null);

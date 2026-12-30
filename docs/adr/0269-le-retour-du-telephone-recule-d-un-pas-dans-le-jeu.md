@@ -78,7 +78,7 @@ Sa réponse :
 
 - **Pas de délai entre les deux gestes** : la phrase reste jusqu'au prochain toucher, qui rend tous les retours. Une phrase qui s'efface seule mentirait : le geste suivant sortirait quand même, puisque rien ne peut être ajouté sans toucher.
 - **Les mots** : « Encore un retour pour quitter le jeu. » / « Go back once more to leave the game. », en 12 px gras, sur une ligne de 16 px. Sur une page du jeu, sous les pastilles : l'en-tête
-  grandit d'une ligne et la page descend d'autant, comme pour la bande de l'attaque (ADR 0102) : rien n'est caché. `useRoom` mesure l'en-tête bords compris, sinon cette ligne ne comptait pas. Devant une fenêtre, elle se dit dans la fenêtre, au bord haut de l'écran, pour qu'un lecteur d'écran l'annonce.
+  grandit d'une ligne et la page descend d'autant, comme pour la bande de l'attaque (ADR 0102) : rien n'est caché. `useRoom` mesure l'en-tête bords compris, sinon cette ligne ne comptait pas. Un quart de ligne en plus tient la phrase entre les pastilles et la languette des héros, qui entre de 10 px dans l'en-tête. Devant le film, l'invitation d'un ami commence sous la phrase, 4 px plus bas. Devant une fenêtre, elle se dit dans la fenêtre, au bord haut de l'écran, pour qu'un lecteur d'écran l'annonce.
 - **Rien ne se réveille sous une fenêtre** : un repère de l'en-tête attend qu'elle se ferme (G-18). Il s'ouvrait dessous et prenait le retour.
 - **Sur ordinateur**, le bouton du navigateur suit la même règle, sauf si le jeu est la première page de l'onglet : le bouton ne mène alors nulle part et la phrase ne se dit pas.
 - **Quitter la carte ferme sa légende et son champ « Aller à »** : cachés, ils auraient mangé un retour.

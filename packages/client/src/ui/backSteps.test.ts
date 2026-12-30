@@ -343,10 +343,17 @@ describe("la phrase du second retour : sa place et sa voix (ADR 0269)", () => {
 
   it("la phrase prend sa ligne dans l'en-tête, jamais sur la page", () => {
     const css = readSheet("../ui/Counters.css");
-    expect(declared(css, ".counters", "padding")).toContain("var(--back-room, 0px)");
+    expect(declared(css, ".counters", "padding")).toContain("1.25 * var(--back-room, 0px)");
     const html = renderToStaticMarkup(createElement(BackNote, { ...props, front: () => null }));
     expect(html).toMatch(/^<div role="status"><p class="back-note" style="top:calc\(/);
-    expect(html).toContain("var(--counters-room) - var(--back-room)");
+    expect(html).toContain("var(--counters-room) - var(--back-room) - var(--space-3)");
+  });
+
+  it("devant le film, l'invitation d'un ami commence sous la phrase", () => {
+    const line = declared(readSheet("../ui/BackNote.css"), ".back-note", "font");
+    expect(line).toContain("/ var(--space-4) ");
+    const css = readSheet("../ui/InvitedBy.css");
+    expect(declared(css, ".invited-by", "padding")).toMatch(/^max\(var\(--space-4\), env/);
   });
 
   it("devant une fenêtre, la phrase se dit dedans", () => {

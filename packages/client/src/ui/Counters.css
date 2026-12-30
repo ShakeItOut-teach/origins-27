@@ -18,7 +18,7 @@
   align-items: center;
   gap: var(--space-1);
   padding: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px) var(--space-1)
-    calc(var(--space-2) + var(--back-room, 0px));
+    calc(var(--space-2) + 1.25 * var(--back-room, 0px));
   border-bottom: var(--line);
   background: var(--bar);
   /* Elle ne se touche pas : le doigt passe au travers, jusqu’à ce qui est dessous (ADR 0091). */
