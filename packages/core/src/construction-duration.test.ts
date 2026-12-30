@@ -92,6 +92,16 @@ describe("l'exemple figé de la version 52 : la durée du chantier (B-20)", () =
     expect(serializeState(state)).toBe(renumbered(SAVE_V49, 49));
   });
 
+  it("un chantier lancé avant la 52 ne dure jamais moins que le temps qui lui reste", () => {
+    const ending = (endsAt: number) =>
+      deserializeState(SAVE_V49.replace('"endsAt":1800788198660', `"endsAt":${String(endsAt)}`))
+        .construction?.durationMs;
+    const { now } = deserializeState(SAVE_V49);
+    expect(ending(now + 200_000)).toBe(200_000);
+    expect(ending(now + 100_000)).toBe(168_075);
+    expect(ending(now - 1_000)).toBe(168_075);
+  });
+
   it("refuse une durée absente ou abîmée", () => {
     for (const bad of ["", '"durationMs":-1,', '"durationMs":1.5,', '"durationMs":"9",']) {
       const text = SAVE_V52.replace(WORKS, WORKS.replace('"durationMs":168075,', bad));

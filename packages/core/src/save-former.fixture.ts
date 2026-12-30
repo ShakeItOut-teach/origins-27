@@ -128,7 +128,7 @@ export function withDuration(text: string, read: PlayerState): string {
   const save = JSON.parse(text) as Raw & { readonly construction: Works | null };
   if (save.construction === null) return text;
   const { organelle, toLevel, endsAt, ...rest } = save.construction;
-  const durationMs = levelDuration(read, organelle, toLevel);
+  const durationMs = Math.max(levelDuration(read, organelle, toLevel), endsAt - read.now);
   return JSON.stringify({
     ...save,
     construction: { organelle, toLevel, endsAt, durationMs, ...rest },

@@ -28,7 +28,10 @@ function readConstruction(value: unknown, version: number, read: PlayerState): C
   }
   const durationMs =
     version < FIRST_VERSION_WITH_DURATION
-      ? levelDuration(read, organelle, Math.min(toLevel, topLevel(organelle)))
+      ? Math.max(
+          levelDuration(read, organelle, Math.min(toLevel, topLevel(organelle))),
+          endsAt - read.now,
+        )
       : value.durationMs;
   if (!isCount(durationMs)) throw new TypeError("sauvegarde invalide : chantier");
   return { organelle, toLevel, endsAt, durationMs, helped: value.helped === true };

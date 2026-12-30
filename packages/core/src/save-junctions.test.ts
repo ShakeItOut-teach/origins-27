@@ -153,7 +153,7 @@ describe("les Jonctions quittent les sauvegardes (ADR 0201)", () => {
       save.construction = construction;
     });
     const kept = deserializeState(other);
-    const durationMs = levelDuration(kept, "wall", 4);
+    const durationMs = 404_800;
     expect(kept.construction).toEqual({ ...construction, durationMs });
     const none = variant((save) => {
       save.organelles.junctions = 0;
