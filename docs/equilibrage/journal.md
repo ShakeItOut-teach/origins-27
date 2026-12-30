@@ -7208,3 +7208,43 @@ sur 17 au lieu de 0, trop peu pour conclure. Un humain peut être pillé plus vi
 Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.
+
+## 2026-12-30 — La recherche du rang 5 à 10 000 protéines (ADR 0274)
+
+**Intention.** Le propriétaire, le 30/12/2026 : « Mets 20000 protéines pour les t5, la recherche je veux dire », puis « Ok pour 10k » après le conseil. La recherche du rang 5 doit se sentir en protéines, sans fermer le rang 5 à qui vient deux fois par jour.
+
+**Changement.** Rang 5 : 4 000 → 10 000 protéines. ATP et lipides (100 000), durée (48 h) et organites : pareils. Autres rangs : pareils.
+
+**Mesure.** 17 mondes, jour médian où la recherche finit, robot du dépôt / robot économe (il garde ses protéines pour elle) :
+
+| Joueur                            | avant, 4 000 | **maintenant, 10 000** | 20 000, écarté   |
+| --------------------------------- | ------------ | ---------------------- | ---------------- |
+| dix visites, attaque sans limite  | 12,8 / 12,8  | **12,8 / 12,8**        | 12,8 / 12,8      |
+| grand pilleur                     | 15,8 / 15,8  | **15,8 / 15,8**        | 15,8 / 15,8      |
+| dix visites, deux attaques        | 15,8 / 15,8  | **15,8 / 15,8**        | 17,8 / 15,9      |
+| récolteur                         | 16,3 / 16,3  | **16,3 / 16,3**        | 17,3 / 16,8      |
+| deux visites, attaque sans limite | 14,0 / 14,0  | **14,3 / 14,0**        | 16,0 / 15,0      |
+| quatre visites, une attaque       | 14,0 / 13,8  | **16,3 / 14,8**        | 19,8 / 16,8      |
+| deux visites, une attaque         | 17,0 / 14,3  | **20,0 / 16,0**        | 23,3 / 18,3      |
+| deux visites, sans attaque        | 18,0 / 15,0  | **23,0 / 17,3**        | trop tard / 20,0 |
+| une visite, une attaque           | 21,0 / 20,0  | **25,0 / 22,0**        | jamais / 24,0    |
+
+À une visite, le robot du dépôt ne finit jamais la recherche dans 4 mondes sur 17 à 10 000, et 13 à 20 000 ; à deux visites sans attaque, 0 et 7.
+
+**Le prix en jours de protéines gagnées**, de 4 000 à 10 000 puis 20 000 : dix visites 0,4 → 1,1 → 2,2 ; deux visites sans attaque 1,2 → 2,9 → 5,9.
+
+**Puissance finale du robot économe**, contre le même à 4 000 : quatre visites −3 %, deux visites −4 %, une visite −40 %, dix visites −2 % au pire. À 20 000 : −11 %, −15 %, −56 %. En attendant la recherche (jours 17 et 18), l'armée à deux visites tombe aux trois quarts à 10 000, à la moitié à 20 000.
+
+**Tout au rang 20**, 64 mondes, dix visites / grand pilleur / récolteur :
+
+| Prix       | jours                     | huit mondes au hasard cassent une borne |
+| ---------- | ------------------------- | --------------------------------------- |
+| 4 000      | 23,84 / 23,86 / 26,05     | 70 %                                    |
+| **10 000** | **23,59 / 23,84 / 25,89** | **46 %**                                |
+| 20 000     | 23,47 / 23,53 / 25,88     | 38 %                                    |
+
+Les trois prix sont proches ; ces écarts sont peut-être de la chance. **La marge reste mince**, avant comme après. Les huit mondes de la CI et la suite complète sont verts à 10 000 ; à 20 000, un essai de chaque rougit (mondes 66 et 27 : le récolteur finit le même jour que le grand pilleur).
+
+**Pas mesuré :** le pillage entre humains (les robots ne sont jamais pillés, une attaque emporte jusqu'à 30 % des protéines), les vraies parties, la saison en cours reprise à son jour 8, les rations de la boutique d'alliance.
+
+**Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/recherche-t5/`, hors du dépôt.

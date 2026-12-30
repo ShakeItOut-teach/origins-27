@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, BalanceSchema, ORGANELLE_IDS, RETIRED_ORGANELLES } from ".";
+import { BALANCE, BalanceSchema, ORGANELLE_IDS, RESOURCE_IDS, RETIRED_ORGANELLES } from ".";
 import type { OrganelleId } from ".";
 
 const ROTATION = BALANCE.nucleusRotation;
@@ -103,6 +103,14 @@ describe("les rangs des cellules filles (lot 3, ADR 0104, décision 6B)", () => 
     expect(BALANCE.troops.eurypterid.rank).toBe(5);
     // Les troupes des 27 chemins viennent avec leur branche, sans recherche.
     expect(BALANCE.troops.diatom.rank).toBe(1);
+  });
+
+  it("la recherche du rang 5 coûte 10 000 protéines, cinq fois celle du rang 4, comme l'ATP et les lipides (ADR 0274)", () => {
+    const [rank4, rank5] = RANKS.slice(-2).map(({ cost }) => cost);
+    expect(rank5).toEqual({ sugar: 100_000, bricks: 100_000, proteins: 10_000 });
+    for (const resource of RESOURCE_IDS) {
+      expect(rank5?.[resource], resource).toBe((rank4?.[resource] ?? 0) * 5);
+    }
   });
 
   it("le schéma refuse des rangs qui ne se suivent pas, et une cellule d'un rang que rien n'ouvre", () => {

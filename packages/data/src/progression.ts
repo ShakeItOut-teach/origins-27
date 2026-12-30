@@ -120,7 +120,7 @@ export const TROOP_RANKS = [
     rank: 5,
     level: 16,
     organelles: ["nursery", "reticulum", "symbiosome", "mitochondrion"],
-    cost: { sugar: 100000, bricks: 100000, proteins: 4000 },
+    cost: { sugar: 100000, bricks: 100000, proteins: 10000 },
     hours: 48,
     formerTier: 12,
   },

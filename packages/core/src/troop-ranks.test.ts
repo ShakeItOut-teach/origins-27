@@ -8,10 +8,13 @@ import {
   MICRO,
   advance,
   applyOrder,
+  capacity,
   createPlayer,
+  deserializeState,
   orderTier,
   rankNeeds,
   rankResearchOffer,
+  serializeState,
   troopShown,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -142,6 +145,56 @@ describe("les rangs des cellules filles (lot 3)", () => {
     const top = { ...rich, troopRank: 5 };
     expect(rankResearchOffer(top).blocked).toBe("maxLevel");
     expect(applyOrder(top, RESEARCH, top.now)).toEqual({ ok: false, error: "maxLevel" });
+  });
+
+  it("la première Vacuole qui contient l'ATP du rang 5 en contient aussi les protéines, sans gène ni bonus (ADR 0274)", () => {
+    const holding = (vacuole: number): PlayerState => {
+      const base = player(0);
+      return {
+        ...base,
+        now: SEASON + 12 * DAY_MS,
+        organelles: { ...base.organelles, nucleus: vacuole - 1, vacuole },
+      };
+    };
+    const { cost } = rankResearchOffer({ ...player(16), troopRank: 4 });
+    const levels = Array.from({ length: 20 }, (_, index) => index + 1);
+    const first = levels.find((level) => capacity(holding(level), "sugar") >= cost.sugar) ?? 0;
+    expect(first).toBe(12);
+    expect(capacity(holding(first - 1), "sugar")).toBeLessThan(cost.sugar);
+    expect(capacity(holding(first), "proteins")).toBeGreaterThan(cost.proteins);
+  });
+
+  it("une recherche du rang 5 lancée à l'ancien prix, relue, ne reprend rien et donne le rang 5 (C-16, ADR 0274)", () => {
+    const formerProteins = 4000 * MICRO;
+    const ready = { ...player(16), troopRank: 4 };
+    const endsAt = ready.now + rankResearchOffer(ready).durationMs;
+    const launched = {
+      ...ready,
+      resources: { sugar: 0, bricks: 0, proteins: 5000 * MICRO - formerProteins },
+      rankResearch: { rank: 5, endsAt },
+    };
+    const read = deserializeState(serializeState(launched));
+    expect(read.rankResearch).toEqual({ rank: 5, endsAt });
+    expect(read.resources.proteins).toBe(1000 * MICRO);
+    const done = advance(read, endsAt).state;
+    expect(done.troopRank).toBe(5);
+    expect(done.rankResearch).toBeNull();
+    expect(done.resources.proteins).toBeGreaterThanOrEqual(1000 * MICRO);
+    expect(deserializeState(serializeState(done)).troopRank).toBe(5);
+  });
+
+  it("avec de quoi payer l'ancien prix du rang 5 seulement, la recherche ne part pas (ADR 0274)", () => {
+    const short = { ...player(16), troopRank: 4 };
+    const { cost } = rankResearchOffer(short);
+    const holds = (proteins: number) => ({
+      ...short,
+      resources: { ...short.resources, proteins },
+    });
+    expect(applyOrder(holds(4000 * MICRO), RESEARCH, short.now)).toEqual({
+      ok: false,
+      error: "insufficient",
+    });
+    expect(sent(holds(cost.proteins)).resources.proteins).toBe(0);
   });
 
   it("sans de quoi payer, rien n'est pris", () => {

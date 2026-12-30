@@ -17,7 +17,7 @@ import {
 import type { UpdateId, UpdateTextKey } from "@o27/data/updates";
 import { formatEnergy } from "./energyText";
 import { noteGesture } from "./gestures";
-import { fillText, isScience, pickText, translate } from "./text";
+import { fillText, formatCount, isScience, pickText, translate } from "./text";
 import type { Lang, WordSets } from "./text";
 import { isVisible } from "./unlock";
 
@@ -83,17 +83,21 @@ const FIGURES = {
   meal: `1/${String(HEROES.devourLevelDivisor)}`,
 };
 
-const energyFigures = (lang: Lang): Readonly<Record<string, string>> => ({
+const TOP_RANK = BALANCE.troopRanks.at(-1);
+
+const figuresIn = (lang: Lang): Readonly<Record<string, string>> => ({
   energyKept: formatEnergy(BALANCE.energy.autoKept, lang),
   energyMax: formatEnergy(BALANCE.energy.max, lang),
   energyStep: formatEnergy(1, lang),
   huntEnergy: formatEnergy(Math.max(...BALANCE.hunt.bands.map((band) => band.energy)), lang),
   raidEnergy: formatEnergy(BALANCE.rivals.raid.energy, lang),
+  topRank: formatCount(TOP_RANK?.rank ?? 1, lang),
+  topRankProteins: formatCount(TOP_RANK?.cost.proteins ?? 0, lang),
 });
 
-const ENERGY_FIGURES: Readonly<Record<Lang, Readonly<Record<string, string>>>> = {
-  fr: energyFigures("fr"),
-  en: energyFigures("en"),
+const LANG_FIGURES: Readonly<Record<Lang, Readonly<Record<string, string>>>> = {
+  fr: figuresIn("fr"),
+  en: figuresIn("en"),
 };
 
 /**
@@ -103,7 +107,7 @@ const ENERGY_FIGURES: Readonly<Record<Lang, Readonly<Record<string, string>>>> =
 export function updateText(lang: Lang, id: UpdateId, real: boolean = isScience()): string {
   const text = fillText(pickText(NOTE_TEXTS, lang, `update.${id}`, real), {
     ...FIGURES,
-    ...ENERGY_FIGURES[lang],
+    ...LANG_FIGURES[lang],
   });
   const organelle = NOTES.get(id)?.organelle;
   if (organelle === undefined) return text;

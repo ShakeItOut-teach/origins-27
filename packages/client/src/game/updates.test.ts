@@ -1,4 +1,4 @@
-import { advance, contestEndsAt, createPlayer, levelDuration } from "@o27/core";
+import { advance, closedRanks, contestEndsAt, createPlayer, levelDuration } from "@o27/core";
 import { BALANCE, HEROES, MAX_RELEASED_TIER, PORTRAIT, TUTORIAL_VALUES } from "@o27/data";
 import { RHYTHM } from "@o27/data/rhythm";
 import { UPDATES } from "@o27/data/updates";
@@ -10,7 +10,7 @@ import { researchParts } from "./research";
 import { ARRANGE_OPENS_WITH } from "./slideLook";
 import { rubricsOf } from "./tabs";
 import { isVisible } from "./unlock";
-import { translate } from "./text";
+import { formatCount, translate } from "./text";
 import { openUpdates, updateDayLabel, updateDays, updateText } from "./updates";
 
 function memory() {
@@ -258,6 +258,22 @@ describe("la page « Nouveautés »", () => {
       `durent maintenant ${String(TUTORIAL_VALUES.contestDays)} jours`,
     );
     expect(tiersShowing("threeDays")).toEqual(TIERS.filter((tier) => isVisible("contest", tier)));
+  });
+
+  it("la note du niveau 5 dit le prix de la table, à qui voit cette recherche et à personne d'autre (F-03, ADR 0274)", () => {
+    const top = BALANCE.troopRanks.at(-1);
+    const proteins = top?.cost.proteins ?? 0;
+    expect(updateText("fr", "dearerRank")).toContain(
+      `de niveau ${String(top?.rank)} demande maintenant plus de protéines\u00A0: ${formatCount(proteins, "fr")}.`,
+    );
+    expect(updateText("en", "dearerRank")).toContain(
+      `level ${String(top?.rank)} daughter cells now takes more proteins: ${formatCount(proteins, "en")}.`,
+    );
+    const seen = TIERS.filter((tier) =>
+      closedRanks({ ...createPlayer(7, 0, 0), tier }).some(({ rank }) => rank === top?.rank),
+    );
+    expect(seen).not.toEqual([]);
+    expect(tiersShowing("dearerRank")).toEqual(seen);
   });
 
   it("la rangée des héros attend la première chasse (F-03, ADR 0208)", () => {
