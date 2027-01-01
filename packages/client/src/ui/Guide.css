@@ -49,6 +49,10 @@
   visibility: hidden;
 }
 
+:root:has(.guide-tips) .hero-purse {
+  visibility: hidden;
+}
+
 .guide p {
   flex: 1;
   min-width: 0;
