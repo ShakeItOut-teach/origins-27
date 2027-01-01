@@ -11,7 +11,7 @@
 import { createRng } from "@o27/core";
 import type { Creature } from "@o27/core";
 import type { OrganelleId } from "@o27/data";
-import type { Graphics } from "pixi.js";
+import type { Pen } from "./pen";
 import { ORGANELLE_ANGLE, type DrawnOrganelle } from "./angles";
 import { traceArc } from "./arc";
 import { CORE, drawNucleus, grainShown, vacuoleScale } from "./core";
@@ -118,7 +118,7 @@ function ellipse(
 
 /** Une mitochondrie : une enveloppe en haricot, et les crêtes de sa membrane interne. */
 function mitochondrion(
-  g: Graphics,
+  g: Pen,
   x: number,
   y: number,
   long: number,
@@ -158,7 +158,7 @@ function mitochondrion(
 }
 
 export function drawScene(
-  g: Graphics,
+  g: Pen,
   width: number,
   height: number,
   seconds: number,

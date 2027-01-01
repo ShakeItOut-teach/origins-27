@@ -37,12 +37,11 @@
 }
 
 .cut-moment-cell {
-  display: grid;
   width: 140px;
   height: 140px;
-  padding: var(--space-1);
+  border: 3px solid transparent;
   border-radius: 50%;
-  background: var(--signature);
+  background: var(--signature) border-box;
 }
 
 /* La croix ronde, en haut à droite (G-17). */

@@ -41,7 +41,7 @@ export function cellBody(shape: CellShape): number {
   return unitOf(shape) * CREST;
 }
 
-function crown({ creature, organelles, building }: CellShape): number {
+export function cellReach({ creature, organelles, building }: CellShape): number {
   const has = (trait: TraitId): boolean => creature.traits.includes(trait);
   const walled = organelles.wall > 0 || building === "wall";
   return Math.max(
@@ -66,7 +66,7 @@ export function cellZone(shape: CellShape): CellDisc[] {
   const unit = unitOf(shape);
   const beside = shape.creature.traits.flatMap((trait) => BESIDE[trait] ?? []);
   return [
-    { x: 0, y: 0, r: Math.min(RIM, unit * crown(shape)) },
+    { x: 0, y: 0, r: Math.min(RIM, unit * cellReach(shape)) },
     ...beside.map(([angle, far, r]) => {
       const reach = Math.min(unit * far, RIM - unit * r);
       return { x: reach * Math.cos(angle), y: reach * Math.sin(angle), r: unit * r };

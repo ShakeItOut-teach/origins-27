@@ -3,7 +3,7 @@
  * reste sombre, cerné d'un double filet gradué comme l'objectif du microscope ; une clairière
  * de cytoplasme l'entoure, pour qu'aucun dessin ne le cache.
  */
-import type { Graphics } from "pixi.js";
+import type { Pen } from "./pen";
 import { BONE, WASH, castShadow, roundVolume } from "./engrave";
 import { PLATE } from "./plate";
 
@@ -74,7 +74,7 @@ export interface CoreView {
 }
 
 /** Le noyau en médaillon : sombre, cerné d'os, éclairé de l'intérieur, dans son double filet. */
-export function drawNucleus(g: Graphics, view: CoreView): void {
+export function drawNucleus(g: Pen, view: CoreView): void {
   const { cx, cy, base, t, researching } = view;
   const nx = cx + base * CORE.drift * Math.sin(t * 0.5);
   const ny = cy + base * CORE.drift * Math.cos(t * 0.4);
@@ -95,7 +95,7 @@ export function drawNucleus(g: Graphics, view: CoreView): void {
 }
 
 /** Le double filet et ses graduations, comme l'objectif du microscope. */
-function drawMedallionRing(g: Graphics, nx: number, ny: number, nr: number): void {
+function drawMedallionRing(g: Pen, nx: number, ny: number, nr: number): void {
   const ring = { width: CORE.stroke.ring, color: BONE, alpha: 0.85 };
   g.circle(nx, ny, nr * CORE.innerRing).stroke(ring);
   g.circle(nx, ny, nr * CORE.outerRing).stroke(ring);
@@ -112,7 +112,7 @@ function drawMedallionRing(g: Graphics, nx: number, ny: number, nr: number): voi
 }
 
 /** Les pores de l'enveloppe. */
-function pores(g: Graphics, nx: number, ny: number, nr: number, t: number): void {
+function pores(g: Pen, nx: number, ny: number, nr: number, t: number): void {
   for (let i = 0; i < 12; i++) {
     const a = (i / 12) * Math.PI * 2 + t * 0.05;
     g.circle(
@@ -124,7 +124,7 @@ function pores(g: Graphics, nx: number, ny: number, nr: number, t: number): void
 }
 
 /** La chromatine : des filaments emmêlés qui bougent à peine. */
-function chromatin(g: Graphics, nx: number, ny: number, nr: number, t: number): void {
+function chromatin(g: Pen, nx: number, ny: number, nr: number, t: number): void {
   for (let i = 0; i < 5; i++) {
     const a = i * 1.4 + 0.2 * Math.sin(t * 0.3 + i);
     g.moveTo(nx + Math.cos(a) * nr * 0.65, ny + Math.sin(a) * nr * 0.65).bezierCurveTo(

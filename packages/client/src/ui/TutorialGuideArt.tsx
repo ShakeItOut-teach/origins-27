@@ -1,4 +1,6 @@
+import { useEffect } from "react";
 import type { CSSProperties } from "react";
+import { keepGuideInside } from "../game/guideRoom";
 import type { Swim } from "../game/tutorialGuide";
 import "./TutorialGuideShape.css";
 import "./TutorialGuideArt.css";
@@ -21,6 +23,7 @@ interface Props {
  * nages la font filer avec trois bulles. Chargé à la demande par `ui/TutorialGuide.tsx` (règle F-15).
  */
 export function TutorialGuideArt({ shown, onEnd }: Props) {
+  useEffect(keepGuideInside, []);
   return shown.map((swim) => (
     <span
       key={swim.id}

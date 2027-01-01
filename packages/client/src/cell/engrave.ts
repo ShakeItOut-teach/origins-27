@@ -1,5 +1,5 @@
 /** Les gestes de la gravure sur la planche noire : ombre portée et volume. */
-import type { Graphics } from "pixi.js";
+import type { Pen } from "./pen";
 import { traceArc } from "./arc";
 import { PLATE } from "./plate";
 
@@ -16,7 +16,7 @@ export const BONE = PLATE.bone;
 export const WASH = PLATE;
 
 /** L'ombre portée d'un corps rond : le même rond, noir, décalé à l'opposé de la lumière. */
-export function castShadow(g: Graphics, x: number, y: number, r: number, strength = 0.5): void {
+export function castShadow(g: Pen, x: number, y: number, r: number, strength = 0.5): void {
   g.circle(x + r * SHADOW.x * 2.2, y + r * SHADOW.y * 2.2, r * 1.03).fill({
     color: 0x000000,
     alpha: strength,
@@ -24,7 +24,7 @@ export function castShadow(g: Graphics, x: number, y: number, r: number, strengt
 }
 
 /** Le volume d'un corps rond : un reflet du côté de la lumière, des hachures du côté de l'ombre. */
-export function roundVolume(g: Graphics, x: number, y: number, r: number, alpha = 1): void {
+export function roundVolume(g: Pen, x: number, y: number, r: number, alpha = 1): void {
   for (let line = 0; line < 7; line++) {
     const angle = LIGHT + Math.PI - 0.75 + line * 0.25;
     const deep = 0.3 * Math.cos((line - 3) * 0.3);

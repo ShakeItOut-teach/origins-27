@@ -4,12 +4,11 @@ import { zoneNameKey } from "@o27/data";
 import type { MapMoment } from "../game/mapMemory";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
-import { ownLook } from "../game/playerLook";
 import { CutFacts } from "./CutFacts";
 import { Dialog } from "./Dialog";
 import { GlyphClose } from "./GlyphClose";
 import { LineIcon } from "./LineIcon";
-import { PlayerFace } from "./PlayerFace";
+import { MapCell } from "./MapCell";
 import "./CutMomentCard.css";
 
 export function CutMomentCard(props: {
@@ -42,9 +41,7 @@ export function CutMomentCard(props: {
             <p className="cut-moment-kicker">{t("cut.ocean")}</p>
           )}
           <div className="cut-moment-cell" aria-hidden="true">
-            <span className="map-home-face">
-              <PlayerFace look={ownLook(state)} size="big" />
-            </span>
+            <MapCell state={state} size="big" />
           </div>
           <h2 id={titleId}>{t(ascent ? zoneNameKey(state.zone) : "cut.oceanTitle")}</h2>
           {ascent ? (

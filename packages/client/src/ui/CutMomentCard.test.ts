@@ -31,7 +31,7 @@ describe("l'océan annoncé", () => {
 });
 
 describe("votre cellule, le jour où la carte change", () => {
-  it("la cellule du moment porte le portrait du joueur", () => {
+  it("montre sa vraie cellule, la même que sur la carte, et non son portrait (ADR 0281)", () => {
     const worn = {
       ...state,
       zone: 1,
@@ -47,7 +47,8 @@ describe("votre cellule, le jour où la carte change", () => {
           onHome: noop,
         }),
       );
-      expect(html, moment.type).toContain("/portrait/heros-megalodon.webp");
+      expect(html, moment.type).toMatch(/cut-moment-cell"[^>]*><canvas/);
+      expect(html, moment.type).not.toContain("/portrait/");
     }
   });
 });

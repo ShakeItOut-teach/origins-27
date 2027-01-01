@@ -8,7 +8,7 @@
  * planche. C'étaient les longs traits droits qui traversaient la cellule (retour du 13/12/2026).
  * Sans `moveTo`, `arc` repartirait du dernier point dessiné : il faut donc tracer l'arc soi-même.
  */
-import type { Graphics } from "pixi.js";
+import type { Pen } from "./pen";
 
 /** Un arc : son centre, son rayon, et les angles où il commence et finit (en radians). */
 export interface Arc {
@@ -36,7 +36,7 @@ export function arcPoints({ x, y, radius, from, to }: Arc): number[] {
 }
 
 /** Trace un arc dans le chemin en cours : un `moveTo` sur son premier point, puis des `lineTo`. */
-export function traceArc(g: Pick<Graphics, "moveTo" | "lineTo">, arc: Arc): void {
+export function traceArc(g: Pick<Pen, "moveTo" | "lineTo">, arc: Arc): void {
   const points = arcPoints(arc);
   g.moveTo(points[0] ?? arc.x, points[1] ?? arc.y);
   for (let index = 2; index < points.length; index += 2) {
