@@ -21,7 +21,7 @@
       "packages/bots/src/human.ts › simulateHuman": 218,
       "packages/bots/src/simulate.ts › simulate": 122,
       "packages/client/src/App.tsx › App": 310,
-      "packages/client/src/cell/draw.ts › drawScene": 380,
+      "packages/client/src/cell/draw.ts › drawScene": 378,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
       "packages/core/src/player.ts › deserializeState": 2,
