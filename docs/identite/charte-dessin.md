@@ -172,7 +172,8 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 (`public/heros/medaillon/`, `scripts/make-small-gravures.cjs`), sa planche la grande gravure.
 
 Un héros obtenu et en place bouge sur sa planche (propriétaire, 01/01/2027) : l'Ammonite et la Limule avec
-ses GIF, les douze autres avec leur gravure mise en mouvement par la nage du film d'accueil. L'image animée est
+ses GIF, les douze autres avec leur gravure découpée : chaque nageoire tourne autour de son attache, la queue ondule, et le
+reste du corps ne se déforme jamais. L'image animée est
 calée sur la gravure fixe, et sa première image a la même pose ; fond retiré, boucle sans saut, 600 Ko au
 plus, dans `public/heros/anime/`. Elle se charge quand on la voit, prend la place de la gravure une fois
 prête, et s'arrête sous une fiche ou hors de l'écran. Un héros pas en place ou pas obtenu reste fixe, comme
