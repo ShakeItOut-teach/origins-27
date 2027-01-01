@@ -8,10 +8,12 @@ Fichiers de la barrière touchés :
 
 - `docs/regles` : `mode.json` et `essentiel.md` (nouveaux), `README.md`, `communes.md` (C-14),
   `pieges.md` (quand le lire) ;
-- `scripts/regles` : `mode.cjs`, `sensibles.cjs`, `atelier.cjs`, `avant-envoi.cjs`, `rapide.cjs` et
-  `atelier.test.cjs` (nouveaux), `gardien.cjs` (il lit le mode ; commande `sensible`) ;
+- `scripts/regles` : `mode.cjs`, `sensibles.cjs`, `atelier.cjs`, `avant-envoi.cjs`, `rapide.cjs`,
+  `derniere-en-ligne.cjs` et `atelier.test.cjs` (nouveaux), `gardien.cjs` (il lit le mode ; commande `sensible`) ;
 - `lefthook.yml` : avant une poussée, `avant-envoi.cjs` à la place de `pnpm check` ;
 - `package.json` : commande `rapide`, et `atelier.test.cjs` dans `regles:essais` ;
+- `.github/workflows/ci.yml` : sur `main`, `pnpm regles` se joue aussi depuis la dernière mise en
+  ligne ;
 - `.claude/skills/revue/SKILL.md` : une section « Mode atelier » en tête.
 
 Hors barrière : `CLAUDE.md` racine, section « Le mode du moment ».
@@ -38,8 +40,11 @@ propose une IA (deux si c'est sensible) et une fois tous les tests, pour tout un
 3. **Pendant le travail, `pnpm rapide`** : format, lint, types, règles, et les tests que les fichiers
    changés peuvent atteindre. Les saisons des robots n'y tournent que si `packages/bots` change : la CI
    les joue toujours.
-4. **À la poussée, quelques secondes** : secrets, migrations déjà en ligne, format des commits. Tous
-   les tests tournent dans la CI, une fois pour le lot, et rien ne part si elle est rouge.
+4. **À la poussée, quelques secondes** : `pnpm regles` contre `main` (secrets, migrations déjà en
+   ligne, dette, dépendance ou barrière sans ADR) et le format des commits. Tous les tests tournent
+   dans la CI, une fois pour le lot, et rien ne part si elle est rouge. Sur `main`, la CI joue les
+   règles deux fois : depuis la poussée d'avant, et depuis le dernier commit mis en ligne. Sans la
+   seconde, un écart refusé à une poussée disparaissait à la suivante.
 5. **Une relecture seulement pour les fichiers sensibles**, liste fermée de
    `scripts/regles/sensibles.cjs` : serveur, base, sauvegardes, connexion, `sw.js`, barrière. Un
    relecteur, une fois. `pnpm gardien bon` inscrit alors le verdict sans rejouer les contrôles.

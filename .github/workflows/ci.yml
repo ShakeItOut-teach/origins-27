@@ -16,6 +16,9 @@ jobs:
   check:
     name: Vérifications
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     env:
       # Ce qui est déjà sur main : les règles comparent le changement à ce commit.
       REGLES_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
@@ -46,6 +49,17 @@ jobs:
         run: pnpm regles:essais
       - name: Règles (docs/regles)
         run: pnpm regles
+      # Une poussée refusée ou annulée ne devient pas la référence de la suivante : on compare aussi
+      # au dernier commit dont tout ce travail a réussi, donc mis en ligne (ADR 0276).
+      - name: Règles, depuis la dernière mise en ligne
+        if: github.event_name == 'push'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          REGLES_BASE="$(node scripts/regles/derniere-en-ligne.cjs)"
+          export REGLES_BASE
+          git cat-file -e "$REGLES_BASE^{commit}" 2>/dev/null || git fetch -q origin "$REGLES_BASE"
+          pnpm regles
       - name: Tests et couverture
         run: pnpm test
       - name: Construction du client

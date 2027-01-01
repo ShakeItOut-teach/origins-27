@@ -4,6 +4,8 @@ const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
+const { enchainer, etapes } = require("./avant-envoi.cjs");
+const { derniereReussie } = require("./derniere-en-ligne.cjs");
 const { TITRE } = require("./gardien.cjs");
 const { lireMode } = require("./mode.cjs");
 const { SENSIBLES, estSensible } = require("./sensibles.cjs");
@@ -86,6 +88,54 @@ test("sensibles : le serveur, les parties et la barrière oui, un écran ou un d
   for (const nom of [ECRAN, "docs/adr/0001-x.md", "docs/regles/communes.md", "x/supabase/a"]) {
     assert.equal(estSensible(nom), false, nom);
   }
+});
+
+test("sensibles : aucun fichier du site qui tient la session ou efface la partie n'y échappe", () => {
+  const tient =
+    /\b(?:SESSION_KEY|SAVE_KEY|createApi|forgetGame|dropOrphanGame|startOver|deleteAccount\(\)|loadSession)\b|register\("\/sw\.js"\)/;
+  const sortie = execFileSync("git", ["ls-files", "-z", "packages/client/src"], {
+    cwd: RACINE,
+    encoding: "utf8",
+  });
+  const code = sortie
+    .split("\0")
+    .filter((nom) => /\.tsx?$/.test(nom) && !/\.(?:test|fixture)\./.test(nom))
+    .filter((nom) => tient.test(fs.readFileSync(path.join(RACINE, nom), "utf8")));
+  assert.ok(code.includes("packages/client/src/main.tsx"));
+  const ecrans = ["packages/client/src/ui/DeletePanel.tsx"];
+  assert.deepEqual(
+    code.filter((nom) => !estSensible(nom) && !ecrans.includes(nom)),
+    [],
+  );
+});
+
+test("avant l'envoi : en atelier les règles se jouent contre main, et un refus arrête tout", () => {
+  const commandes = etapes("atelier", "abc");
+  assert.deepEqual(commandes[0], ["node", "scripts/regles/index.cjs"]);
+  assert.ok(commandes[1].join(" ").endsWith("--from abc --to HEAD"));
+  assert.deepEqual(etapes("lance", "abc"), [["pnpm", "check"]]);
+  const jouees = [];
+  const refuse = (commande) => jouees.push(commande);
+  assert.equal(enchainer(commandes, refuse), 1);
+  assert.equal(jouees.length, 1);
+  assert.equal(
+    enchainer(commandes, () => 0),
+    0,
+  );
+});
+
+test("CI : sur main, les règles se comparent aussi au dernier commit mis en ligne", () => {
+  const sha = "a".repeat(40);
+  const passage = (suite) => ({ workflow_runs: [{ head_sha: sha, conclusion: suite }] });
+  assert.equal(derniereReussie(passage("success")), sha);
+  for (const autre of [passage("failure"), passage("cancelled"), { workflow_runs: [] }, {}]) {
+    assert.throws(() => derniereReussie(autre));
+  }
+  const ci = fs.readFileSync(path.join(RACINE, ".github/workflows/ci.yml"), "utf8");
+  const etape = ci.split(/^ {6}- (?=name:)/m).find((texte) => texte.includes("derniere-en-ligne"));
+  assert.match(etape ?? "", /if: github\.event_name == 'push'/);
+  assert.match(etape ?? "", /REGLES_BASE="?\$\(node scripts\/regles\/derniere-en-ligne\.cjs\)/);
+  assert.match(etape ?? "", /pnpm regles/);
 });
 
 test("atelier : sans fichier sensible, rien à relire ; avec, il faut une relecture", (t) => {
