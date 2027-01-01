@@ -4,7 +4,7 @@ import { useSyncExternalStore } from "react";
 import { noteGesture } from "../game/gestures";
 import { ownCell } from "../game/ownCell";
 import type { OwnCell } from "../game/ownCell";
-import { ownLook } from "../game/playerLook";
+import { ownLook, wearsOwnCell } from "../game/playerLook";
 import { PORTRAIT_PARTS, partLook, portraitChoices, refusedGap } from "../game/portraitChoice";
 import type { PortraitChoice, PortraitPart, ToldGap } from "../game/portraitChoice";
 import type { GameStore } from "../game/store";
@@ -13,6 +13,7 @@ import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import type { Naming } from "../game/useNaming";
 import { NameHead } from "./NameHead";
+import { TrueCell } from "./TrueCell";
 import { PlayerFace } from "./PlayerFace";
 import { PortraitCase } from "./PortraitCase";
 import { PortraitNote } from "./PortraitNote";
@@ -68,6 +69,7 @@ export function PortraitCompose(props: Props) {
   const { lang, store, part, told, naming = null, onGo, onPart, onTold } = props;
   const state = useSyncExternalStore(store.subscribe, store.getState, store.getState);
   const cell = ownCell(state);
+  const worn = ownLook(state);
   const choices = portraitChoices(state, part);
   const pick = ({ id, wanted, chosen, gap }: PortraitChoice): void => {
     if (gap !== null || wanted === null) {
@@ -90,7 +92,11 @@ export function PortraitCompose(props: Props) {
       {naming !== null && <NameHead {...{ state, lang }} naming={{ ...naming, write }} />}
       <div className="portrait-compose">
         <span className="portrait-preview" data-testid="portrait-preview">
-          <PlayerFace look={ownLook(state)} size="big" />
+          {wearsOwnCell(worn) ? (
+            <TrueCell {...{ state, lang }} size="big" />
+          ) : (
+            <PlayerFace look={worn} size="big" />
+          )}
         </span>
         <Parts {...{ state, cell, lang, part, onPart }} />
       </div>

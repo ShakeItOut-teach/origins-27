@@ -1,5 +1,6 @@
 import { rivalFace, shownPortrait, slotOf } from "@o27/core";
 import type { PlayerState, RankRow } from "@o27/core";
+import { PLAIN_PORTRAIT } from "@o27/data";
 import { ownCell } from "./ownCell";
 import type { OwnCell } from "./ownCell";
 import type { PortraitLook } from "./portraitChoice";
@@ -29,6 +30,14 @@ export function playerLook(
 
 export function ownLook(state: PlayerState): PlayerLook {
   return { ...shownPortrait(state), ...ownCell(state) };
+}
+
+export function wearsOwnCell({ figure, water, outline }: PortraitLook): boolean {
+  return (
+    figure === PLAIN_PORTRAIT.figure &&
+    water === PLAIN_PORTRAIT.water &&
+    outline === PLAIN_PORTRAIT.outline
+  );
 }
 
 export function rowLook(state: PlayerState, row: RankRow): PlayerLook {

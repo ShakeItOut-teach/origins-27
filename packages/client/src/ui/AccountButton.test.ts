@@ -92,7 +92,7 @@ describe("l'icône « Ma partie » (ADR 0191)", () => {
     const portrait = propsOf(face.tree(), Portrait);
     portrait?.onMissing?.("heros-ammonite");
     expect(propsOf(face.tree(), ScreenGlyph)?.id).toBe("account");
-    worn = { ...worn, portrait: { figure: "cell", water: "night", outline: "membrane" } };
+    worn = { ...worn, portrait: { figure: "cell", water: "cobalt", outline: "membrane" } };
     face.set({ ...held });
     expect(propsOf(face.tree(), Portrait)?.figure).toBe("cell");
   });

@@ -1,0 +1,34 @@
+.true-cell {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.true-cell canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.true-cell-before {
+  position: absolute;
+  inset: 0;
+  animation: true-cell-leave var(--dur-appear) var(--ease-natural) both;
+}
+
+.true-cell-before + canvas {
+  animation: true-cell-come var(--dur-appear) var(--ease-natural) both;
+}
+
+@keyframes true-cell-leave {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes true-cell-come {
+  from {
+    opacity: 0;
+  }
+}

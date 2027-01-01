@@ -209,7 +209,8 @@ jamais la proie qu'il faut toucher pendant le combat.
   et à l'arrivée par un lien, 52 dans une place de l'onglet Amis (48 sous 360 px de large), 40 dans
   l'en-tête, une ligne du classement, de _Vos amis_ et des demandes, 36 dans un bouton de partie. Sur la carte et dans ses
   fiches, un portrait prend la place et la taille d'une gravure. Sa propre cellule n'y porte pas son
-  portrait, mais son vrai dessin (ADR 0281).
+  portrait, mais son vrai dessin (ADR 0281). Tant qu'il n'a rien choisi, son bouton du haut et son aperçu
+  montrent aussi ce vrai dessin, sur fond transparent ; en 40 px, sans bulles, cils ni paroi.
 - Nom d'un joueur (ADR 0229) : choisi, il est droit ; seul un nom d'espèce est en italique. Au Profil, 19 px,
   l'espèce en 12 dessous, le crayon à côté dans une case de 48 (`--touch`) dont la place reste quand il s'efface ; toucher le nom vaut
   toucher le crayon. Sur

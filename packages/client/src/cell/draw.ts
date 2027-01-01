@@ -28,6 +28,7 @@ export interface Scene {
   readonly building: OrganelleId | null;
   /** Le Noyau est-il en train d'exprimer une évolution ? */
   readonly researching: boolean;
+  readonly bare?: boolean;
 }
 
 export interface Ripple {
@@ -198,7 +199,7 @@ export function drawScene(
 
   // Le halo : la lumière que diffuse un être vivant sur fond noir. Plus fort avec la mutation.
   const shine = traits.has("glow") ? 2.4 + 0.8 * Math.sin(t * 1.6) : 1;
-  for (let step = 0; step < 10; step++) {
+  for (let step = scene.bare === true ? 10 : 0; step < 10; step++) {
     g.circle(cx, cy, base * (1.9 - step * 0.08)).fill({ color: glowColor, alpha: 0.004 * shine });
   }
 
