@@ -143,9 +143,7 @@ test("B-27 : sauvegarde ou base changée, version inconnue : aucun retour automa
 test("F-22, B-27 : rien ne part en ligne sans les parties jouées, et le retour est branché", () => {
   const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflows/ci.yml"), "utf8");
   const travail = (nom) => ci.split(`\n  ${nom}:\n`)[1].split(/\n {2}[a-z-]+:\n/)[0];
-  for (const nom of ["deploy", "deploy-server"]) {
-    assert.match(travail(nom), /needs: \[[^\]]*\bparties\b/);
-  }
+  assert.match(travail("deploy"), /needs: \[[^\]]*\bparties\b/);
   assert.match(travail("parties"), /run: node scripts\/parties\/parties\.cjs site\n/);
   const etapes = ["retour.cjs noter", "pages deploy dist", "site-repond.cjs", "retour.cjs revenir"];
   const places = etapes.map((etape) => travail("deploy").indexOf(etape));
@@ -154,4 +152,25 @@ test("F-22, B-27 : rien ne part en ligne sans les parties jouées, et le retour 
     places,
     [...places].sort((a, b) => a - b),
   );
+});
+
+test("B-27 : le site part après le serveur", () => {
+  const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflows/ci.yml"), "utf8");
+  const bloc = (travail) =>
+    ci.split(/^ {2}(?=\S)/m).find((texte) => texte.startsWith(`${travail}:`)) ?? "";
+  const attendus = (travail) => /^ {4}needs: \[(.*)\]$/m.exec(bloc(travail))?.[1].split(", ") ?? [];
+  assert.ok(attendus("deploy").includes("deploy-server"));
+  assert.deepEqual(attendus("deploy-server"), [
+    "check",
+    "parties",
+    "mondes",
+    "database",
+    "gardien",
+  ]);
+  const etapes = [...bloc("deploy-server").matchAll(/^ {6}- (?:name: )?(.*)$/gm)].map(
+    ([, nom]) => nom,
+  );
+  const envoi = etapes.indexOf("Déployer la fonction du jeu");
+  assert.ok(envoi > 0);
+  assert.deepEqual(etapes.slice(envoi + 1), ["La fonction répond et refuse un inconnu"]);
 });

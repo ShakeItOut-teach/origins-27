@@ -8,7 +8,9 @@ Fichiers de la barrière touchés :
 - `.github/workflows/ci.yml` : travail `parties`, exigé avant le serveur et le site ; dans `deploy`,
   la version en ligne est notée, le site est vérifié, puis rétabli s'il est cassé ;
 - `package.json` : commande `parties`, et `site-en-ligne.test.cjs` dans `regles:essais` ;
-- `scripts/regles` : `site-en-ligne.test.cjs` (nouveau), `regles.test.cjs` (`parties` exigé), `sensibles.cjs` (deux dossiers de plus) ;
+- `scripts/regles` : `site-en-ligne.test.cjs` (nouveau), `sensibles.cjs` (deux dossiers de plus),
+  `regles.test.cjs` (le test « le site part après le serveur » passe, entier, dans le nouveau
+  fichier, et exige `parties` en plus) ;
 - `docs/regles` : `backend.md` (B-27), `interface.md` (F-22), `dette.json` (F-22 est construit).
 
 Hors barrière, mais désormais sensibles : `scripts/parties` et `scripts/mise-en-ligne` (nouveaux).
