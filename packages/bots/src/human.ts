@@ -54,7 +54,7 @@ import {
 } from "./habits";
 import { bornAt, closingAt, sessionsOn, visitMinutes } from "./profiles";
 import { questOrders } from "./quest-orders";
-import { guidedOrder } from "./first-steps";
+import { guidedBuild, guidedTraining } from "./first-steps";
 import { genesToChoose, planFor } from "./genes";
 import { dayReport, toppedEvolutions } from "./day-report";
 import type { DayReport } from "./day-report";
@@ -99,6 +99,16 @@ export interface HumanReport {
   readonly closing: Closing;
 }
 
+const noCounts = () => ({
+  raidsWon: 0,
+  raidsLost: 0,
+  attacksRepelled: 0,
+  attacksSuffered: 0,
+  huntsWon: 0,
+  starved: 0,
+  chestsOpened: 0,
+});
+
 /** Fait jouer une saison à un joueur au rythme humain, et raconte chaque jour. */
 export function simulateHuman(options: HumanOptions): HumanReport {
   const seasonStart = 1_800_000_000_000;
@@ -106,15 +116,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     worldSeed: options.worldSeed,
     slot: options.slot,
   });
-  const counts = {
-    raidsWon: 0,
-    raidsLost: 0,
-    attacksRepelled: 0,
-    attacksSuffered: 0,
-    huntsWon: 0,
-    starved: 0,
-    chestsOpened: 0,
-  };
+  const counts = noCounts();
   const milestones = noMilestones();
   let today = 1;
   const reach = (name: string, done: boolean): void => {
@@ -179,11 +181,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     researchRank(now);
     // Un chantier en cours : on remplit la file, s'il y a de la place.
     if (state.construction !== null && !queueHasRoom(state)) return "busy";
-    const guided = guidedOrder(state);
-    if (guided?.type === "trainTroop") return waiting();
-    if (guided !== null) {
-      return send(guided, now) ? "started" : waiting();
-    }
     const { first, open } = buildPriority(state, lacking);
     let wanted = false;
     for (const id of open) {
@@ -220,6 +217,12 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     return wanted ? waiting() : "nothing";
   };
 
+  const buildNext = (now: number): ReturnType<typeof build> => {
+    const guided = guidedBuild(state, (order) => send(order, now));
+    if (guided === null) return build(now);
+    return guided ? "started" : waiting();
+  };
+
   /** Exprime une évolution : la moins avancée d'abord (plus de tirage de saison, RJ-03). */
   const research = (now: number): "started" | "nothing" | "poor" | "busy" => {
     if (state.organelles.plasmid === 0) return "nothing";
@@ -241,11 +244,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Fait naître des cellules filles tant que la production les nourrit. */
   const train = (now: number): void => {
-    const guided = guidedOrder(state);
-    if (guided?.type === "trainTroop") {
-      send(guided, now);
-      return;
-    }
+    if (guidedTraining(state, (order) => send(order, now))) return;
     const choice = pathOrder(state, options.seed, options.paths);
     if (choice !== null) send(choice, now);
     const budget = upkeepBudget(state);
@@ -361,10 +360,10 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       state.apex === null &&
       apexOffer(state).blocked === null &&
       !send({ type: "leaveWater" }, now);
-    const built = ready ? "poor" : build(now);
+    const built = ready ? "poor" : buildNext(now);
     // La file se remplit d'un coup : un chantier de plus tant qu'il y a de la place.
     for (let more = 0; built === "started" && more < BALANCE.buildQueue.size; more++) {
-      if (build(now) !== "started") break;
+      if (buildNext(now) !== "started") break;
     }
     // Zone suivante fermée, les naissances passent avant la recherche : le butin du pilleur
     // nourrit d'abord son armée. Zone ouverte, seules les naissances attendent la remontée ; la

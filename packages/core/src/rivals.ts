@@ -3,8 +3,9 @@
  * Ce sont des organismes simulés. Rien n'est stocké : leur nom, leur tempérament, leur force
  * et leur butin se calculent à partir de la graine du monde, de leur place et du jour de saison.
  */
-import { BALANCE, elementTier, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
 import type { BannerId, Portrait, PreyKind, RivalCharacter, TroopId } from "@o27/data";
+import { raidTripMs } from "./first-trip";
 import { updateSortie } from "./sorties";
 import { departing, ledBy } from "./sortie-hero";
 import { allianceTechLevel, bannerOf, techBonus } from "./banners";
@@ -20,13 +21,7 @@ import { WORLD_PLACES, hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { raidEnergy } from "./first-raid";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
-import {
-  applyHundredths,
-  armyHundredths,
-  modifierPercent,
-  travelMs,
-  withAttackBonus,
-} from "./stats";
+import { applyHundredths, armyHundredths, modifierPercent, withAttackBonus } from "./stats";
 import { cellRng, drawKind, drawTemper, organismDraw, skipRetiredName } from "./rival-draws";
 import type { Battle, HumanCard, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -335,15 +330,6 @@ export interface RaidOffer extends RivalStats {
   /** Aller, combat et retour. */
   readonly durationMs: number;
   readonly restMs: number;
-}
-
-function raidTripMs(state: PlayerState, rival: Rival): number {
-  const { stepSeconds, firstSeconds } = BALANCE.rivals.raid;
-  const ordinary =
-    travelMs(departing(state), stepSeconds * rival.steps * 1000) +
-    BALANCE.hunt.strikeWindowSeconds * 1000;
-  const first = !rival.human && !state.firstRaidDone && state.tier <= elementTier("rivals");
-  return first ? Math.min(ordinary, firstSeconds * 1000) : ordinary;
 }
 
 /** Ce qu'une attaque contre ce rival demande et peut rapporter, à cet instant. */

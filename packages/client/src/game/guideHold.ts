@@ -1,0 +1,120 @@
+import type { PlayerState } from "@o27/core";
+import type { TutorialId } from "@o27/data";
+import { CLOSE_MS, LATE_MS, NEW_LOCK, isHeldUp, nextLock, pickAim } from "./guideLock";
+import type { Aimed, Lock } from "./guideLock";
+import type { GuideAim, GuideLook, GuideStep } from "./guideSteps";
+import { moveFrame } from "./tutorialFrame";
+import { revealTarget, roomOnScreen } from "./tutorialReveal";
+
+const SETTLE_MS = 600;
+const ASK_AGAIN_MS = 2_000;
+const CLOSER = '[data-testid="glyph-close"]:not(:disabled), [data-testid="dialog-backdrop"]';
+const COMING = '[data-sheet-wait], [data-testid="on-demand-wait"]';
+
+const isShown = (element: Element): boolean => element.getClientRects().length > 0;
+
+export const frontVeil = (): Element | null =>
+  [...document.querySelectorAll(".veil")].filter(isShown).at(-1) ?? null;
+
+function findShown(selector: string, veil: Element | null): Element | null {
+  const modal = veil?.querySelector('[aria-modal="true"]') ?? null;
+  for (const element of document.querySelectorAll(selector)) {
+    if (isShown(element) && (modal === null || veil?.contains(element) === true)) return element;
+  }
+  return null;
+}
+
+const isOff = (element: Element): boolean => element.matches(":disabled, [aria-disabled='true']");
+
+export const comeIntoView = (element: Element): boolean =>
+  revealTarget(element, new WeakSet(), roomOnScreen);
+
+export interface Hold {
+  element: Element | null;
+  settleAt: number | null;
+  aim: GuideAim | null;
+  closing: boolean;
+  step: GuideStep | null;
+  stepAt: number;
+  missingAt: number | null;
+  asked: { chapter: TutorialId; at: number } | null;
+  lock: Lock;
+}
+
+export const newHold = (): Hold => ({
+  element: null,
+  settleAt: null,
+  aim: null,
+  closing: false,
+  step: null,
+  stepAt: 0,
+  missingAt: null,
+  asked: null,
+  lock: NEW_LOCK,
+});
+
+export function pointAt(held: Hold, element: Element | null, now: number): void {
+  const isNew = element !== held.element;
+  const settled = held.settleAt !== null && now >= held.settleAt;
+  if (element !== null && (isNew || settled)) {
+    comeIntoView(element);
+    held.settleAt = isNew ? now + SETTLE_MS : null;
+  }
+  moveFrame(
+    held.element,
+    element === null ? null : { element, position: getComputedStyle(element).position },
+  );
+  held.element = element;
+}
+
+export function isDueAgain(held: Hold, due: TutorialId, now: number): boolean {
+  if (held.asked?.chapter === due && now - held.asked.at <= ASK_AGAIN_MS) return false;
+  held.asked = { chapter: due, at: now };
+  return true;
+}
+
+function closeOver(held: Hold, veil: Element | null, waited: number): Aimed | null {
+  if (veil === null || waited < CLOSE_MS || document.querySelector(COMING) !== null) return null;
+  const closer = findShown(CLOSER, veil);
+  if (!(closer instanceof HTMLElement)) return null;
+  if (waited >= 2 * CLOSE_MS) return { aim: { at: CLOSER, say: "guide.close" }, element: closer };
+  held.closing = true;
+  closer.click();
+  held.closing = false;
+  return null;
+}
+
+export function findAim(held: Hold, step: GuideStep, view: GuideLook, now: number): Aimed | null {
+  const veil = frontVeil();
+  const screen = {
+    find: (selector: string) => findShown(selector, veil),
+    covered: veil !== null,
+  };
+  const found = pickAim(step.aims({ ...view, late: now - held.stepAt > LATE_MS }), screen);
+  if (found !== null) {
+    held.missingAt = null;
+    return found;
+  }
+  held.missingAt ??= now;
+  return closeOver(held, veil, now - held.missingAt);
+}
+
+const isReachable = (found: Aimed | null): boolean =>
+  found !== null && !isHeldUp(found.aim) && (found.element === null || !isOff(found.element));
+
+export function lockOn(held: Hold, step: GuideStep, found: Aimed | null, now: number): void {
+  held.aim = found?.aim ?? null;
+  const say = held.aim?.say ?? held.lock.key.split(" ")[1] ?? "";
+  held.lock = nextLock(held.lock, {
+    key: `${step.id} ${say}`,
+    now,
+    reachable: isReachable(found),
+  });
+}
+
+export const lookOf = (state: PlayerState, seen: ReadonlySet<string>): GuideLook => ({
+  state,
+  seen,
+  scene: frontVeil()?.matches(".capsule-veil") === true,
+  late: false,
+});

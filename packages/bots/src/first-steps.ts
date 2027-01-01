@@ -1,8 +1,8 @@
-import { daughterCells, plannedLevel } from "@o27/core";
+import { daughterCells, plannedLevel, queueHasRoom } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { FIRST_TROOP_COUNT, elementTier } from "@o27/data";
 import type { Order, TutorialId } from "@o27/data";
-import { payable } from "./habits";
+import { boostTarget, payable } from "./habits";
 
 const TROOPS = elementTier("troops");
 const MAP = elementTier("map");
@@ -24,6 +24,26 @@ export function guidedOrder(state: PlayerState): Order | null {
     troop: "hunter",
     count: Math.max(1, Math.min(wanted, payable(state, "hunter"))),
   };
+}
+
+type Send = (order: Order) => boolean;
+
+export function guidedBuild(state: PlayerState, send: Send): boolean | null {
+  const order = guidedOrder(state);
+  if (order === null || (state.construction !== null && !queueHasRoom(state))) return null;
+  return order.type !== "trainTroop" && send(order);
+}
+
+export function guidedTraining(state: PlayerState, send: Send): boolean {
+  const order = guidedOrder(state);
+  if (order?.type !== "trainTroop") return false;
+  send(order);
+  return true;
+}
+
+export function earlyBoost(state: PlayerState, send: Send): void {
+  const target = state.tier < elementTier("rivals") ? boostTarget(state, state.now) : null;
+  if (target !== null) send({ type: "useBoost", target });
 }
 
 export const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [

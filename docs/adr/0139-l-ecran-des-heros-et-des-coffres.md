@@ -30,6 +30,9 @@ Complété par l'ADR 0259 (29/12/2026) : un coffre du concours aussi, et son tit
 
 Changé en partie par l'ADR 0262 (29/12/2026) : un nouveau coffre de ligue n'en contient plus ; un ancien garde les siens.
 
+Remplacé en partie par l'ADR 0279 (01/01/2027) : les
+héros et leurs coffres n'ouvrent plus à la naissance, mais après la première récolte, quand leur maison est bâtie.
+
 ## Contexte : les mots du propriétaire
 
 Recopiés mot pour mot, fautes comprises, tels que la session qui coordonne la refonte les a

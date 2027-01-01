@@ -11,6 +11,9 @@ gènes ; on les choisit dans leur page.
 Changé en partie par l'ADR 0165 (23/12/2026) : au point 7, la lignée Mobilité, comme le gène
 Flagelle, réduit les pertes au combat au lieu des trajets.
 
+Remplacé en partie par l'ADR 0279 (01/01/2027) : les
+premiers gènes attendent la première récolte, et se prennent un par un, chacun à la moitié du prix de la ligne.
+
 ## Contexte
 
 Le propriétaire a demandé, mot pour mot :

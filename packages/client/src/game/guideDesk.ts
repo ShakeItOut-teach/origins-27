@@ -21,6 +21,9 @@ export interface GuideDesk {
   readonly show: (tabs: readonly Tab[], reports: boolean) => void;
 }
 
+export const holdsNews = (view: GuideDeskView, busy: readonly boolean[]): boolean =>
+  view.on ? !view.reports : busy.includes(true);
+
 const OFF: GuideDeskView = { on: false, seen: new Set(), tabs: [], reports: false };
 
 function recalled(saved: unknown): GuideDeskView {

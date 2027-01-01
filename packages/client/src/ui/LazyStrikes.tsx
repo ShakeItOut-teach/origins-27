@@ -6,7 +6,11 @@ import type { Strikes as StrikesNow } from "./Strikes";
 
 const strikes = createPart(() => import("./Strikes").then((module) => module.Strikes));
 
-export function LazyStrikes(props: ComponentProps<typeof StrikesNow>) {
-  if (groupsOut(props.state).length === 0) return null;
+interface Props extends ComponentProps<typeof StrikesNow> {
+  readonly isHidden?: boolean;
+}
+
+export function LazyStrikes({ isHidden = false, ...props }: Props) {
+  if (isHidden || groupsOut(props.state).length === 0) return null;
   return <OnDemand part={strikes} props={props} sheet />;
 }

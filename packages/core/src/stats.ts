@@ -11,6 +11,7 @@ import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
 import { heroHundredths, heroPercent, heroSlotForce } from "./heroes";
 import type { SlotForce } from "./heroes";
+import { firstDuration, firstPrice } from "./first-build";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
@@ -515,12 +516,6 @@ function ordinaryPrice(organelle: OrganelleId, toLevel: number): SugarBricks {
   };
 }
 
-function firstPrice(organelle: OrganelleId, toLevel: number): SugarBricks | null {
-  const first = BALANCE.organelles[organelle].firstBuild;
-  if (first === undefined || toLevel > 1) return null;
-  return { sugar: first.cost.sugar * MICRO, bricks: first.cost.bricks * MICRO };
-}
-
 /** Coût pour amener un organite au niveau `toLevel` (1 = construction), en millionièmes. */
 export function levelCost(
   state: PlayerState,
@@ -555,9 +550,7 @@ export function levelDuration(state: PlayerState, organelle: OrganelleId, toLeve
   const grown =
     organelle === "nucleus" && isEarlyNucleusRank(toLevel)
       ? earlyNucleusDuration(toLevel, ordinary(BALANCE.nucleusRule.regularFromRank))
-      : toLevel <= 1 && data.firstBuild !== undefined
-        ? data.firstBuild.seconds * 1000
-        : ordinary(toLevel);
+      : (firstDuration(organelle, toLevel) ?? ordinary(toLevel));
   // Un niveau supérieur est un vrai chantier : il dure au moins tant de minutes par rang.
   const ranks = levelsIn(0, toLevel, data.maxLevel);
   const minutes =

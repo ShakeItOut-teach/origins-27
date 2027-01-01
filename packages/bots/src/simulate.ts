@@ -23,19 +23,11 @@ import {
   sortiesOf,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import {
-  BALANCE,
-  elementTier,
-  energyShown,
-  ORGANELLE_IDS,
-  STRONG_AGAINST,
-  TROOP_IDS,
-} from "@o27/data";
-import type { Order, OrganelleId } from "@o27/data";
+import { BALANCE, energyShown, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import type { Order } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
-import { dueTutorials, guidedOrder } from "./first-steps";
+import { dueTutorials, earlyBoost, guidedOrder } from "./first-steps";
 import { genesToChoose } from "./genes";
-import { boostTarget } from "./habits";
 import {
   canGather,
   canSendGroup,
@@ -144,8 +136,21 @@ function isPresent(profile: Profile, second: number): boolean {
   return second % cycle < profile.sessions.activeSeconds;
 }
 
-const toBuild = (state: PlayerState): OrganelleId[] =>
-  ORGANELLE_IDS.filter((id) => state.organelles[id] === 0 && organelleOpen(state, id));
+const toBuild = (state: PlayerState): readonly Order[] =>
+  ORGANELLE_IDS.filter((id) => state.organelles[id] === 0 && organelleOpen(state, id)).map(
+    (organelle) => ({ type: "build", organelle }),
+  );
+
+const firstWorks = (state: PlayerState, guided: Order | null): readonly Order[] =>
+  guided === null ? toBuild(state) : [guided];
+
+const RAISED = ["vacuole", "nucleus", "mitochondrion", "ribosome", "cilia"] as const;
+
+const toUpgrade = (state: PlayerState): readonly Order[] =>
+  RAISED.filter((id) => state.organelles[id] > 0).map((organelle) => ({
+    type: "upgrade",
+    organelle,
+  }));
 
 /** Fait jouer un robot jusqu'à son but, ou jusqu'à `maxSeconds`. */
 export function simulate(
@@ -179,6 +184,8 @@ export function simulate(
     }
     return result.ok;
   };
+  const sendFirst = (orders: readonly Order[], now: number): boolean =>
+    orders.some((order) => send(order, now));
   const done = (): boolean => {
     if (goal === "time") return false;
     if (goal === "mutation") return mutationSeconds !== null;
@@ -224,30 +231,12 @@ export function simulate(
       }
       for (const order of dueTutorials(state)) send(order, now);
       const guided = guidedOrder(state);
-      if (guided !== null && send(guided, now)) acted = true;
-      for (const organelle of guided === null ? toBuild(state) : []) {
-        if (send({ type: "build", organelle }, now)) {
-          acted = true;
-          break;
-        }
-      }
+      if (sendFirst(firstWorks(state, guided), now)) acted = true;
       // Une fois sur la carte, le robot dépense aussi ses briques : il améliore ce qu'il peut,
       // en commençant par la réserve, pour ne pas perdre de butin.
       if (state.tier >= 3 && state.construction === null && guided === null) {
         // Le Noyau vient juste après la réserve : c'est lui qui ouvre les niveaux des autres.
-        for (const organelle of [
-          "vacuole",
-          "nucleus",
-          "mitochondrion",
-          "ribosome",
-          "cilia",
-        ] as const) {
-          if (state.organelles[organelle] === 0) continue;
-          if (send({ type: "upgrade", organelle }, now)) {
-            acted = true;
-            break;
-          }
-        }
+        if (sendFirst(toUpgrade(state), now)) acted = true;
       }
       // Rivaux : le robot attaque le voisin ouvert contre lequel il a le plus de chances,
       // s'il en a au moins une sur deux. Sinon il continue de chasser.
@@ -357,10 +346,7 @@ export function simulate(
     }
 
     if (state.construction !== null) firstBuildSeconds ??= second;
-    const finish = state.tier < elementTier("rivals") ? boostTarget(state, now) : null;
-    if (finish !== null && second % profile.decisionEverySeconds === 0) {
-      send({ type: "useBoost", target: finish }, now);
-    }
+    if (second % profile.decisionEverySeconds === 0) earlyBoost(state, (order) => send(order, now));
     stuck = acted ? 0 : stuck + 1;
     longestStuck = Math.max(longestStuck, stuck);
     for (let tier = 1; tier <= state.tier; tier++) tierSeconds[tier] ??= second;

@@ -203,6 +203,19 @@ function useRing(
   return ring;
 }
 
+const noteLeft = (id: TutorialId): void => {
+  for (const gesture of leaveGestures(id)) noteGesture(gesture);
+};
+
+function useLearned(apply: (move: Move) => void, current: { readonly current: TutorialSession }) {
+  return useCallback(
+    (id: TutorialId): void => {
+      apply(learn(current.current, id));
+    },
+    [apply, current],
+  );
+}
+
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
     openSession(readTutorialMemory(window.localStorage, input.state.tier), input.state.now),
@@ -287,11 +300,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
       for (const gesture of helpGestures(current.current)) noteGesture(gesture);
     },
     reward: shownReward(reward, session),
-    learned: (id) => {
-      apply(learn(current.current, id));
-    },
-    left: (id) => {
-      for (const gesture of leaveGestures(id)) noteGesture(gesture);
-    },
+    learned: useLearned(apply, current),
+    left: noteLeft,
   };
 }

@@ -171,6 +171,20 @@ export function noteNucleus(seconds: number[], state: PlayerState, second: numbe
   if (work?.organelle === "nucleus" && work.toLevel === seconds.length + 2) seconds.push(second);
 }
 
+const openArrival = (state: PlayerState, send: Send): void => {
+  if (state.heroes.arrival === 0 || state.organelles.symbiosome === 0) return;
+  send({ type: "openHeroChest", count: HEROES.openAtOnce });
+};
+
+const nextOrder = (state: PlayerState): Order | null =>
+  guidedOrder(state) ?? (state.tier === 1 ? null : nextStepOrder(state));
+
+function goHarvest(state: PlayerState, send: Send, harvests: boolean): void {
+  if (!harvests && state.counters.mapHarvests > 0) return;
+  const place = harvestTarget(state, state.now);
+  if (place !== undefined) send({ type: "sendExpedition", place });
+}
+
 /** Fait jouer la première session et dit où le joueur a attendu. */
 export function playFirstSession(options: FirstSessionOptions): FirstSessionReport {
   let state = createPlayer(options.seed, SEASON_START, SEASON_START, {
@@ -197,21 +211,18 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
       return result.ok;
     };
     state = advance(state, now).state;
-    if (state.heroes.arrival > 0 && state.organelles.symbiosome > 0)
-      send({ type: "openHeroChest", count: HEROES.openAtOnce });
+    openArrival(state, send);
     if (state.tier < 1 || (options.tapsWhenShort > 0 && nucleusLack(state).sugar > 0)) {
       send({ type: "harvest", taps: Math.max(1, options.tapsWhenShort) });
     }
     collect(state, send);
-    const step = guidedOrder(state) ?? (state.tier === 1 ? null : nextStepOrder(state));
+    const step = nextOrder(state);
     if (step !== null) send(step);
     noteNucleus(nucleusSeconds, state, second);
     const target = options.finishes ? boostTarget(state, now) : null;
     const finished = target !== null && send({ type: "useBoost", target });
     noteNucleus(nucleusSeconds, state, second);
-    const goes = options.harvests || state.counters.mapHarvests === 0;
-    const place = goes ? harvestTarget(state, now) : undefined;
-    if (place !== undefined) send({ type: "sendExpedition", place });
+    goHarvest(state, send, options.harvests);
     if (fabriqueSeconds === null && state.organelles.ribosome >= 1) {
       fabriqueSeconds = second;
       fabriqueStock = {
