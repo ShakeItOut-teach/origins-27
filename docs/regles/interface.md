@@ -257,8 +257,8 @@ de jeu.
 ### F-22 — La logique d'écran est testée
 
 Toute fonction de `src/game/` a ses tests. La première session d'un nouveau joueur est jouée de
-bout en bout dans un vrai navigateur (Playwright), en taille téléphone, à chaque PR. Un test ne
+bout en bout dans un vrai navigateur, en taille téléphone, à chaque PR. Un test ne
 dépend pas d'une classe de style.
 
 - **Pourquoi :** c'est la minute où l'on gagne ou perd un joueur.
-- **Contrôle :** Machine (`pnpm test`). À construire : le parcours de bout en bout en CI.
+- **Contrôle :** Machine (`pnpm test` ; `pnpm parties` dans la CI, sur le site qui va partir).

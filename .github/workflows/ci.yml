@@ -147,13 +147,43 @@ jobs:
       - name: Ce changement a-t-il été relu ?
         run: node scripts/regles/gardien.cjs verifie
 
+  # Le site exact qui partira en ligne, joué dans un vrai navigateur, en taille téléphone, sans aucun
+  # serveur : seule l'adresse locale est joignable (ADR 0276, règle F-22).
+  parties:
+    name: Parties jouées dans un navigateur
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: site
+      - name: Jouer les parties
+        run: node scripts/parties/parties.cjs site
+      - name: Images des parties ratées
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: parties-ratees
+          path: test-results/parties
+          if-no-files-found: ignore
+          retention-days: 7
+
   # Une seule branche : main. Chaque push sur main met le jeu en ligne sur origins27.com
   # (projet Cloudflare Pages origins-27 ; l'ancienne adresse origins-27.pages.dev renvoie vers lui, ADR 0132).
   deploy:
     name: Mise en ligne
-    needs: [check, mondes, database, gardien, deploy-server]
+    needs: [check, parties, mondes, database, gardien, deploy-server]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -172,6 +202,31 @@ jobs:
         with:
           name: site
           path: dist
+      - uses: actions/checkout@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          path: depot
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        if: steps.secrets.outputs.ready == 'true'
+        with:
+          node-version-file: depot/.nvmrc
+      # De quoi revenir en arrière (B-27, ADR 0276) : la version que Cloudflare sert en ce moment, et
+      # son commit. Si l'un manque, la mise en ligne continue, sans retour automatique.
+      - name: Noter la version en ligne
+        id: avant
+        if: steps.secrets.outputs.ready == 'true'
+        continue-on-error: true
+        run: node depot/scripts/mise-en-ligne/retour.cjs noter
+      - name: Noter le commit en ligne
+        id: commit
+        if: steps.secrets.outputs.ready == 'true'
+        continue-on-error: true
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          sha="$(node depot/scripts/regles/derniere-en-ligne.cjs)"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
       - name: Créer le projet Cloudflare Pages s'il n'existe pas
         if: steps.secrets.outputs.ready == 'true'
         run: npx --yes wrangler@4 pages project create origins-27 --production-branch=main || true
@@ -186,24 +241,23 @@ jobs:
           done
           exit 1
       # Le site répond à son adresse (ADR 0132), et l'ancienne aussi : c'est elle qui fait
-      # déménager les parties. Le nom en www. n'y est pas tant qu'il ne répond pas.
+      # déménager les parties. Le nom en www. n'y est pas tant qu'il ne répond pas. « Répondre »,
+      # c'est servir la page qu'on vient d'envoyer, avec ses scripts et ses styles.
       - name: Le site répond à ses adresses
+        id: repond
         if: steps.secrets.outputs.ready == 'true'
-        run: |
-          for site in "https://origins27.com" "https://origins-27.pages.dev"; do
-            ok=false
-            for essai in 1 2 3 4 5 6; do
-              code=$(curl -s -o /dev/null -w "%{http_code}" "$site/")
-              echo "$site : $code"
-              if [ "$code" = "200" ]; then ok=true; break; fi
-              sleep 10
-            done
-            test "$ok" = "true"
-          done
+        run: node depot/scripts/mise-en-ligne/site-repond.cjs dist https://origins27.com https://origins-27.pages.dev
+      # Jamais si la sauvegarde ou la base a changé : l'ancien jeu refuserait les parties récentes.
+      - name: Site cassé, revenir à la version d'avant
+        if: failure() && steps.repond.outputs.etat == 'casse'
+        env:
+          VERSION: ${{ steps.avant.outputs.version }}
+          COMMIT: ${{ steps.commit.outputs.sha }}
+        run: node depot/scripts/mise-en-ligne/retour.cjs revenir "$VERSION" "$COMMIT" depot https://origins27.com https://origins-27.pages.dev
 
   deploy-server:
     name: Mise en ligne du serveur (Supabase)
-    needs: [check, mondes, database, gardien]
+    needs: [check, parties, mondes, database, gardien]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency:

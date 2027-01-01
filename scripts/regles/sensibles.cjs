@@ -36,6 +36,8 @@ const SENSIBLES = {
   barrière: [
     ".github/",
     "scripts/regles/",
+    "scripts/mise-en-ligne/",
+    "scripts/parties/",
     "lefthook.yml",
     FICHIER_DU_MODE,
     "package.json",

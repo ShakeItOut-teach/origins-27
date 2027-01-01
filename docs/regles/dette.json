@@ -1322,10 +1322,6 @@
     {
       "regle": "F-21",
       "controle": "test du programme de mise en réserve"
-    },
-    {
-      "regle": "F-22",
-      "controle": "parcours de bout en bout (Playwright) en CI"
     }
   ]
 }
