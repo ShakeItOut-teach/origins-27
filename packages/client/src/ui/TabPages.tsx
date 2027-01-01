@@ -1,6 +1,7 @@
 import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId } from "@o27/data";
 import type { ReactNode } from "react";
+import { requestChests } from "../game/chestsFocus";
 import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
 import type { HeroView } from "../game/heroView";
@@ -55,7 +56,6 @@ interface Props {
   readonly send: SendOrder;
   readonly onScene: (open: boolean) => void;
   readonly onOpenStore: () => void;
-  readonly onChests: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
   readonly stock: ReactNode;
@@ -183,8 +183,16 @@ function Heroes(props: Props & { readonly view: HeroView }) {
   );
 }
 
-function Defense({ state, lang, onOrder, incoming, onChests }: Props) {
-  return <DefenseView {...{ state, lang, onOrder, incoming, onChests }} />;
+function Defense({ state, lang, onOrder, incoming, onOpenOrganelle }: Props) {
+  return (
+    <DefenseView
+      {...{ state, lang, onOrder, incoming }}
+      onChests={() => {
+        requestChests();
+        onOpenOrganelle("symbiosome");
+      }}
+    />
+  );
 }
 
 function Research(props: Props & { readonly part: ResearchPart }) {

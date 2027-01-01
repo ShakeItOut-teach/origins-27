@@ -5,6 +5,8 @@ ce qui est marqué « Choix de Claude, à confirmer » attend sa réponse. Branc
 `heros-ressources` (ADR 0207). Change l'ADR 0174 (la ligne « … mène le groupe » de la fiche d'envoi) et
 l'ADR 0161 (« déjà en route » s'y lisait). Garde les règles des places (ADR 0135) et du héros en chemin
 (ADR 0161).
+Remplacé en partie par l'ADR 0280 (01/01/2027) : au Symbiosome, des marches remplacent les deux places ; la
+rangée du défenseur passe à la page de la Paroi.
 
 ## Contexte
 

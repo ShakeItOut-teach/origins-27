@@ -61,7 +61,6 @@ export function tabPage(
       onOrder: () => true,
       send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenStore: nothing,
-      onChests: nothing,
       onOpenOrganelle: nothing,
       stock: place.rubric === "stock" ? stock : none,
     }),

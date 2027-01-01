@@ -4,13 +4,16 @@ import { slotAccepts } from "./heroes";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { MARCHES, newMarches } from "./marches";
-import { isCount, isRecord } from "./save-guards";
+import { isCount, isRecord, readCounts } from "./save-guards";
+import { LATER_TROOPS } from "./save-parts";
+import { writeTroops } from "./save-paths";
 import type { Heroes, MarchPlan, Marches, PlayerState } from "./types";
 
 type Raw = Readonly<Record<string, unknown>>;
-type Saved = Pick<PlayerState, "guards" | "marches">;
+type Saved = Pick<PlayerState, "troops" | "guards" | "marches">;
 
-export const FIRST_VERSION_WITH_MARCHES = 57;
+const FIRST_VERSION_WITH_TROOPS = 3;
+const FIRST_VERSION_WITH_MARCHES = 57;
 
 function invalid(what: string): never {
   throw new TypeError(`sauvegarde invalide : ${what}`);
@@ -19,11 +22,18 @@ function invalid(what: string): never {
 const writeParty = (party: Party): Partial<Record<TroopId, number>> =>
   Object.fromEntries(TROOP_IDS.filter((id) => party[id] > 0).map((id) => [id, party[id]]));
 
-export function writeMarches({ guards, marches }: PlayerState): Raw {
+export const newArmy = (): Saved => ({
+  troops: partyOf(),
+  guards: partyOf(),
+  marches: newMarches(),
+});
+
+export function writeArmy({ troops, guards, marches }: PlayerState): Raw {
   const { custom, plans } = marches;
   const empty =
     !custom && plans.every(({ hero, party }) => hero === null && partySize(party) === 0);
   return {
+    troops: writeTroops(troops),
     ...(partySize(guards) === 0 ? {} : { guards: writeParty(guards) }),
     ...(empty
       ? {}
@@ -71,15 +81,14 @@ function readPlans(value: unknown, heroes: Heroes): Marches {
     : invalid("marches");
 }
 
-export function readMarches(
-  raw: Raw,
-  version: number,
-  { troops, heroes }: Pick<PlayerState, "troops" | "heroes">,
-): Saved {
-  if (version < FIRST_VERSION_WITH_MARCHES) return { guards: partyOf(), marches: newMarches() };
+export function readArmy(raw: Raw, version: number, heroes: Heroes): Saved {
+  if (version < FIRST_VERSION_WITH_TROOPS) return newArmy();
+  const troops = readCounts(TROOP_IDS, raw.troops, LATER_TROOPS);
+  if (version < FIRST_VERSION_WITH_MARCHES) return { ...newArmy(), troops };
   const guards = raw.guards === undefined ? partyOf() : readParty(raw.guards, "gardes");
   for (const id of TROOP_IDS) guards[id] = Math.min(guards[id], troops[id]);
   return {
+    troops,
     guards,
     marches: raw.marches === undefined ? newMarches() : readPlans(raw.marches, heroes),
   };

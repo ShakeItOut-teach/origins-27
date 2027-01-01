@@ -49,7 +49,6 @@ function tabPage(place: Place): string {
       onOrder: () => true,
       send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenStore: () => undefined,
-      onChests: () => undefined,
       onOpenOrganelle: () => undefined,
       stock: nothing,
       arrival: null,

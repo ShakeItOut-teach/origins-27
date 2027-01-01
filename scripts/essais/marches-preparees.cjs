@@ -219,12 +219,28 @@ async function raid(page, size) {
   return found;
 }
 
+async function toChests(page, size) {
+  const found = [];
+  await openBuilding(page, "wall");
+  await sleep(900);
+  await see(page, size, "paroi-sans-heros", found);
+  await touch(page, `${byId("guard-hero")} button`);
+  await sleep(900);
+  if (!(await page.evaluate(has("hero-team")))) found.push("le chemin des coffres ne mène à rien");
+  return found;
+}
+
+const ONE_HERO = `
+  state.heroes.owned = { "heros-limule": { level: 3, stars: 0, experience: 0 } };
+  state.heroes.defense = null;`;
+
 const SCENES = [
   { name: "symbiosome", act: symbiosome },
   { name: "incomplete", more: CUSTOM, act: short },
   { name: "envoi", act: send },
   { name: "attaque", act: raid },
   { name: "paroi", act: wall },
+  { name: "sans-heros", more: ONE_HERO, act: toChests },
 ];
 
 async function main() {
