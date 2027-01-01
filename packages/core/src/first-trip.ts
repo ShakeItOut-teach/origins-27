@@ -1,10 +1,14 @@
 import { BALANCE, elementTier } from "@o27/data";
-import type { Rival } from "./rivals";
 import { departing } from "./sortie-hero";
 import { travelMs } from "./stats";
 import type { PlayerState } from "./types";
 
-export function raidTripMs(state: PlayerState, rival: Pick<Rival, "human" | "steps">): number {
+interface Aimed {
+  readonly human: boolean;
+  readonly steps: number;
+}
+
+export function raidTripMs(state: PlayerState, rival: Aimed): number {
   const { stepSeconds, firstSeconds } = BALANCE.rivals.raid;
   const ordinary =
     travelMs(departing(state), stepSeconds * rival.steps * 1000) +

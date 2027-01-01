@@ -56,7 +56,7 @@ presque toujours après être parti. Le serveur calcule donc la fin de protectio
 12. **Une panne ou une base d'avant** : sans `gardes`, ou pour une place sans partie, la fin de la vitrine
     sert comme avant. Le serveur d'avant ignore `gardes`. Les deux ordres de mise en ligne marchent.
 
-Une migration, `20270104000000` : elle remplace une fonction, sans toucher à une table, sans verrou sur les
+Une migration, `20270101120000` : elle remplace une fonction, sans toucher à une table, sans verrou sur les
 données. Écarté : écrire le réglage de la nuit dans la vitrine, sans migration. Le bouclier reçu en
 l'absence n'y serait pas, sauf à réécrire la vitrine d'un autre joueur pendant sa visite, et les
 joueurs déjà partis n'auraient pas de bulle avant de revenir.

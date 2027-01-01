@@ -572,16 +572,28 @@ async function main() {
     counted,
   );
 
-  // Les héros s'ouvrent avec leur écran (ADR 0139) : un joueur du palier 0 ouvre un coffre
-  // d'arrivée, et la mesure des héros le compte, sans le joueur.
-  const chest = await post("ordre", {
-    orderId: "00000000-0000-4000-8000-000000000009",
-    order: { type: "openHeroChest", count: 1 },
-  });
-  await Promise.all(waiting);
+  const openChest = async (orderId) => {
+    const reply = await post("ordre", { orderId, order: { type: "openHeroChest", count: 1 } });
+    await Promise.all(waiting);
+    return reply;
+  };
+  const early = await openChest("00000000-0000-4000-8000-000000000008");
+  check(
+    "les héros attendent le palier 4, après les premières troupes (ADR 0279) : refusé au palier 0",
+    early.status === 200 &&
+      early.body.outcome?.ok === false &&
+      early.body.outcome.error === "locked" &&
+      calls.every(([n]) => n !== "noter_heros_lot"),
+    early.body.outcome,
+  );
+  const novice = "10000000-0000-4000-8000-000000000001";
+  const atTierZero = states.get(novice);
+  states.set(novice, { ...atTierZero, etat: { ...atTierZero.etat, tier: 4 } });
+  const chest = await openChest("00000000-0000-4000-8000-000000000009");
+  states.set(novice, atTierZero);
   const heroNotes = calls.filter(([n]) => n === "noter_heros_lot").map(([, a]) => a);
   check(
-    "ordre des héros au palier 0 : accepté, et le coffre ouvert est compté en un seul appel",
+    "ordre des héros au palier 4 : accepté, et le coffre ouvert est compté en un seul appel",
     chest.status === 200 &&
       chest.body.outcome?.ok === true &&
       heroNotes.length === 1 &&
