@@ -2,6 +2,8 @@ import { HEROES } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { heroImage, heroMedalImage, rarityName, rarityOf, starsLabel } from "../game/heroView";
 import type { Lang } from "../game/text";
+import type { HeroStage } from "../game/heroLife";
+import { HeroFigure } from "./HeroFigure";
 import { LineIcon } from "./LineIcon";
 import "./HeroMedal.css";
 
@@ -17,15 +19,22 @@ export function HeroPlate(props: {
   readonly lang: Lang;
   readonly unknown?: boolean;
   readonly size?: "card" | "big";
+  readonly moving?: string | null;
+  readonly stage?: HeroStage;
 }) {
+  const moving = props.moving ?? null;
   const rarity = rarityOf(props.hero);
   return (
     <div
       className={`hero-frame rarity-${rarity} hero-plate-${props.size ?? "card"}${props.unknown === true ? " is-unknown" : ""}`}
     >
-      <div className="hero-paper">
-        <img src={heroImage(props.hero)} alt="" decoding="async" />
-      </div>
+      {moving === null ? (
+        <div className="hero-paper">
+          <img src={heroImage(props.hero)} alt="" decoding="async" />
+        </div>
+      ) : (
+        <HeroFigure hero={props.hero} moving={moving} stage={props.stage ?? "place"} />
+      )}
       {props.unknown === true && <HeroLock />}
       <span className="hero-rarity-tag">{rarityName(props.lang, rarity)}</span>
     </div>

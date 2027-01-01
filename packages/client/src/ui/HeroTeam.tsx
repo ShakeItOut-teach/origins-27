@@ -12,7 +12,7 @@ import {
 import { amberFact } from "../game/heroPurse";
 import { awayFact } from "../game/heroAway";
 import { stripShown } from "../game/heroStrip";
-import { collectionCount, hasHeroFor, heroName } from "../game/heroView";
+import { collectionCount, hasHeroFor, heroMovingImage, heroName } from "../game/heroView";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { followSeen, followWaits } from "../game/followWait";
@@ -81,7 +81,7 @@ function Place({ state, lang, onOpenHero, onChests, slot }: Props & { slot: Hero
       }}
     >
       <FactView fact={slotFact(lang, slot)} />
-      <HeroPlate hero={hero} lang={lang} size="big" />
+      <HeroPlate hero={hero} lang={lang} size="big" moving={heroMovingImage(state.heroes, hero)} />
       <strong className="hero-place-name">{heroName(lang, hero)}</strong>
       <span className="hero-place-line">
         <FactView fact={levelFact(lang, owned.level)} />

@@ -2,7 +2,7 @@ import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import { levelFact } from "../game/heroFacts";
-import { heroName, starsLabel } from "../game/heroView";
+import { heroMovingImage, heroName, starsLabel } from "../game/heroView";
 import { reducedMotion } from "../game/motion";
 import type { Lang } from "../game/text";
 import { tokenMs } from "../game/tokens";
@@ -64,7 +64,14 @@ export function HeroOverview(props: Props) {
           />
         )}
         <span ref={spring} className="hero-spring" aria-hidden />
-        <HeroPlate hero={hero} lang={lang} size="big" unknown={owned === undefined} />
+        <HeroPlate
+          hero={hero}
+          lang={lang}
+          size="big"
+          unknown={owned === undefined}
+          moving={heroMovingImage(state.heroes, hero)}
+          stage="sheet"
+        />
       </div>
       <div className="hero-title">
         <strong>{heroName(lang, hero)}</strong>

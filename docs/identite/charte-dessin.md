@@ -194,6 +194,13 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 (`identite-directions\gravures-apex.html`). Le médaillon d'un héros charge une vignette de 120 points
 (`public/heros/medaillon/`, `scripts/make-small-gravures.cjs`), sa planche la grande gravure.
 
+Un héros obtenu et en place bouge sur sa planche (propriétaire, 01/01/2027) : une image animée tirée de
+son GIF, calée sur la gravure fixe, fond retiré, en aller-retour, 600 Ko au plus, dans
+`public/heros/anime/`. Elle se charge quand on la voit, prend la place de la gravure une fois prête, et
+s'arrête sous une fiche ou hors de l'écran. Un héros sans GIF, pas en place ou pas obtenu reste fixe, comme
+avec « réduire les animations ». La liste est `MOVING_HEROES` (`src/game/heroView.ts`) ; l'outil et les
+GIF sont hors du dépôt, dans `capture/heros-animes/`.
+
 ## Produire un dessin
 
 **Comment produire un dessin :**
