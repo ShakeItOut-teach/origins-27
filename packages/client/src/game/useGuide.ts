@@ -17,10 +17,12 @@ import type { Lock } from "./guideLock";
 import { dueChapter, guideStep } from "./guideSteps";
 import type { GuideAim, GuideStep } from "./guideSteps";
 import { moveFrame } from "./tutorialFrame";
+import { revealTarget, roomOnScreen } from "./tutorialReveal";
 
 export const SHAKE = "data-tuto-shake";
 const SHAKE_MS = 720;
 const LOOK_MS = 200;
+const SETTLE_MS = 600;
 const ASK_AGAIN_MS = 2_000;
 const CLOSER = '[data-testid="glyph-close"]:not(:disabled), [data-testid="dialog-backdrop"]';
 const COMING = '[data-sheet-wait], [data-testid="on-demand-wait"]';
@@ -62,17 +64,15 @@ function sideOf(element: Element | null): GuideShown["side"] {
 
 const isOff = (element: Element): boolean => element.matches(":disabled, [aria-disabled='true']");
 
-function comeIntoView(element: Element): void {
-  const box = element.getBoundingClientRect();
-  if (box.top >= 0 && box.bottom <= window.innerHeight) return;
-  element.scrollIntoView({ block: "center" });
-}
+const comeIntoView = (element: Element): boolean =>
+  revealTarget(element, new WeakSet(), roomOnScreen);
 
 const sameShown = (one: GuideShown | null, other: GuideShown | null): boolean =>
   one === other || JSON.stringify(one) === JSON.stringify(other);
 
 interface Hold {
   element: Element | null;
+  settleAt: number | null;
   aim: GuideAim | null;
   closing: boolean;
   step: GuideStep | null;
@@ -88,6 +88,7 @@ export function useGuide(input: GuideInput): GuideShown | null {
   const [shown, setShown] = useState<GuideShown | null>(null);
   const hold = useRef<Hold>({
     element: null,
+    settleAt: null,
     aim: null,
     closing: false,
     step: null,
@@ -102,7 +103,13 @@ export function useGuide(input: GuideInput): GuideShown | null {
     const held = hold.current;
     const now = clock();
     const point = (element: Element | null): void => {
-      if (element !== null && element !== held.element) comeIntoView(element);
+      if (element !== null && element !== held.element) {
+        comeIntoView(element);
+        held.settleAt = now + SETTLE_MS;
+      } else if (element !== null && held.settleAt !== null && now >= held.settleAt) {
+        comeIntoView(element);
+        held.settleAt = null;
+      }
       moveFrame(
         held.element,
         element === null ? null : { element, position: getComputedStyle(element).position },
@@ -201,6 +208,7 @@ export function useGuide(input: GuideInput): GuideShown | null {
     let shaking = 0;
     const shake = (): void => {
       const { element } = hold.current;
+      if (element !== null) comeIntoView(element);
       const moved = [element, document.querySelector("[data-guide]")];
       for (const one of moved) one?.setAttribute(SHAKE, "");
       window.clearTimeout(shaking);

@@ -23,7 +23,8 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 2. **L'étape se lit dans la partie**, pas dans un compteur : recharger reprend au bon endroit. L'appareil
    ne retient que « guide en cours » et les phrases déjà vues (`o27.guide.v1`).
 3. **Le verrou** (`guideLock.ts`) : seul l'élément montré répond, au doigt comme au clavier. Ailleurs, la
-   petite cellule et l'élément montré remuent plus fort ; sans animation, ils s'entourent d'un trait.
+   petite cellule et l'élément montré remuent plus fort ; sans animation, ils grossissent
+   sans bouger. L'élément montré revient toujours à l'écran, au-dessus de la barre des onglets.
 4. **Jamais enfermé** : élément absent, éteint, ou touché trois fois sans effet pendant dix secondes, le
    verrou s'ouvre et un bouton « Continuer sans guide » paraît. « Ma partie » (son, Réglages) et le geste de
    retour répondent toujours. « Non merci », à l'arrivée, libère tout.
@@ -42,6 +43,12 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 La version de sauvegarde ne change pas. Une partie qui a déjà ses héros, ses gènes ou ses bâtiments garde
 son palier (`heldTier`) et n'est jamais guidée. Qui a encore ses coffres d'arrivée fermés aux paliers 0 à 3 les
 garde et les ouvre au palier 4.
+
+## Mesures
+
+Joué dans Edge en temps réel, par un robot qui touche dès qu'il peut : 3 min 32 s au téléphone (375 × 812) comme
+à l'ordinateur (1280 × 800), 107 étapes à l'écran, 24 secondes d'attente au plus. Un joueur qui lit met
+sans doute 6 à 9 minutes ; ce chiffre-là est une estimation, pas une mesure.
 
 ## Conséquences
 

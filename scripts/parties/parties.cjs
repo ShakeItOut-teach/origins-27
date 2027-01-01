@@ -11,6 +11,7 @@ const SEULE = process.argv[3] ?? null;
 const IMAGES = path.resolve("test-results/parties");
 const PORT = 9561;
 const TELEPHONE = { width: 390, height: 844, mobile: true };
+const PETIT_TELEPHONE = { width: 375, height: 768, mobile: true };
 const RESEAU_COUPE = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
 const SUR_LINUX = ["--no-sandbox", "--disable-dev-shm-usage"];
 
@@ -43,7 +44,7 @@ const etape = `document.querySelector("[data-guide]")?.dataset.step`;
 const guideFini = `JSON.parse(localStorage.getItem("o27.guide.v1") ?? "{}").on === false`;
 
 async function suivreJusqua(page, quoi, atteint) {
-  await toucherJusqua(page, { quoi, selecteurs: GUIDE, atteint, repit: 400 });
+  await toucherJusqua(page, { quoi, selecteurs: GUIDE, atteint, repit: 400, defile: false });
 }
 
 async function toucherAilleurs(page) {
@@ -168,7 +169,11 @@ const courante = () => sauvegardes.exempleFige(sauvegardes.versionDuMoteur());
 const precedente = () => sauvegardes.exempleFige(sauvegardes.versionDuMoteur() - 1);
 
 const PARTIES = {
-  "naître, suivre tout le guide, recharger": { avant: () => appareilNeuf, jouer: naitreEtRevenir },
+  "naître, suivre tout le guide, recharger": {
+    avant: () => appareilNeuf,
+    jouer: naitreEtRevenir,
+    taille: PETIT_TELEPHONE,
+  },
   "améliorer un organite": { avant: () => appareilAvec(courante(), 600), jouer: ameliorer },
   "ouvrir tous les onglets": { avant: () => appareilAvec(courante(), 60), jouer: toutOuvrir },
   "rouvrir une partie de la version d'avant": {
@@ -178,9 +183,9 @@ const PARTIES = {
   "serveur muet : le jeu le dit": { avant: () => appareilNeuf, jouer: serveurMuet },
 };
 
-async function jouer(nom, { avant, jouer: partie }, { navigateur, site }) {
+async function jouer(nom, { avant, jouer: partie, taille = TELEPHONE }, { navigateur, site }) {
   const debut = Date.now();
-  const joueur = await ouvrirJoueur(navigateur, site, { taille: TELEPHONE, avant: avant() });
+  const joueur = await ouvrirJoueur(navigateur, site, { taille, avant: avant() });
   let echec = null;
   try {
     await partie({ ...joueur, site });

@@ -42,7 +42,7 @@ export const frGuidePage = {
   "guide.essences": "Des *essences*\u00a0: assez d’essences, et le héros est à vous.",
   "guide.heroNew": "*Un héros débloqué.* Félicitations.",
   "guide.near": "{hero}\u00a0: *plus que {n} essences* et il sera à vous.",
-  "guide.nearOne": "{hero}\u00a0: *plus que {n} essence* et il sera à vous.",
+  "guide.nearOne": "{hero}\u00a0: *plus qu’une essence* et il sera à vous.",
   "guide.leader": "*{hero}* mène maintenant vos troupes à l’attaque.",
   "guide.keeper": "*{hero}* garde maintenant votre cellule.",
   "guide.huntMap": "Essayons vos troupes. Ouvrez la carte.",

@@ -7243,7 +7243,7 @@ humain, seuls l'ordre et l'écart se comparent.
 | première chasse gagnée (appliqué) | 458 à 551       | 49         |
 | première attaque (appliqué)       | 86 400 (jour 2) | 49         |
 
-Le guide entier, joué dans Edge en temps réel par un robot qui touche dès qu'il peut : voir l'ADR 0279.
+Le guide entier, joué dans Edge en temps réel par un robot qui touche dès qu'il peut : 3 min 32 s.
 
 **À surveiller.** Le Noyau passe au niveau 3 entre 35 et 1 005 secondes selon le monde, pour 633 à 1 467 avant ; au niveau 4, entre 1 422 et 3 535, à peu près comme avant. Attaquer dès la première visite expose aussi plus tôt : le
 premier assaut d'un rival est mesuré plus de quatre heures après l'ouverture.

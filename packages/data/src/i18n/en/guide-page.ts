@@ -42,7 +42,7 @@ export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.essences": "*Essences*: with enough of them, the hero is yours.",
   "guide.heroNew": "*A hero unlocked.* Congratulations.",
   "guide.near": "{hero}: *only {n} more essences* and it will be yours.",
-  "guide.nearOne": "{hero}: *only {n} more essence* and it will be yours.",
+  "guide.nearOne": "{hero}: *just one more essence* and it will be yours.",
   "guide.leader": "*{hero}* now leads your troops into attack.",
   "guide.keeper": "*{hero}* now guards your cell.",
   "guide.huntMap": "Let’s try your troops. Open the map.",
