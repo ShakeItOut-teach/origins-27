@@ -1,4 +1,6 @@
+import { shownPortrait } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { PLAIN_PORTRAIT } from "@o27/data";
 import type { Order } from "@o27/data";
 import { useSyncExternalStore } from "react";
 import { noteGesture } from "../game/gestures";
@@ -25,6 +27,8 @@ export interface ProfilePlay {
 
 export type Told = ToldGap | "lost" | null;
 
+const isOwnFigure = (figure: string): boolean => figure === PLAIN_PORTRAIT.figure;
+
 function Parts(props: {
   readonly state: PlayerState;
   readonly cell: OwnCell;
@@ -47,7 +51,11 @@ function Parts(props: {
           }}
         >
           <span className="portrait-part-image">
-            <PlayerFace look={{ ...partLook(state, one), ...cell }} size="icon" />
+            {one === "figure" && isOwnFigure(shownPortrait(state).figure) ? (
+              <TrueCell {...{ state, lang }} size="icon" />
+            ) : (
+              <PlayerFace look={{ ...partLook(state, one), ...cell }} size="icon" />
+            )}
           </span>
           {translate(lang, `portrait.part.${one}`)}
         </button>
@@ -110,6 +118,7 @@ export function PortraitCompose(props: Props) {
           <PortraitCase
             key={choice.id}
             {...{ choice, lang, cell }}
+            own={part === "figure" && isOwnFigure(choice.id) ? state : undefined}
             named={part !== "figure"}
             aimed={told !== null && told !== "lost" && told.id === choice.id}
             onPick={() => {

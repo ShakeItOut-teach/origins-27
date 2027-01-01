@@ -18,6 +18,7 @@ import { PortraitCase } from "./PortraitCase";
 import { PortraitCompose } from "./PortraitCompose";
 import { PortraitNote } from "./PortraitNote";
 import { ProfileTab } from "./ProfileTab";
+import { TrueCell } from "./TrueCell";
 
 vi.mock("react", async (original) => {
   const real = await original<typeof React>();
@@ -167,6 +168,29 @@ describe("le Profil : composer sa photo (ADR 0191)", () => {
       expect(drawn()).toMatchObject({ figure: "cell", water: "cobalt" });
     }
     vi.unstubAllGlobals();
+  });
+
+  it("montre la vraie cellule dans sa case, et près de « Figure » sans photo choisie (ADR 0281)", () => {
+    const sizes = (change: Partial<PlayerState>, part = "figure"): string[] => {
+      const game = play(0, { heroes, ...change });
+      game.press(`portrait-part-${part}`);
+      const nodes = game.nodes() as ReactElement<ComponentProps<typeof TrueCell>>[];
+      const cases = (
+        nodes as unknown as ReactElement<ComponentProps<typeof PortraitCase>>[]
+      ).filter(({ type, props }) => type === PortraitCase && props.own !== undefined);
+      return [
+        ...nodes.filter(({ type }) => type === TrueCell).map(({ props }) => props.size),
+        ...cases.map(({ props }) => `case ${props.choice.id}`),
+      ];
+    };
+    const hero = { figure: "heros-ammonite", water: "night", outline: "membrane" } as const;
+    expect(sizes({})).toEqual(["big", "icon", "case cell"]);
+    expect(sizes({ portrait: { ...hero, figure: "cell", water: "cobalt" } })).toEqual([
+      "icon",
+      "case cell",
+    ]);
+    expect(sizes({ portrait: hero })).toEqual(["case cell"]);
+    expect(sizes({}, "outline")).toEqual(["big", "icon"]);
   });
 
   it("toucher ce qu'on porte déjà n'envoie rien", () => {

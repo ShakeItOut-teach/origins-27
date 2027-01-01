@@ -11,6 +11,7 @@ const FILL = 0.94;
 const SHARPEST = 3;
 const SIZES = {
   icon: { side: 40, drawn: 80, grains: 0 },
+  case: { side: 60, drawn: 110, grains: 0 },
   big: { side: 140, drawn: 230, grains: 200 },
 } as const;
 const TOO_FINE: ReadonlySet<TraitId> = new Set([

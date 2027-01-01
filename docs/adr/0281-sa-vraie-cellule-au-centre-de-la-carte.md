@@ -29,6 +29,8 @@ un lieu rond.
    défaut. Qui a choisi un héros, un contour ou une eau garde sa photo : c'est son choix. Le fond est transparent. En
    40 px, les bulles, les cils, la paroi et ce qui dépasse du corps ne se dessinent pas ; l'aperçu les montre tous.
    L'ancien dessin tient la place pendant le chargement, puis s'efface en fondu ; il reste si le nouveau ne vient pas.
+   Dans la page de profil, la case « Votre cellule » la montre toujours, et l'image de « Figure » tant qu'aucune tête
+   n'est choisie ; les images de l'eau et du contour ne changent pas.
 
 ## Conséquences
 
