@@ -147,6 +147,10 @@
   font-weight: 400;
 }
 
+:root:has(.guide[data-step="train"]) .births {
+  margin-bottom: 40px;
+}
+
 .guide-tips {
   position: fixed;
   top: var(--guide-room);

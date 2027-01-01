@@ -13,6 +13,12 @@ const IMAGES = path.resolve("test-results/parties");
 const PORT = 9561;
 const TELEPHONE = { width: 390, height: 844, mobile: true };
 const PETIT_TELEPHONE = { width: 375, height: 768, mobile: true };
+const TAILLES_DU_GUIDE = [
+  { width: 360, height: 740, mobile: true },
+  { width: 412, height: 766, mobile: true },
+  { width: 412, height: 680, mobile: true },
+  { width: 1280, height: 800, mobile: false },
+];
 const RESEAU_COUPE = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
 const SUR_LINUX = ["--no-sandbox", "--disable-dev-shm-usage"];
 
@@ -100,6 +106,39 @@ async function naitreEtRevenir({ page, site }) {
   egal("le guide rejoué", await page.evaluate(estLa("guide")), false);
 }
 
+async function guiderPartout({ navigateur }) {
+  const suivre = async (taille) => {
+    const site = await serveSite(SITE);
+    const avant = `${appareilNeuf};${horlogeLente};${ralentir(true)}`;
+    const { page, pannes } = await ouvrirJoueur(navigateur, site, { taille, avant });
+    await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
+    const nom = `${String(taille.width)} × ${String(taille.height)}`;
+    try {
+      await ouvre(page, site, "/?vitesse=60");
+      await jusqua(page, "le jeu", jeuOuvert);
+      await toucherJusqua(page, {
+        quoi: "la première étape du guide",
+        selecteurs: NAITRE.map(parNom),
+        atteint: `${etape} === "mitochondrion-start"`,
+        repit: 200,
+      });
+      await suivreJusqua(page, suiviNeuf(), "le guide fini", guideFini);
+      if (pannes.length > 0) throw new Error(pannes.join("\n"));
+      return null;
+    } catch (erreur) {
+      fs.mkdirSync(IMAGES, { recursive: true });
+      const image = `guide-${String(taille.width)}-${String(taille.height)}.jpg`;
+      fs.writeFileSync(path.join(IMAGES, image), await page.shot());
+      return `${nom} : ${erreur.message}`;
+    } finally {
+      await page.close();
+      site.close();
+    }
+  };
+  const echecs = (await Promise.all(TAILLES_DU_GUIDE.map(suivre))).filter((un) => un !== null);
+  if (echecs.length > 0) throw new Error(echecs.join("\n"));
+}
+
 async function ameliorer({ page, site }) {
   const avant = sauvegardes.exempleFige(sauvegardes.versionDuMoteur()).organelles.nursery;
   await ouvre(page, site, "/");
@@ -178,6 +217,7 @@ const PARTIES = {
     jouer: naitreEtRevenir,
     taille: PETIT_TELEPHONE,
   },
+  "suivre le guide à quatre tailles d'écran": { avant: () => appareilNeuf, jouer: guiderPartout },
   "améliorer un organite": { avant: () => appareilAvec(courante(), 600), jouer: ameliorer },
   "ouvrir tous les onglets": { avant: () => appareilAvec(courante(), 60), jouer: toutOuvrir },
   "rouvrir une partie de la version d'avant": {
@@ -192,7 +232,7 @@ async function jouer(nom, { avant, jouer: partie, taille = TELEPHONE }, { naviga
   const joueur = await ouvrirJoueur(navigateur, site, { taille, avant: avant() });
   let echec = null;
   try {
-    await partie({ ...joueur, site });
+    await partie({ ...joueur, site, navigateur });
     if (joueur.pannes.length > 0) throw new Error("des erreurs dans la console");
   } catch (erreur) {
     echec = erreur;
