@@ -224,32 +224,12 @@ p {
   inset: 0;
   border-radius: 50%;
   overflow: hidden;
-  cursor: pointer;
   touch-action: manipulation;
-}
-
-.lens-canvas:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
 }
 
 .lens-canvas canvas {
   display: block;
   pointer-events: none;
-}
-
-.hint {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 14%;
-  text-align: center;
-  font-family: var(--font-text);
-  font-style: italic;
-  font-size: 22px;
-  color: var(--on-dark);
-  pointer-events: none;
-  animation: breathe 2.4s ease-in-out infinite;
 }
 
 @keyframes breathe {
@@ -1641,11 +1621,6 @@ body.trial {
     visibility: visible;
     z-index: var(--layer-top-bar);
     width: 252px;
-  }
-
-  /* Cachés sans être retirés, pour la même raison qu'au téléphone. */
-  .lens.is-aside .hint {
-    visibility: hidden;
   }
 
   .hub {

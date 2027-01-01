@@ -64,9 +64,9 @@ describe("à qui la fenêtre se montre (ADR 0235)", () => {
   });
 
   it("ni à qui revient pour une saison nouvelle : tutos faits, refusés ou déjà vus", () => {
-    expect(greetsAtBirth(null, { ...nobody, done: ids("Harvest") })).toBe(false);
-    expect(greetsAtBirth(null, { ...nobody, skipped: ids("Harvest") })).toBe(false);
-    expect(greetsAtBirth(null, { ...nobody, known: ids("Harvest") })).toBe(false);
+    expect(greetsAtBirth(null, { ...nobody, done: ids("Build") })).toBe(false);
+    expect(greetsAtBirth(null, { ...nobody, skipped: ids("Build") })).toBe(false);
+    expect(greetsAtBirth(null, { ...nobody, known: ids("Build") })).toBe(false);
     expect(greetsAtBirth(null, { ...nobody, refused: true })).toBe(false);
   });
 

@@ -73,7 +73,6 @@ export const frCell = {
   "stat.sugarProduction": "Production de sucre",
   "stat.bricksProduction": "Production de briques",
   "stat.gather": "Récolte dans l’océan",
-  "stat.tapYield": "Récolte au toucher",
   "stat.buildCost": "Coût des chantiers",
   "stat.huntProteins": "Protéines de chasse",
 
@@ -86,7 +85,6 @@ export const frCell = {
 
   "action.close": "Fermer",
 
-  "hint.tap": "Touchez la cellule",
   "opening.start": "Naître",
   "counter.full": "Plein",
   "label.level": "Niveau",
@@ -169,7 +167,6 @@ export const frCell = {
   "resource.sheet.keep": "Pour en garder plus",
   "resource.sheet.where": "Où en trouver",
   "resource.sheet.level": "{o} · niveau {n}",
-  "resource.way.tap": "Touchez votre cellule : chaque toucher en donne un peu.",
   "resource.way.deposit": "Sur la carte : envoyez vos cellules récolter les gisements.",
   "resource.way.hunt": "Sur la carte : chassez les proies.",
   "resource.way.raid": "Chez les rivaux : un pillage réussi en rapporte.",

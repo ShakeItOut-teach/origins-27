@@ -77,7 +77,7 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
   });
 
   it("un coffre ouvert avant la réponse clôt l'accueil : il ne revient pas à la saison suivante", () => {
-    const data = device({ [TUTORIALS_KEY]: JSON.stringify({ done: ["Harvest"], skipped: [] }) });
+    const data = device({ [TUTORIALS_KEY]: JSON.stringify({ done: ["Build"], skipped: [] }) });
     data.set(WELCOME_KEY, '"due"');
     const { view, set } = visit();
     expect(view().due).toBe(true);
@@ -107,8 +107,8 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
 
   it("une saison nouvelle : qui connaît déjà le guide n'est pas accueilli de nouveau", () => {
     for (const memory of [
-      { done: ["Harvest"], skipped: [] },
-      { done: [], skipped: ["Harvest"] },
+      { done: ["Build"], skipped: [] },
+      { done: [], skipped: ["Build"] },
     ]) {
       const data = device({ [TUTORIALS_KEY]: JSON.stringify(memory) });
       const { view } = visit();

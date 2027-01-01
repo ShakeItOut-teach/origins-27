@@ -172,7 +172,7 @@ describe("les quêtes de la discussion, par le serveur (ADR 0247)", () => {
   });
 
   it("une partie de la veille sans quête de discussion s'écrit une fois, puis plus", async () => {
-    const { t, say, kept } = talking("tapSugar");
+    const { t, say, kept } = talking("expeditions");
     t.time.now += DAY_MS;
     await say("Bonjour");
     expect(kept()?.version).toBe(2);

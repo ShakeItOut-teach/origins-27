@@ -19,7 +19,7 @@ import type {
   ResourceId,
   RewardChestKind,
   TroopId,
-  TutorialId,
+  PaidTutorial,
   UndoTarget,
 } from "@o27/data";
 import type { SAVE_VERSION } from "../save-version";
@@ -361,7 +361,7 @@ export interface PlayerState {
   /** Les coffres de récompense à ouvrir, du plus ancien au plus récent. */
   readonly chests: readonly RewardChest[];
   /** Les tutos dont la récompense a été reçue cette saison, dans l’ordre (ADR 0070). */
-  readonly tutorialRewards: readonly TutorialId[];
+  readonly tutorialRewards: readonly PaidTutorial[];
   readonly firstRaidDone: boolean;
   /** Le pigment choisi pour la cellule ; `null` : la teinte tirée de la graine (ADR 0075). */
   readonly pigment: PigmentId | null;
@@ -399,7 +399,6 @@ export interface PlayerState {
   readonly mutationOffer: readonly MutationId[] | null;
   readonly counters: Readonly<Record<CounterId, number>>;
   readonly tier: number;
-  /** Sert à limiter le nombre de touchers par seconde. */
   readonly tapBudgetAt: number;
   /** Graine de la goutte : la même pour tous les joueurs d'une saison. */
   readonly worldSeed: number;

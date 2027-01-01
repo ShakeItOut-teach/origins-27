@@ -119,24 +119,13 @@ const tournamentSection = createPart(() =>
   import("./TournamentSection").then((module) => module.TournamentSection),
 );
 
-/**
- * La planche vivante de la cellule : PixiJS est lourd. Pendant qu'il arrive, le champ du
- * microscope reste vide et se touche déjà : un toucher récolte.
- */
+/** La planche vivante de la cellule : PixiJS est lourd ; pendant qu'il arrive, le champ reste vide. */
 export function CellCanvas(props: ComponentProps<typeof CellCanvasNow>) {
   return (
     <OnDemand
       part={cellCanvas}
       props={props}
-      still={(gap) => (
-        <StillPlate
-          gap={gap}
-          lang={props.lang}
-          {...(props.onTap === undefined
-            ? {}
-            : { tap: { label: props.label, onTap: props.onTap } })}
-        />
-      )}
+      still={(gap) => <StillPlate gap={gap} lang={props.lang} />}
     />
   );
 }

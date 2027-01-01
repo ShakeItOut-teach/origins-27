@@ -132,13 +132,6 @@ describe("cibles d'équilibrage du palier 3 (la carte)", () => {
       expect(report.expeditionsGoalSeconds).not.toBeNull();
     }
   });
-
-  it("une expédition proche rapporte plus que le même temps passé à toucher la cellule", () => {
-    const near = BALANCE.expedition.bands[0];
-    if (near === undefined) throw new Error("bande attendue");
-    // Toucher ne rapporte qu'un dixième : une expédition vaut toujours bien mieux.
-    expect(near.sugar).toBeGreaterThanOrEqual((near.seconds * BALANCE.tap.yieldMilli * 15) / 1000);
-  });
 });
 
 describe("cibles d'équilibrage du palier 4 (troupes et chasse)", () => {

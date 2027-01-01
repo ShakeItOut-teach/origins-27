@@ -111,10 +111,6 @@
   }
 }
 
-.shake {
-  animation: shake var(--dur-hit) var(--ease-precise);
-}
-
 @keyframes chest-shake {
   12% {
     transform: translateX(-3px) rotate(-3deg);
@@ -138,17 +134,6 @@
 
   90% {
     transform: translateX(2px) rotate(2deg);
-  }
-}
-
-/* Un refus : 3 px de recul, une fois. */
-@keyframes shake {
-  25% {
-    transform: translateX(-3px);
-  }
-
-  60% {
-    transform: translateX(2px);
   }
 }
 

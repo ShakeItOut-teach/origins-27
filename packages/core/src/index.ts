@@ -301,7 +301,6 @@ export {
   queuedDuration,
   modifierPercent,
   productionRate,
-  tapYield,
   travelMs,
 } from "./stats";
 export { createPlayer, deserializeState, needsWorldPlace, serializeState } from "./player";

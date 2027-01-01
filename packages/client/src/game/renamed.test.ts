@@ -57,7 +57,7 @@ describe("un nom choisi, partout dans le jeu, sans recharger", () => {
     store.renamed("Mirtal", Date.now());
     expect(heard).toHaveBeenCalled();
     expect(shownName(store.getState())).toBe("Mirtal");
-    store.send({ type: "harvest", taps: 1 });
+    store.send({ type: "choosePigment", pigment: "madder" });
     await vi.advanceTimersByTimeAsync(20_000);
     expect(sendOrder).toHaveBeenCalled();
     expect(shownName(store.getState())).toBe("Mirtal");

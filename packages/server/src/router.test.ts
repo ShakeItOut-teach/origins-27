@@ -389,7 +389,7 @@ describe("/ordre", () => {
     const t = setup();
     const reply = await t.post("ordre", {
       orderId: ORDER_ID,
-      order: { type: "build", organelle: "mitochondrion" },
+      order: { type: "build", organelle: "nursery" },
     });
     await t.settle();
     const outcome = (reply.body as { outcome: { ok: boolean; error: string } }).outcome;

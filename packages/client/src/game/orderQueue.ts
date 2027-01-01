@@ -1,18 +1,14 @@
 /**
- * La file des ordres vers le serveur, sortie telle quelle de `store.ts` : les touchers sont
- * regroupés, les ordres partent un par un, dans l'ordre ; un envoi raté est réessayé avec le même
- * identifiant, donc jamais compté deux fois. Ses tests sont ceux du jeu branché sur le serveur
+ * La file des ordres vers le serveur, sortie telle quelle de `store.ts` : les ordres partent un par
+ * un, dans l'ordre ; un envoi raté est réessayé avec le même identifiant, donc jamais compté deux
+ * fois. Ses tests sont ceux du jeu branché sur le serveur
  * (`remote.test.ts`).
  */
 import type { PlayerState } from "@o27/core";
 import type { Order, OrderType } from "@o27/data";
 import { subscriber } from "./subscriber";
 
-/** Les touchers sont regroupés et envoyés au plus une fois par ce délai. */
-const TAP_FLUSH_MS = 800;
 const RETRY_MS = 3000;
-/** Nombre maximal de touchers dans un seul ordre (limite du schéma). */
-const MAX_TAPS_PER_ORDER = 100;
 
 export interface OrderReply {
   readonly state: PlayerState;
@@ -21,14 +17,14 @@ export interface OrderReply {
 }
 
 export interface OrderQueue {
-  /** Des ordres ou des touchers attendent : l'état du serveur ne remplace pas encore la prévision. */
+  /** Des ordres attendent : l'état du serveur ne remplace pas encore la prévision. */
   readonly busy: () => boolean;
   readonly forward: (order: Order, onlyIfPreviousAccepted?: boolean) => void;
   readonly ask: (order: Order, unanswered?: () => void) => Promise<boolean>;
   readonly onRefused: ListenRefusals;
   /** Le jeu reprend après un arrêt. */
   readonly resume: () => void;
-  /** Le jeu s'arrête : les touchers en attente partent, puis plus rien. */
+  /** Le jeu s'arrête : plus rien ne part. */
   readonly stop: () => void;
 }
 
@@ -99,14 +95,12 @@ export function createOrderQueue(deps: {
   readonly newId: () => string;
   readonly adopt: (server: PlayerState) => void;
 }): OrderQueue {
-  let tapBuffer = 0;
-  let tapTimer: ReturnType<typeof setTimeout> | null = null;
   let retryTimer: ReturnType<typeof setTimeout> | null = null;
   let inFlight = false;
   let stopped = false;
   const queue: Queued[] = [];
 
-  const busy = (): boolean => queue.length > 0 || tapBuffer > 0;
+  const busy = (): boolean => queue.length > 0;
 
   const refusals = createRefusals(busy);
 
@@ -133,33 +127,15 @@ export function createOrderQueue(deps: {
     );
   };
 
-  const flushTaps = (): void => {
-    if (tapTimer !== null) clearTimeout(tapTimer);
-    tapTimer = null;
-    while (tapBuffer > 0) {
-      const taps = Math.min(tapBuffer, MAX_TAPS_PER_ORDER);
-      tapBuffer -= taps;
-      queue.push({ id: deps.newId(), order: { type: "harvest", taps }, linked: false });
-    }
-    pump();
-  };
-
   return {
     busy,
     forward(order, onlyIfPreviousAccepted = false) {
-      if (order.type === "harvest") {
-        tapBuffer += order.taps;
-        tapTimer ??= setTimeout(flushTaps, TAP_FLUSH_MS);
-        return;
-      }
-      flushTaps();
       const isNextZone = changesZone(order) && changesZone(queue.at(-1)?.order);
       queue.push({ id: deps.newId(), order, linked: onlyIfPreviousAccepted || isNextZone });
       pump();
     },
     ask: (order, unanswered) =>
       new Promise((answer) => {
-        flushTaps();
         queue.push({ id: deps.newId(), order, linked: false, answer, unanswered });
         pump();
       }),
@@ -168,9 +144,7 @@ export function createOrderQueue(deps: {
       stopped = false;
     },
     stop() {
-      flushTaps();
       stopped = true;
-      if (tapTimer !== null) clearTimeout(tapTimer);
       if (retryTimer !== null) clearTimeout(retryTimer);
     },
   };

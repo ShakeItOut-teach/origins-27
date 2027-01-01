@@ -73,7 +73,6 @@ export const enCell = {
   "stat.sugarProduction": "Sugar production",
   "stat.bricksProduction": "Brick production",
   "stat.gather": "Ocean gathering",
-  "stat.tapYield": "Tap harvest",
   "stat.buildCost": "Build cost",
   "stat.huntProteins": "Hunting proteins",
 
@@ -86,7 +85,6 @@ export const enCell = {
 
   "action.close": "Close",
 
-  "hint.tap": "Tap the cell",
   "opening.start": "Be born",
   "counter.full": "Full",
   "label.level": "Level",
@@ -168,7 +166,6 @@ export const enCell = {
   "resource.sheet.keep": "To keep more",
   "resource.sheet.where": "Where to find it",
   "resource.sheet.level": "{o} · level {n}",
-  "resource.way.tap": "Tap your cell: each tap gives a little.",
   "resource.way.deposit": "On the map: send your cells to harvest the deposits.",
   "resource.way.hunt": "On the map: hunt the prey.",
   "resource.way.raid": "At your rivals: a successful raid brings some back.",

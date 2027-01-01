@@ -235,7 +235,10 @@ describe("le bilan d'une absence", () => {
   });
 
   it("sans cliché (une partie d'avant), la partie chargée sert de départ", () => {
-    const loaded = createPlayer(7, SEASON, NOW);
+    const loaded = {
+      ...createPlayer(7, SEASON, NOW),
+      resources: { sugar: 0, bricks: 0, proteins: 0 },
+    };
     const after: PlayerState = {
       ...loaded,
       now: NOW + 2 * HOUR,

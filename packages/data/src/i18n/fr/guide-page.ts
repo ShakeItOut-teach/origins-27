@@ -49,7 +49,6 @@ export const frGuidePage = {
   "guide.tip.weak": "Contre une proie, la bonne troupe frappe {n} fois plus fort.",
   "guide.tip.carry": "Plus vos troupes sont nombreuses, plus elles rapportent.",
   "guide.tip.marches": "Jusqu’à [{n} marches|march] partent en même temps.",
-  "guide.tip.touch": "Touchez [votre cellule|cell]\u00A0: elle donne un peu de ressources.",
   "guide.tip.boost": "[Vos accélérateurs|boost] raccourcissent un chantier\u00A0: ouvrez-le.",
   "guide.tip.lead": "[Le héros|heroes] en tête aide toute sa marche.",
   "guide.tip.reports": "Vos rapports vous attendent dans [les Récits|stories].",

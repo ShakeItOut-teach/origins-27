@@ -82,7 +82,7 @@ describe("les gestes sur l'écran du gardien", () => {
     });
   });
 
-  it("range les tutos à part : commencés, finis, passés, dans l'ordre de la table", () => {
+  it("range les tutos à part : commencés, finis, passés, dans l'ordre de la table, les retirés à la fin", () => {
     const stats = readGestures([
       { geste: "tutoGoBuild", nombre: 4 },
       { geste: "tutoOkBuild", nombre: 3 },
@@ -95,8 +95,8 @@ describe("les gestes sur l'écran du gardien", () => {
       { geste: "tutoGoInconnu", nombre: 9 },
     ]);
     expect(stats?.tutorials).toEqual([
-      { id: "Harvest", label: "tuto.Harvest.title", started: 5, done: 5, skipped: 0 },
       { id: "Build", label: "tuto.Build.title", started: 4, done: 3, skipped: 1 },
+      { id: "Harvest", label: "tuto.Harvest.title", started: 5, done: 5, skipped: 0 },
     ]);
     expect(stats?.tutorialTiming.map((total) => [total.gesture, total.label])).toEqual([
       ["tutoFirstFast", "gesture.tutoFirstFast"],

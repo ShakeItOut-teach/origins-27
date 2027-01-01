@@ -29,6 +29,7 @@ function atTier3(overrides: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, T0, T0, WORLD);
   return {
     ...base,
+    resources: { sugar: 0, bricks: 0, proteins: 0 },
     tier: 4,
     counters: { ...base.counters, harvests: 10, organellesBuilt: 3, mapHarvests: 1 },
     organelles: { ...base.organelles, nucleus: 2, nursery: 1 },

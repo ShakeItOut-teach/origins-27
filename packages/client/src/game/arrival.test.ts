@@ -95,7 +95,7 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
       now: bornAt + 12 * 60_000,
       counters: { ...opened.counters, harvests: 3 },
     };
-    expect(newSteps(first.memory, later).gestures).toEqual(["arriveCellSlow"]);
+    expect(newSteps(first.memory, later).gestures).toEqual([]);
   });
 
   it("rien n'est compté pour un joueur né avant cette mesure", () => {
@@ -103,10 +103,10 @@ describe("chaque pas de l'arrivée se mesure (C-17)", () => {
     expect(newSteps({ bornAt: null, counted: [] }, old).gestures).toEqual([]);
   });
 
-  it("la mémoire de l'arrivée se garde et se relit ; illisible, rien à compter", () => {
+  it("la mémoire de l'arrivée se garde et se relit, sans l'ancien pas du toucher ; illisible, rien à compter", () => {
     const store = shelf();
     saveArrivalSteps(store, { bornAt: 5, counted: ["Cell", "Chests"] });
-    expect(readArrivalSteps(store)).toEqual({ bornAt: 5, counted: ["Chests", "Cell"] });
+    expect(readArrivalSteps(store)).toEqual({ bornAt: 5, counted: ["Chests"] });
     expect(readArrivalSteps(shelf("{abîmé"))).toEqual({ bornAt: null, counted: [] });
     expect(readArrivalSteps(shelf("3"))).toEqual({ bornAt: null, counted: [] });
     expect(readArrivalSteps(null)).toEqual({ bornAt: null, counted: [] });

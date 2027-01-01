@@ -5,8 +5,8 @@
  * celle du pas d'avant), et combien de temps prend chaque pas.
  *
  * - `Born` : « Naître » touché au fond de l'océan (le temps passé sur l'écran) ;
- * - `Chests` : les coffres d'arrivée ouverts ; `Cell` : la première récolte au toucher ;
- *   `Build` : le premier organite lancé ; `Map` : la première récolte sur la carte ;
+ * - `Chests` : les coffres d'arrivée ouverts ; `Cell` : la première récolte au toucher, retirée
+ *   (ADR 0284), gardée pour relire les mesures d'avant ; `Build` : le premier organite lancé ; `Map` : la première récolte sur la carte ;
  *   `Hunt` : la première chasse, le premier combat (le temps depuis la naissance).
  */
 

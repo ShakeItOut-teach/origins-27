@@ -60,7 +60,6 @@ export type FactLine =
   | "rank"
   | "guaranteed"
   | "unique"
-  | "tap"
   | "storage"
   | "upkeep"
   | "carry"
@@ -171,7 +170,6 @@ const LEGEND: Readonly<Record<Exclude<FactLine, ResourceId>, TextKey>> = {
   rank: "legend.rank",
   guaranteed: "legend.guaranteed",
   unique: "legend.unique",
-  tap: "stat.tapYield",
   storage: "stat.storage",
   upkeep: "stat.upkeep",
   carry: "stat.carry",

@@ -1,7 +1,7 @@
 /** Point d'entrée du moteur : appliquer un ordre du joueur à un instant donné. */
-import { BALANCE } from "@o27/data";
 import type { Order } from "@o27/data";
 import { advance } from "./advance";
+import { markPlayed } from "./birth-stock";
 import { allianceOrder, autoHelp } from "./alliance";
 import { declareWar, makePeace, voteLeader } from "./politics";
 import { leaveWater } from "./apex";
@@ -20,7 +20,6 @@ import { useBoost } from "./boost";
 import { choosePath, previewed } from "./paths";
 import { trainTroop } from "./births";
 import type { PreviewContext } from "./paths";
-import { capacity, tapYield } from "./stats";
 import type { GameEvent, OrderErrorCode, OrderResult, OrganelleNeed, PlayerState } from "./types";
 import { claimQuest, trackQuests } from "./quests";
 import { placeGuards } from "./guards";
@@ -52,27 +51,6 @@ import type { MoveContext } from "./moves";
 type Outcome =
   | { readonly state: PlayerState; readonly events: readonly GameEvent[] }
   | { readonly error: OrderErrorCode; readonly missing?: readonly OrganelleNeed[] };
-
-function harvest(state: PlayerState, taps: number): Outcome {
-  const interval = BALANCE.tap.minIntervalMs;
-  const burst = BALANCE.tap.burst;
-  // Le budget de touchers se remplit avec le temps, jusqu'à `burst`.
-  const budgetStart = Math.max(state.tapBudgetAt, state.now - burst * interval);
-  const allowed = Math.min(taps, Math.floor((state.now - budgetStart) / interval));
-  if (allowed <= 0) return { error: "tooFast" };
-  const room = capacity(state, "sugar") - state.resources.sugar;
-  if (room <= 0) return { error: "storageFull" };
-  const amount = Math.min(room, allowed * tapYield());
-  return {
-    state: {
-      ...state,
-      tapBudgetAt: budgetStart + allowed * interval,
-      resources: { ...state.resources, sugar: state.resources.sugar + amount },
-      counters: { ...state.counters, harvests: state.counters.harvests + allowed },
-    },
-    events: [{ type: "harvested", at: state.now, amount }],
-  };
-}
 
 function spyRival(state: PlayerState, rivalId: string, context?: VersusContext): Outcome {
   const rival = reachableRivals(state).find((entry) => entry.id === rivalId);
@@ -129,7 +107,7 @@ function execute(state: PlayerState, order: CellOrder, context?: VersusContext):
   if (isSettingOrder(order)) return settingOrder(state, order);
   switch (order.type) {
     case "harvest":
-      return harvest(state, order.taps);
+      return { state, events: [] };
     case "build":
       return build(state, order.organelle);
     case "upgrade":
@@ -228,7 +206,7 @@ export function applyOrder(
   const after = advance(trackReports(fights.state, fights.events), now);
   return {
     ok: true,
-    state: after.state,
+    state: markPlayed(after.state),
     events: [...before.events, ...fights.events, ...after.events],
   };
 }

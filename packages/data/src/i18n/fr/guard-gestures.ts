@@ -365,4 +365,5 @@ export const frGuardGestures = {
   "rub.team": "Équipe",
   "rub.companion": "Compagnon",
   "tuto.Companion.title": "Le compagnon",
+  "tuto.Harvest.title": "Récolter",
 } as const;

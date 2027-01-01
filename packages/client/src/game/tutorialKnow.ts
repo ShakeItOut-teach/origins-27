@@ -3,28 +3,15 @@
  * faut savoir par des faits, une icône et son chiffre, au moment où le joueur vient de le faire.
  * Leur phrase reste, courte, en ligne d'astuce. Les chiffres viennent des données et du moteur.
  */
-import { MICRO, tapYield } from "@o27/core";
 import { HERO_IDS, HERO_SLOTS } from "@o27/data";
 import type { TextKey, TutorialId } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, LegendWords } from "./facts";
 import { slotLine } from "./heroFacts";
-import { fillText, formatCount, localeOf, translate } from "./text";
+import { fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
 
 type Facts = (lang: Lang, t: (key: TextKey) => string) => Fact[];
-
-/** Un toucher sur la cellule : son gain, une fraction de sucre. */
-const harvest: Facts = (lang, t) => {
-  const amount = (tapYield() / MICRO).toLocaleString(localeOf(lang));
-  const plus = fillText(t("amount.plus"), { n: amount });
-  return [
-    {
-      label: fillText(t("know.tapFact"), { n: amount, r: t("resource.sugar") }),
-      parts: [{ icon: line("tap") }, { icon: line("sugar"), text: plus }],
-    },
-  ];
-};
 
 /** Les héros de la saison, et leurs deux places : une en attaque, une en défense. */
 const heroes: Facts = (lang, t) => [
@@ -46,7 +33,6 @@ const build: Facts = (lang, t) => [
 ];
 
 const KNOW: Partial<Readonly<Record<TutorialId, Facts>>> = {
-  Harvest: harvest,
   Heroes: heroes,
   Build: build,
 };

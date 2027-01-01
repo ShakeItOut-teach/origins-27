@@ -107,7 +107,7 @@ describe("un choix refusé dit ce qui manque et où le gagner (G-38)", () => {
 
   it("un refus sans rien qui manque le dit autrement ; un autre ordre ne dit rien", () => {
     expect(refusedGap(at(0), order("cell"))).toBe("lost");
-    expect(refusedGap(at(0), { type: "harvest" } as Order)).toBeNull();
+    expect(refusedGap(at(0), { type: "harvest", taps: 1 })).toBeNull();
   });
 
   it("un refus ne nomme pas une mécanique pas encore ouverte (F-03)", () => {

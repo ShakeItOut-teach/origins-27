@@ -15,8 +15,6 @@ export type StillGap = PartGap | { readonly kind: "failed" } | { readonly kind: 
 interface Props {
   readonly gap: StillGap;
   readonly lang: Lang;
-  /** La cellule reste touchable : un toucher récolte, comme sur la planche vivante. */
-  readonly tap?: { readonly label: string; readonly onTap: () => void };
 }
 
 const reload = (): void => {
@@ -45,10 +43,10 @@ const CAPTIONS: Readonly<Record<StillGap["kind"], readonly TextKey[]>> = {
  * Ce qui tient la place d'une planche vivante. La planche fixe `public/planches/cellule.svg`
  * montre une cellule complète, avec des organites qu'un débutant n'a pas (règle F-03) : elle ne
  * s'affiche que lorsque PixiJS ne peut pas dessiner la cellule, avec une légende qui ne dit pas
- * que c'est celle du joueur. Partout ailleurs, le champ du microscope reste vide. La cellule
- * reste touchable dans tous les cas : le jeu reste jouable autour.
+ * que c'est celle du joueur. Partout ailleurs, le champ du microscope reste vide : le jeu
+ * reste jouable autour.
  */
-export function StillPlate({ gap, lang, tap }: Props) {
+export function StillPlate({ gap, lang }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const image =
     gap.kind === "failed" ? (
@@ -64,19 +62,7 @@ export function StillPlate({ gap, lang, tap }: Props) {
   const [title, text] = CAPTIONS[gap.kind];
   return (
     <div className="still-plate" data-testid={`still-plate-${gap.kind}`}>
-      {tap === undefined ? (
-        image
-      ) : (
-        <button
-          type="button"
-          className="still-plate-touch"
-          aria-label={tap.label}
-          data-testid="cell"
-          onClick={tap.onTap}
-        >
-          {image}
-        </button>
-      )}
+      {image}
       <div
         className={`still-plate-legend is-${gap.kind}`}
         {...(gap.kind === "waiting" ? { role: "status" } : {})}

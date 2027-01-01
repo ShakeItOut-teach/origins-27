@@ -73,6 +73,7 @@ const GUARD_ONLY_NAMES = [
   "rub.team",
   "rub.companion",
   "tuto.Companion.title",
+  "tuto.Harvest.title",
 ];
 
 function drawn(gesture: string, lang: Lang): string {

@@ -64,7 +64,6 @@ class Beginner {
 
 function toCentrosome(seed: number): Beginner {
   const player = new Beginner(seed);
-  player.learn("Harvest");
   player.raise("mitochondrion");
   player.learn("Build");
   player.raise("ribosome");

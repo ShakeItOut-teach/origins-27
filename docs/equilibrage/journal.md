@@ -7249,3 +7249,47 @@ Le guide entier, joué dans Edge en temps réel par un robot qui touche dès qu'
 
 **À surveiller.** Le Noyau passe au niveau 3 entre 35 et 1 005 secondes selon le monde, pour 633 à 1 467 avant ; au niveau 4, entre 1 422 et 3 535, à peu près comme avant. Attaquer dès la première visite expose aussi plus tôt : le
 premier assaut d'un rival est mesuré plus de quatre heures après l'ouverture.
+
+## 2027-01-01 — Toucher la cellule ne donne plus rien (ADR 0284)
+
+**Intention :** retirer le clic répété, demandé par le propriétaire, sans rendre le départ plus lent ni bloquer personne.
+
+**Changement :**
+
+| Chiffre                                       | avant                                 | maintenant                                     |
+| --------------------------------------------- | ------------------------------------- | ---------------------------------------------- |
+| un toucher sur la cellule                     | 0,1 ATP, 10 touchers de suite au plus | rien                                           |
+| réserve à la naissance                        | 0                                     | 2 ATP et 1 lipide                              |
+| tuto « Récolter »                             | 10 touchers, 2 ATP et 1 lipide        | retiré, sa récompense est la réserve de départ |
+| quête « récoltez du sucre »                   | au toucher                            | sur la carte, jamais avec sa jumelle           |
+| touchers à la première attaque, fiche ouverte | « Marche 1 », « Tout », « Attaquer »  | « Attaquer »                                   |
+
+Il manque donc 1 ATP au départ, celui des dix touchers : il ne sert à rien, la Mitochondrie en coûte 1.
+
+**Mesure, le début** (huit mondes ; le robot humain ne demande aucune récompense de tuto, comme qui refuse le guide) :
+
+| Étape                                           | avant       | maintenant  |
+| ----------------------------------------------- | ----------- | ----------- |
+| avec le guide : premier bâtiment                | 0 s         | 0 s         |
+| avec le guide : carte, avec puis sans « Finir » | 24 et 485 s | 24 et 485 s |
+| avec le guide : plus longue attente             | 102 s       | 102 s       |
+| sans le guide : palier 1                        | 3,3 min     | 4,3 min     |
+| sans le guide : palier 2                        | 6,8 min     | 8,3 min     |
+| sans le guide : carte                           | 17 min      | 23,5 min    |
+| sans le guide : rivaux                          | 18 min      | 24,5 min    |
+| sans le guide : Noyau 3                         | 21 à 29 min | 27 à 38 min |
+
+**Mesure, la saison** (`pnpm test:mondes`, 38 essais, médianes) :
+
+| Joueur                              | avant | maintenant |
+| ----------------------------------- | ----- | ---------- |
+| présent : tout au maximum, jour     | 24    | 24         |
+| présent : jours premier (au plus 9) | 8,5   | 9          |
+| pilleur : tout au maximum, jour     | 24    | 24         |
+| récolteur : tout au maximum, jour   | 27    | 26,5       |
+| paisible : tout au maximum, jour    | 23    | 23         |
+| paisible : terre ferme, jour        | 25    | 24         |
+
+Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier au présent, au-dessus du seuil : elle est donc gardée.
+
+**À surveiller.** Le seuil des jours premier est atteint tout juste. Qui refuse le guide attend 6,5 minutes de plus avant la carte.

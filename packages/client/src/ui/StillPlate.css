@@ -10,23 +10,6 @@
   height: 100%;
 }
 
-.still-plate-touch {
-  display: block;
-  width: 100%;
-  height: 100%;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: none;
-  cursor: pointer;
-  touch-action: manipulation;
-}
-
-.still-plate-touch:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 4px;
-}
-
 /* La légende de figure, gravée en os sur la planche, et le geste qui répare. Sur la planche
    fixe, elle passe en haut (le bas porte la consigne et l'échelle) ; sur le champ vide, au
    centre. */

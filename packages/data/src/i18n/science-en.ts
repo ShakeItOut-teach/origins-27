@@ -25,8 +25,8 @@ export const enScience = {
   "place.debris.name": "Organic debris",
   "state.overflow": "Vacuole too full: part of the loot will be lost. Upgrade the Vacuole.",
   "loss.text": "The vacuole was full. Upgrade the Vacuole to keep everything.",
-  "quest.tapSugar": "Gather {n} ATP by tapping the cell",
   "quest.bricksFromMap": "Harvest {n} lipids on the map",
+  "quest.tapSugar": "Harvest {n} ATP on the map",
   "quest.sugarFromMap": "Harvest {n} ATP on the map",
   "label.upkeepText":
     "Each daughter cell uses up ATP. If the vacuole drops to zero, the cells you cannot feed starve.",

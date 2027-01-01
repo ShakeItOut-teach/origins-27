@@ -10,7 +10,7 @@ import { mountPixi } from "./pixiHost";
 interface Props {
   readonly scene: Scene;
   readonly label: string;
-  /** Absent, la cellule ne se touche pas : elle est figée (l'écran de fermeture). */
+  /** Absent, la cellule est figée (l'écran de fermeture) ; sinon elle réagit au doigt, sans rien donner. */
   readonly onTap?: () => void;
   readonly lang: Lang;
 }
@@ -85,25 +85,12 @@ export function CellCanvas({ scene, label, onTap, lang }: Props) {
       <div
         ref={host}
         className="lens-canvas"
-        role={onTap === undefined ? "img" : "button"}
-        tabIndex={onTap === undefined ? undefined : 0}
+        role="img"
         aria-label={label}
         data-testid="cell"
         hidden={look === "still"}
-        onKeyDown={(event) => {
-          if (onTap !== undefined && (event.key === "Enter" || event.key === " ")) {
-            event.preventDefault();
-            onTap();
-          }
-        }}
       />
-      {look === "still" && (
-        <StillPlate
-          gap={{ kind: "failed" }}
-          lang={lang}
-          {...(onTap === undefined ? {} : { tap: { label, onTap } })}
-        />
-      )}
+      {look === "still" && <StillPlate gap={{ kind: "failed" }} lang={lang} />}
     </>
   );
 }

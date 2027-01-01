@@ -13,7 +13,7 @@ import {
   visiblePlaces,
   firstSortie,
 } from "@o27/core";
-import { BALANCE, PLAIN_PORTRAIT } from "@o27/data";
+import { BALANCE, PIGMENT_IDS, PLAIN_PORTRAIT } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { describeTake } from "./community";
 import { createMemoryRepository } from "./memory";
@@ -41,9 +41,17 @@ function setup(repo: Repository = createMemoryRepository()) {
   return { deps, time, repo };
 }
 
-function harvest(n: number, taps = 1) {
-  return { orderId: id(n), order: { type: "harvest", taps } };
-}
+const PIGMENTS = PIGMENT_IDS.slice(0, 4);
+
+const paint = (n: number) => ({
+  orderId: id(n),
+  order: { type: "choosePigment", pigment: PIGMENTS[n - 1] ?? "madder" },
+});
+
+const build = (n: number) => ({
+  orderId: id(n),
+  order: { type: "build", organelle: "mitochondrion" },
+});
 
 describe("ordre", () => {
   it("le pigment se choisit par le serveur dès la naissance, puis se change (ADR 0075)", async () => {
@@ -67,12 +75,13 @@ describe("ordre", () => {
     const { deps } = setup();
     const claim = (n: number, tutorial: string) =>
       handleOrder(deps, ALICE, { orderId: id(n), order: { type: "claimTutorial", tutorial } });
-    const first = await claim(90, "Harvest");
+    const first = await claim(90, "Build");
     expect(first).toMatchObject({ status: "done", outcome: { ok: true } });
     if (first.status !== "done") return;
-    expect(first.state.tutorialRewards).toEqual(["Harvest"]);
-    expect(first.state.resources.sugar).toBe(tutorialLoot("Harvest").sugar * MICRO);
-    const again = await claim(91, "Harvest");
+    expect(first.state.tutorialRewards).toEqual(["Build"]);
+    const held = BALANCE.birth.sugar + tutorialLoot("Build").sugar;
+    expect(first.state.resources.sugar).toBe(held * MICRO);
+    const again = await claim(91, "Build");
     expect(again).toMatchObject({
       status: "done",
       outcome: { ok: false, error: "alreadyClaimed" },
@@ -84,25 +93,44 @@ describe("ordre", () => {
 
   it("crée le joueur à son premier ordre et applique l'ordre", async () => {
     const { deps } = setup();
-    const reply = await handleOrder(deps, ALICE, harvest(1));
+    const reply = await handleOrder(deps, ALICE, build(1));
     expect(reply.status).toBe("done");
     if (reply.status !== "done") return;
     expect(reply.outcome.ok).toBe(true);
-    expect(reply.state.resources.sugar).toBe(MICRO / 10);
+    expect(reply.state.construction?.organelle).toBe("mitochondrion");
     expect(reply.state.seed).toBe(42);
+  });
+
+  it("le premier bâtiment marque la partie comme jouée, pour ne jamais l'écraser (ADR 0284)", async () => {
+    const { deps } = setup();
+    await handleOrder(deps, ALICE, paint(1));
+    const reply = await handleOrder(deps, ALICE, build(2));
+    expect(reply).toMatchObject({ status: "done", state: { counters: { harvests: 1 } } });
+  });
+
+  it("un site resté ouvert touche encore la cellule : accepté, sans rien donner ni casser (ADR 0284)", async () => {
+    const { deps } = setup();
+    const born = await handleState(deps, ALICE);
+    const old = (n: number, order: object) => handleOrder(deps, ALICE, { orderId: id(n), order });
+    const touched = await old(1, { type: "harvest", taps: 100 });
+    expect(touched).toMatchObject({ status: "done", outcome: { ok: true } });
+    if (touched.status !== "done" || born.status !== "done") throw new Error("état attendu");
+    expect(touched.state.resources).toEqual(born.state.resources);
+    const claimed = await old(2, { type: "claimTutorial", tutorial: "Harvest" });
+    expect(claimed).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
+    expect(await handleOrder(deps, ALICE, build(3))).toMatchObject({ outcome: { ok: true } });
   });
 
   it("rejouer le même identifiant renvoie le même résultat sans rien refaire", async () => {
     const { deps, time } = setup();
-    const first = await handleOrder(deps, ALICE, harvest(1));
+    const first = await handleOrder(deps, ALICE, paint(1));
     time.now += 5000;
-    const again = await handleOrder(deps, ALICE, harvest(1));
+    const again = await handleOrder(deps, ALICE, paint(1));
     expect(first.status).toBe("done");
     expect(again.status).toBe("done");
     if (first.status !== "done" || again.status !== "done") return;
     expect(again.outcome).toEqual(first.outcome);
-    expect(again.state.resources.sugar).toBe(MICRO / 10);
-    expect(again.state.counters.harvests).toBe(1);
+    expect(again.state.pigment).toBe(PIGMENTS[0]);
   });
 
   it("refuse un ordre d'un palier non atteint", async () => {
@@ -116,7 +144,7 @@ describe("ordre", () => {
 
   it("ignore l'heure et tout champ en trop envoyés par le client", async () => {
     const { deps } = setup();
-    const withTime = { ...harvest(1), now: START + 999_999_999 };
+    const withTime = { ...paint(1), now: START + 999_999_999 };
     expect((await handleOrder(deps, ALICE, withTime)).status).toBe("invalid");
     const inOrder = { orderId: id(2), order: { type: "harvest", taps: 1, now: 5 } };
     expect((await handleOrder(deps, ALICE, inOrder)).status).toBe("invalid");
@@ -136,30 +164,29 @@ describe("ordre", () => {
 
   it("deux ordres simultanés du même joueur comptent tous les deux, une seule fois", async () => {
     const { deps } = setup();
-    await handleOrder(deps, ALICE, harvest(1));
+    await handleOrder(deps, ALICE, paint(1));
     const replies = await Promise.all([
-      handleOrder(deps, ALICE, harvest(2)),
-      handleOrder(deps, ALICE, harvest(3)),
-      handleOrder(deps, ALICE, harvest(4)),
+      handleOrder(deps, ALICE, paint(2)),
+      handleOrder(deps, ALICE, paint(3)),
+      handleOrder(deps, ALICE, paint(4)),
     ]);
     expect(replies.map((reply) => reply.status)).toEqual(["done", "done", "done"]);
     const final = await handleState(deps, ALICE);
     expect(final.status).toBe("done");
     if (final.status !== "done") return;
-    expect(final.state.counters.harvests).toBe(4);
-    expect(final.state.resources.sugar).toBe((4 * MICRO) / 10);
+    expect(final.state.pigment).toBe(PIGMENTS.at(-1));
   });
 
   it("deux envois simultanés du même ordre ne comptent qu'une fois", async () => {
     const { deps } = setup();
     const replies = await Promise.all([
-      handleOrder(deps, ALICE, harvest(1)),
-      handleOrder(deps, ALICE, harvest(1)),
+      handleOrder(deps, ALICE, paint(1)),
+      handleOrder(deps, ALICE, paint(1)),
     ]);
     expect(replies.map((reply) => reply.status)).toEqual(["done", "done"]);
     const final = await handleState(deps, ALICE);
     if (final.status !== "done") throw new Error("état attendu");
-    expect(final.state.counters.harvests).toBe(1);
+    expect(final.state.pigment).toBe(PIGMENTS[0]);
   });
 
   it("répond « occupé » si l'écriture échoue sans cesse, sans tourner en rond", async () => {
@@ -172,31 +199,31 @@ describe("ordre", () => {
         return Promise.resolve(false);
       },
     });
-    expect((await handleOrder(deps, ALICE, harvest(1))).status).toBe("busy");
+    expect((await handleOrder(deps, ALICE, paint(1))).status).toBe("busy");
     expect(commits).toBe(4);
   });
 
   it("les joueurs ne se mélangent pas", async () => {
     const { deps } = setup();
-    await handleOrder(deps, ALICE, harvest(1, 3));
+    await handleOrder(deps, ALICE, paint(1));
     const bob = await handleState(deps, BOB);
     if (bob.status !== "done") throw new Error("état attendu");
-    expect(bob.state.resources.sugar).toBe(0);
+    expect(bob.state.pigment).toBeNull();
     expect(bob.created).toBe(true);
   });
 
   it("le jeu n'avance pas à reculons si l'horloge du serveur recule", async () => {
     const { deps, time } = setup();
-    await handleOrder(deps, ALICE, harvest(1));
+    await handleOrder(deps, ALICE, paint(1));
     time.now -= 30_000;
-    const reply = await handleOrder(deps, ALICE, harvest(2));
+    const reply = await handleOrder(deps, ALICE, paint(2));
     expect(reply).toMatchObject({ status: "done", outcome: { ok: true } });
   });
 
   it("refuse tout avant le début de la saison", async () => {
     const { deps, time, repo } = setup();
     time.now = START - 1;
-    expect((await handleOrder(deps, ALICE, harvest(1))).status).toBe("closed");
+    expect((await handleOrder(deps, ALICE, paint(1))).status).toBe("closed");
     expect((await handleState(deps, ALICE)).status).toBe("closed");
     expect(await repo.load(ALICE)).toBeNull();
   });
@@ -218,7 +245,7 @@ describe("place dans la goutte", () => {
 
   it("une partie d'avant la carte reçoit une place sans rien perdre", async () => {
     const { deps, repo } = setup();
-    const first = await handleOrder(deps, ALICE, harvest(1, 3));
+    const first = await handleOrder(deps, ALICE, paint(1));
     if (first.status !== "done") throw new Error("ordre attendu");
     const stored = await repo.load(ALICE);
     if (stored === null) throw new Error("partie attendue");
@@ -232,7 +259,11 @@ describe("place dans la goutte", () => {
     await repo.commit({
       playerId: ALICE,
       expectedVersion: stored.version,
-      state: JSON.stringify({ ...old, version: 1 }),
+      state: JSON.stringify({
+        ...old,
+        version: 1,
+        counters: { ...first.state.counters, harvests: 3 },
+      }),
       order: null,
     });
 
@@ -285,7 +316,8 @@ describe("place dans la goutte", () => {
     if (back.status !== "done") throw new Error("état attendu");
     expect(firstSortie(back.state, "expedition")).toBeNull();
     expect(back.state.counters.mapHarvests).toBe(1);
-    expect(back.state.resources[placeOffer(nearest).resource]).toBe(placeOffer(nearest).loot);
+    const { resource, loot } = placeOffer(nearest);
+    expect(back.state.resources[resource]).toBe(start.state.resources[resource] + loot);
   });
 });
 
@@ -807,7 +839,7 @@ describe("état", () => {
     // Dix récoltes ouvrent le palier 1, puis on construit la centrale.
     for (let n = 1; n <= 10; n += 1) {
       time.now += 200;
-      await handleOrder(deps, ALICE, harvest(n));
+      await handleOrder(deps, ALICE, paint(n));
     }
     const build = await handleOrder(deps, ALICE, {
       orderId: id(11),
@@ -858,7 +890,7 @@ describe("le même océan : le serveur calcule avec les autres humains", () => {
     const stored = await repo.load(ALICE);
     expect(stored?.state).not.toContain("bobensis");
 
-    const order = await handleOrder(shared, ALICE, harvest(1));
+    const order = await handleOrder(shared, ALICE, paint(1));
     expect(order.status).toBe("done");
     if (order.status !== "done") return;
     expect(order.state.crowd?.cards).toHaveLength(1);

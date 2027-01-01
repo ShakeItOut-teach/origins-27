@@ -54,7 +54,6 @@ import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { QuestTrip } from "./ui/QuestTrip";
 import { QueuedWindows } from "./ui/QueuedWindows";
 import { GuideSpot } from "./ui/GuideSpot";
-import { CellHint } from "./ui/CellHint";
 import { noteEvents } from "./game/appEvents";
 import { guideDesk, holdsNews } from "./game/guideDesk";
 import { useArrival } from "./game/useArrival";
@@ -149,8 +148,6 @@ export function App({
   const [helpOpen, setHelpOpen] = useState(false);
   const t = (key: TextKey): string => translate(lang, key);
   const [selected, setSelected] = useState<OrganelleId | null>(null);
-  const [touched, setTouched] = useState(state.counters.harvests > 0);
-  const [fullFlash, setFullFlash] = useState(0);
 
   // Les cartes de combat, puis le bilan du retour : ils s'ouvrent d'eux-mêmes, un à un.
   const news = useReturnNews(store, state);
@@ -176,11 +173,6 @@ export function App({
     () => describeCreature(state),
     [state.seed, state.mutations, state.organelles, state.pigment],
   );
-  const tap = (): void => {
-    setTouched(true);
-    const result = store.send({ type: "harvest", taps: 1 });
-    if (!result.ok && result.error === "storageFull") setFullFlash((n) => n + 1);
-  };
 
   /** Un prix dépasse la réserve : on referme ce qui est ouvert et on montre la Vacuole. */
   const openStore = (): void => {
@@ -386,7 +378,6 @@ export function App({
           ids={counters}
           energy={show("energy")}
           power={show("ranking")}
-          fullFlash={fullFlash}
           attack={warning}
           purse={{ place: here, send: store.send, onGo: go }}
         />
@@ -489,8 +480,7 @@ export function App({
             className={`lens lens-cell${arrival.newborn ? " is-newborn" : ""}${onSlide(here) ? "" : " is-aside"}${hit ? " is-hit" : ""}`}
           >
             {!onSlide(here) && <LensBack label={t("tabs.backToCell")} onBack={toSlide} />}
-            <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
-            <CellHint {...{ state, lang }} hidden={touched} isGuided={guide.on} />
+            <CellLive {...{ state, creature, lang }} label={t("label.cell")} />
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>
         </CellStage>

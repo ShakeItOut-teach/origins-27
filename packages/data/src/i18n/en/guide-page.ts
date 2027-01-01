@@ -51,7 +51,6 @@ export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.tip.weak": "Against a prey, the right troop strikes {n} times harder.",
   "guide.tip.carry": "The more troops you send, the more they bring home.",
   "guide.tip.marches": "Up to [{n} marches|march] can be out at the same time.",
-  "guide.tip.touch": "Tap [your cell|cell]: it gives a few resources.",
   "guide.tip.boost": "[Your speed-ups|boost] shorten work under way: open it.",
   "guide.tip.lead": "[The hero|heroes] in front helps its whole march.",
   "guide.tip.reports": "Your reports wait for you in [Stories|stories].",

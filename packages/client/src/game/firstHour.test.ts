@@ -38,7 +38,7 @@ describe("la première heure sur l'appareil", () => {
       const store = createStore({ clock: () => Date.now(), storage, newSeed: () => 1 });
       const stop = store.start();
       vi.advanceTimersByTime(300);
-      store.send({ type: "harvest", taps: 1 });
+      store.send({ type: "choosePigment", pigment: "madder" });
       const state = store.getState();
       stop();
       return state;

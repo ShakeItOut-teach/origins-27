@@ -19,7 +19,6 @@ export const OrganelleEffectSchema = z.discriminatedUnion("kind", [
     milliPerSecondPerLevel: positiveInt,
   }),
   z.strictObject({ kind: z.literal("storage"), addPerLevel: positiveInt }),
-  z.strictObject({ kind: z.literal("tapYield"), addPercentPerLevel: positiveInt }),
   /**
    * Fait naître les cellules filles, sans limite de nombre. Chaque niveau au-delà du premier
    * accélère les naissances de ce pourcentage.

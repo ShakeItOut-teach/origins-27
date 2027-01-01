@@ -2,7 +2,6 @@
 import {
   ALLIANCE_TECH_IDS,
   BIRTH_ORGANELLES,
-  BALANCE,
   COUNTER_IDS,
   DRILL_IDS,
   MUTATION_IDS,
@@ -27,6 +26,7 @@ import { readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
+import { birthStock } from "./birth-stock";
 import { bornPurse } from "./start-boost";
 import { bornEnergy } from "./energy";
 import { withHalfPoints } from "./save-energy";
@@ -57,6 +57,8 @@ export interface WorldPlace {
   readonly worldSeed: number;
   readonly slot: number;
 }
+
+const OLD_TAP_BUDGET_MS = 3000;
 
 /** Crée un joueur au palier 0 : une cellule, rien d'autre. */
 export function createPlayer(
@@ -112,14 +114,14 @@ export function createPlayer(
     rngState: seed >>> 0,
     seasonStart,
     now,
-    resources: fill(RESOURCE_IDS, 0),
+    resources: birthStock(),
     organelles: { ...fill(ORGANELLE_IDS, 0), ...fill(BIRTH_ORGANELLES, 1) },
     construction: null,
     mutations: [],
     mutationOffer: null,
     counters: fill(COUNTER_IDS, 0),
     tier: 0,
-    tapBudgetAt: now - BALANCE.tap.burst * BALANCE.tap.minIntervalMs,
+    tapBudgetAt: now - OLD_TAP_BUDGET_MS,
   };
 }
 

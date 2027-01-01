@@ -27,8 +27,8 @@ export const frScience = {
   "place.debris.name": "Débris organiques",
   "state.overflow": "Vacuole trop pleine : une partie du butin sera perdue. Améliorez la Vacuole.",
   "loss.text": "La vacuole était pleine. Améliorez la Vacuole pour tout garder.",
-  "quest.tapSugar": "Récoltez {n} ATP en touchant la cellule",
   "quest.bricksFromMap": "Récoltez {n} lipides sur la carte",
+  "quest.tapSugar": "Récoltez {n} ATP sur la carte",
   "quest.sugarFromMap": "Récoltez {n} ATP sur la carte",
   "label.upkeepText":
     "Chaque cellule fille consomme de l’ATP. Si la vacuole tombe à zéro, les cellules en trop meurent de faim.",

@@ -61,7 +61,6 @@ export type TraitId = (typeof TRAIT_IDS)[number];
 
 /** Ce qu'une mutation peut modifier, en pourcentage. */
 export const STAT_IDS = [
-  "tapYield",
   "storage",
   "sugarProduction",
   "bricksProduction",
@@ -416,7 +415,6 @@ export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
  * dans les noms de gestes (`tutoGoHarvest`).
  */
 export const TUTORIAL_IDS = [
-  "Harvest",
   "Build",
   "Bricks",
   "Nucleus",
@@ -458,5 +456,8 @@ export const TUTORIAL_IDS = [
 ] as const;
 export type TutorialId = (typeof TUTORIAL_IDS)[number];
 
-export const RETIRED_TUTORIALS = ["Companion"] as const;
+export const PAID_TUTORIALS = [...TUTORIAL_IDS, "Harvest"] as const;
+export type PaidTutorial = (typeof PAID_TUTORIALS)[number];
+
+export const RETIRED_TUTORIALS = ["Companion", "Harvest"] as const;
 export type RetiredTutorial = (typeof RETIRED_TUTORIALS)[number];

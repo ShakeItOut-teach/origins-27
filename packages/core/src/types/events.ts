@@ -71,7 +71,6 @@ export type GameEvent =
     }
   /** Des coffres de héros gagnés : les tâches du jour (ADR 0135). */
   | { readonly type: "heroChestsEarned"; readonly at: number; readonly count: number }
-  | { readonly type: "harvested"; readonly at: number; readonly amount: number }
   | {
       readonly type: "constructionStarted";
       readonly at: number;

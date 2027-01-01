@@ -24,7 +24,6 @@ describe("votre cellule sur la lame (ADR 0151, réponse du propriétaire)", () =
         state,
         creature: describeCreature(state),
         label: "Votre cellule",
-        onTap: () => undefined,
         lang: "fr",
       }),
     );

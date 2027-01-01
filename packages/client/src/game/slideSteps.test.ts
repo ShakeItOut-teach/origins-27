@@ -15,7 +15,8 @@ const RICH = { sugar: 1e7 * MICRO, bricks: 1e7 * MICRO, proteins: 1e7 * MICRO } 
 
 function player(tier: number, rich = true): PlayerState {
   const base = createPlayer(1, 0, 1000);
-  return { ...base, tier, resources: rich ? { ...base.resources, ...RICH } : base.resources };
+  const bare = { sugar: 0, bricks: 0, proteins: 0 };
+  return { ...base, tier, resources: rich ? { ...bare, ...RICH } : bare };
 }
 
 describe("le chantier vivant (ADR 0134) : la gravure s'encre au rythme du minuteur", () => {

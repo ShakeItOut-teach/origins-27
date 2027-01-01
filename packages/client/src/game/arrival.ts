@@ -54,7 +54,6 @@ export function screenGesture(step: "Apex" | "Born", since: number, now: number)
  */
 export const PLAY_STEPS: readonly (readonly [ArrivalStep, (state: PlayerState) => boolean])[] = [
   ["Chests", (state) => tutorialGoal("Heroes", state) === true],
-  ["Cell", (state) => state.counters.harvests > 0],
   ["Build", (state) => tutorialGoal("Build", state) === true],
   ["Map", (state) => state.counters.mapHarvests > 0],
   ["Hunt", (state) => tutorialGoal("Hunt", state) === true],

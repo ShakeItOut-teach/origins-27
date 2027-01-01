@@ -13,10 +13,10 @@ import {
   RESOURCE_IDS,
   TROOP_IDS,
   RETIRED_TUTORIALS,
-  TUTORIAL_IDS,
+  PAID_TUTORIALS,
   UNDO_TARGETS,
 } from "@o27/data";
-import type { EvolutionId, PigmentId, TroopId, TutorialId, UndoTarget } from "@o27/data";
+import type { EvolutionId, PigmentId, PaidTutorial, TroopId, UndoTarget } from "@o27/data";
 import { PATH_TROOPS } from "./paths";
 import { readSplicing, writeSplicing } from "./save-splicing";
 import { readChests, writeChests } from "./save-chests";
@@ -83,15 +83,14 @@ export function writeExtras(state: PlayerState): Partial<Extras> {
   };
 }
 
-function readTutorials(value: unknown): TutorialId[] {
+function readTutorials(value: unknown): PaidTutorial[] {
   if (!Array.isArray(value)) throw new TypeError("sauvegarde invalide : tutos");
-  return value
-    .filter((entry) => !RETIRED_TUTORIALS.some((id) => id === entry))
-    .map((entry: unknown) => {
-      const id = TUTORIAL_IDS.find((known) => known === entry);
-      if (id === undefined) throw new TypeError("sauvegarde invalide : tuto");
-      return id;
-    });
+  return value.flatMap((entry: unknown) => {
+    const id = PAID_TUTORIALS.find((known) => known === entry);
+    if (id !== undefined) return [id];
+    if (RETIRED_TUTORIALS.some((known) => known === entry)) return [];
+    throw new TypeError("sauvegarde invalide : tuto");
+  });
 }
 
 /**

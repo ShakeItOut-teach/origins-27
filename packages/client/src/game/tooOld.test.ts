@@ -68,9 +68,9 @@ describe("un site plus ancien que le serveur (R-06)", () => {
     const read = api.fetchState();
     await expect(read).rejects.toBeInstanceOf(ClientTooOld);
     await expect(read).rejects.toMatchObject({ code: "clientTooOld" });
-    await expect(api.sendOrder("ordre-1", { type: "harvest", taps: 1 })).rejects.toBeInstanceOf(
-      ClientTooOld,
-    );
+    await expect(
+      api.sendOrder("ordre-1", { type: "choosePigment", pigment: "madder" }),
+    ).rejects.toBeInstanceOf(ClientTooOld);
   });
 
   it("un état de version 99 ne déclenche aucun réessai : le site passe à « mise à jour »", async () => {
@@ -97,7 +97,7 @@ describe("un site plus ancien que le serveur (R-06)", () => {
     await vi.advanceTimersByTimeAsync(60_000);
     expect(calls).toEqual(["/functions/v1/jeu/etat"]);
     // Un ordre du joueur ne part plus non plus.
-    store.send({ type: "harvest", taps: 1 });
+    store.send({ type: "choosePigment", pigment: "madder" });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(calls).toEqual(["/functions/v1/jeu/etat"]);
     expect(notified).toBe(1);
@@ -122,7 +122,7 @@ describe("un site plus ancien que le serveur (R-06)", () => {
       newId: () => "ordre-1",
     });
     const stop = store.start();
-    store.send({ type: "harvest", taps: 1 });
+    store.send({ type: "choosePigment", pigment: "madder" });
     await vi.advanceTimersByTimeAsync(60_000);
     expect(sent).toBe(1);
     expect(guarded.outdated.isOutdated()).toBe(true);
@@ -187,7 +187,10 @@ describe("un site plus ancien que le serveur (R-06)", () => {
     const { api } = newerServer();
     const guarded = stopWhenTooOld(api);
     const first = guarded.remote.fetchState();
-    const second = guarded.remote.sendOrder("ordre-1", { type: "harvest", taps: 1 });
+    const second = guarded.remote.sendOrder("ordre-1", {
+      type: "choosePigment",
+      pigment: "madder",
+    });
     await vi.advanceTimersByTimeAsync(10);
     expect(pendingGestures(shelf)).toEqual({ tooOldSeen: 1 });
     void first;

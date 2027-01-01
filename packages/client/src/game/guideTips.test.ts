@@ -38,7 +38,7 @@ describe("les astuces pendant un trajet (ADR 0279)", () => {
 
   it("rien sur une mécanique pas encore ouverte, ni sur une réserve vide", () => {
     const early = readAll(at(3, { boostMs: 0, startBoostMs: 0 }), "expedition");
-    expect(early).toEqual(["rest", "marches", "touch"]);
+    expect(early).toEqual(["rest", "marches"]);
     for (const wait of GUIDE_WAITS) expect(readAll(at(3), wait)).not.toContain("reports");
   });
 

@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, advance, createPlayer } from "@o27/core";
+import { DAY_MS, advance, createPlayer } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { BALANCE, ORGANELLE_IDS, REWARD_CHEST_KINDS, SEASON_DAYS } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -62,9 +62,7 @@ describe("le son d'un événement (ADR 0071)", () => {
     expect(eventCue(hunt(false))).toBe("lose");
   });
 
-  it("une récolte trop petite et un coffre ouvert tout seul passent en silence", () => {
-    expect(eventCue({ type: "harvested", at: 0, amount: MICRO })).toBe("harvest");
-    expect(eventCue({ type: "harvested", at: 0, amount: MICRO - 1 })).toBeNull();
+  it("un coffre ouvert tout seul passe en silence", () => {
     expect(eventCue(opened(false))).toBe("reward");
     expect(eventCue(opened(true))).toBeNull();
   });

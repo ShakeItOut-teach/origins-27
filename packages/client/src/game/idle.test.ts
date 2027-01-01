@@ -19,8 +19,9 @@ describe("« rien ne tourne » (QV-02)", () => {
   });
 
   it("rien à dire sans rien à poser, pendant un chantier, ou sans de quoi payer", () => {
-    const poor = createPlayer(1, 0, 1000);
-    expect(constructionIdle({ ...poor, tier: 1 })).toBe(false);
+    const born = createPlayer(1, 0, 1000);
+    const poor = { ...born, tier: 1, resources: { ...born.resources, sugar: 0 } };
+    expect(constructionIdle(poor)).toBe(false);
     const busy = builder();
     expect(
       constructionIdle({

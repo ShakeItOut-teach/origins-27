@@ -30,7 +30,7 @@ const S1 = 1_800_000_000_000;
 const S2 = S1 + 27 * 86_400_000;
 
 const lastSeason: TutorialMemory = {
-  done: ids("Harvest", "Build"),
+  done: ids("Bricks", "Build"),
   skipped: ids("Hunt"),
   season: S1,
   known: ids(),
@@ -39,7 +39,7 @@ const lastSeason: TutorialMemory = {
 
 describe("la saison qui change", () => {
   it("la première fois, la mémoire adopte la saison sans rien changer", () => {
-    const old = { done: ids("Harvest"), skipped: ids() };
+    const old = { done: ids("Bricks"), skipped: ids() };
     expect(turnSeason(old, S1)).toEqual({ ...old, season: S1 });
   });
 
@@ -48,7 +48,7 @@ describe("la saison qui change", () => {
     expect(turned.season).toBe(S2);
     expect(turned.done.size).toBe(0);
     expect(turned.skipped).toEqual(ids("Hunt"));
-    expect(turned.known).toEqual(ids("Harvest", "Build"));
+    expect(turned.known).toEqual(ids("Bricks", "Build"));
   });
 
   it("même saison, ou plus ancienne (une partie d'essai) : rien ne change", () => {
@@ -58,7 +58,7 @@ describe("la saison qui change", () => {
 
   it("deux saisons de suite sans refaire les tutos : ils restent déjà vus", () => {
     const twice = turnSeason({ ...turnSeason(lastSeason, S2), done: ids("Build") }, S2 + 1);
-    expect(twice.known).toEqual(ids("Harvest", "Build"));
+    expect(twice.known).toEqual(ids("Bricks", "Build"));
   });
 
   it("l'appareil garde la saison, les déjà vus et les récompenses dues", () => {
@@ -70,21 +70,21 @@ describe("la saison qui change", () => {
     const memory = { ...turnSeason(lastSeason, S2), owed: ids("Chest") };
     expect(saveTutorialMemory(shelf, memory)).toBe(true);
     expect(readTutorialMemory(shelf, 0)).toEqual(memory);
-    saveTutorialMemory(shelf, { done: ids("Harvest"), skipped: ids() });
-    expect(data.get(TUTORIALS_KEY)).toBe('{"done":["Harvest"],"skipped":[]}');
+    saveTutorialMemory(shelf, { done: ids("Bricks"), skipped: ids() });
+    expect(data.get(TUTORIALS_KEY)).toBe('{"done":["Bricks"],"skipped":[]}');
   });
 });
 
 describe("« J'ai déjà joué »", () => {
   const memory = turnSeason(lastSeason, S2);
   const idle = openSession(memory, S2);
-  const harvest = { ...idle, running: startTutorial("Harvest", S2) };
+  const harvest = { ...idle, running: startTutorial("Bricks", S2) };
 
   it("seulement pendant un tuto déjà vu, joué pour la première fois", () => {
     expect(canSkipAll(harvest)).toBe(true);
     expect(canSkipAll(idle)).toBe(false);
     expect(canSkipAll({ ...idle, running: startTutorial("Hunt", S2) })).toBe(false);
-    expect(canSkipAll({ ...idle, running: startTutorial("Harvest", S2, true) })).toBe(false);
+    expect(canSkipAll({ ...idle, running: startTutorial("Bricks", S2, true) })).toBe(false);
     expect(canSkipAll(openSession(lastSeason, S1))).toBe(false);
   });
 
@@ -94,13 +94,13 @@ describe("« J'ai déjà joué »", () => {
     expect(move.save).toBe(true);
     expect(move.session.running).toBeNull();
     expect(move.session.since).toBe(S2 + 5);
-    expect(move.session.memory.done).toEqual(ids("Harvest", "Build"));
+    expect(move.session.memory.done).toEqual(ids("Bricks", "Build"));
     expect(move.session.memory.known).toEqual(ids());
-    expect(move.session.memory.owed).toEqual(ids("Harvest", "Build"));
+    expect(move.session.memory.owed).toEqual(ids("Bricks", "Build"));
   });
 
   it("un tuto déjà fait ou passé cette saison ne rapporte pas deux fois", () => {
-    const busy = { ...harvest, memory: { ...memory, done: ids("Build"), skipped: ids("Harvest") } };
+    const busy = { ...harvest, memory: { ...memory, done: ids("Build"), skipped: ids("Bricks") } };
     const move = skipAll(busy, S2);
     expect(move.gestures).toEqual([]);
     expect(move.session).toBe(busy);
@@ -134,11 +134,11 @@ describe("« Non merci » à la fenêtre d'accueil (ADR 0235)", () => {
   });
 
   it("ni les tutos déjà finis ni leurs récompenses gardées ne se perdent", () => {
-    const memory = { ...lastSeason, done: ids("Harvest"), owed: ids("Harvest") };
+    const memory = { ...lastSeason, done: ids("Bricks"), owed: ids("Bricks") };
     const after = refuseAll(openSession(memory, S1), S1).session.memory;
-    expect(after.done).toEqual(ids("Harvest"));
+    expect(after.done).toEqual(ids("Bricks"));
     expect(after.skipped).toEqual(ids("Hunt"));
-    expect(after.owed).toEqual(ids("Harvest"));
+    expect(after.owed).toEqual(ids("Bricks"));
   });
 
   it("à la saison suivante, le guide refusé ne revient pas", () => {
@@ -151,26 +151,26 @@ describe("« Non merci » à la fenêtre d'accueil (ADR 0235)", () => {
   });
 
   it("refusé puis un tuto fait depuis l'aide : à la saison suivante, rien ne recommence", () => {
-    const helped = startFromHelp(refuseAll(fresh, S1).session, "Harvest", S1 + 10);
+    const helped = startFromHelp(refuseAll(fresh, S1).session, "Bricks", S1 + 10);
     const running = helped.session.running;
     if (running === null) throw new Error("tuto pas lancé");
     const memory = rememberTutorial(helped.session.memory, running, "done");
-    expect(memory.done).toEqual(ids("Harvest"));
+    expect(memory.done).toEqual(ids("Bricks"));
     expect(pendingTutorials(12, turnSeason(memory, S2))).toEqual([]);
   });
 });
 
 describe("les récompenses gardées", () => {
-  const owing: TutorialMemory = { ...lastSeason, season: S2, owed: ids("Harvest", "Hunt") };
+  const owing: TutorialMemory = { ...lastSeason, season: S2, owed: ids("Bricks", "Hunt") };
   const player = createPlayer(7, S2, S2);
-  const claimed = { ...player, tutorialRewards: ["Harvest" as const] };
+  const claimed = { ...player, tutorialRewards: ["Bricks" as const] };
 
   it("le moteur en juge, sans rien envoyer : prête, refusée pour toujours, ou pas encore", () => {
     expect(chapter("Hunt")).toBeGreaterThan(player.tier);
-    expect(chapter("Harvest")).toBeLessThanOrEqual(player.tier);
-    expect(owedNow(owing, player)).toEqual({ ready: ["Harvest"], gone: [] });
-    expect(owedNow(owing, claimed)).toEqual({ ready: [], gone: ["Harvest"] });
-    expect(paid(owing, ["Harvest"]).owed).toEqual(ids("Hunt"));
+    expect(chapter("Bricks")).toBeLessThanOrEqual(player.tier);
+    expect(owedNow(owing, player)).toEqual({ ready: ["Bricks"], gone: [] });
+    expect(owedNow(owing, claimed)).toEqual({ ready: [], gone: ["Bricks"] });
+    expect(paid(owing, ["Bricks"]).owed).toEqual(ids("Hunt"));
     expect(paid(owing, [])).toBe(owing);
   });
 
@@ -178,7 +178,7 @@ describe("les récompenses gardées", () => {
     const session = openSession(owing, S2);
     expect(seasonMove(session, { free: false, state: player }).session).toBe(session);
     const move = seasonMove(session, { free: true, state: player });
-    expect(move.session.know).toEqual({ id: "Harvest", shownAt: S2 });
+    expect(move.session.know).toEqual({ id: "Bricks", shownAt: S2 });
     expect(move.session.memory.owed).toEqual(ids("Hunt"));
     expect(move.save).toBe(true);
     expect(move.gestures).toEqual([]);
@@ -204,6 +204,6 @@ describe("les récompenses gardées", () => {
   it("le premier rendu prêt d'une saison nouvelle fait revenir les tutos", () => {
     const move = seasonMove(openSession(lastSeason, S2), { free: true, state: player });
     expect(move.save).toBe(true);
-    expect(move.session.memory.known).toEqual(ids("Harvest", "Build"));
+    expect(move.session.memory.known).toEqual(ids("Bricks", "Build"));
   });
 });

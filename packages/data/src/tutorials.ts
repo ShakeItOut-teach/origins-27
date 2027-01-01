@@ -38,7 +38,6 @@ export type TutorialPlace = (typeof TUTORIAL_PLACES)[number];
 
 /** Les repères à toucher. L'interface sait où chacun se trouve à l'écran. */
 export const TUTORIAL_MARKS = [
-  "cell",
   "slotFree",
   "slotNucleus",
   "slotRibosome",
@@ -114,7 +113,6 @@ export interface Tutorial {
 const at = (place: TutorialPlace): TutorialStep => ({ at: place });
 const touch = (mark: TutorialMark, ...via: TutorialMark[]): TutorialStep =>
   via.length > 0 ? { touch: mark, via } : { touch: mark };
-const firstHarvests = 10;
 const { firstRank } = BALANCE.nucleusRule;
 
 interface Gift {
@@ -171,13 +169,8 @@ const TutorialSchema = z.object({
 
 export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
-    id: "Harvest",
-    ui: ["cell", "sugarCounter"],
-    steps: [at("cell"), { touch: "cell", times: firstHarvests }],
-  },
-  {
     id: "Build",
-    ui: ["buildSlots", "productionRate", "constructionTimer"],
+    ui: ["cell", "sugarCounter", "buildSlots", "productionRate", "constructionTimer"],
     gift: cost("ribosome"),
     steps: [at("cell"), touch("slotFree"), touch("sheetAction", "slotFree")],
   },
@@ -312,7 +305,6 @@ const [firstOpening = 0, nextOpening = 0] = BALANCE.contest.calendar.openings;
 
 /** Les chiffres que citent les textes des tutos, `{harvests}` par exemple : jamais écrits en dur. */
 export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
-  harvests: firstHarvests,
   energyMax: energyShown(BALANCE.energy.max),
   energyMinutes: Math.round((BALANCE.energy.perPoint * BALANCE.energy.regenSeconds) / 60),
   energyFirstMinutes: Math.round(BALANCE.energy.firstRefillSeconds / 60),

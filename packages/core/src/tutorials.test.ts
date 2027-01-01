@@ -57,24 +57,24 @@ describe("la récompense des tutos (ADR 0070)", () => {
 
   it("réclamée par un ordre, elle entre dans la réserve et se raconte", () => {
     const state = player();
-    const result = applyOrder(state, { type: "claimTutorial", tutorial: "Harvest" }, T0);
+    const result = applyOrder(state, { type: "claimTutorial", tutorial: "Build" }, T0);
     if (!result.ok) throw new Error(result.error);
-    const loot = tutorialLoot("Harvest");
+    const loot = tutorialLoot("Build");
     expect(result.state.resources.sugar).toBe(state.resources.sugar + loot.sugar * MICRO);
     expect(result.state.resources.bricks).toBe(state.resources.bricks + loot.bricks * MICRO);
-    expect(result.state.tutorialRewards).toEqual(["Harvest"]);
+    expect(result.state.tutorialRewards).toEqual(["Build"]);
     expect(result.events).toContainEqual({
       type: "tutorialRewarded",
       at: T0,
-      tutorial: "Harvest",
+      tutorial: "Build",
       loot,
     });
   });
 
   it("une seule fois par tuto : rejouer ne rapporte plus rien", () => {
-    const once = claimTutorial(player(), "Harvest");
+    const once = claimTutorial(player(), "Build");
     if ("error" in once) throw new Error(once.error);
-    expect(claimTutorial(once.state, "Harvest")).toEqual({ error: "alreadyClaimed" });
+    expect(claimTutorial(once.state, "Build")).toEqual({ error: "alreadyClaimed" });
   });
 
   it("un tuto d'un chapitre pas encore ouvert est refusé", () => {
@@ -109,7 +109,7 @@ describe("la récompense des tutos (ADR 0070)", () => {
 
 describe("la sauvegarde des tutos récompensés", () => {
   it("se relit à l'identique", () => {
-    const once = claimTutorial(player(), "Harvest");
+    const once = claimTutorial(player(), "Build");
     if ("error" in once) throw new Error(once.error);
     const text = serializeState(once.state);
     expect(deserializeState(text, WORLD)).toEqual(once.state);

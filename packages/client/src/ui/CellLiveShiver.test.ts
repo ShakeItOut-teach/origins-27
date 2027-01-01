@@ -19,7 +19,6 @@ describe("le frisson de la cellule", () => {
       state,
       creature: describeCreature(state),
       label: "Votre cellule",
-      onTap: () => undefined,
       lang: "fr",
     }) as ReactElement<{ onAnimationEnd: (event: { animationName: string }) => void }>;
     root.props.onAnimationEnd({ animationName: "still-plate-wait" });

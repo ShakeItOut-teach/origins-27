@@ -191,17 +191,6 @@ describe("tirage des quêtes du jour", () => {
 });
 
 describe("progression des quêtes", () => {
-  it("toucher la cellule : le sucre récolté compte, sans dépasser l'objectif", () => {
-    const start = withQuests({ ...atTier4(), resources: { sugar: 0, bricks: 0, proteins: 0 } }, [
-      "tapSugar",
-      5,
-    ]);
-    const once = ok(start, { type: "harvest", taps: 30 }, T0 + 5000);
-    expect(quest(once).progress).toBe(3 * MICRO);
-    const more = ok(once, { type: "harvest", taps: 30 }, T0 + 10_000);
-    expect(quest(more).progress).toBe(5 * MICRO);
-  });
-
   it("construire : compte à la fin de chaque chantier", () => {
     const start = withQuests(atTier4(), ["build", 2]);
     const started = ok(start, { type: "upgrade", organelle: "mitochondrion" }, T0);
@@ -392,7 +381,7 @@ describe("progression des quêtes", () => {
 describe("une quête à prendre", () => {
   it("finie et pas prise : elle attend ; prise ou pas finie : non", () => {
     const quest: Quest = {
-      id: "tapSugar",
+      id: "expeditions",
       target: 2,
       progress: 2,
       challenge: false,
@@ -408,10 +397,12 @@ describe("coffres", () => {
   const done = (): PlayerState => {
     const start = withQuests(
       { ...atTier4(), resources: { sugar: 0, bricks: 0, proteins: 0 } },
-      ["tapSugar", 2],
+      ["expeditions", 2],
       ["challengeHunts", 3],
     );
-    return ok(start, { type: "harvest", taps: 20 }, T0 + 5000);
+    const items = start.quests?.items ?? [];
+    const finished = items.map((quest, i) => (i === 0 ? { ...quest, progress: 2 } : quest));
+    return { ...start, quests: { day: start.quests?.day ?? 1, items: finished } };
   };
 
   it("une quête terminée donne un coffre, à ouvrir une seule fois", () => {

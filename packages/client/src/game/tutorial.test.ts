@@ -40,20 +40,18 @@ const atPlace =
   (here: TutorialPlace) =>
   (place: TutorialPlace): boolean =>
     place === here;
-const harvests = TUTORIAL_VALUES.harvests ?? 1;
 const t = (key: TextKey): string => fr[key];
 
 describe("ce que l'appareil retient des tutos", () => {
   it("relit ce qu'il a gardé, et ignore les noms inconnus", () => {
-    const stored = shelf(JSON.stringify({ done: ["Harvest", "Inconnu", 3], skipped: ["Build"] }));
+    const stored = shelf(JSON.stringify({ done: ["Nucleus", "Inconnu", 3], skipped: ["Build"] }));
     const memory = readTutorialMemory(stored, 0);
-    expect([...memory.done]).toEqual(["Harvest"]);
+    expect([...memory.done]).toEqual(["Nucleus"]);
     expect([...memory.skipped]).toEqual(["Build"]);
   });
 
   it("la première fois, les chapitres déjà passés comptent comme faits", () => {
     const memory = readTutorialMemory(shelf(), 2);
-    expect(memory.done.has("Harvest")).toBe(true);
     expect(memory.done.has("Build")).toBe(true);
     expect(memory.done.has("Mutate")).toBe(false);
     expect(readTutorialMemory(shelf("{abîmé"), 0).done.size).toBe(0);
@@ -63,15 +61,15 @@ describe("ce que l'appareil retient des tutos", () => {
       },
       setItem: () => undefined,
     };
-    expect(readTutorialMemory(refused, 1).done.has("Harvest")).toBe(true);
+    expect(readTutorialMemory(refused, 1).done.has("Build")).toBe(true);
   });
 
   it("garde et relit la même chose ; dit non quand l'appareil refuse d'écrire", () => {
     const stored = shelf();
-    const memory: TutorialMemory = { done: new Set(["Build", "Harvest"]), skipped: new Set() };
+    const memory: TutorialMemory = { done: new Set(["Build", "Bricks"]), skipped: new Set() };
     expect(saveTutorialMemory(stored, memory)).toBe(true);
-    expect(stored.read()).toBe(JSON.stringify({ done: ["Build", "Harvest"], skipped: [] }));
-    expect([...readTutorialMemory(stored, 5).done].sort()).toEqual(["Build", "Harvest"]);
+    expect(stored.read()).toBe(JSON.stringify({ done: ["Bricks", "Build"], skipped: [] }));
+    expect([...readTutorialMemory(stored, 5).done].sort()).toEqual(["Bricks", "Build"]);
     const full = {
       getItem: () => null,
       setItem: () => {
@@ -93,8 +91,8 @@ describe("ce que l'appareil retient des tutos", () => {
   });
 
   it("un tuto fini ou passé est retenu ; un tuto rejoué ne change rien", () => {
-    const done = rememberTutorial(none, startTutorial("Harvest", 0), "done");
-    expect(done.done.has("Harvest")).toBe(true);
+    const done = rememberTutorial(none, startTutorial("Bricks", 0), "done");
+    expect(done.done.has("Bricks")).toBe(true);
     const skipped = rememberTutorial(done, startTutorial("Build", 0), "skipped");
     expect(skipped.skipped.has("Build")).toBe(true);
     const finished = rememberTutorial(skipped, startTutorial("Build", 0), "done");
@@ -107,22 +105,22 @@ describe("ce que l'appareil retient des tutos", () => {
 
 describe("quel tuto commence", () => {
   it("le premier tuto d'un chapitre neuf commence tout de suite", () => {
-    expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Harvest");
+    expect(nextTutorial({ tier: 0, memory: none, since: 0, now: 0 })?.id).toBe("Build");
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks"]),
+      done: new Set(["Build", "Bricks"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 1, memory, since: 0, now: 1 })?.id).toBe("Nucleus");
   });
 
-  it("l'arrivée s'enchaîne : après les coffres, la récolte commence sans attendre (ADR 0147)", () => {
+  it("l'arrivée s'enchaîne : après les coffres, le premier bâtiment commence sans attendre (ADR 0147)", () => {
     const memory: TutorialMemory = { done: new Set(["Heroes"]), skipped: new Set() };
-    expect(nextTutorial({ tier: 0, memory, since: 1000, now: 1000 })?.id).toBe("Harvest");
+    expect(nextTutorial({ tier: 0, memory, since: 1000, now: 1000 })?.id).toBe("Build");
   });
 
   it("les autres attendent une minute de jeu après le tuto d'avant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks", "Nucleus"]),
+      done: new Set(["Build", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 2, memory, since: 1000, now: 1000 })).toBeNull();
@@ -133,7 +131,7 @@ describe("quel tuto commence", () => {
 
   it("jamais un chapitre à rebours : le palier suivant ouvert, le chapitre d'avant finit d'abord", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks", "Nucleus"]),
+      done: new Set(["Build", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 3, memory, since: 1000, now: 1000 })).toBeNull();
@@ -141,7 +139,7 @@ describe("quel tuto commence", () => {
       "BuildQueue",
     );
     const later: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks", "Nucleus", "BuildQueue", "Divide"]),
+      done: new Set(["Build", "Bricks", "Nucleus", "BuildQueue", "Divide"]),
       skipped: new Set(),
     };
     expect(nextTutorial({ tier: 3, memory: later, since: 1000, now: 1000 })?.id).toBe("Expedition");
@@ -159,21 +157,17 @@ describe("quel tuto commence", () => {
 
   it("un tuto passé ne revient pas ; rien d'un chapitre pas encore ouvert", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks"]),
+      done: new Set(["Build", "Bricks"]),
       skipped: new Set(["Nucleus", "BuildQueue"]),
     };
     expect(pendingTutorials(1, memory)).toEqual([]);
     expect(nextTutorial({ tier: 1, memory, since: 0, now: TUTORIAL_GAP_MS })).toBeNull();
-    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual([
-      "Harvest",
-      "Build",
-      "Bricks",
-    ]);
+    expect(pendingTutorials(0, none).map((tutorial) => tutorial.id)).toEqual(["Build", "Bricks"]);
   });
 
   it("un tuto qui ne peut pas commencer laisse passer le suivant", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks", "Nucleus"]),
+      done: new Set(["Build", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     const later = { tier: 2, memory, since: 0, now: TUTORIAL_GAP_MS };
@@ -189,20 +183,18 @@ describe("quel tuto commence", () => {
 
 describe("les étapes d'un tuto", () => {
   it("compte les touchers d'un geste répété, puis le tuto est fait", () => {
-    let running = startTutorial("Harvest", 100);
+    let running = startTutorial("BuildQueue", 100);
     const context = { isAt: atPlace("cell"), now: 150 };
-    for (let tap = 1; tap < harvests; tap++) {
-      running = touchMark(running, "cell", context);
-      expect(stepProgress(running, context.isAt)).toEqual({ done: 1, total: 2, taps: tap });
-    }
-    expect(running.firstAt).toBe(harvests > 1 ? 150 : null);
-    running = touchMark(running, "cell", context);
+    running = touchMark(running, "sheetAction", context);
+    expect(stepProgress(running, context.isAt)).toEqual({ done: 1, total: 2, taps: 1 });
+    expect(running.firstAt).toBe(150);
+    running = touchMark(running, "sheetAction", context);
     expect(currentStep(running, context.isAt)).toBeNull();
     expect(stepProgress(running, context.isAt)).toEqual({ done: 2, total: 2, taps: null });
   });
 
-  it("« Récolter » rejoué depuis un autre onglet mène d’abord à la cellule, jamais derrière la page", () => {
-    const running = startTutorial("Harvest", 0, true);
+  it("« Construire » rejoué depuis un autre onglet mène d’abord à la cellule, jamais derrière la page", () => {
+    const running = startTutorial("Build", 0, true);
     expect(currentStep(running, atPlace("quests"))).toEqual({ index: 0, step: { at: "cell" } });
   });
 
@@ -293,8 +285,8 @@ describe("les mesures et les textes", () => {
   });
 
   it("remplit les trous : organite, ressource, chiffre ; laisse un trou inconnu", () => {
-    expect(tutorialText("{o:nucleus} {r:sugar} {harvests}", t)).toBe(
-      `${fr["organelle.nucleus.name"]} ${fr["resource.sugar"]} ${String(harvests)}`,
+    expect(tutorialText("{o:nucleus} {r:sugar} {nightHours}", t)).toBe(
+      `${fr["organelle.nucleus.name"]} ${fr["resource.sugar"]} ${String(TUTORIAL_VALUES.nightHours)}`,
     );
     expect(tutorialText("{o:rien} {r:rien} {rien}", t)).toBe("{o:rien} {r:rien} {rien}");
   });

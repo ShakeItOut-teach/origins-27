@@ -5,7 +5,6 @@ import {
   createPlayer,
   organelleOpen,
   harvestRoom,
-  onTheWay,
   partySize,
   placeOffer,
   preyOffer,
@@ -39,13 +38,11 @@ import {
 
 export interface Profile {
   readonly name: string;
-  /** Touchers par seconde quand le robot est devant le jeu. */
-  readonly tapsPerSecond: number;
   /** Le robot ne prend une décision (construire, choisir) que toutes les N secondes. */
   readonly decisionEverySeconds: number;
   /**
    * Un robot soigneux garde de la place pour le butin attendu : il vise les lieux dont le
-   * butin tient dans sa réserve et cesse de toucher la cellule quand un filament rapporte du sucre.
+   * butin tient dans sa réserve.
    */
   readonly careful: boolean;
   /** Le robot est là pour toucher la proie quand son groupe l'atteint. */
@@ -57,7 +54,6 @@ export interface Profile {
 export const PROFILES = {
   applique: {
     name: "appliqué",
-    tapsPerSecond: 3,
     decisionEverySeconds: 1,
     careful: true,
     strikes: true,
@@ -65,7 +61,6 @@ export const PROFILES = {
   },
   debutant: {
     name: "débutant",
-    tapsPerSecond: 1,
     decisionEverySeconds: 8,
     careful: false,
     strikes: false,
@@ -73,7 +68,6 @@ export const PROFILES = {
   },
   absent: {
     name: "absent",
-    tapsPerSecond: 2,
     decisionEverySeconds: 3,
     careful: true,
     strikes: true,
@@ -334,11 +328,6 @@ export function simulate(
           acted = true;
         }
       }
-    }
-    const awaitingSugar =
-      profile.careful && onTheWay(state, "sugar") > 0 && harvestRoom(state, "sugar") === 0;
-    if (!awaitingSugar && send({ type: "harvest", taps: profile.tapsPerSecond }, now)) {
-      acted = true;
     }
     // Attendre le retour d'un filament, c'est avoir quelque chose en cours.
     if (state.sorties.length > 0 || state.training !== null) {

@@ -23,7 +23,7 @@ describe("la fiche d'une ressource (retour du 13/12/2026)", () => {
   });
 
   it("dit où la trouver, au fil des paliers, sans parler de ce qui n'est pas débloqué", () => {
-    expect(resourceFacts(at(0), "sugar").ways).toEqual(["resource.way.tap"]);
+    expect(resourceFacts(at(0), "sugar").ways).toEqual([]);
     expect(resourceFacts(at(3), "sugar").ways).toContain("resource.way.deposit");
     expect(resourceFacts(at(3), "proteins").ways).not.toContain("resource.way.hunt");
     expect(resourceFacts(at(4), "proteins").ways).toContain("resource.way.hunt");

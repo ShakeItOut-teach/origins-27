@@ -64,17 +64,17 @@ describe("la page « Aide »", () => {
   });
 
   it("un tuto fait se rejoue, un tuto à faire se commence", () => {
-    const html = page(1, ["Harvest"]);
-    expect(html).toContain('data-testid="help-go-Harvest"');
-    expect(html).toContain(`>${t("help.replay")}</button>`);
+    const html = page(1, ["Build"]);
     expect(html).toContain('data-testid="help-go-Build"');
+    expect(html).toContain(`>${t("help.replay")}</button>`);
+    expect(html).toContain('data-testid="help-go-Bricks"');
     expect(html).toContain(`>${t("help.start")}</button>`);
   });
 
   it("un tuto sans carte garde son explication, à un toucher ; à faire, il n'en dit rien (ADR 0176)", () => {
-    const html = page(6, ["Chest", "Harvest"]);
+    const html = page(6, ["Chest", "Build"]);
     expect(html).toContain('data-testid="help-tuto-Chest"');
-    for (const id of ["Harvest", "Spy", "Report"]) {
+    for (const id of ["Build", "Spy", "Report"]) {
       expect(html).not.toContain(`data-testid="help-tuto-${id}"`);
     }
     for (const id of CARDLESS_TUTORIALS) {
@@ -100,11 +100,11 @@ describe("la page « Aide »", () => {
       );
     const icons = (html: string): string[] =>
       [...html.matchAll(/data-icon="(\w+)"/g)].map(([, name]) => name ?? "");
-    expect(icons(row("Harvest", true))).toEqual(["done"]);
-    expect(icons(row("Harvest", false))).toEqual([]);
+    expect(icons(row("Build", true))).toEqual(["done"]);
+    expect(icons(row("Build", false))).toEqual([]);
     expect(icons(row("Spy", true))).toEqual(["done", "unfold"]);
-    expect(row("Harvest", true)).toContain(`role="img" aria-label="${t("help.done")}"`);
-    expect(row("Harvest", false)).toContain(`role="img" aria-label="${t("help.notDone")}"`);
+    expect(row("Build", true)).toContain(`role="img" aria-label="${t("help.done")}"`);
+    expect(row("Build", false)).toContain(`role="img" aria-label="${t("help.notDone")}"`);
     const html = page(6, ["Chest"]);
     expect(html).toMatch(
       /data-testid="faq-Offline"><span>[^<]*<\/span><svg[^>]*data-icon="unfold"/,

@@ -28,23 +28,19 @@ export interface FirstSessionOptions {
   /** Durée jouée, en secondes. */
   readonly seconds: number;
   readonly harvests: boolean;
-  /** Touchers par seconde quand l'ATP manque au prochain rang du Noyau (et avant le palier 1). */
-  readonly tapsWhenShort: number;
   readonly finishes: boolean;
 }
 
 /**
  * Les pas de l'arrivée (ADR 0147), à la seconde où le joueur les fait, comptée depuis sa
  * naissance ; `null` : pas fait pendant la session. Pas tout à fait ceux que mesure l'interface
- * (`arrival.ts` du client, C-17) : la cellule, le chantier et la carte se comptent pareil ; mais
+ * (`arrival.ts` du client, C-17) : le chantier et la carte se comptent pareil ; mais
  * le robot attend les dix coffres ouverts (l'interface, le premier) et la chasse ouverte par la
  * table de déblocage (l'interface, la première chasse lancée ou gagnée).
  */
 export interface ArrivalSeconds {
   /** Les dix coffres d'arrivée ouverts (l'interface compte dès le premier). */
   readonly chests: number | null;
-  /** Le premier toucher sur la cellule. */
-  readonly cell: number | null;
   /** Le premier chantier. */
   readonly build: number | null;
   /** La première récolte sur la carte. */
@@ -156,7 +152,6 @@ type Mutable<T> = { -readonly [K in keyof T]: T[K] };
 function noteArrival(seen: Mutable<ArrivalSeconds>, state: PlayerState, second: number): void {
   const done: Readonly<Record<keyof ArrivalSeconds, boolean>> = {
     chests: state.heroes.arrival === 0,
-    cell: state.counters.harvests > 0,
     build: state.counters.organellesBuilt > 0 || state.construction !== null,
     map: state.counters.mapHarvests > 0,
     hunt: state.tier >= HUNT_TIER,
@@ -198,7 +193,6 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
   const waits: Waits = { withoutWork: 0, idle: 0, longestWithoutWork: 0, longestIdle: 0 };
   const arrival: Mutable<ArrivalSeconds> = {
     chests: null,
-    cell: null,
     build: null,
     map: null,
     hunt: null,
@@ -212,9 +206,6 @@ export function playFirstSession(options: FirstSessionOptions): FirstSessionRepo
     };
     state = advance(state, now).state;
     openArrival(state, send);
-    if (state.tier < 1 || (options.tapsWhenShort > 0 && nucleusLack(state).sugar > 0)) {
-      send({ type: "harvest", taps: Math.max(1, options.tapsWhenShort) });
-    }
     collect(state, send);
     const step = nextOrder(state);
     if (step !== null) send(step);

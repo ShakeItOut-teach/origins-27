@@ -2,6 +2,7 @@ import {
   applyOrder,
   createPlayer,
   firstSortie,
+  marchViews,
   partyOf,
   partyPower,
   preyOffer,
@@ -80,8 +81,7 @@ describe("l'étape se lit dans la partie (ADR 0279)", () => {
   });
 
   it("un chapitre fini est payé une fois, dans l'ordre", () => {
-    expect(dueChapter(look(born))).toBe("Harvest");
-    const first = { ...born, tutorialRewards: ["Harvest"] } as PlayerState;
+    const first = born;
     expect(dueChapter(look(first))).toBeNull();
     const second = { ...first, organelles: { ...born.organelles, mitochondrion: 1 } };
     expect(dueChapter(look(second))).toBe("Build");
@@ -132,6 +132,21 @@ describe("le guide trouve toujours où mener (ADR 0279)", () => {
     }
   });
 
+  it("la marche 1 seule perdrait bien des premières chasses : « Tout » reste (ADR 0284)", () => {
+    const lost = WORLDS.flatMap((worldSeed) =>
+      SLOTS.filter((slot) => {
+        const base = createPlayer(slot, 0, 1_000, { worldSeed, slot });
+        const troops = { ...base.troops, hunter: FIRST_TROOP_COUNT };
+        const state = { ...base, tier: 5, troops };
+        const prey = visiblePrey(worldSeed, slot).find((one) => one.id === guidePrey(state));
+        const party = marchViews(state)[0]?.party;
+        if (prey === undefined || party === undefined) throw new Error("proie et marche attendues");
+        return partyPower(party, prey.kind) <= preyOffer(prey).power;
+      }),
+    );
+    expect(lost.length).toBeGreaterThan(0);
+  });
+
   it("« moins de 30 secondes de trajet » est vrai partout", () => {
     for (const worldSeed of WORLDS) {
       for (const slot of SLOTS) {
@@ -161,6 +176,14 @@ describe("une phrase par but (ADR 0283)", () => {
       says.delete(beside[step.id] ?? "");
       expect([step.id, says.size <= 1]).toEqual([step.id, true]);
     }
+  });
+
+  it("à la première attaque, la fiche déjà sur « Tout » mène droit à « Attaquer » (ADR 0284)", () => {
+    const aims = GUIDE_STEPS.find((step) => step.id === "raid")?.aims(look(ready)) ?? [];
+    const places = aims.map((aim) => aim.at ?? "");
+    expect(places.some((at) => at.includes("march-pick"))).toBe(false);
+    expect(places[0]).toContain('"party-all"][aria-pressed="false"]');
+    expect(places[1]).toContain("rival-raid");
   });
 
   it("la proie de l'image est celle qu'on montre", () => {

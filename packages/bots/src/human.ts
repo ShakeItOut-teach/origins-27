@@ -70,7 +70,6 @@ import type { Closing, HumanProfile } from "./profiles";
 
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
-const MICRO = 1_000_000;
 const WAKES_AT = 7 * HOUR_MS;
 const AWAKE = 16 * HOUR_MS;
 
@@ -401,9 +400,6 @@ export function simulateHuman(options: HumanOptions): HumanReport {
         send({ type: "donate", tech }, now);
       }
     }
-    // Au début, on touche la cellule ; ensuite seulement quand le sucre manque.
-    if (state.tier < 3 || state.resources.sugar < 20 * MICRO)
-      send({ type: "harvest", taps: 30 }, now);
     return { build: built, research: researched };
   };
 

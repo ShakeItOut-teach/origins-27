@@ -50,7 +50,6 @@ const WAYS: readonly {
   readonly opens: UiElementId;
   readonly gives: readonly ResourceId[];
 }[] = [
-  { key: "resource.way.tap", opens: "cell", gives: ["sugar"] },
   { key: "resource.way.deposit", opens: "map", gives: FROM_DEPOSITS },
   { key: "resource.way.hunt", opens: "hunt", gives: ["proteins"] },
   // Le butin d'un pillage charge les trois ressources (les protéines en dernier, s'il reste de la

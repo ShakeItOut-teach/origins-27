@@ -15,7 +15,7 @@ import {
   elementTier,
   tutorialChapter,
 } from "@o27/data";
-import type { ResourceId, TutorialId } from "@o27/data";
+import type { PaidTutorial, ResourceId, TutorialId } from "@o27/data";
 import { MICRO } from "./types";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
 
@@ -39,8 +39,9 @@ export function tutorialLoot(id: TutorialId): Readonly<Record<ResourceId, number
   return { sugar: amount("sugar"), bricks: amount("bricks"), proteins: amount("proteins") };
 }
 
-export function claimTutorial(state: PlayerState, id: TutorialId): Outcome {
-  if (chapterOf(id) > state.tier) return { error: "locked" };
+export function claimTutorial(state: PlayerState, paid: PaidTutorial): Outcome {
+  const id = TUTORIALS.find((entry) => entry.id === paid)?.id;
+  if (id === undefined || chapterOf(id) > state.tier) return { error: "locked" };
   if (state.tutorialRewards.includes(id)) return { error: "alreadyClaimed" };
   const loot = tutorialLoot(id);
   const resources = { ...state.resources };

@@ -46,14 +46,7 @@ export const MutationSchema = z.strictObject({
 });
 
 const BalanceFields = z.strictObject({
-  tap: z.strictObject({
-    /** Millièmes d'unité gagnés par toucher (100 = un dixième). Rien ne l'augmente : toucher occupe, sans remplacer la production. */
-    yieldMilli: positiveInt,
-    /** Délai minimal entre deux touchers comptés, en millisecondes. */
-    minIntervalMs: positiveInt,
-    /** Nombre de touchers qu'on peut envoyer d'un coup après une pause. */
-    burst: positiveInt,
-  }),
+  birth: z.strictObject({ sugar: positiveInt, bricks: positiveInt }),
   baseStorage: z.strictObject({ sugar: positiveInt, bricks: positiveInt, proteins: positiveInt }),
   /**
    * La réserve de départ (ADR 0141) : jusqu'au jour `lastDay` de la saison compris, la réserve

@@ -238,11 +238,8 @@ const PATHS = {
   guaranteed: [ring(12, 9, 5.5), "M8.5 13.5L7 21l5-2.5 5 2.5-1.5-7.5"],
   // Le bonus propre d'un héros : la couronne.
   unique: ["M4 17.5L3 7.5l5 4 4-6.5 4 6.5 5-4-1 10z", "M4.5 20.5h15"],
-  // Les effets des recherches et des héros : récolter au toucher, les réserves, l'entretien, le
+  // Les effets des recherches et des héros : les réserves, l'entretien, le
   // butin porté, les chantiers, leur coût, les trajets dans l'océan.
-  tap: [
-    "M10 12V5a1.5 1.5 0 0 1 3 0v6M13 10.5a1.5 1.5 0 0 1 3 0v1.5M16 11.5a1.5 1.5 0 0 1 3 0V15c0 3.3-2.2 5.5-5.5 5.5h-1c-2 0-3.3-.9-4.4-2.4L5.3 15a1.5 1.5 0 0 1 2.4-1.8L10 15.5",
-  ],
   storage: [
     "M8 3.5h8M9 3.5v3C6.5 7.5 5 9.5 5 12.5V18a2.5 2.5 0 0 0 2.5 2.5h9A2.5 2.5 0 0 0 19 18v-5.5c0-3-1.5-5-4-6v-3",
     "M5 13h14",

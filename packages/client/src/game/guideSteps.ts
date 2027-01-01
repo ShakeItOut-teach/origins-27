@@ -14,7 +14,7 @@ import type { OrganelleId, PreyKind, TutorialId } from "@o27/data";
 import type { GuideTextKey, GuideWait } from "@o27/data/guide";
 import type { GuideAim, GuideLook, GuideStep } from "./guideAim";
 import { openingAims } from "./guideChests";
-import { TEAM, firstMarch } from "./guideMarch";
+import { EVERYONE, TEAM, firstMarch } from "./guideMarch";
 import type { Tab } from "./tabs";
 
 const named = (id: string): string => `[data-testid="${id}"]`;
@@ -266,7 +266,7 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     aims: ({ state }) => {
       const rival = guideRival(state);
       const places = [
-        ...TEAM.map((one) => `${named("rival-sheet")} ${one}`),
+        `${named("rival-sheet")} ${EVERYONE}`,
         `${named("rival-raid")}:not(:disabled)`,
         ...(rival === undefined ? [] : [named(`rival-${rival}`)]),
         `${named("rubric-rivals")}[aria-selected="false"]`,
@@ -319,7 +319,6 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
 ];
 
 export const GUIDE_CHAPTERS: readonly TutorialId[] = [
-  "Harvest",
   ...new Set(GUIDE_STEPS.map((step) => step.chapter)),
 ];
 

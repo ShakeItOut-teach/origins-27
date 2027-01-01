@@ -362,4 +362,5 @@ export const enGuardGestures = {
   "rub.team": "Team",
   "rub.companion": "Companion",
   "tuto.Companion.title": "The companion",
+  "tuto.Harvest.title": "Harvesting",
 } as const satisfies Record<keyof typeof frGuardGestures, string>;

@@ -51,7 +51,7 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
 
   it("un chapitre ouvert dit ses tutos, faits ou non, et combien il en reste", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build"]),
+      done: new Set(["Build"]),
       skipped: new Set(["Bricks"]),
     };
     const [first, second] = helpChapters(1, memory);
@@ -59,7 +59,6 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
       chapter: 0,
       open: true,
       tutorials: [
-        { id: "Harvest", done: true },
         { id: "Build", done: true },
         { id: "Bricks", done: false },
       ],

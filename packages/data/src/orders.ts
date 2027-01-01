@@ -17,7 +17,7 @@ import {
   ORGANELLE_IDS,
   PATH_IDS,
   TROOP_IDS,
-  TUTORIAL_IDS,
+  PAID_TUTORIALS,
 } from "./ids";
 import { HERO_IDS, HERO_SLOTS, HEROES } from "./heroes";
 import { PIGMENT_IDS } from "./pigments";
@@ -171,7 +171,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
   /** Prendre le cadeau d'alliance du jour. */
   z.strictObject({ type: z.literal("claimGift") }),
   /** Recevoir la petite récompense d'un tuto fini, une fois par saison (ADR 0070). */
-  z.strictObject({ type: z.literal("claimTutorial"), tutorial: z.enum(TUTORIAL_IDS) }),
+  z.strictObject({ type: z.literal("claimTutorial"), tutorial: z.enum(PAID_TUTORIALS) }),
   /** Donner à sa cellule la teinte d'un pigment, gratuitement et quand on veut (ADR 0075). */
   z.strictObject({ type: z.literal("choosePigment"), pigment: z.enum(PIGMENT_IDS) }),
   PortraitOrderSchema,

@@ -170,7 +170,7 @@ describe("ce que le serveur note d'un ordre", () => {
 
     const locked = {
       orderId: "00000000-0000-4000-8000-000000000002",
-      order: { type: "build", organelle: "mitochondrion" },
+      order: { type: "build", organelle: "nursery" },
     };
     const refused = await handleOrder(deps, ALICE, locked);
     expect(describeOrder(ALICE, time.now, locked, refused)).toMatchObject({

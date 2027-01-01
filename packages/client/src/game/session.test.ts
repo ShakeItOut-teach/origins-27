@@ -165,9 +165,9 @@ describe("deux onglets sur le même appareil", () => {
     for (let attempt = 0; attempt < 10; attempt += 1) {
       await expect(api.fetchState()).rejects.toBeInstanceOf(SessionLostError);
     }
-    await expect(api.sendOrder("ordre-1", { type: "harvest", taps: 1 })).rejects.toBeInstanceOf(
-      SessionLostError,
-    );
+    await expect(
+      api.sendOrder("ordre-1", { type: "choosePigment", pigment: "madder" }),
+    ).rejects.toBeInstanceOf(SessionLostError);
     expect(server.calls.length).toBe(before);
   });
 

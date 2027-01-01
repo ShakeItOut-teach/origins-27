@@ -4,7 +4,7 @@
  * cadeau : son contenu entre en entier, même si la réserve ou la jauge est pleine.
  */
 import { BALANCE } from "@o27/data";
-import type { TutorialId } from "@o27/data";
+import type { PaidTutorial } from "@o27/data";
 import { BOOST_MS } from "./boost";
 import { earnHeroChests } from "./hero-chests";
 import { claimTutorial } from "./tutorials";
@@ -71,7 +71,7 @@ export function rewardOrder(
   state: PlayerState,
   order:
     | { readonly type: "openReward"; readonly index: number }
-    | { readonly type: "claimTutorial"; readonly tutorial: TutorialId },
+    | { readonly type: "claimTutorial"; readonly tutorial: PaidTutorial },
 ): Outcome {
   if (order.type === "claimTutorial") return claimTutorial(state, order.tutorial);
   return state.chests[order.index] === undefined

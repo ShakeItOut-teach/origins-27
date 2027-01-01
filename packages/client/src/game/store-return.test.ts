@@ -255,7 +255,7 @@ describe("avec le serveur : la page cachée, puis revenue", () => {
       vi.setSystemTime(left + 2 * HOUR);
       const store = unread(server, saved);
       const stop = store.start();
-      expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+      expect(store.send({ type: "choosePigment", pigment: "madder" }).ok).toBe(true);
       await vi.advanceTimersByTimeAsync(5_000);
       expect(server.presence()).toBeGreaterThan(left + HOUR);
       expect(store.getFreshSince()).toBe(left);
@@ -619,7 +619,7 @@ describe("un duel réglé pendant que le joueur est là (R-142g)", () => {
     });
     const stop = store.start();
     await vi.advanceTimersByTimeAsync(10);
-    store.send({ type: "harvest", taps: 1 });
+    store.send({ type: "choosePigment", pigment: "madder" });
     await vi.advanceTimersByTimeAsync(5_000);
     const early = { visits, raiding: store.getRaiding() };
     await vi.advanceTimersByTimeAsync(11_000);

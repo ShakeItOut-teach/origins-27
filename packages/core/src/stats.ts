@@ -497,12 +497,6 @@ export function capacity(state: PlayerState, resource: ResourceId): number {
   return night === 0 ? ordinary : ordinary + productionRate(state, resource) * night;
 }
 
-/** Gain d'un toucher, en millionièmes d'unité. */
-export function tapYield(): number {
-  // Toujours le même : aucun organite, aucune mutation ne le change.
-  return BALANCE.tap.yieldMilli * 1000;
-}
-
 /** Le prix ordinaire d'un niveau, sans bonus, en millionièmes : il grandit de rang en rang. */
 function ordinaryPrice(organelle: OrganelleId, toLevel: number): SugarBricks {
   const data = BALANCE.organelles[organelle];

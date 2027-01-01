@@ -78,8 +78,6 @@ function sourcesOf(state: PlayerState, organelle: OrganelleId): readonly Source[
       const read = (at: PlayerState): number => crisisRate(state, productionRate(at, resource));
       return [{ what: { id: "production", resource }, read }];
     }
-    case "tapYield":
-      return [];
     case "storage":
       return RESOURCE_IDS.map((resource) => ({
         what: { id: "storage", resource },

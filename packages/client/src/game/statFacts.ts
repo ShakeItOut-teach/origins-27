@@ -14,7 +14,6 @@ import type { Lang } from "./text";
 
 /** Les icônes de chaque effet : deux effets n'ont jamais les mêmes (G-04). */
 export const STAT_ICONS = {
-  tapYield: ["tap"],
   storage: ["storage"],
   sugarProduction: ["sugar"],
   bricksProduction: ["bricks"],

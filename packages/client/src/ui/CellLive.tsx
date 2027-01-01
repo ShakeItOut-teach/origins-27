@@ -10,18 +10,16 @@ interface Props {
   readonly creature: Creature;
   /** Ce que la cellule dit à voix haute. */
   readonly label: string;
-  /** Un toucher sur la cellule : elle récolte. */
-  readonly onTap: () => void;
   readonly lang: Lang;
 }
 
 /**
  * Votre cellule, au centre de la lame (ADR 0151) : la cellule dessinée par le jeu, à votre teinte,
  * que le propriétaire a préférée à la gravure (19/12/2026). Elle respire (`cell/draw.ts`) ; touchée,
- * elle récolte et frissonne, une fois. « Réduire les animations » coupe le frisson (bloc universel
- * de `theme/app.css`) et fige le dessin (G-53).
+ * elle frissonne, une fois, sans rien donner (ADR 0284). « Réduire les animations » coupe le frisson
+ * (bloc universel de `theme/app.css`) et fige le dessin (G-53).
  */
-export function CellLive({ state, creature, label, onTap, lang }: Props) {
+export function CellLive({ state, creature, label, lang }: Props) {
   const [shivering, setShivering] = useState(false);
   const scene = useMemo(
     () =>
@@ -50,7 +48,6 @@ export function CellLive({ state, creature, label, onTap, lang }: Props) {
         lang={lang}
         onTap={() => {
           setShivering(true);
-          onTap();
         }}
       />
     </div>

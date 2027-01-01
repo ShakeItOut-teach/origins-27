@@ -113,7 +113,7 @@ describe("table de déblocage", () => {
 
 describe("équilibrage", () => {
   it("refuse une donnée invalide", () => {
-    const broken = { ...BALANCE, tap: { ...BALANCE.tap, yield: -1 } };
+    const broken = { ...BALANCE, birth: { ...BALANCE.birth, sugar: -1 } };
     expect(BalanceSchema.safeParse(broken).success).toBe(false);
     expect(BalanceSchema.safeParse({ ...BALANCE, surprise: 1 }).success).toBe(false);
   });

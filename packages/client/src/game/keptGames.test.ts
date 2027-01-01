@@ -39,7 +39,7 @@ const ARRIVING = {
   from: "origins-27.pages.dev",
 };
 
-const HARVEST = { type: "harvest", taps: 1 } as const;
+const PAINT = { type: "choosePigment", pigment: "madder" } as const;
 
 const answersIn = () => new Promise((done) => setTimeout(done, 0));
 
@@ -229,7 +229,7 @@ describe("réseau coupé, réponse perdue, deux onglets (ADR 0238)", () => {
     const { server, page } = await setAside();
     expect(await page.kept.reopen(only(page.kept.list()))).toBe("opened");
     const sent = server.calls.length;
-    await expect(page.sendOrder("o1", HARVEST)).rejects.toBeInstanceOf(SessionLostError);
+    await expect(page.sendOrder("o1", PAINT)).rejects.toBeInstanceOf(SessionLostError);
     await expect(page.fetchState()).rejects.toBeInstanceOf(SessionLostError);
     expect(server.calls.slice(sent)).toEqual([]);
     expect(page.session.lost()).toBe(false);
@@ -242,7 +242,7 @@ describe("réseau coupé, réponse perdue, deux onglets (ADR 0238)", () => {
     const release = server.hold(game.session.refresh);
     const reopened = page.kept.reopen(game);
     server.accesses.clear();
-    const order = page.sendOrder("o1", HARVEST);
+    const order = page.sendOrder("o1", PAINT);
     await answersIn();
     release();
     expect(await reopened).toBe("opened");

@@ -17,7 +17,6 @@ export const GUIDE_TIPS: readonly GuideTip[] = [
   { id: "weak", say: "guide.tip.weak", ui: "hunt", first: "hunt" },
   { id: "carry", say: "guide.tip.carry", ui: "raid", first: "raid" },
   { id: "marches", say: "guide.tip.marches", ui: "map" },
-  { id: "touch", say: "guide.tip.touch", ui: "cell" },
   { id: "boost", say: "guide.tip.boost", ui: "constructionTimer", needs: "boost" },
   { id: "lead", say: "guide.tip.lead", ui: "heroes", needs: "lead" },
   { id: "reports", say: "guide.tip.reports", ui: "reports" },

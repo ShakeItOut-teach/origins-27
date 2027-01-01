@@ -152,15 +152,15 @@ function lasted(event: { readonly tripMs?: number }, minutes: number): boolean {
 /** De combien un événement fait avancer une quête. */
 function gain(id: QuestId, event: QuestEvent): number {
   switch (event.type) {
-    case "harvested":
-      return id === "tapSugar" ? event.amount : 0;
     case "constructionDone":
       return id === "build" || id === "upgradeStore" ? 1 : 0;
     case "expeditionReturned": {
       if (event.cancelled) return 0;
       if (id === "expeditions" || id === "challengeExpeditions") return 1;
       if (id === "bricksFromMap") return event.resource === "bricks" ? event.gained : 0;
-      if (id === "sugarFromMap") return event.resource === "sugar" ? event.gained : 0;
+      if (id === "sugarFromMap" || id === "tapSugar") {
+        return event.resource === "sugar" ? event.gained : 0;
+      }
       return id === "farExpedition" && lasted(event, LONG_TRIP.harvest) ? 1 : 0;
     }
     case "migrated":

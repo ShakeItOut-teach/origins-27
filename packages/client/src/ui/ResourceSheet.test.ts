@@ -19,7 +19,7 @@ describe("la fiche d'une ressource, touchée dans la barre du haut", () => {
     expect(sugar).toContain("Votre réserve en garde au plus");
     expect(sugar).toContain('data-testid="resource-makers"');
     expect(sugar).toContain('data-testid="resource-keepers"');
-    expect(sugar).toContain("Touchez votre cellule");
+    expect(sugar).not.toContain("Touchez votre cellule");
   });
 
   it("dit, pour les protéines, la chasse et les gisements (les carcasses)", () => {

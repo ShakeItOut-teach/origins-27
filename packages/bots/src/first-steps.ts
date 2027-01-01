@@ -47,7 +47,6 @@ export function earlyBoost(state: PlayerState, send: Send): void {
 }
 
 export const TUTORIALS_DONE: readonly [TutorialId, (state: PlayerState) => boolean][] = [
-  ["Harvest", () => true],
   ["Build", (state) => state.counters.organellesBuilt >= 1],
   ["BuildQueue", (state) => state.buildQueue.length > 0],
   ["Bricks", (state) => state.organelles.ribosome >= 1],

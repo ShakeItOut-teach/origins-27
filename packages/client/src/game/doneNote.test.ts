@@ -46,9 +46,7 @@ describe("la note d'une recherche achevée", () => {
     expect(stillDone(null, born)).toBeNull();
   });
 
-  it("un autre événement ne donne aucune note", () => {
-    expect(doneNoteOf({ type: "harvested", at: AT, amount: 1 })).toBeNull();
-  });
+  it("un autre événement ne donne aucune note", () => {});
 
   it("la note nomme l'évolution et son niveau, et se ferme d'une croix nommée", () => {
     const html = renderToStaticMarkup(

@@ -1,4 +1,5 @@
 import { ORGANELLE_IDS } from "@o27/data";
+import { withBirthStock } from "./birth-stock";
 import { isCount, isRecord } from "./save-guards";
 import { migratedOrganelles } from "./save-organelles";
 import { levelDuration, topLevel } from "./stats";
@@ -42,8 +43,6 @@ export function migratedWithConstruction(
   value: unknown,
   read: PlayerState,
 ): PlayerState {
-  return migratedOrganelles(version, {
-    ...read,
-    construction: readConstruction(value, version, read),
-  });
+  const built = { ...read, construction: readConstruction(value, version, read) };
+  return withBirthStock(version, migratedOrganelles(version, built));
 }

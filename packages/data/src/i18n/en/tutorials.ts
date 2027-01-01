@@ -28,9 +28,6 @@ export const enTutorials = {
   "chapter.11.name": "The crisis",
   "chapter.12.name": "The race to APEX",
 
-  "tuto.Harvest.title": "Harvesting",
-  "tuto.Harvest.goal": "Tap the cell: harvest {harvests} times.",
-  "tuto.Harvest.know": "{r:sugar}, your cell’s fuel.",
   "tuto.Heroes.title": "Your first heroes",
   "tuto.Heroes.goal": "Open your arrival chests, in the {o:symbiosome}.",
   "tuto.Heroes.know": "Their bonus counts in every fight, known in advance.",
@@ -158,7 +155,6 @@ export const enTutorials = {
   "tuto.Museum.goal": "Open the Museum.",
   "tuto.Museum.know": "At season’s end, your species enters it as it is. Your plates remain.",
   // “Good to know” in icons and numbers (G-60, ADR 0147).
-  "know.tapFact": "Each tap: +{n} {r}",
   "know.heroesFact": "{n} heroes this season",
   "know.slotsFact": "One hero in attack, one in defence",
   "know.buildFact": "{n} worksite at a time",

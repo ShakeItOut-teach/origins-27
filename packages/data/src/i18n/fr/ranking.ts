@@ -1,10 +1,10 @@
 /** Textes français : la puissance et les récompenses : quêtes, coffres, classements, ligues, concours, accélérateur. */
 export const frRanking = {
-  "quest.tapSugar": "Récoltez {n} sucres en touchant la cellule",
   "quest.build": "Chantiers à terminer : {n}",
   "quest.upgradeStore": "Améliorez l’organite de votre choix",
   "quest.expeditions": "Ramenez {n} récoltes",
   "quest.bricksFromMap": "Récoltez {n} briques sur la carte",
+  "quest.tapSugar": "Récoltez {n} sucres sur la carte",
   "quest.sugarFromMap": "Récoltez {n} sucres sur la carte",
   "quest.farExpedition": "Ramenez une récolte d’au moins {harvest}\u00A0minutes",
   "quest.trainCells": "Faites naître {n} cellules filles",

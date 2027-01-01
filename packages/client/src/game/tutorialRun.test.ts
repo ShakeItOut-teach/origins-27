@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { MAX_RELEASED_TIER, TUTORIAL_VALUES } from "@o27/data";
+import { MAX_RELEASED_TIER } from "@o27/data";
 import type { TutorialId, TutorialMark, TutorialPlace } from "@o27/data";
 import { TUTORIAL_GAP_MS, knowGesture, ringTarget, startTutorial, tutorialOf } from "./tutorial";
 import type { TutorialMemory } from "./tutorial";
@@ -24,9 +24,8 @@ import {
 } from "./tutorialRun";
 import type { Scene } from "./tutorialRun";
 
-/** Les coffres d'arrivée déjà ouverts : le tuto de la récolte vient ensuite (ADR 0147). */
+/** Les coffres d'arrivée déjà ouverts : le tuto du premier bâtiment vient ensuite (ADR 0147). */
 const none: TutorialMemory = { done: new Set(["Heroes"]), skipped: new Set() };
-const harvests = TUTORIAL_VALUES.harvests ?? 1;
 const scene = (over: Partial<Scene> = {}): Scene => ({
   tier: 0,
   now: 1000,
@@ -39,27 +38,25 @@ const scene = (over: Partial<Scene> = {}): Scene => ({
 describe("un tuto se déroule", () => {
   it("le premier commence aussitôt, et se compte", () => {
     const move = advance(openSession(none, 1000), scene());
-    expect(move.session.running?.id).toBe("Harvest");
-    expect(move.gestures).toEqual(["tutoGoHarvest"]);
+    expect(move.session.running?.id).toBe("Build");
+    expect(move.gestures).toEqual(["tutoGoBuild"]);
     expect(move.save).toBe(false);
   });
 
   it("rien ne commence quand l'écran est occupé, ni pendant « À savoir »", () => {
     expect(advance(openSession(none, 0), scene({ free: false })).session.running).toBeNull();
-    const knowing = { ...openSession(none, 0), know: { id: "Harvest" as const, shownAt: 0 } };
+    const knowing = { ...openSession(none, 0), know: { id: "Build" as const, shownAt: 0 } };
     expect(advance(knowing, scene()).session).toBe(knowing);
   });
 
   it("fini : retenu, compté, « À savoir » s'affiche", () => {
     let session = advance(openSession(none, 1000), scene()).session;
-    for (let tap = 1; tap < harvests; tap++) {
-      session = touch(session, "cell", scene({ now: 2000 })).session;
-    }
-    const move = touch(session, "cell", scene({ now: 3000 }));
+    session = touch(session, "slotFree", scene({ now: 2000 })).session;
+    const move = touch(session, "sheetAction", scene({ now: 3000 }));
     expect(move.session.running).toBeNull();
-    expect(move.session.memory.done.has("Harvest")).toBe(true);
-    expect(move.session.know).toEqual({ id: "Harvest", shownAt: 3000 });
-    expect(move.gestures).toEqual(["tutoOkHarvest", "tutoFirstFast"]);
+    expect(move.session.memory.done.has("Build")).toBe(true);
+    expect(move.session.know).toEqual({ id: "Build", shownAt: 3000 });
+    expect(move.gestures).toEqual(["tutoOkBuild", "tutoFirstFast"]);
     expect(move.save).toBe(true);
   });
 
@@ -67,7 +64,7 @@ describe("un tuto se déroule", () => {
     const session = advance(openSession(none, 0), scene()).session;
     expect(touch(session, "place", scene()).session).toBe(session);
     const idle = openSession(none, 0);
-    expect(touch(idle, "cell", scene()).session).toBe(idle);
+    expect(touch(idle, "slotFree", scene()).session).toBe(idle);
   });
 
   it("un tuto rejoué ne change pas la mémoire, et ne se compte ni fini ni passé", () => {
@@ -103,7 +100,7 @@ describe("passer, et « À savoir »", () => {
 
   it("le suivant attend une minute de jeu après « À savoir »", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Build", "Bricks", "Nucleus"]),
+      done: new Set(["Build", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     const knowing = { ...openSession(memory, 0), know: { id: "Mutate" as const, shownAt: 0 } };
@@ -127,10 +124,8 @@ describe("passer, et « À savoir »", () => {
       total: 3,
       taps: null,
     });
-    const harvest = { ...openSession(none, 0), running: startTutorial("Harvest", 0) };
-    expect(bandOf(harvest, () => true)?.taps).toEqual(
-      harvests > 1 ? { done: 0, of: harvests } : null,
-    );
+    const twice = { ...openSession(none, 0), running: startTutorial("BuildQueue", 0) };
+    expect(bandOf(twice, () => true)?.taps).toEqual({ done: 0, of: 2 });
   });
 });
 
@@ -204,7 +199,7 @@ describe("la place de l'élément montré, lue à l'écran", () => {
 });
 
 describe("un toucher", () => {
-  const knowing = { ...openSession(none, 0), know: { id: "Harvest" as const, shownAt: 0 } };
+  const knowing = { ...openSession(none, 0), know: { id: "Build" as const, shownAt: 0 } };
 
   it("hors de « À savoir », il le ferme ; dedans, non", () => {
     const outside = tapped(knowing, { inKnow: false, hits: () => false }, scene({ now: 2000 }));
@@ -220,7 +215,7 @@ describe("un toucher", () => {
       { inKnow: false, veilOpen: true, hits: () => false },
       scene({ now: 5000 }),
     );
-    expect(held.session.know).toEqual({ id: "Harvest", shownAt: 5000 });
+    expect(held.session.know).toEqual({ id: "Build", shownAt: 5000 });
     expect(held.gestures).toEqual([]);
     // La fenêtre fermée, le toucher suivant le ferme : le temps compté part du dernier toucher.
     const after = tapped(held.session, { inKnow: false, hits: () => false }, scene({ now: 7000 }));
@@ -236,31 +231,29 @@ describe("un toucher", () => {
     const running = advance(openSession(none, 0), scene()).session;
     const hit = tapped(
       running,
-      { inKnow: false, veilOpen: true, hits: (mark) => mark === "cell" },
+      { inKnow: false, veilOpen: true, hits: (mark) => mark === "slotFree" },
       scene(),
     );
-    expect(hit.session.running?.taps).toBe(1);
+    expect(hit.session.running?.touched).toBe(1);
   });
 
   it("sur le repère attendu, le tuto avance ; ailleurs, rien", () => {
     const running = advance(openSession(none, 0), scene()).session;
     const missed = tapped(running, { inKnow: false, hits: () => false }, scene());
     expect(missed.session).toBe(running);
-    const hit = tapped(running, { inKnow: false, hits: (mark) => mark === "cell" }, scene());
-    expect(hit.session.running?.taps).toBe(1);
+    const hit = tapped(running, { inKnow: false, hits: (mark) => mark === "slotFree" }, scene());
+    expect(hit.session.running?.touched).toBe(1);
     const idle = openSession(none, 0);
     expect(tapped(idle, { inKnow: false, hits: () => true }, scene()).session).toBe(idle);
   });
 
   it("fermer « À savoir » et finir un tuto d'un même toucher comptent les deux", () => {
     let session = advance(openSession(none, 0), scene()).session;
-    for (let tap = 1; tap < harvests; tap++) {
-      session = touch(session, "cell", scene()).session;
-    }
+    session = touch(session, "slotFree", scene()).session;
     const both = { ...session, know: { id: "Build" as const, shownAt: 0 } };
-    const move = tapped(both, { inKnow: false, hits: (mark) => mark === "cell" }, scene());
+    const move = tapped(both, { inKnow: false, hits: (mark) => mark === "sheetAction" }, scene());
     expect(move.gestures[0]).toBe(knowGesture(1000));
-    expect(move.gestures).toContain("tutoOkHarvest");
+    expect(move.gestures).toContain("tutoOkBuild");
     expect(move.save).toBe(true);
   });
 });
@@ -279,7 +272,7 @@ describe("lancé depuis le « ? »", () => {
     const busy = {
       ...openSession(none, 0),
       running: startTutorial("Build", 0),
-      know: { id: "Harvest" as const, shownAt: 0 },
+      know: { id: "Build" as const, shownAt: 0 },
     };
     const move = startFromHelp(busy, "Mutate", 700);
     expect(move.session.running).toEqual(startTutorial("Mutate", 700));
@@ -289,8 +282,8 @@ describe("lancé depuis le « ? »", () => {
   });
 
   it("un tuto fait se rejoue : compté à part, la mémoire n'en sait rien", () => {
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set() };
-    const move = startFromHelp(openSession(memory, 0), "Harvest", 50);
+    const memory: TutorialMemory = { done: new Set(["Build"]), skipped: new Set() };
+    const move = startFromHelp(openSession(memory, 0), "Build", 50);
     expect(move.session.running?.replay).toBe(true);
     expect(move.gestures).toEqual(["tutoReplay"]);
     expect(move.session.memory).toBe(memory);
@@ -346,7 +339,7 @@ describe("un coffre ouvert ailleurs finit « Ouvrir un coffre »", () => {
 
 describe("un but déjà atteint dans la partie (le Réticulum lancé depuis la carte)", () => {
   const memory: TutorialMemory = {
-    done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
+    done: new Set(["Heroes", "Build", "BuildQueue", "Mutate"]),
     skipped: new Set(),
   };
   const built = (id: string): boolean | null => (id === "Bricks" ? true : null);

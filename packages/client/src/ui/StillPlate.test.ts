@@ -9,16 +9,14 @@ import { StillPlate } from "./StillPlate";
  * bactérie. Elle ne sert donc qu'en cas de panne, et sa légende ne dit pas que c'est la
  * cellule du joueur (F-05 : l'écran dit vrai).
  */
-const tap = { label: "Votre cellule", onTap: () => undefined };
 type Shown = "waiting" | "failed" | "crashed";
 const shown = (kind: Shown, lang: "fr" | "en" = "fr") =>
-  renderToStaticMarkup(createElement(StillPlate, { gap: { kind }, lang, tap }));
+  renderToStaticMarkup(createElement(StillPlate, { gap: { kind }, lang }));
 const missing = (tries: number) =>
   renderToStaticMarkup(
     createElement(StillPlate, {
       gap: { kind: "missing", tries, retry: () => undefined },
       lang: "fr",
-      tap,
     }),
   );
 
@@ -27,8 +25,8 @@ describe("pendant l'attente de la planche vivante", () => {
     expect(shown("waiting")).not.toContain("cellule.svg");
   });
 
-  it("le disque se touche déjà : un toucher récolte", () => {
-    expect(shown("waiting")).toContain('aria-label="Votre cellule"');
+  it("rien ne s'y touche : toucher la cellule ne donne plus rien (ADR 0284)", () => {
+    expect(shown("waiting")).not.toContain("<button");
   });
 
   it("l'attente se dit", () => {
@@ -37,10 +35,9 @@ describe("pendant l'attente de la planche vivante", () => {
 });
 
 describe("quand PixiJS ne peut pas dessiner la cellule", () => {
-  it("la planche fixe s'affiche, et se touche", () => {
+  it("la planche fixe s'affiche", () => {
     const html = shown("failed");
     expect(html).toContain("cellule.svg");
-    expect(html).toContain('aria-label="Votre cellule"');
   });
 
   it("la légende ne dit pas que c'est la cellule du joueur", () => {
@@ -57,15 +54,13 @@ describe("quand la planche vivante a levé une erreur", () => {
     expect(html).not.toContain("cellule.svg");
     expect(html).toContain("L’affichage s’est interrompu");
     expect(html).toContain(">Recharger</button>");
-    expect(html).toContain('aria-label="Votre cellule"');
   });
 });
 
 describe("quand le morceau de la planche vivante ne se télécharge pas", () => {
-  it("le champ reste vide et se touche toujours : un toucher récolte", () => {
+  it("le champ reste vide", () => {
     const html = missing(1);
     expect(html).not.toContain("cellule.svg");
-    expect(html).toContain('aria-label="Votre cellule"');
   });
 
   it("le titre le dit, sans affirmer une cause qu'on ne connaît pas", () => {
@@ -77,7 +72,7 @@ describe("quand le morceau de la planche vivante ne se télécharge pas", () => 
 
   it("un seul bouton : « Réessayer », puis « Recharger » après une deuxième panne", () => {
     expect(missing(1)).toContain(">Réessayer</button>");
-    expect(missing(1).match(/<button/g)).toHaveLength(2);
+    expect(missing(1).match(/<button/g)).toHaveLength(1);
     expect(missing(2)).toContain(">Recharger</button>");
     expect(missing(2)).not.toContain("Réessayer");
   });

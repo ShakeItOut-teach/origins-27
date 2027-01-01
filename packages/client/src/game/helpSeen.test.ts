@@ -31,28 +31,28 @@ const none: TutorialMemory = { done: new Set(), skipped: new Set() };
 describe("la marque de la bouée, vue (ADR 0137)", () => {
   it("ouvrir l'aide retient les tutos montrés, et la pastille ne les compte plus", () => {
     const storage = shelf();
-    const seen = markHelpSeen(storage, nothing, { season: null, shown: ["Harvest", "Build"] });
-    expect(unseenLeft(["Harvest", "Build"], seen, null)).toEqual([]);
-    expect(readHelpSeen(storage, null).ids).toEqual(new Set(["Build", "Harvest"]));
+    const seen = markHelpSeen(storage, nothing, { season: null, shown: ["Bricks", "Build"] });
+    expect(unseenLeft(["Bricks", "Build"], seen, null)).toEqual([]);
+    expect(readHelpSeen(storage, null).ids).toEqual(new Set(["Build", "Bricks"]));
   });
 
   it("un tuto qui s'ouvre ensuite la fait revenir, pour lui seul", () => {
-    const seen = markHelpSeen(shelf(), nothing, { season: null, shown: ["Harvest"] });
-    expect(unseenLeft(["Harvest", "Mutate"], seen, null)).toEqual(["Mutate"]);
+    const seen = markHelpSeen(shelf(), nothing, { season: null, shown: ["Bricks"] });
+    expect(unseenLeft(["Bricks", "Mutate"], seen, null)).toEqual(["Mutate"]);
   });
 
   it("ce qui était vu le reste à la visite suivante, en s'ajoutant", () => {
     const storage = shelf();
-    const first = markHelpSeen(storage, nothing, { season: 3, shown: ["Harvest"] });
+    const first = markHelpSeen(storage, nothing, { season: 3, shown: ["Bricks"] });
     markHelpSeen(storage, first, { season: 3, shown: ["Build"] });
-    expect(readHelpSeen(storage, 3).ids).toEqual(new Set(["Build", "Harvest"]));
+    expect(readHelpSeen(storage, 3).ids).toEqual(new Set(["Build", "Bricks"]));
   });
 
   it("une nouvelle saison repart de zéro", () => {
     const storage = shelf();
-    const old = markHelpSeen(storage, nothing, { season: 1, shown: ["Harvest"] });
+    const old = markHelpSeen(storage, nothing, { season: 1, shown: ["Bricks"] });
     expect(readHelpSeen(storage, 2).ids.size).toBe(0);
-    expect(unseenLeft(["Harvest"], old, 2)).toEqual(["Harvest"]);
+    expect(unseenLeft(["Bricks"], old, 2)).toEqual(["Bricks"]);
     const fresh = markHelpSeen(storage, old, { season: 2, shown: ["Build"] });
     expect(fresh.ids).toEqual(new Set(["Build"]));
   });
@@ -61,9 +61,9 @@ describe("la marque de la bouée, vue (ADR 0137)", () => {
     expect(readHelpSeen(shelf({ [HELP_SEEN_KEY]: "{pas du json" }), null).ids.size).toBe(0);
     expect(readHelpSeen(shelf({ [HELP_SEEN_KEY]: "[1,2]" }), null).ids.size).toBe(0);
     const odd = shelf({
-      [HELP_SEEN_KEY]: JSON.stringify({ season: null, ids: ["Harvest", "Rien"] }),
+      [HELP_SEEN_KEY]: JSON.stringify({ season: null, ids: ["Bricks", "Rien"] }),
     });
-    expect(readHelpSeen(odd, null).ids).toEqual(new Set(["Harvest"]));
+    expect(readHelpSeen(odd, null).ids).toEqual(new Set(["Bricks"]));
   });
 
   it("un appareil qui refuse d'écrire efface quand même la pastille pour la visite", () => {
@@ -76,8 +76,8 @@ describe("la marque de la bouée, vue (ADR 0137)", () => {
       },
     };
     expect(readHelpSeen(refuses, null).ids.size).toBe(0);
-    const seen = markHelpSeen(refuses, nothing, { season: null, shown: ["Harvest"] });
-    expect(unseenLeft(["Harvest"], seen, null)).toEqual([]);
+    const seen = markHelpSeen(refuses, nothing, { season: null, shown: ["Bricks"] });
+    expect(unseenLeft(["Bricks"], seen, null)).toEqual([]);
   });
 
   it("le nombre sur le « ? » : les tutos ouverts pas faits, passés compris, sauf celui en cours", () => {
@@ -85,7 +85,7 @@ describe("la marque de la bouée, vue (ADR 0137)", () => {
     expect(helpWaiting(1, openSession(none, 0), nothing)).toEqual({ count: opened, tone: "alert" });
     const building = { ...openSession(none, 0), running: startTutorial("Build", 0) };
     expect(helpWaiting(1, building, nothing).count).toBe(opened - 1);
-    const memory: TutorialMemory = { done: new Set(["Harvest"]), skipped: new Set(["Build"]) };
+    const memory: TutorialMemory = { done: new Set(["Bricks"]), skipped: new Set(["Build"]) };
     expect(helpWaiting(1, openSession(memory, 0), nothing).count).toBe(opened - 1);
     const everything: TutorialMemory = {
       done: new Set(TUTORIALS.map((tutorial) => tutorial.id)),

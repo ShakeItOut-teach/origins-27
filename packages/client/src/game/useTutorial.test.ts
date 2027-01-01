@@ -70,8 +70,8 @@ const t = (key: Parameters<typeof translate>[1]) => translate("fr", key, true);
 
 describe("le hook des tutos", () => {
   it("au premier rendu : la mémoire de l'appareil, rien de commencé, ni bandeau ni anneau", () => {
-    const view = seen(JSON.stringify({ done: ["Harvest"], skipped: ["Build"] }));
-    expect(view?.session.memory.done.has("Harvest")).toBe(true);
+    const view = seen(JSON.stringify({ done: ["Nucleus"], skipped: ["Build"] }));
+    expect(view?.session.memory.done.has("Nucleus")).toBe(true);
     expect(view?.session.memory.skipped.has("Build")).toBe(true);
     expect(view?.session.running).toBeNull();
     expect(view?.band).toBeNull();
@@ -148,7 +148,7 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     const props = { ...input, store: { ...input.store, send } };
     const live = mountLive(useTutorial, props);
     const view = () => live.tree() as TutorialView;
-    expect(view().session.running?.id).toBe("Harvest");
+    expect(view().session.running?.id).toBe("Build");
     view().refuseAll();
     const later = { ...input.state, tier: 12, now: 600_000 };
     live.set({ ...props, state: later });
@@ -161,8 +161,8 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     live.unmount();
     const again = mountLive(useTutorial, { ...props, state: later });
     expect((again.tree() as TutorialView).session.running).toBeNull();
-    (again.tree() as TutorialView).start("Harvest");
-    expect((again.tree() as TutorialView).session.running?.id).toBe("Harvest");
+    (again.tree() as TutorialView).start("Build");
+    expect((again.tree() as TutorialView).session.running?.id).toBe("Build");
     again.unmount();
   });
 
@@ -229,7 +229,7 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
   it("le toucher qui ferme le menu, ou qui y choisit une entrée, laisse « À savoir » ; le suivant le ferme", () => {
     const menu = { open: false };
     const before = {
-      done: ["Harvest", "Build", "Bricks", "Nucleus", "BuildQueue", "Divide", "Expedition"],
+      done: ["Build", "Bricks", "Nucleus", "BuildQueue", "Divide", "Expedition"],
     };
     const touch = screen(menu, JSON.stringify({ ...before, skipped: [] }));
     const heroes = { ...input.state.heroes, arrival: 0 };

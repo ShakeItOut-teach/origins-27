@@ -10,13 +10,13 @@ import type { TutorialSession } from "./tutorialRun";
 
 /** La récompense d'un tuto (ADR 0070) : quand la demander, et ce qu'on montre. */
 const idle: TutorialSession = openSession({ done: new Set(), skipped: new Set() }, 0);
-const running: TutorialSession = { ...idle, running: startTutorial("Harvest", 0) };
-const finished: TutorialSession = { ...idle, know: { id: "Harvest", shownAt: 5 } };
-const replayed: TutorialSession = { ...idle, know: { id: "Harvest", shownAt: 5, replay: true } };
+const running: TutorialSession = { ...idle, running: startTutorial("Build", 0) };
+const finished: TutorialSession = { ...idle, know: { id: "Build", shownAt: 5 } };
+const replayed: TutorialSession = { ...idle, know: { id: "Build", shownAt: 5, replay: true } };
 
 describe("quand demander la récompense", () => {
   it("à la fin d'un tuto joué pour la première fois", () => {
-    expect(rewardDue(running, finished)).toBe("Harvest");
+    expect(rewardDue(running, finished)).toBe("Build");
   });
 
   it("pas pour un tuto rejoué, ni quand « À savoir » reste affiché", () => {
@@ -32,7 +32,7 @@ describe("la demande au moteur", () => {
   const send = (order: Order): OrderResult => applyOrder(player, order, T0);
 
   it("rend ce que le moteur a donné", () => {
-    expect(claimReward("Harvest", send)).toEqual({ id: "Harvest", loot: tutorialLoot("Harvest") });
+    expect(claimReward("Build", send)).toEqual({ id: "Build", loot: tutorialLoot("Build") });
   });
 
   it("rien si le moteur refuse", () => {
@@ -41,7 +41,7 @@ describe("la demande au moteur", () => {
 });
 
 describe("ce qu'on montre", () => {
-  const reward: TutorialReward = { id: "Harvest", loot: { sugar: 40, bricks: 0, proteins: 3 } };
+  const reward: TutorialReward = { id: "Build", loot: { sugar: 40, bricks: 0, proteins: 3 } };
 
   it("les gains non nuls, dans l'ordre des compteurs", () => {
     expect(rewardGains(reward)).toEqual([
@@ -55,7 +55,7 @@ describe("ce qu'on montre", () => {
     expect(shownReward(reward, replayed)).toBeNull();
     expect(shownReward(reward, idle)).toBeNull();
     expect(shownReward(null, finished)).toBeNull();
-    expect(shownReward(reward, { ...idle, know: { id: "Build", shownAt: 5 } })).toBeNull();
+    expect(shownReward(reward, { ...idle, know: { id: "Bricks", shownAt: 5 } })).toBeNull();
   });
 
   it("celle d'un tuto sans carte : dite hors de toute carte", () => {

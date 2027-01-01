@@ -3,7 +3,6 @@
  * quel moment. Rien que des choix, sans aucun son joué ici : le moteur (`src/sound/`) les joue.
  */
 import {
-  MICRO,
   attackWarning,
   birthSchedule,
   lockedSize,
@@ -45,7 +44,6 @@ export type Cue = (typeof CUES)[number];
 export const MAX_CUES_AT_ONCE = 2;
 
 const BY_EVENT: Partial<Record<GameEvent["type"], Cue>> = {
-  harvested: "harvest",
   expeditionReturned: "harvest",
   constructionStarted: "build",
   constructionQueued: "build",
@@ -101,7 +99,6 @@ export function eventCue(event: GameEvent): Cue | null {
   if (event.type === "huntResolved" || event.type === "raidResolved")
     return event.won ? "win" : "lose";
   if (event.type === "rewardOpened") return event.auto ? null : "reward";
-  if (event.type === "harvested") return event.amount >= MICRO ? "harvest" : null;
   return BY_EVENT[event.type] ?? null;
 }
 

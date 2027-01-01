@@ -10,8 +10,8 @@ import {
   summarizeAbsence,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { PLAIN_PORTRAIT } from "@o27/data";
-import type { Order, SanctionNoticeRead } from "@o27/data";
+import { PIGMENT_IDS, PLAIN_PORTRAIT } from "@o27/data";
+import type { Order, PigmentId, SanctionNoticeRead } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApi } from "./api";
 import { SAVE_KEY, createStore } from "./store";
@@ -34,6 +34,12 @@ const START = 1_000_000;
 const HOUR = 3_600_000;
 
 /** Un faux serveur : le vrai moteur, sa propre horloge, et la liste de ce qu'il a reçu. */
+const paint = (pigment: PigmentId): Order => ({ type: "choosePigment", pigment });
+const PAINT = paint("madder");
+
+const worn = (one: { readonly getState: () => PlayerState }): string | null =>
+  one.getState().pigment;
+
 function fakeServer(
   options: {
     clockAhead?: number;
@@ -172,25 +178,20 @@ describe("jeu branché sur le serveur", () => {
     stop();
   });
 
-  it("le toucher est compté tout de suite, puis envoyé en un seul ordre groupé", async () => {
+  it("un ordre est compté tout de suite, puis envoyé au serveur", async () => {
     const server = fakeServer();
     const store = setup(server);
     const stop = store.start();
     await vi.advanceTimersByTimeAsync(10);
 
-    for (let tap = 0; tap < 5; tap += 1) {
-      await vi.advanceTimersByTimeAsync(120);
-      expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+    for (const pigment of PIGMENT_IDS) {
+      expect(store.send(paint(pigment)).ok).toBe(true);
+      expect(worn(store)).toBe(pigment);
     }
-    expect(store.getState().resources.sugar).toBe((5 * MICRO) / 10);
 
     await vi.advanceTimersByTimeAsync(1500);
-    const taps = server.received.map((entry) =>
-      entry.order.type === "harvest" ? entry.order.taps : 0,
-    );
-    expect(taps.reduce((sum, value) => sum + value, 0)).toBe(5);
-    expect(server.received.length).toBeLessThan(5);
-    expect(server.getState().counters.harvests).toBe(5);
+    expect(server.received.map((entry) => entry.order)).toEqual(PIGMENT_IDS.map(paint));
+    expect(worn(server)).toBe(PIGMENT_IDS.at(-1));
     stop();
   });
 
@@ -215,10 +216,10 @@ describe("jeu branché sur le serveur", () => {
     const stop = store.start();
     await vi.advanceTimersByTimeAsync(200);
 
-    store.send({ type: "harvest", taps: 1 });
-    expect(store.getState().resources.sugar).toBe(MICRO / 10);
+    const { sugar } = store.getState().resources;
+    store.send(PAINT);
     await vi.advanceTimersByTimeAsync(1500);
-    expect(store.getState().resources.sugar).toBe(7 * MICRO + MICRO / 10);
+    expect(store.getState().resources.sugar).toBe(7 * MICRO + sugar);
     stop();
   });
 
@@ -229,11 +230,11 @@ describe("jeu branché sur le serveur", () => {
     await vi.advanceTimersByTimeAsync(200);
 
     server.failNext(2);
-    store.send({ type: "harvest", taps: 1 });
+    store.send(PAINT);
     await vi.advanceTimersByTimeAsync(12_000);
     expect(server.received.map((entry) => entry.id)).toEqual(["ordre-1"]);
-    expect(server.getState().counters.harvests).toBe(1);
-    expect(store.getState().counters.harvests).toBe(1);
+    expect(worn(server)).toBe("madder");
+    expect(worn(store)).toBe("madder");
     stop();
   });
 
@@ -244,13 +245,13 @@ describe("jeu branché sur le serveur", () => {
     await vi.advanceTimersByTimeAsync(200);
 
     server.failNext(1);
-    store.send({ type: "harvest", taps: 1 });
+    store.send(PAINT);
     await vi.advanceTimersByTimeAsync(1000);
-    store.send({ type: "harvest", taps: 1 });
-    expect(store.getState().resources.sugar).toBe((2 * MICRO) / 10);
+    store.send(paint("verdigris"));
+    expect(worn(store)).toBe("verdigris");
     await vi.advanceTimersByTimeAsync(10_000);
-    expect(store.getState().resources.sugar).toBe((2 * MICRO) / 10);
-    expect(server.getState().counters.harvests).toBe(2);
+    expect(worn(store)).toBe("verdigris");
+    expect(worn(server)).toBe("verdigris");
     stop();
   });
 
@@ -260,7 +261,7 @@ describe("jeu branché sur le serveur", () => {
     const stop = store.start();
     await vi.advanceTimersByTimeAsync(500);
     expect(store.getState().now).toBeGreaterThanOrEqual(START + 3_600_000);
-    expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+    expect(store.send(PAINT).ok).toBe(true);
     stop();
   });
 });
@@ -485,7 +486,7 @@ describe("dialogue avec le serveur", () => {
       storage,
       now: () => START,
     });
-    await expect(api.sendOrder("ordre-1", { type: "harvest", taps: 1 })).rejects.toThrow();
+    await expect(api.sendOrder("ordre-1", PAINT)).rejects.toThrow();
     expect(calls).toEqual(["/functions/v1/jeu/ordre"]);
     await expect(api.fetchState()).rejects.toThrow();
     expect(calls).toEqual(["/functions/v1/jeu/ordre", "/functions/v1/jeu/etat"]);
@@ -501,13 +502,12 @@ describe("le serveur refuse pour trop de demandes", () => {
     await vi.advanceTimersByTimeAsync(200);
     // Un 429 arrive ici comme un envoi rejeté (test précédent) : trois refus de suite.
     server.failNext(3);
-    store.send({ type: "harvest", taps: 2 });
-    // Touchers groupés (0,8 s), puis trois refus : un essai toutes les 3 s, pas en boucle serrée.
-    await vi.advanceTimersByTimeAsync(800 + 3 * 3000 - 100);
+    store.send(PAINT);
+    await vi.advanceTimersByTimeAsync(3 * 3000 - 100);
     expect(server.received).toEqual([]);
     await vi.advanceTimersByTimeAsync(200);
     expect(server.received.map((entry) => entry.id)).toEqual(["ordre-1"]);
-    expect(server.getState().counters.harvests).toBe(2);
+    expect(worn(server)).toBe("madder");
     stop();
   });
 });
@@ -670,7 +670,6 @@ describe("après la fermeture de la saison", () => {
 
 describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 0222)", () => {
   const game = (seed: number): string => serializeState(createPlayer(seed, START, START));
-  const tap: Order = { type: "harvest", taps: 1 };
   const open = async (servers: readonly ReturnType<typeof fakeServer>[]) => {
     const storage = memory({ [SAVE_KEY]: game(99) });
     const stores = servers.map((server) => setup(server, undefined, storage));
@@ -693,7 +692,7 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
     tabs.storage.removeItem(SAVE_KEY);
     await vi.advanceTimersByTimeAsync(6_000);
     expect(tabs.kept()).toBeNull();
-    expect(tabs.stores[1]?.send(tap).ok).toBe(true);
+    expect(tabs.stores[1]?.send(PAINT).ok).toBe(true);
     await vi.advanceTimersByTimeAsync(6_000);
     expect(tabs.kept()).toBeNull();
     mute.become(createPlayer(5, START, START));
@@ -744,7 +743,7 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
     mute.failNext(9);
     tabs.storage.removeItem(SAVE_KEY);
     tabs.storage.setItem(SAVE_KEY, game(5));
-    tabs.stores[0]?.send(tap);
+    tabs.stores[0]?.send(PAINT);
     await vi.advanceTimersByTimeAsync(6_000);
     expect(tabs.kept()).toBe(game(5));
     tabs.stop();
@@ -758,7 +757,7 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
     await vi.advanceTimersByTimeAsync(6_000);
     const later = tabs.kept();
     expect(later).not.toBe(before);
-    tabs.stores[0]?.send(tap);
+    tabs.stores[0]?.send(PAINT);
     expect(tabs.kept()).not.toBe(later);
     tabs.stop();
   });
@@ -766,10 +765,10 @@ describe("la partie gardée, retirée ou remplacée par un autre onglet (ADR 022
   it("deux onglets de la même partie : chaque réponse du serveur la range", async () => {
     const tabs = await open([fakeServer(), fakeServer()]);
     for (const [index, store] of tabs.stores.entries()) {
-      store.send({ type: "harvest", taps: index + 1 });
+      const pigment = PIGMENT_IDS[index] ?? "madder";
+      store.send(paint(pigment));
       await vi.advanceTimersByTimeAsync(1_000);
-      const { sugar } = deserializeState(tabs.kept() ?? "").resources;
-      expect(sugar).toBe(((index + 1) * MICRO) / 10);
+      expect(deserializeState(tabs.kept() ?? "").pigment).toBe(pigment);
     }
     tabs.stop();
   });
@@ -793,7 +792,7 @@ it("un appareil qui refuse d'écrire : le jeu s'ouvre, l'écran suit et les ordr
   const stop = store.start();
   expect(told).toHaveBeenCalled();
   for (const sent of [1, 2]) {
-    expect(store.send({ type: "harvest", taps: 1 }).ok).toBe(true);
+    expect(store.send(PAINT).ok).toBe(true);
     await vi.advanceTimersByTimeAsync(1_000);
     expect(server.received).toHaveLength(sent);
     expect(store.getState().resources).toEqual(server.getState().resources);

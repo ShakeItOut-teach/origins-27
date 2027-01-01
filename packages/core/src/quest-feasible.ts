@@ -66,8 +66,13 @@ export function feasible(state: PlayerState, id: QuestId): boolean {
   return RULES[id]?.(state) ?? true;
 }
 
-const SAME_ACTION: readonly QuestId[] = ["build", "upgradeStore"];
+const SAME_ACTIONS: readonly (readonly QuestId[])[] = [
+  ["build", "upgradeStore"],
+  ["tapSugar", "sugarFromMap"],
+];
 
 export function sameAsDrawn(id: QuestId, drawn: readonly Quest[]): boolean {
-  return SAME_ACTION.includes(id) && drawn.some((quest) => SAME_ACTION.includes(quest.id));
+  return SAME_ACTIONS.some(
+    (same) => same.includes(id) && drawn.some((quest) => same.includes(quest.id)),
+  );
 }

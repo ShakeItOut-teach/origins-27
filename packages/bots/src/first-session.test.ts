@@ -59,7 +59,8 @@ describe("le prochain pas que suit le joueur de la première session", () => {
 
   it("rien que le moteur refuserait : sans ressources, pas de prochain pas", () => {
     const fresh = createPlayer(1, SEASON, SEASON, { worldSeed: 10, slot: 4 });
-    expect(nextStepOrder({ ...fresh, tier: 1 })).toBeNull();
+    const poor = { ...fresh, tier: 1, resources: { sugar: 0, bricks: 0, proteins: 0 } };
+    expect(nextStepOrder(poor)).toBeNull();
   });
 });
 
@@ -102,7 +103,6 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       slot: 25,
       seconds: 900,
       harvests: true,
-      tapsWhenShort: 2,
       finishes: true,
     };
     expect(playFirstSession(options)).toEqual(playFirstSession(options));
@@ -116,7 +116,6 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         slot,
         seconds: FIRST_MINUTES_SECONDS,
         harvests: true,
-        tapsWhenShort: 2,
         finishes: true,
       });
       expect(report.fabriqueSeconds).not.toBeNull();
@@ -132,7 +131,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
   it.each(WORLDS)(
     "en une heure sans pause, les organites du niveau 2 ne sont pas prêts : son tuto attend (graine %i, monde %i, place %i, ADR 0200)",
     (seed, worldSeed, slot) => {
-      const options = { seed, worldSeed, slot, harvests: true, tapsWhenShort: 2, finishes: true };
+      const options = { seed, worldSeed, slot, harvests: true, finishes: true };
       const report = playFirstSession({ ...options, seconds: 60 * 60 });
       expect(report.rankOrganellesSeconds).toBeNull();
       expect(report.arrival.hunt).not.toBeNull();
@@ -148,7 +147,6 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         slot,
         seconds: FIRST_MINUTES_SECONDS,
         harvests: false,
-        tapsWhenShort: 2,
         finishes: false,
       });
       expect(report.longestWithoutWorkSeconds).toBeLessThanOrEqual(180);
@@ -164,7 +162,6 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
         slot,
         seconds: 60 * 60,
         harvests: false,
-        tapsWhenShort: 2,
       };
       const without = playFirstSession({ ...options, finishes: false }).nucleusSeconds;
       const finished = playFirstSession({ ...options, finishes: true }).nucleusSeconds;

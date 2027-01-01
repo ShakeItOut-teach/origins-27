@@ -12,7 +12,6 @@ const startsWith = (prefix: string): string => `[data-testid^="${prefix}"]`;
 
 /** Le sélecteur de chaque repère. Un repère ajouté à la liste sans sélecteur est refusé. */
 export const MARK_SELECTORS: Readonly<Record<TutorialMark, string>> = {
-  cell: id("cell"),
   // Un bâtiment pas encore bâti, posé sur la lame (ADR 0134).
   slotFree: `button.slide-organelle${startsWith("slot-")}:not(.is-built):not(.is-building)`,
   slotNucleus: id("slot-nucleus"),

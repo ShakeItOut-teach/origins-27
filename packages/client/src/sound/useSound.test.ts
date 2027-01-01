@@ -1,4 +1,4 @@
-import { DAY_MS, MICRO, createPlayer } from "@o27/core";
+import { DAY_MS, createPlayer } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { SOUND_DEFAULTS, SOUND_EARLY_CUT_MS } from "@o27/data";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -14,6 +14,16 @@ import type { SoundEngine } from "./engine";
 import type { Scene } from "./music";
 import { HICCUP_CHECK_MS, buttonCue, conduct } from "./useSound";
 import type { EngineCode, Page } from "./useSound";
+
+const HOME: GameEvent = {
+  type: "expeditionReturned",
+  at: 0,
+  place: "p:1",
+  resource: "sugar",
+  gained: 1,
+  lost: 0,
+  cancelled: false,
+};
 
 const SEASON = 1_800_000_000_000;
 
@@ -192,7 +202,7 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     const { code, page, store } = stage(engine);
     await code.start();
     page.touch();
-    store.emit([{ type: "harvested", at: 0, amount: MICRO }]);
+    store.emit([HOME]);
     const now = store.getState();
     const training = { troop: "hunter", remaining: 1, nextAt: now.now + 1000 } as const;
     store.set({ ...now, training });
@@ -230,7 +240,7 @@ describe("le chef d'orchestre (ADR 0071)", () => {
     await code.start();
     page.touch();
     stop();
-    store.emit([{ type: "harvested", at: 0, amount: MICRO }]);
+    store.emit([HOME]);
     page.touch();
     expect(log.played).toEqual([]);
     expect(log.closed).toBe(1);

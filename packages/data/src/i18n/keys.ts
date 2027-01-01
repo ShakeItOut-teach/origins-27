@@ -149,7 +149,6 @@ export const CHEST_KIND_KEYS = {
 
 /** Le nom de chaque statistique qu'un bonus peut modifier. */
 export const STAT_NAME_KEYS = {
-  tapYield: "stat.tapYield",
   storage: "stat.storage",
   sugarProduction: "stat.sugarProduction",
   bricksProduction: "stat.bricksProduction",

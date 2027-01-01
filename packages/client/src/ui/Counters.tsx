@@ -29,8 +29,6 @@ interface Props {
   readonly energy: boolean;
   /** Le classement est ouvert : la puissance se lit dans l'en-tête quand il y a la place. */
   readonly power: boolean;
-  /** Change à chaque toucher sur une réserve pleine : la pastille du sucre tremble. */
-  readonly fullFlash: number;
   /** L'heure de l'attaque annoncée (ADR 0102) : la bande se pose sous les ressources. */
   readonly attack: number | null;
   readonly purse: PurseWays;
@@ -49,11 +47,10 @@ export function Counter(p: {
   const { id, props } = p;
   const { state, lang, t } = props;
   const full = isFull(state, id);
-  const shake = id === "sugar" && props.fullFlash > 0 && full;
   return (
     <button
       type="button"
-      className={`counter counter-button${full ? " is-full" : ""}${shake ? " shake" : ""}`}
+      className={`counter counter-button${full ? " is-full" : ""}`}
       data-testid={`counter-${id}`}
       onClick={() => {
         noteGesture("resourceSheet");
@@ -121,12 +118,7 @@ export function Counters(props: Props) {
     <>
       <header className={`counters${overMap ? " is-over-map" : ""}`} ref={bar}>
         {props.ids.map((id) => (
-          <Counter
-            key={id === "sugar" ? `${id}-${String(props.fullFlash)}` : id}
-            id={id}
-            props={props}
-            onOpen={setOpen}
-          />
+          <Counter key={id} id={id} props={props} onOpen={setOpen} />
         ))}
         {props.energy && <EnergyCounter state={props.state} lang={props.lang} t={props.t} />}
         {props.power && (
