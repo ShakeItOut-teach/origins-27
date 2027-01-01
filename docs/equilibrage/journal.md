@@ -7256,40 +7256,48 @@ premier assaut d'un rival est mesuré plus de quatre heures après l'ouverture.
 
 **Changement :**
 
-| Chiffre                                       | avant                                 | maintenant                                     |
-| --------------------------------------------- | ------------------------------------- | ---------------------------------------------- |
-| un toucher sur la cellule                     | 0,1 ATP, 10 touchers de suite au plus | rien                                           |
-| réserve à la naissance                        | 0                                     | 2 ATP et 1 lipide                              |
-| tuto « Récolter »                             | 10 touchers, 2 ATP et 1 lipide        | retiré, sa récompense est la réserve de départ |
-| quête « récoltez du sucre »                   | au toucher                            | sur la carte, jamais avec sa jumelle           |
-| touchers à la première attaque, fiche ouverte | « Marche 1 », « Tout », « Attaquer »  | « Attaquer »                                   |
-
-Il manque donc 1 ATP au départ, celui des dix touchers : il ne sert à rien, la Mitochondrie en coûte 1.
+| Chiffre                                       | avant                                 | maintenant                                  |
+| --------------------------------------------- | ------------------------------------- | ------------------------------------------- |
+| un toucher sur la cellule                     | 0,1 ATP, 10 touchers de suite au plus | rien                                        |
+| réserve à la naissance                        | 0                                     | 20 ATP et 15 lipides                        |
+| tuto « Récolter »                             | 10 touchers, 2 ATP et 1 lipide        | retiré, sa récompense entre dans la réserve |
+| quête « récoltez du sucre »                   | au toucher                            | sur la carte, jamais avec sa jumelle        |
+| touchers à la première attaque, fiche ouverte | « Marche 1 », « Tout », « Attaquer »  | « Attaquer »                                |
+| touchers à la première chasse, fiche ouverte  | « Marche 1 », « Tout », « Chasser »   | « Chasser »                                 |
 
 **Mesure, le début** (huit mondes ; le robot humain ne demande aucune récompense de tuto, comme qui refuse le guide) :
 
-| Étape                                           | avant       | maintenant  |
-| ----------------------------------------------- | ----------- | ----------- |
-| avec le guide : premier bâtiment                | 0 s         | 0 s         |
-| avec le guide : carte, avec puis sans « Finir » | 24 et 485 s | 24 et 485 s |
-| avec le guide : plus longue attente             | 102 s       | 102 s       |
-| sans le guide : palier 1                        | 3,3 min     | 4,3 min     |
-| sans le guide : palier 2                        | 6,8 min     | 8,3 min     |
-| sans le guide : carte                           | 17 min      | 23,5 min    |
-| sans le guide : rivaux                          | 18 min      | 24,5 min    |
-| sans le guide : Noyau 3                         | 21 à 29 min | 27 à 38 min |
+| Étape                                           | avant       | réserve 2 et 1 | maintenant, 20 et 15 |
+| ----------------------------------------------- | ----------- | -------------- | -------------------- |
+| avec le guide : premier bâtiment                | 0 s         | 0 s            | 0 s                  |
+| avec le guide : carte, avec puis sans « Finir » | 24 et 485 s | 24 et 485 s    | 24 et 485 s          |
+| avec le guide : plus longue attente du début    | 102 s       | 102 s          | 73 s                 |
+| sans le guide : palier 1                        | 3,3 min     | 4,3 min        | 3,8 min              |
+| sans le guide : palier 2                        | 6,8 min     | 8,3 min        | 7,8 min              |
+| sans le guide : carte                           | 17 min      | 23,5 min       | 15 min               |
+| sans le guide : rivaux                          | 18 min      | 24,5 min       | 16 min               |
+| sans le guide : Noyau 3, médiane                | 23,4 min    | 32,1 min       | 21,4 min             |
 
-**Mesure, la saison** (`pnpm test:mondes`, 38 essais, médianes) :
+La carte se gagne d'un coup, pas peu à peu : il faut assez de lipides (12 au moins) pour qu'après le Noyau 2 il en reste 20,
+le prix de la Mitochondrie 2. L'ATP seul, même à 159, laissait la carte à 18,3 minutes et le Noyau 3 à plus de 25. Le robot ne regarde que tous les quarts de minute : avec certaines réserves (17, 32 ou 47 ATP), il lui manque 1 ATP
+à cet instant et il passe son tour, ce qu'un joueur ne ferait pas.
 
-| Joueur                              | avant | maintenant |
-| ----------------------------------- | ----- | ---------- |
-| présent : tout au maximum, jour     | 24    | 24         |
-| présent : jours premier (au plus 9) | 8,5   | 9          |
-| pilleur : tout au maximum, jour     | 24    | 24         |
-| récolteur : tout au maximum, jour   | 27    | 26,5       |
-| paisible : tout au maximum, jour    | 23    | 23         |
-| paisible : terre ferme, jour        | 25    | 24         |
+**Mesure, la saison** (`pnpm test:mondes`, 38 essais, médianes des huit mondes) :
+
+| Joueur                              | avant | réserve 2 et 1 | maintenant, 20 et 15 |
+| ----------------------------------- | ----- | -------------- | -------------------- |
+| présent : tout au maximum, jour     | 24    | 24             | 24                   |
+| présent : jours premier (au plus 9) | 8,5   | 9              | 8                    |
+| pilleur : tout au maximum, jour     | 24    | 24             | 24                   |
+| récolteur : tout au maximum, jour   | 27    | 26,5           | 26                   |
+| paisible : tout au maximum, jour    | 23    | 23             | 23                   |
+| paisible : terre ferme, jour        | 25    | 24             | 24                   |
+
+Réserves voisines essayées, jours premier : 5 et 12 : 9 ; 12 et 12 : 10 ; 12 et 15 : 9,5 ; 15 et 15 : 9,5 ; 20 et 20 : 9,5. Sur huit
+autres mondes, hors des essais du dépôt : 9,5 avec 2 et 1, 10 avec 20 et 15, 8,5 avec 5 et 12, qui y manque deux autres
+seuils. Sur les seize mondes réunis, la moyenne est la même avec ou sans la réserve (9,75 et 9,7). La réserve ne change donc
+pas ce chiffre : il est au ras du seuil et bouge d'un jour au hasard des mondes.
 
 Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier au présent, au-dessus du seuil : elle est donc gardée.
 
-**À surveiller.** Le seuil des jours premier est atteint tout juste. Qui refuse le guide attend 6,5 minutes de plus avant la carte.
+**À surveiller.** Le seuil des jours premier : n'importe quel petit changement peut le faire passer ou échouer sans raison.

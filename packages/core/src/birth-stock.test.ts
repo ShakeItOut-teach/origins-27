@@ -100,11 +100,13 @@ describe("les parties gardées d'avant", () => {
   });
 
   it("déjà plus riche, ou déjà bâtie : rien ne change", () => {
-    const rich = { ...born(), resources: { sugar: 9 * MICRO, bricks: 4 * MICRO, proteins: 0 } };
+    const rich = { ...born(), resources: { sugar: 90 * MICRO, bricks: 40 * MICRO, proteins: 0 } };
     expect(deserializeState(saved(rich, 54)).resources).toEqual(rich.resources);
     const built = advance(ok(born(), build("mitochondrion")), START + 20_000).state;
     const spent = { ...built, resources: poorNewborn.resources };
     expect(deserializeState(saved(spent, 54)).resources).toEqual(spent.resources);
+    const uncounted = { ...spent, counters: poorNewborn.counters };
+    expect(deserializeState(saved(uncounted, 54)).resources).toEqual(spent.resources);
   });
 });
 

@@ -16,8 +16,10 @@ Le propriétaire, le 01/01/2027, mot pour mot :
 1. **Plus aucun gain au toucher.** La phrase, l'astuce, la voie « Touchez votre cellule » de la fiche de l'ATP,
    le tuto « Récolter », la mesure « par toucher », son chiffre, son son et l'alerte de réserve pleine
    disparaissent. La cellule frissonne encore sous le doigt. Toucher le Noyau l'ouvre comme avant.
-2. **La partie naît avec 2 ATP et 1 lipide** (`BALANCE.birth`) : la récompense du tuto retiré, ni plus ni moins. C'est de
-   quoi bâtir la Mitochondrie, et rien d'autre ne se paie avec : personne ne peut se bloquer.
+2. **La partie naît avec 20 ATP et 15 lipides** (`BALANCE.birth`). C'est de quoi bâtir la Mitochondrie, et rien d'autre
+   ne se paie avec : personne ne peut se bloquer. Avec 2 ATP et 1 lipide, la récompense du tuto retiré, qui refuse
+   le guide attendait la carte 23,5 minutes au lieu de 17 ; il l'a maintenant à 15. Le reste de la réserve, une
+   fois le Noyau payé, améliore la Mitochondrie aussitôt : c'est cela qui rattrape le temps.
 3. **Jamais bloqué sans ATP.** La Mitochondrie annulée rend tout ; bâtie, elle produit seule ; et une récolte sur la
    carte ne coûte que de l'énergie, même quand une grande armée mange toute la production.
 4. **La quête « récoltez du sucre » compte la carte**, et ne se tire plus le même jour que sa jumelle. La retirer
@@ -28,12 +30,12 @@ Le propriétaire, le 01/01/2027, mot pour mot :
    qu'une partie a été jouée, et ne jamais l'écraser.
 7. **Une partie née avant, sans rien bâtir**, reçoit la réserve de naissance à sa première lecture (version 57, déjà
    dans ce lot).
-8. **À la première attaque, on touche « Attaquer » tout de suite** : la fiche est déjà sur « Tout ». **À la première
-   chasse, « Marche 1 » puis « Tout » restent** : la marche 1 n'emmène que 4 cellules, et perd contre la proie la plus
-   faible dans 1 922 départs sur 2 880. Avec les dix, aucune chasse n'est perdue.
+8. **À la première chasse et à la première attaque, on touche « Chasser » ou « Attaquer » tout de suite** : la fiche est
+   déjà sur « Tout ». Avec les dix cellules, aucune première chasse n'est perdue sur 2 880 départs.
 
 ## Conséquences
 
 - Le chapitre « Construire » ouvre le guide.
-- Le joueur qui refuse le guide, et ses récompenses, met plus longtemps à atteindre la carte : les chiffres sont dans le
-  journal d'équilibrage du même jour.
+- Le joueur qui refuse le guide, et ses récompenses, atteint la carte un peu plus tôt qu'avant : les chiffres sont dans
+  le journal d'équilibrage du même jour.
+- Une vieille partie déjà bâtie, mais dont le compteur de bâtiments est à 0, ne reçoit pas la réserve de naissance.

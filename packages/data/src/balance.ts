@@ -17,7 +17,7 @@ import { EVOLUTIONS } from "./evolutions";
 import { NUCLEUS_ROTATION, TROOP_RANKS } from "./progression";
 
 export const BALANCE: Balance = BalanceSchema.parse({
-  birth: { sugar: 2, bricks: 1 },
+  birth: { sugar: 20, bricks: 15 },
   baseStorage: { sugar: 160, bricks: 100, proteins: 100 },
   // Une nuit de production gardée pendant les dix premiers jours (ADR 0141).
   startReserve: { lastDay: 10, hours: 7 },

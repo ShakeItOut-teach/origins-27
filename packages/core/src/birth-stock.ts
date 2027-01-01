@@ -4,8 +4,8 @@ import type { PlayerState } from "./types";
 
 const FIRST_VERSION_BORN_WITH_STOCK = 57;
 
-const hasBuilt = ({ construction, counters }: PlayerState): boolean =>
-  construction !== null || counters.organellesBuilt > 0;
+const hasBuilt = ({ construction, counters, organelles }: PlayerState): boolean =>
+  construction !== null || counters.organellesBuilt > 0 || organelles.mitochondrion > 0;
 
 export function birthStock(): PlayerState["resources"] {
   const { sugar, bricks } = BALANCE.birth;
