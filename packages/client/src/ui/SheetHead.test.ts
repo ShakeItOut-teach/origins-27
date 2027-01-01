@@ -70,7 +70,9 @@ describe("la fiche d'un organite, une fenêtre nommée", () => {
         onClose: () => undefined,
       }),
     );
-    expect(html).toMatch(/^<div class="sheet-head">[^]*data-testid="sheet-action"[^]*<\/div>$/);
+    expect(html.replace(/^<link [^>]*>/, "")).toMatch(
+      /^<div class="sheet-head">[^]*data-testid="sheet-action"[^]*<\/div>$/,
+    );
   });
 
   it("la fiche d'un organite ne porte aucun lien vers sa page (ADR 0125, décision 4)", () => {

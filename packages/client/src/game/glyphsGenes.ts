@@ -8,8 +8,7 @@
  */
 import type { MutationId } from "@o27/data";
 import type { Layer } from "./engrave";
-import { body, circle, dot, spokes, stroke } from "./engrave";
-import { hexagon } from "./glyphsOrganelles";
+import { body, circle, dot, spokes, stroke, hexagon } from "./engrave";
 
 /** Le sillage de ce qui va plus vite : trois traits en pointillé, à gauche. */
 const WAKE = "M3 16h7M1 24h9M3 32h7";

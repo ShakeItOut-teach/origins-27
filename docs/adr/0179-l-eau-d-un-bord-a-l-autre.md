@@ -8,6 +8,7 @@ la file qui la serre), l'ADR 0151 (le filet de la lame ; le prochain pas et la f
 nom de l'organite visé), l'ADR 0152 (décision 15, la pastille réunie ;
 décision 17, sans objet) et l'ADR 0182 (§ 7, les pastilles). Change la § 6, la § 7 et les règles
 G-01, G-04, G-05 et G-07 de la charte (`docs/identite/charte.md`).
+Remplacé en partie par l'ADR 0278 (01/01/2027) : un organite a partout la même image, sa gravure, plus de pictogramme.
 
 Changée en partie par l'ADR 0244 (28/12/2026) : la fiche de la file montre aussi, en tête, le chantier en
 cours et les boutons des accélérateurs ; le bouton de la file paraît dès qu'un chantier avance, même

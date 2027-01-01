@@ -94,6 +94,11 @@
   font-style: normal;
 }
 
+.slot.is-still .organelle-glyph {
+  width: 40px;
+  height: 40px;
+}
+
 @media (max-width: 359px) {
   .slot.is-still:not(.is-core) {
     width: 40px;

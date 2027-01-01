@@ -235,10 +235,10 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-04 — Toujours un pictogramme par rôle, et un rôle par pictogramme.** Deux choses qui font des
   choses différentes n'ont jamais le même dessin ; une même chose a le même dessin partout. Le
   pictogramme montre ce que fait la chose, pas ce qu'elle est (§ 7). Chaque évolution a son propre dessin
-  (choix 3A), chaque branche son icône (ADR 0120). Deux choses ont deux images : un APEX, sa planche et son
-  icône d'unité, la même gravure recadrée (ADR 0116) ; un organite, sa gravure sur la lame et dans la
-  rangée sous elle, son pictogramme partout ailleurs (ADR 0134, 0179). — _Machine, en partie ;
-  Gardien._
+  (choix 3A), chaque branche son icône (ADR 0120). Un organite n'a qu'une
+  image, sa gravure, la même sur la lame, sur sa fiche et partout ailleurs (propriétaire, ADR 0278). Seul un
+  APEX en a deux : sa planche et son icône d'unité, la même gravure recadrée (ADR 0116). — _Machine, en
+  partie ; Gardien._
 - **G-05 — Toujours une taille permise, jamais entre deux.**
   - Icône au trait : 24 px (onglet, en-tête, repère, bouton icône, zoom de la carte) ou 20 px (dans un
     texte, une pastille de ressource, la croix d'une fiche).
