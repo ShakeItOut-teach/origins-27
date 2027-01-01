@@ -2,7 +2,7 @@
 //   /decouvrir/  en français,  /discover/  en anglais.
 // Ce sont des pages simples, sans programme à charger : elles s'ouvrent vite et se partagent.
 // Les noms et les textes des lignées viennent de packages/data (i18n) ; leurs figures sont celles
-// du jeu (public/apex/, ADR 0065) ; les captures et le film viennent de scripts/make-video.cjs.
+// du jeu (public/apex/, ADR 0065) ; les captures viennent de scripts/make-video.cjs.
 // À relancer après un changement de texte ou d'image : `node scripts/make-presentation.cjs`.
 const fs = require("node:fs");
 const path = require("node:path");
@@ -51,9 +51,6 @@ const COPY = {
     play: "Jouer gratuitement",
     playNote: "Rien à installer. Quelques minutes par jour.",
     fig1: "Fig. 1. — Vous commencez ici : une cellule.",
-    film: "Le film",
-    filmLegend: "Trente-huit secondes, tournées dans le vrai jeu.",
-    filmMissing: "Votre navigateur ne lit pas cette vidéo.",
     season: "Une saison",
     seasonLead: "Vingt-sept jours, du premier battement de cil à la terre ferme.",
     steps: [
@@ -109,9 +106,6 @@ const COPY = {
     play: "Play for free",
     playNote: "Nothing to install. A few minutes a day.",
     fig1: "Fig. 1. — You start here: one cell.",
-    film: "The film",
-    filmLegend: "Thirty-eight seconds, shot in the real game (captions in French).",
-    filmMissing: "Your browser cannot play this video.",
     season: "A season",
     seasonLead: "Twenty-seven days, from the first beat of a cilium to dry land.",
     steps: [
@@ -176,9 +170,9 @@ const STYLE = `
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font-text);font-size:18px;line-height:1.45}
-img,video{display:block;max-width:100%;height:auto}
+img{display:block;max-width:100%;height:auto}
 a{color:var(--prussian)}
-a:focus-visible,video:focus-visible{outline:3px solid var(--gamboge);outline-offset:3px}
+a:focus-visible{outline:3px solid var(--gamboge);outline-offset:3px}
 .page{max-width:1080px;margin:0 auto;padding:0 20px}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:18px 0 10px;border-bottom:3px double var(--ink);font-size:14px;letter-spacing:.2em;text-transform:uppercase}
 .top a{color:var(--ink);letter-spacing:.12em;min-height:44px;display:inline-flex;align-items:center}
@@ -199,8 +193,6 @@ figcaption,.legend{margin-top:12px;font-style:italic;font-size:16px;color:var(--
 section{padding:44px 0;border-top:1px solid var(--ink)}
 .head{display:flex;flex-direction:column;gap:10px;margin-bottom:28px;max-width:40em}
 .head p{margin:0;font-size:19px}
-.film{max-width:360px;margin:0 auto}
-.film video{width:100%;border:1.5px solid var(--ink);box-shadow:var(--double);background:var(--paper)}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:36px 28px}
 .step{display:flex;flex-direction:column;gap:12px}
 .step .n{font-family:var(--font-title);font-weight:600;font-size:19px;letter-spacing:.1em}
@@ -282,16 +274,6 @@ if (${JSON.stringify(FORMER_HOSTS)}.indexOf(location.hostname) >= 0) location.re
     <figcaption>${escape(c.fig1)}</figcaption>
   </figure>
 </div>
-<section>
-  <div class="head"><h2>${escape(c.film)}</h2></div>
-  <figure class="film">
-    <video controls playsinline preload="none" poster="/decouvrir/affiche.jpg" width="720" height="1280">
-      <source src="/decouvrir/origins27.webm" type="video/webm">
-      ${escape(c.filmMissing)}
-    </video>
-    <figcaption>${escape(c.filmLegend)}</figcaption>
-  </figure>
-</section>
 <section>
   <div class="head"><h2>${escape(c.season)}</h2><p>${escape(c.seasonLead)}</p></div>
   <div class="steps">
