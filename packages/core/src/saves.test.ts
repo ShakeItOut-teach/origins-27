@@ -48,7 +48,7 @@ import {
 import { SAVE_V44 } from "./saves-amis.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
-import { boostsKept } from "./boost";
+import { BOOST_MS, boostsKept } from "./boost";
 
 function rewritten(former: string, version: number): string {
   const save = inThisVersion(withSorties(former));
@@ -123,7 +123,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     ]);
     expect({ ...again, version: 11, place: undefined, move: undefined }).toEqual({
       ...kept,
-      ...{ sorties: [], boostMs: 0 },
+      ...{ sorties: [], boostMs: BOOST_MS, startBoostMs: BOOST_MS },
       place: undefined,
       move: undefined,
       // Palier 8 : le rang 2 des cellules filles, qu'il avait déjà (version 26, lot 3).
@@ -259,7 +259,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     const state = deserializeState(SAVE_V19);
     expect(state.version).toBe(SAVE_VERSION);
     expect(state.beatenRivals).toEqual(["o:3", "o:7"]);
-    expect(boostsKept(state)).toBe(2);
+    expect(boostsKept(state)).toBe(3);
     expect(serializeState(state)).toBe(rewritten(SAVE_V19, 19));
   });
 

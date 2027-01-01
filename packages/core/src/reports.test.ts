@@ -367,7 +367,7 @@ describe("le journal des rapports", () => {
     expect(deserializeState(serializeState(state))).toEqual(state);
   });
 
-  it("une sauvegarde d'avant le journal repart avec un journal vide et aucun accélérateur", () => {
+  it("une sauvegarde d'avant le journal repart avec un journal vide et la seule heure offerte", () => {
     const state = player({ boostMs: 3 * BOOST_MS });
     const saved = JSON.parse(serializeState(state)) as Record<string, unknown>;
     const { reports, boostMs: kept, ...rest } = saved;
@@ -375,7 +375,7 @@ describe("le journal des rapports", () => {
     const old = { ...rest, version: 44 };
     const back = deserializeState(JSON.stringify(old));
     expect(back.reports).toEqual([]);
-    expect(boostsKept(back)).toBe(0);
+    expect(boostsKept(back)).toBe(1);
     expect(() =>
       deserializeState(JSON.stringify({ ...saved, reports: [{ kind: "rumeur" }] })),
     ).toThrow(TypeError);

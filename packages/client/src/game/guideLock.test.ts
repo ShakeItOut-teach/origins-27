@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { CLOSERS } from "./guideHold";
 import {
   NEW_LOCK,
   STUCK_MS,
@@ -105,5 +106,16 @@ describe("ce que le guide montre", () => {
     expect(pickAim([go], covered)).toBeNull();
     expect(pickAim([go], { ...covered, covered: false })?.aim).toBe(go);
     expect(pickAim([{ ...go, waits: true }], covered)).not.toBeNull();
+  });
+
+  it("une fenêtre à refermer montre sa croix, pas le fond caché derrière elle", () => {
+    const shown = (...there: string[]) => ({
+      covered: true,
+      find: (at: string) => (there.some((one) => at.includes(one)) ? ({} as Element) : null),
+    });
+    const both = pickAim(CLOSERS, shown("dialog-backdrop", "glyph-close"));
+    expect(both?.aim.at).toContain("glyph-close");
+    expect(pickAim(CLOSERS, shown("dialog-backdrop"))?.aim.at).toContain("dialog-backdrop");
+    expect(pickAim(CLOSERS, shown())).toBeNull();
   });
 });

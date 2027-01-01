@@ -167,7 +167,8 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     const { send, kept, store } = served(0);
     const { boostMs, ...former } = kept();
     expect(boostMs).toBe(0);
-    store({ ...former, version: 44, boosts: 135 });
+    const heroes = { ...former.heroes, opened: 1, arrival: former.heroes.arrival - 1 };
+    store({ ...former, heroes, version: 44, boosts: 135 });
     expect(await send(1, HOUR_ORDER)).toMatchObject(DONE);
     expect(kept()).toMatchObject({ version: SAVE_VERSION, boostMs: 134 * HOUR });
     expect(kept()).not.toHaveProperty("boosts");

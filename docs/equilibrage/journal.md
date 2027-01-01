@@ -7215,20 +7215,22 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 
 **Changement :**
 
-| Chiffre                                                  | avant                      | maintenant                                   |
-| -------------------------------------------------------- | -------------------------- | -------------------------------------------- |
-| palier des héros, des coffres et du Symbiosome           | 0, bâti à la naissance     | 4, à bâtir (60 ATP, 20 lipides, 30 s)        |
-| palier du Centrosome et des troupes                      | 4                          | 2                                            |
-| palier des lipides                                       | 2                          | 0                                            |
-| palier de la Vacuole et des Cils                         | 1                          | 3                                            |
-| palier des premiers gènes                                | 2                          | 4                                            |
-| prix d'un gène pris seul                                 | impossible, deux d'un coup | la moitié de la ligne                        |
-| ouverture des rivaux (palier 5)                          | une chasse et le jour 2    | une chasse                                   |
-| première récolte, chasse et attaque                      | 30 s, 68 s, trajet entier  | 20, 24 et 24 s, une fois                     |
-| réserve d'ATP sans Vacuole                               | 80                         | 160                                          |
-| première heure d'accélérateur                            | avec les premiers coffres  | à la naissance, déduite des premiers coffres |
-| récompenses des tutos Build, Bricks, Nucleus, Expedition | selon le chapitre          | le prix de l’étape suivante                  |
-| quête de bienvenue                                       | aucune                     | ouvrir 3 coffres de héros                    |
+| Chiffre                                                   | avant                           | maintenant                                        |
+| --------------------------------------------------------- | ------------------------------- | ------------------------------------------------- |
+| palier des héros, des coffres et du Symbiosome            | 0, bâti à la naissance          | 4, à bâtir (60 ATP, 20 lipides, 30 s)             |
+| palier du Centrosome et des troupes                       | 4                               | 2                                                 |
+| palier des lipides                                        | 2                               | 0                                                 |
+| palier de la Vacuole et des Cils                          | 1                               | 3                                                 |
+| palier des premiers gènes                                 | 2                               | 4                                                 |
+| prix d'un gène pris seul                                  | impossible, deux d'un coup      | la moitié de la ligne                             |
+| ouverture des rivaux (palier 5)                           | une chasse et le jour 2         | une chasse                                        |
+| première récolte, chasse et attaque                       | 30 s, 68 s, trajet entier       | 20, 24 et 24 s, une fois                          |
+| réserve d'ATP sans Vacuole                                | 80                              | 160                                               |
+| première heure d'accélérateur                             | avec les premiers coffres       | à la naissance, déduite des premiers coffres      |
+| récompenses des tutos Build, Bricks, Nucleus, Expedition  | selon le chapitre               | le prix de l’étape suivante                       |
+| organites demandés pour le Noyau au niveau 2              | 3 (Mitochondrie, Vacuole, Cils) | 2 (Mitochondrie, Ribosomes)                       |
+| heure d'accélérateur d'une partie d'avant, coffres fermés | au premier coffre               | à la relecture, puis déduite des premiers coffres |
+| quête de bienvenue                                        | aucune                          | ouvrir 3 coffres de héros                         |
 
 **Mesure avant et après,** robot de la première session (`playFirstSession`, huit mondes, il récolte et finit ses chantiers), puis robot appliqué (`simulate`), en secondes depuis la naissance. Un robot ne lit pas : il va bien plus vite qu'un
 humain, seuls l'ordre et l'écart se comparent.

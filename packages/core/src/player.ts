@@ -371,7 +371,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     // Avant les alliances : aucune bannière (le moteur en donnera une le moment venu).
     alliance: version < 11 ? null : readAlliance(raw.alliance, version),
     daily: version < 11 ? { day: 0, wins: 0, losses: 0 } : readDaily(raw.daily),
-    ...readBoosts(raw, version, tier),
+    ...readBoosts(raw, version, { tier, opened: extras.heroes.opened }),
     // Avant la recherche militaire et la récolte automatique : rien d'acquis, rien d'enclenché.
     drills: raw.drills === undefined ? fill(DRILL_IDS, 0) : readCounts(DRILL_IDS, raw.drills),
     ...readAuto(raw),

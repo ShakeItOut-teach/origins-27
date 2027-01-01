@@ -147,8 +147,21 @@ export function inHalfPoints(former: string): string {
 
 export const inWholePoints = (save: string): string => energyTimes(save, 0.5);
 
+const FIRST_BORN_WITH_HOUR = 57;
+
+export function withFirstHour(text: string, version: number): string {
+  const opened = Number(/"opened":(\d+)/.exec(text)?.[1] ?? 0);
+  if (version >= FIRST_BORN_WITH_HOUR || opened > 0) return text;
+  return text.replace(
+    /"boostMs":(\d+)(?:,"startBoostMs":(\d+))?/,
+    (_, kept: string, start = "0") =>
+      `"boostMs":${String(Number(kept) + HOUR)},"startBoostMs":${String(Number(start) + HOUR)}`,
+  );
+}
+
 export function inThisVersion(former: string): string {
-  return withoutJunctions(
+  const { version } = JSON.parse(former) as { readonly version: number };
+  const save = withoutJunctions(
     withFirstRaid(inHalfPoints(former)).replace(
       /("sharedUpkeep":\d+)\}/,
       '$1,"donations":0,"helping":0}',
@@ -159,6 +172,7 @@ export function inThisVersion(former: string): string {
       /"boosts":(\d+),"drills"/,
       (_, kept: string) => `"boostMs":${String(Number(kept) * HOUR)},"drills"`,
     );
+  return withFirstHour(save, version);
 }
 
 export function renumbered(

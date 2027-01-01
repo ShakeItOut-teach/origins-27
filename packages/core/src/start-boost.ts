@@ -29,7 +29,6 @@ export function bornPurse(): Purse {
 }
 
 export function withFirstChests(state: Purse, gainedMs: number): Purse {
-  if (state.boostMs === 0) return { boostMs: gainedMs, startBoostMs: startPurse(gainedMs) };
   return {
     boostMs: state.boostMs + Math.max(0, gainedMs - START_MS),
     startBoostMs: state.startBoostMs,

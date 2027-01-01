@@ -8,7 +8,10 @@ import { revealTarget, roomOnScreen } from "./tutorialReveal";
 
 const SETTLE_MS = 600;
 const ASK_AGAIN_MS = 2_000;
-const CLOSER = '[data-testid="glyph-close"]:not(:disabled), [data-testid="dialog-backdrop"]';
+export const CLOSERS: readonly GuideAim[] = [
+  { at: '[data-testid="glyph-close"]:not(:disabled)', say: "guide.close" },
+  { at: '[data-testid="dialog-backdrop"]', say: "guide.close" },
+];
 const COMING = '[data-sheet-wait], [data-testid="on-demand-wait"]';
 
 const isShown = (element: Element): boolean => element.getClientRects().length > 0;
@@ -75,11 +78,10 @@ export function isDueAgain(held: Hold, due: TutorialId, now: number): boolean {
 
 function closeOver(held: Hold, veil: Element | null, waited: number): Aimed | null {
   if (veil === null || waited < CLOSE_MS || document.querySelector(COMING) !== null) return null;
-  const closer = findShown(CLOSER, veil);
-  if (!(closer instanceof HTMLElement)) return null;
-  if (waited >= 2 * CLOSE_MS) return { aim: { at: CLOSER, say: "guide.close" }, element: closer };
+  const closer = pickAim(CLOSERS, { find: (at) => findShown(at, veil), covered: true });
+  if (waited >= 2 * CLOSE_MS || !(closer?.element instanceof HTMLElement)) return closer;
   held.closing = true;
-  closer.click();
+  closer.element.click();
   held.closing = false;
   return null;
 }

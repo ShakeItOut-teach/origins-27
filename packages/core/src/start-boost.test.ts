@@ -98,6 +98,44 @@ describe("l'heure offerte au début (ADR 0236, ADR 0279)", () => {
   });
 });
 
+describe("l'heure offerte une seule fois, parties d'avant comprises (ADR 0279)", () => {
+  const former = (version: number, boostMs: number, count = 0): PlayerState => {
+    const { heroes, ...state } = born({ boostMs, startBoostMs: 0 });
+    const chests = { ...heroes, opened: count, arrival: heroes.arrival - count };
+    const save = JSON.parse(serializeState({ ...state, heroes: chests })) as object;
+    return deserializeState(JSON.stringify({ ...save, version }));
+  };
+  const purse = ({ boostMs, startBoostMs }: PlayerState) => ({ boostMs, startBoostMs });
+
+  it("une partie 54 jamais jouée reçoit l'heure à la relecture : le guide montre « Finir »", () => {
+    const state = former(54, 0);
+    expect(purse(state)).toEqual({ boostMs: OFFERED, startBoostMs: OFFERED });
+    const choices = boostChoices(building(state, 30_000), "construction");
+    expect(choices.map(({ goal }) => goal)).toEqual(["finish"]);
+  });
+
+  it("relue deux fois de suite, rien de plus", () => {
+    const once = former(54, 0);
+    expect(purse(deserializeState(serializeState(once)))).toEqual(purse(once));
+  });
+
+  it("des coffres déjà ouverts : rien ne change", () => {
+    expect(purse(former(54, 3 * HOUR, 2))).toEqual({ boostMs: 3 * HOUR, startBoostMs: 0 });
+  });
+
+  it("un accélérateur gagné avant les coffres n'est pas mangé par eux", () => {
+    const all = opened(HEROES.arrivalChests, former(54, HOUR));
+    expect(all.boostMs).toBe((HEROES.arrivalChests + 1) * HOUR);
+  });
+
+  it("qui vide son heure avant ses coffres ne la reçoit pas une deuxième fois", () => {
+    const spent = boost(building(born(), OFFERED));
+    if (!spent.ok) throw new Error(spent.error);
+    expect(purse(spent.state)).toEqual({ boostMs: 0, startBoostMs: 0 });
+    expect(purse(opened(1, spent.state))).toEqual({ boostMs: 0, startBoostMs: 0 });
+  });
+});
+
 describe("la sauvegarde 50 (B-20)", () => {
   const raw = (state: PlayerState, change: object): string =>
     JSON.stringify({ ...(JSON.parse(serializeState(state)) as object), ...change });
@@ -110,8 +148,9 @@ describe("la sauvegarde 50 (B-20)", () => {
   });
 
   it("une partie 49 d'avant le palier : une heure de sa réserve s'ouvre, jamais plus", () => {
+    const heroes = { ...born().heroes, opened: 1, arrival: HEROES.arrivalChests - 1 };
     const at = (tier: number, boostMs: number) =>
-      deserializeState(raw(born({ tier }), { version: 49, boostMs })).startBoostMs;
+      deserializeState(raw(born({ tier, heroes }), { version: 49, boostMs })).startBoostMs;
     expect(at(3, 10 * HOUR)).toBe(OFFERED);
     expect(at(3, 25 * MINUTE)).toBe(25 * MINUTE);
     expect(at(3, 0)).toBe(0);
@@ -120,7 +159,8 @@ describe("la sauvegarde 50 (B-20)", () => {
 
   it("une partie 49 aux coffres fermés trouve l'heure en ouvrant le premier", () => {
     const former = deserializeState(raw(born({ boostMs: 0, startBoostMs: 0 }), { version: 49 }));
-    expect(opened(1, former).startBoostMs).toBe(OFFERED);
+    expect(former).toMatchObject({ boostMs: OFFERED, startBoostMs: OFFERED });
+    expect(opened(1, former)).toMatchObject({ boostMs: HOUR, startBoostMs: OFFERED });
   });
 
   it("refuse une heure abîmée, ou plus longue que la réserve", () => {
