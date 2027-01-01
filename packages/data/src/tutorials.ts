@@ -318,6 +318,7 @@ export const TUTORIAL_VALUES: Readonly<Record<string, number>> = {
   energyFirstMinutes: Math.round(BALANCE.energy.firstRefillSeconds / 60),
   energyFirstHours: BALANCE.energy.firstRefillWithinSeconds / 3600,
   energyKept: energyShown(BALANCE.energy.autoKept),
+  energyAuto: energyShown(BALANCE.energy.max - BALANCE.energy.autoKept),
   autoAwayHours: BALANCE.expedition.autoAwayHours,
   boostStart: BALANCE.boost.startMinutes,
   boostDay: chapterDay(BALANCE.boost.tier) ?? 1,

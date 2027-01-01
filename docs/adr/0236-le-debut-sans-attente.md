@@ -187,8 +187,8 @@ compare l'annonce au vrai instant, sur six mondes.
 ## À l'écran
 
 - « Finir » apparaît sur un chantier dès le palier 1, à qui a ouvert son premier coffre. Le Stock ne montre les accélérateurs qu'à leur palier, comme avant.
-- Tuto de la récolte automatique : « Envoyez la première : les autres s'enchaînent. Passé votre première heure, elles s'arrêtent à {energyKept} d'énergie et
-  repartent à {energyMax}, si la place suffit. »
+- Tuto de la récolte automatique : « Récolte automatiquement votre environnement. Se limite à {energyAuto} d'énergie. » Texte du propriétaire, 01/01/2027 :
+  « Ce texte n'est pas bon. Mets juste : "Récolte automatiquement votre environnement. Se limite à 4 energie" ». Le détail reste dans l'aide.
 - Refus d'un accélérateur faute de réserve : « … Les coffres en donnent, l'aide dit quand ils servent. »
 - Le « ? » de la fiche et de la file, et l'aide, disent le jour où les autres accélérateurs servent au plus tôt (jour 4), calculé depuis les données.
 - Aide : deux questions, « À quoi sert "Finir" ? » et « Pourquoi ma récolte automatique attend-elle ? ».
