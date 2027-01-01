@@ -134,7 +134,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       }}
       quick={
         choosing && (
-          <PartyShortcuts {...{ lang, pick, why }} just onChoose={march.leave}>
+          <PartyShortcuts {...{ lang, pick, why }} just>
             <MarchPicks {...{ state, lang, march, pick }} />
           </PartyShortcuts>
         )
@@ -201,7 +201,7 @@ function RivalDock(
     <SendDock
       {...{ lang, pick, fight, why }}
       state={march.led}
-      note={marchShort(lang, march.view) ?? note}
+      note={marchShort(lang, march.view, pick.party) ?? note}
       blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
       spy={{ first: spying.probes > 0 && fight.guard.known === "range", button }}
       label={translate(lang, "action.raid")}

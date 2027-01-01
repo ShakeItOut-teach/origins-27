@@ -376,7 +376,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
       { energy: 6, seconds: 600, sugar: 400, bricks: 120, restSeconds: 1800 },
     ],
   },
-  sorties: { places: 3, marchMinimum: 10 },
+  sorties: { places: 3 },
   world: {
     organisms: 500,
     guests: 10,

@@ -372,7 +372,7 @@ export function App({
         <GainFlights state={state} rateOf={(id) => netRate(state, id)} chestOpen={chest.covers} />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
         <GuideSpot
-          {...{ lang, state, clock, tutorial }}
+          {...{ lang, state, tutorial }}
           isOn={guide.on}
           pauses={[arrival.covered, arrival.welcome.due, accountOpen, lexiconOpen, helpOpen]}
           onScience={setScienceChoice}

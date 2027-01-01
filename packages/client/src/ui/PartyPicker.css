@@ -59,6 +59,13 @@
   font: 500 var(--font-size-2) var(--font-number);
 }
 
+.party-elsewhere {
+  display: block;
+  margin: calc(-1 * var(--space-1)) 0 var(--space-2) calc(40px + var(--space-2));
+  color: var(--text-soft);
+  font: 400 var(--font-size-2)/1.35 var(--font-text);
+}
+
 @container send (max-width: 360px) {
   .party-quick {
     padding-inline: var(--space-4);

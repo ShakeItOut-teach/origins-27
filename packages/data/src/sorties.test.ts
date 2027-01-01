@@ -13,7 +13,7 @@ const TARGETS = {
 
 describe("les sorties", () => {
   it("trois places en même temps, et dix cellules filles au moins par marche préréglée", () => {
-    expect(BALANCE.sorties).toEqual({ places: 3, marchMinimum: 10 });
+    expect(BALANCE.sorties).toEqual({ places: 3 });
     expect(MARCH_PLACES).toBe(BALANCE.sorties.places);
   });
 

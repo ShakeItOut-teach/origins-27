@@ -34,6 +34,40 @@
   text-align: center;
 }
 
+.guide.is-wait {
+  right: max(var(--space-3), calc(50% - 210px));
+  bottom: calc(var(--tabs-room, 72px) + var(--space-2));
+  left: auto;
+  width: min(calc(100vw - var(--tabs-side, 0px) - var(--touch) - 3 * var(--space-3)), 360px);
+  padding: var(--space-3);
+  translate: none;
+}
+
+.guide.is-wait .guide-figure {
+  width: 36px;
+  height: 36px;
+}
+
+.guide.is-wait .guide-acts {
+  justify-content: flex-start;
+  margin-top: var(--space-2);
+}
+
+.guide.is-wait .guide-acts .button {
+  flex: 0 1 auto;
+}
+
+.guide-time {
+  display: block;
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+}
+
+.map-drop {
+  translate: 0 calc(-1 * var(--guide-shift, 0px));
+  transition: translate var(--dur-appear) var(--ease-natural);
+}
+
 .guide-figure {
   position: relative;
   flex: none;
@@ -72,9 +106,13 @@
   margin-top: var(--space-3);
 }
 
+.guide-acts[data-guide-go],
+.guide-acts .button {
+  pointer-events: auto;
+}
+
 .guide-acts .button {
   flex: 1;
-  pointer-events: auto;
 }
 
 .guide-acts .guide-word {
@@ -96,11 +134,26 @@
   animation: guide-shake 120ms linear 6 alternate;
 }
 
-.story-row[data-tuto-ring] {
-  padding: var(--space-2) var(--space-3);
+.capsule-stage .button[data-tuto-ring] {
+  --tuto-guide-left: calc(100% - 46px);
 }
 
-.story-row[data-tuto-ring] .story-row-gains {
+:root:has(.guide.is-top) .capsule-stage.is-over {
+  align-content: start;
+  padding-top: calc(var(--guide-room, 0px) + 2 * var(--space-3) + env(safe-area-inset-top));
+}
+
+.capsule-summary-list [data-guide-lit] {
+  border-radius: var(--radius);
+  background: var(--raised);
+}
+
+.story-row[data-guide-lit] {
+  padding: var(--space-2) var(--space-3);
+  background: var(--raised);
+}
+
+.story-row[data-guide-lit] .story-row-gains {
   color: var(--text);
   font-size: var(--font-size-5);
   font-weight: 700;

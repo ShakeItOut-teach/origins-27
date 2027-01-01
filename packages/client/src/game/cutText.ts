@@ -4,7 +4,7 @@ import type { CutTarget } from "./cutTargets";
 import type { CutTrip, MarchPhase } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed } from "./facts";
-import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
+import { fillText, formatCount, formatDuration, formatTimer, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
 /** Un pourcentage écrit en facteur, dans la langue du joueur : 140 → « 1,4 ». */
@@ -44,7 +44,7 @@ export function tripLine(trip: CutTrip, lang: Lang): IconLine {
   const time = trip.phase === "fight" ? "" : formatDuration(trip.leftMs, lang);
   return {
     icon: TRIP_ICONS[trip.phase],
-    text: time,
+    text: trip.phase === "fight" ? "" : formatTimer(trip.leftMs, lang),
     voice: fillText(translate(lang, TRIP_VOICES[trip.phase]), { t: time }),
   };
 }
@@ -55,12 +55,12 @@ export function targetLine(target: CutTarget, trip: CutTrip | undefined, lang: L
     const time = formatDuration(target.restingMs, lang);
     return {
       icon: "rest",
-      text: time,
+      text: formatTimer(target.restingMs, lang),
       voice: fillText(translate(lang, "cut.resting"), { t: time }),
     };
   }
   const time = formatDuration(target.durationMs, lang);
-  return { icon: null, text: time, voice: time };
+  return { icon: null, text: formatTimer(target.durationMs, lang), voice: time };
 }
 
 /** Où en est une sortie, et dans combien de temps elle rentre : « En route · 3 min ». */

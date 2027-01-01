@@ -1,7 +1,7 @@
 import { BALANCE, HEROES, HERO_IDS, TROOP_IDS } from "@o27/data";
 import type { HeroId, Order, TroopId } from "@o27/data";
 import { freeTroops } from "./guards";
-import { assignHero, heroPower, slotAccepts } from "./heroes";
+import { heroPower, slotAccepts } from "./heroes";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { isHeroAway } from "./sortie-hero";
@@ -55,53 +55,47 @@ function ableLeads(state: PlayerState): readonly HeroId[] {
 }
 
 export function plannedLead(state: PlayerState, march: number): HeroId | null {
+  if (!state.marches.custom) return ableLeads(state)[march] ?? null;
   return march === 0 ? state.heroes.offense : (state.marches.plans[march]?.hero ?? null);
 }
 
 export function marchLeads(state: PlayerState): readonly (HeroId | null)[] {
-  const ready = (hero: HeroId | null): HeroId | null =>
-    hero === null || isHeroAway(state, hero) ? null : hero;
-  if (state.marches.custom) return MARCHES.map((march) => ready(plannedLead(state, march)));
-  const pool = ableLeads(state).filter((hero) => !isHeroAway(state, hero));
-  return MARCHES.map((march) => (marchOut(state, march) === null ? (pool.shift() ?? null) : null));
+  return MARCHES.map((march) => {
+    const hero = plannedLead(state, march);
+    return isHeroAway(state, hero) ? null : hero;
+  });
 }
 
-function dealt(troops: Party, among: number): Record<TroopId, number>[] {
-  const hands = Array.from({ length: among }, () => partyOf());
+function dealt(troops: Party): readonly Party[] {
+  const hands = MARCHES.map(() => partyOf());
   let first = 0;
   for (const id of TROOP_IDS) {
-    const rest = troops[id] % among;
-    hands.forEach((hand, seat) => {
-      const extra = (seat - first + among) % among < rest ? 1 : 0;
-      hand[id] = Math.floor(troops[id] / among) + extra;
-    });
-    first = (first + rest) % among;
+    for (const [seat, hand] of hands.entries()) {
+      hand[id] = Math.floor(
+        (troops[id] + ((2 * hands.length - 1 - seat + first) % hands.length)) / hands.length,
+      );
+    }
+    first = (first + troops[id]) % hands.length;
   }
   return hands;
 }
 
-function ofRole(troops: Party, guards: boolean): Record<TroopId, number> {
-  const kept = partyOf();
-  for (const id of TROOP_IDS) if ((troopRole(id) === "guard") === guards) kept[id] = troops[id];
+function strikers(troops: Party): Party {
+  const kept = partyOf(troops);
+  for (const id of TROOP_IDS) if (troopRole(id) === "guard") kept[id] = 0;
   return kept;
 }
 
-export function balancedParties(troops: Party, marches: number): readonly Party[] {
-  if (marches <= 0) return [];
-  const { marchMinimum } = BALANCE.sorties;
-  const sent = ofRole(troops, false);
-  const enough = partySize(sent) >= marchMinimum;
-  const pool = enough ? sent : troops;
-  const among = Math.max(1, Math.min(marches, Math.floor(partySize(pool) / marchMinimum)));
-  const hands = dealt(pool, among);
-  return Array.from({ length: marches }, (_, seat) => hands[seat] ?? partyOf());
+export function balancedParties(troops: Party): readonly Party[] {
+  const sent = strikers(troops);
+  return dealt(partySize(sent) < MARCHES.length ? troops : sent);
 }
 
-function reserved(plans: readonly MarchPlan[], free: Party, out: readonly boolean[]): Party[] {
+function reserved(plans: readonly MarchPlan[], free: Party, skipped: readonly number[]): Party[] {
   const left = partyOf(free);
   return plans.map(({ party }, march) => {
     const taken = partyOf();
-    if (out[march] === true) return taken;
+    if (skipped.includes(march)) return taken;
     for (const id of TROOP_IDS) {
       taken[id] = Math.min(party[id], left[id]);
       left[id] -= taken[id];
@@ -111,11 +105,8 @@ function reserved(plans: readonly MarchPlan[], free: Party, out: readonly boolea
 }
 
 export function marchParties(state: PlayerState): readonly Party[] {
-  const free = freeTroops(state);
-  const out = MARCHES.map((march) => marchOut(state, march) !== null);
-  if (state.marches.custom) return reserved(state.marches.plans, free, out);
-  const shares = [...balancedParties(free, out.filter((gone) => !gone).length)];
-  return out.map((gone) => (gone ? partyOf() : (shares.shift() ?? partyOf())));
+  const out = MARCHES.filter((march) => marchOut(state, march) !== null);
+  return reserved(marchPlans(state), freeTroops(state), out);
 }
 
 export function marchPool(state: PlayerState): Record<TroopId, number> {
@@ -126,41 +117,51 @@ export function marchPool(state: PlayerState): Record<TroopId, number> {
 }
 
 export function marchPlans(state: PlayerState): readonly MarchPlan[] {
-  const { plans } = state.marches;
-  if (state.marches.custom || plans.some(({ party }) => partySize(party) > 0)) return plans;
-  const shares = balancedParties(marchPool(state), MARCHES.length);
-  const [, ...others] = ableLeads(state);
-  return MARCHES.map((march) => ({
-    hero: march === 0 ? null : (others[march - 1] ?? null),
-    party: shares[march] ?? partyOf(),
+  if (state.marches.custom) return state.marches.plans;
+  return balancedParties(marchPool(state)).map((party, march) => ({
+    hero: march === 0 ? null : plannedLead(state, march),
+    party,
   }));
+}
+
+export function marchRoom(state: PlayerState, march: number): Record<TroopId, number> {
+  const room = marchPool(state);
+  const held = reserved(marchPlans(state), room, []);
+  held.splice(march, 1);
+  for (const party of held) for (const id of TROOP_IDS) room[id] -= party[id];
+  return room;
+}
+
+function customized(state: PlayerState, plans: readonly MarchPlan[]): PlayerState {
+  return { ...withLead(state, plannedLead(state, 0)), marches: { custom: true, plans } };
 }
 
 function setMarch(
   state: PlayerState,
-  order: Extract<MarchOrder, { readonly type: "setMarch" }>,
+  { march, hero, party }: Extract<MarchOrder, { readonly type: "setMarch" }>,
 ): Outcome {
-  const { march, hero } = order;
-  const plan = { hero: march === 0 ? null : hero, party: partyOf(order.party) };
-  const plans = marchPlans(state).map((one, index) => (index === march ? plan : one));
-  const set = { ...state, marches: { custom: true, plans } };
-  if (march === 0) return assignHero(set, "offense", hero);
-  if (hero === null) return { state: set, events: [] };
-  if (state.heroes.owned[hero] === undefined) return { error: "noHero" };
-  if (!leads(hero)) return { error: "wrongSlot" };
-  const { offense, defense } = state.heroes;
+  if (hero !== null && state.heroes.owned[hero] === undefined) return { error: "noHero" };
+  if (hero !== null && !leads(hero)) return { error: "wrongSlot" };
+  const plans = marchPlans(state);
+  const room = marchRoom(state, march);
+  const kept = plans[march]?.party ?? room;
+  if (TROOP_IDS.some((id) => party[id] > Math.max(room[id], kept[id])))
+    return { error: "noTroops" };
+  const set = customized(
+    state,
+    plans.map((plan, index) => {
+      if (index === march) return { hero: march === 0 ? null : hero, party: partyOf(party) };
+      return hero !== null && plan.hero === hero ? { ...plan, hero: null } : plan;
+    }),
+  );
+  const { offense, defense } = set.heroes;
+  const lead = offense === hero ? null : offense;
   return {
     state: {
       ...set,
-      marches: {
-        custom: true,
-        plans: plans.map((one, index) =>
-          one.hero === hero && index !== march ? { ...one, hero: null } : one,
-        ),
-      },
       heroes: {
-        ...state.heroes,
-        offense: offense === hero ? null : offense,
+        ...set.heroes,
+        offense: march === 0 ? hero : lead,
         defense: defense === hero ? null : defense,
       },
     },
@@ -175,8 +176,12 @@ export function marchOrder(
   if (order.type === "setMarch") return setMarch(state, order);
   const custom = order.mode === "custom";
   if (custom === state.marches.custom) return { state, events: [] };
-  const plans = custom ? marchPlans(state) : state.marches.plans;
-  return { state: { ...state, marches: { custom, plans } }, events: [] };
+  const { plans } = state.marches;
+  const copied = custom && plans.every(({ party }) => partySize(party) === 0);
+  const next = copied
+    ? customized(state, marchPlans(state))
+    : { ...state, marches: { custom, plans } };
+  return { state: next, events: [] };
 }
 
 export function withLead(state: PlayerState, hero: HeroId | null): PlayerState {

@@ -91,7 +91,7 @@ export function PreySheet(props: Props) {
       }
       quick={
         choosing && (
-          <PartyShortcuts {...{ lang, pick, why }} just onChoose={march.leave}>
+          <PartyShortcuts {...{ lang, pick, why }} just>
             <MarchPicks {...{ state, lang, march, pick }} />
           </PartyShortcuts>
         )
@@ -103,7 +103,7 @@ export function PreySheet(props: Props) {
           <SendDock
             {...{ lang, pick, fight, why }}
             state={led}
-            note={marchShort(lang, march.view)}
+            note={marchShort(lang, march.view, pick.party)}
             blocked={blocked === null ? null : { text: blocked, testId: "prey-status" }}
             label={translate(lang, "action.hunt")}
             testId="prey-send"

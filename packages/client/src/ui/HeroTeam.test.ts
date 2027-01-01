@@ -56,9 +56,9 @@ describe("le Symbiosome : trois marches (ADR 0280)", () => {
   it("une marche dehors dit quand elle rentre, une marche incomplète combien il manque", () => {
     const out = played(army(), { ...hunt(0), party: partyOf({ hunter: 9 }), march: 0 } as Order);
     expect(row(team(out), 1)).toMatch(/data-status="out".*En route\u00a0: \d/s);
-    const asked = { type: "setMarch", march: 1, hero: null, party: partyOf({ hunter: 30 }) };
+    const asked = { type: "setMarch", march: 1, hero: null, party: partyOf({ hunter: 10 }) };
     const fewer = { ...played(army(), asked as Order), troops: partyOf({ hunter: 12 }) };
-    expect(row(team(fewer), 2)).toContain('data-status="short"');
+    expect(row(team(fewer), 2)).toMatch(/data-status="short".*Il manque 8/s);
   });
 
   it("aucune marche avant le palier des troupes (F-03)", () => {

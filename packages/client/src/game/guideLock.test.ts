@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { CLOSERS } from "./guideHold";
 import {
+  DEAD_MS,
+  DEAD_TAPS,
   NEW_LOCK,
   STUCK_MS,
   STUCK_STRAYS,
@@ -22,17 +24,17 @@ const look = (lock: Lock, now: number, reachable = true, key = "send guide.send"
 
 describe("seul l'élément montré répond (ADR 0279)", () => {
   const button = spot("button");
-  const inside = { contains: (one: Touched) => one === button };
+  const inside = [{ contains: (one: Touched) => one === button }];
 
   it("l'élément montré passe, un autre bouton non", () => {
     expect(readTouch(button, inside, false)).toBe("aim");
     expect(readTouch(spot("button"), inside, false)).toBe("stray");
-    expect(readTouch(spot("button"), null, false)).toBe("stray");
+    expect(readTouch(spot("button"), [null], false)).toBe("stray");
   });
 
   it("les boutons du guide et les Réglages gardent toujours un chemin", () => {
     expect(readTouch(spot("[data-guide]"), inside, false)).toBe("free");
-    expect(readTouch(spot(".account-open"), null, false)).toBe("free");
+    expect(readTouch(spot(".account-open"), [null], false)).toBe("free");
   });
 
   it("le verrou ouvert, tout répond", () => {
@@ -55,11 +57,19 @@ describe("jamais enfermé (ADR 0279)", () => {
     expect(look(again, STUCK_MS + 1, false).open).toBe(false);
   });
 
-  it("touché plusieurs fois sans que l'étape avance : le verrou s'ouvre", () => {
+  it("il touche ce qui est montré et rien n'avance : tout répond, sans proposer de partir", () => {
     let lock = look(NEW_LOCK, 0);
     for (let tap = 0; tap < STUCK_TAPS; tap++) lock = touched(lock, true);
-    expect(look(lock, STUCK_MS - 1).open).toBe(false);
-    expect(look(lock, STUCK_MS).open).toBe(true);
+    expect(look(lock, STUCK_MS - 1).free).toBe(false);
+    expect(look(lock, STUCK_MS)).toMatchObject({ free: true, open: false });
+    expect(look(lock, DEAD_MS)).toMatchObject({ free: true, open: false });
+  });
+
+  it("un élément mort, touché encore et encore pendant trente secondes, laisse partir", () => {
+    let lock = look(NEW_LOCK, 0);
+    for (let tap = 0; tap < DEAD_TAPS; tap++) lock = touched(lock, true);
+    expect(look(lock, DEAD_MS - 1).open).toBe(false);
+    expect(look(lock, DEAD_MS).open).toBe(true);
   });
 
   it("perdu, le joueur touche partout ailleurs : le verrou s'ouvre aussi", () => {
@@ -78,7 +88,7 @@ describe("jamais enfermé (ADR 0279)", () => {
 
   it("un trajet qui aurait dû finir depuis dix secondes compte comme bloqué", () => {
     const wait = (ms: number) =>
-      isHeldUp({ at: null, say: "guide.huntWait", fill: { t: { ms } }, waits: true });
+      isHeldUp({ at: null, say: "guide.huntWait", fill: { t: { ms } }, waits: "hunt" });
     expect(wait(5_000)).toBe(false);
     expect(wait(-1_000)).toBe(false);
     expect(wait(-STUCK_MS - 1)).toBe(true);
@@ -87,12 +97,30 @@ describe("jamais enfermé (ADR 0279)", () => {
 
 describe("ce que le guide montre", () => {
   const element = {} as Element;
+  const button = {} as Element;
+
+  it("une ligne dont on parle est éclairée, et le cadre va sur « Continuer »", () => {
+    const line = { at: null, lit: "#row", say: "guide.harvestGain", ok: "guide.ok" } as const;
+    const report = { at: "#tab", say: "guide.report" } as const;
+    const shown = (here: string) => ({
+      covered: false,
+      own: () => button,
+      find: (selector: string) => (selector === here ? element : null),
+    });
+    expect(pickAim([line, report], shown("#row"))).toEqual({
+      aim: line,
+      element: button,
+      lit: element,
+    });
+    expect(pickAim([line, report], shown("#tab"))?.aim).toBe(report);
+  });
   const send = { at: "#send", say: "guide.send" } as const;
   const map = { at: "#map", say: "guide.map" } as const;
 
   it("le premier repère présent à l'écran, sinon ce qui y mène, sinon rien", () => {
     const only = (...here: string[]) => ({
       covered: false,
+      own: () => null,
       find: (selector: string) => (here.includes(selector) ? element : null),
     });
     expect(pickAim([send, map], only("#send", "#map"))?.aim).toBe(send);
@@ -102,15 +130,16 @@ describe("ce que le guide montre", () => {
 
   it("une phrase seule attend que la fenêtre ouverte se referme, un trajet en cours non", () => {
     const go = { at: null, say: "guide.go" } as const;
-    const covered = { covered: true, find: () => null };
+    const covered = { covered: true, find: () => null, own: () => null };
     expect(pickAim([go], covered)).toBeNull();
     expect(pickAim([go], { ...covered, covered: false })?.aim).toBe(go);
-    expect(pickAim([{ ...go, waits: true }], covered)).not.toBeNull();
+    expect(pickAim([{ ...go, waits: "hunt" }], covered)).not.toBeNull();
   });
 
   it("une fenêtre à refermer montre sa croix, pas le fond caché derrière elle", () => {
     const shown = (...there: string[]) => ({
       covered: true,
+      own: () => null,
       find: (at: string) => (there.some((one) => at.includes(one)) ? ({} as Element) : null),
     });
     const both = pickAim(CLOSERS, shown("dialog-backdrop", "glyph-close"));

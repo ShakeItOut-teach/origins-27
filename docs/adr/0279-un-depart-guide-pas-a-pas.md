@@ -14,6 +14,18 @@ Sur 101 comptes ouverts, 82 n'ont fait aucune action. Le propriétaire, le 01/01
 > « le joueur ne peut que cliquer sur ce que l'on veut qu'il clic, la cellule rouge se met à bouger
 > plus fort quand le joueur ne clic pas là où on veut qu'il clic. »
 
+Puis, après l'essai sur son téléphone, le même jour :
+
+> « Le tuto montre la case mais il faut appuyer sur continuer... »
+>
+> « On ne doit plus lire essence : ... Non le héros est déjà débloqué, on devrait lire, grâce à ces
+> essences vous allez pouvoir renforcer votre héros avec des étoiles supplémentaires »
+>
+> « Le tuto dis toujours la même phrase qu'après l'opening des 10 premiers coffres. Or là c'est faux »
+>
+> « Je n'aime pas avoir ça en plein milieu de l'écran sans rien pouvoir faire. Propose une lecture à passer
+> qui donne une astuce pendant la marche »
+
 Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le choix de deux gènes ».
 
 ## Décision
@@ -25,8 +37,11 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 3. **Le verrou** (`guideLock.ts`) : seul l'élément montré répond, au doigt comme au clavier. Ailleurs, la
    petite cellule et l'élément montré remuent plus fort ; sans animation, ils grossissent
    sans bouger. L'élément montré revient toujours à l'écran, au-dessus de la barre des onglets.
-4. **Jamais enfermé** : élément absent, éteint, ou touché trois fois sans effet pendant dix secondes, le
-   verrou s'ouvre et un bouton « Continuer sans guide » paraît. « Ma partie » (son, Réglages) et le geste de
+4. **Jamais enfermé** : élément absent ou éteint pendant dix secondes, ou huit touchers à côté : le
+   verrou s'ouvre et un bouton « Continuer sans guide » paraît. Qui touche ce qui est montré ne voit pas ce
+   bouton : après trois touchers sans effet et dix secondes, tout répond, sans proposer de partir ; le bouton
+   ne vient qu'après six touchers et trente secondes, quand l'élément est vraiment mort. Ces durées sont
+   de vraies secondes, même quand le jeu est accéléré. « Ma partie » (son, Réglages) et le geste de
    retour répondent toujours. « Non merci », à l'arrivée, libère tout.
    Une fenêtre à refermer montre sa croix, pas le fond caché derrière elle.
 5. **La table de déblocage reste la seule source** : production (0), améliorer (1), troupes (2), carte (3),
@@ -39,9 +54,21 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 8. **Les trajets du guide durent 20 à 24 secondes**, une seule fois, et seulement au palier du débutant. La
    première attaque contre un Spécimen ne retire pas son bouclier au débutant.
 9. **Après les coffres, la marche 1** (ajouté le 01/01/2027, ADR 0280) : l'étape « march » remplace l'annonce du héros.
-   On ouvre la marche 1, on y voit son héros et ses 10 tueuses, on enregistre, puis on chasse avec elle :
-   trois touchers avant la carte. Sans héros d'attaque, la phrase dit qui garde la cellule. Sans cellule fille à la
+   On ouvre la marche 1, on y voit son héros et ses 4 tueuses, on enregistre. À la première chasse
+   et à la première attaque, on la choisit puis on touche « Tout » : son héros reste, les dix tueuses partent. Sans héros d'attaque, la phrase dit qui garde la cellule. Sans cellule fille à la
    maison, l'étape est sautée.
+10. **Ce qui est montré est ce qui fait avancer.** La petite cellule et le cadre vont sur le bouton à toucher, même
+    quand il est dans la bulle du guide. Ce dont on parle (une ligne de rapport, un héros du bilan) est
+    éclairé, sans cadre ; le toucher fait avancer aussi.
+11. **Une phrase dit l'état réel.** À chaque coffre, elle suit le héros : essences qui manquent, débloqué, déjà à
+    vous, étoile possible (essences et ambre), double. Le bilan parle de ce lot : au premier, le héros le plus
+    proche ; ensuite, un héros débloqué, sinon un héros renforcé, sinon le plus proche. Il nomme
+    toujours un héros de la liste. Avant, la phrase cherchait parmi tous les héros, pas parmi ceux du lot.
+12. **Pendant un trajet, une astuce**, en bas, jamais au milieu : deux lignes, le temps de retour, « Une autre » et
+    « Passer ». Les huit astuces (`packages/data/src/guide-tips.ts`) ne parlent que de ce qui est ouvert, et
+    aucune ne revient ; quand il n'y en a plus, « Une autre » disparaît. La carte remonte si la bulle
+    cachait la cellule du joueur. Au retour, le guide reprend seul, deux secondes au moins après le
+    début d'une lecture.
 
 ## Parties existantes
 

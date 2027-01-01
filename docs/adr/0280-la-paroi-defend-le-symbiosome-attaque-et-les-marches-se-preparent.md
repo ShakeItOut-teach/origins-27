@@ -21,6 +21,15 @@ Puis, à la proposition de prendre la Paroi plutôt qu'un bâtiment de plus :
 > Une option dans cette liste déroulante de programmer une triple troupe perdonalisée et qui
 > s'enregistre pour le joueur »
 
+Puis, après l'avoir essayé sur son téléphone, le même jour :
+
+> « On peut voir que l'on peut sélectionner 10 troupes allés que l'on a déjà 8 occupées précédemment
+> dans les deux autres files. Pareil si le héros est selectionné dans une autre un message arrivé et
+> vous prévient que la file X ou était le héros en sera dépourvue
+> L'onglet équilibré n'a pas auto selectionné la balance des troupes pour que les trois files soient
+> equilibrées. En l'occurrence il devrait y avoir deux files à 3 unités et une à 4 avec chacune des
+> files un héros si possible (en fonction des déblocages) »
+
 ## Décision
 
 1. **Une seule page de défense**, celle de la Paroi : héros défenseur, cellules placées, protections.
@@ -28,9 +37,10 @@ Puis, à la proposition de prendre la Paroi plutôt qu'un bâtiment de plus :
    Spliceosome. Les autres défendent aussi, comme avant : placer ne change pas l'issue d'un combat. Si
    des cellules placées meurent, le nombre placé baisse d'autant.
 3. **Trois marches au Symbiosome.** « Équilibrée », d'office : les cellules libres d'attaque et de
-   transport sont partagées en parts égales, en autant de marches que l'armée en remplit
-   (`sorties.marchMinimum` cellules chacune). Les cellules de défense restent à la maison, sauf si
-   l'armée n'a presque rien d'autre. « Personnalisée » : héros et cellules de chaque marche, gardés
+   transport sont toujours partagées en trois, à une unité près : dix tueuses font 4, 3 et 3. Chaque
+   marche a un héros s'il y en a assez, les plus forts d'abord, le défenseur à part. Le partage compte
+   toute l'armée hors Paroi : il ne bouge pas quand une marche est dehors. Les cellules de défense
+   restent à la maison, sauf si une marche serait vide sans elles. « Personnalisée » : héros et cellules de chaque marche, gardés
    dans la partie.
 4. **Un héros mène une seule marche, le défenseur aucune.** La marche 1 a pour héros celui de la place
    d'attaque : rien ne bouge pour les parties en cours. Une marche sans héros part quand même.
@@ -46,6 +56,15 @@ Puis, à la proposition de prendre la Paroi plutôt qu'un bâtiment de plus :
     marche gardent un petit portrait fixe. Une seule image animée à la fois sur ces écrans.
 11. **Enregistrer une marche sans rien y changer la laisse en « Équilibrée »** : elle grandit avec l'armée. Seul un vrai
     changement passe en « Personnalisée ».
+12. **Une cellule n'est que dans une marche.** Le réglage d'une marche propose ce que le joueur possède, moins la
+    Paroi, moins les deux autres marches, et dit où sont les autres. Le serveur refuse au-delà. Après des
+    pertes, une marche enregistrée reste telle quelle, et dit « Il manque N ».
+13. **Un héros déjà pris s'annonce avant d'être déplacé** : la fiche dit quelle marche, ou la Paroi, le perd.
+14. **Revenir à « Équilibrée » refait le partage aussitôt.** Deux causes au défaut vu : le minimum de dix
+    cellules par marche, retiré ; et le moteur qui rendait encore les nombres personnalisés en « Équilibrée ».
+    Les marches personnalisées restent gardées, et reviennent si l'on y retourne.
+15. **« Tout » et « 1/3 » à l'envoi gardent la marche choisie et son héros.** Une cellule d'une autre marche peut
+    partir à la main ; cette marche dit ensuite ce qui lui manque.
 
 ## Ce qui n'est pas fait
 
@@ -53,11 +72,12 @@ Puis, à la proposition de prendre la Paroi plutôt qu'un bâtiment de plus :
 filles. Leur en demander changerait les gains et la première heure : c'est un choix d'équilibre, à
 mesurer à part.
 
-Aucun chiffre de combat, de coût ou de durée ne change. `sorties.marchMinimum` est nouveau et ne règle
-que le partage.
+Aucun chiffre de combat, de coût ou de durée ne change. Le réglage
+`sorties.marchMinimum`, ajouté puis retiré le même jour, n'existe plus.
 
 ## Contrôle
 
-`packages/core/src/marches.test.ts`, `guards.test.ts`, `save-marches.test.ts` ;
+`packages/core/src/marches.test.ts`, `lead-move.test.ts`, `guards.test.ts`,
+`save-marches.test.ts` ;
 `packages/server/src/marches.test.ts` (accepté, refusé, rejoué) ; `packages/client/src/ui/HeroTeam.test.ts`,
 `HeroPaths.test.ts` ; dans un vrai navigateur, `scripts/essais/marches-preparees.cjs`.

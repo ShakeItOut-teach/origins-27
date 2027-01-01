@@ -1,11 +1,12 @@
 import { MICRO, isHeroAway, marchViews } from "@o27/core";
-import type { MarchView, PlayerState } from "@o27/core";
+import type { MarchView, Party, PlayerState } from "@o27/core";
 import { plannedLead } from "@o27/core/marches-page";
-import type { MarchForce } from "@o27/core/marches-page";
+import type { LeadMove, MarchForce } from "@o27/core/marches-page";
+import { TROOP_IDS } from "@o27/data";
 import type { HeroId, TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, FactLine } from "./facts";
-import { heroMovingImage } from "./heroView";
+import { heroMovingImage, heroName } from "./heroView";
 import { marchText } from "./marchText";
 import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -35,7 +36,8 @@ export const marchName = (lang: Lang, march: number): string =>
 
 export function marchStatus(lang: Lang, state: PlayerState, view: MarchView): string {
   const { status, missing, sortie } = view;
-  if (status === "short") return fillText(marchText(lang, "march.short"), { n: missing });
+  if (status !== "out" && missing > 0)
+    return fillText(marchText(lang, "march.short"), { n: missing });
   if (status !== "out") return marchText(lang, `march.${status}`);
   const left = (sortie?.returnsAt ?? 0) - state.now;
   return left > 0
@@ -43,8 +45,18 @@ export function marchStatus(lang: Lang, state: PlayerState, view: MarchView): st
     : translate(lang, "versus.waiting");
 }
 
-export function marchShort(lang: Lang, view: MarchView | null): string | undefined {
+export function leadMoveText(lang: Lang, hero: HeroId, { led, bare }: LeadMove): string {
+  const own = led === bare ? "march.takes" : "march.takesOther";
+  return fillText(marchText(lang, bare === "defense" ? "guard.takes" : own), {
+    h: heroName(lang, hero),
+    n: (led ?? 0) + 1,
+    m: bare === "defense" ? "" : bare + 1,
+  });
+}
+
+export function marchShort(lang: Lang, view: MarchView | null, party: Party): string | undefined {
   if (view === null || view.status !== "short") return undefined;
+  if (TROOP_IDS.some((id) => party[id] !== view.party[id])) return undefined;
   const key = `march.leaves.${pluralForm(view.missing, lang)}` as const;
   return fillText(marchText(lang, key), { n: view.missing });
 }

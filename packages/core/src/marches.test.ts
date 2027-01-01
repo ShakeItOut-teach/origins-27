@@ -4,11 +4,12 @@ import { describe, expect, it } from "vitest";
 import { createPlayer, marchLeads, marchViews, partyOf, partySize } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { applyOrder } from "./apply";
-import { balancedParties, marchPlans, marchPool, newMarches } from "./marches";
+import { balancedParties, marchPlans, marchPool, marchRoom, newMarches } from "./marches";
 import { troopRole } from "./troop-role";
 import { ATTACKER, NOW, OTHER, OWNED, PREYS, led, ok, player } from "./sorties.fixture";
 
 const THIRD: HeroId = "heros-tiktaalik";
+const STRONG: HeroId = "heros-mosasaure";
 const ARMY = partyOf({ hunter: 31, swift: 30, carrier: 30, armored: 40 });
 
 const prey = (index: number): string => PREYS[index] ?? "";
@@ -40,7 +41,7 @@ describe("les rôles des cellules filles (ADR 0280)", () => {
 
 describe("la marche équilibrée (ADR 0280)", () => {
   it("trois parts égales, chacune avec de l'attaque et de la charge ; la garde reste", () => {
-    const parties = balancedParties(ARMY, 3);
+    const parties = balancedParties(ARMY);
     const sizes = parties.map(size);
     expect(sizes.reduce((a, b) => a + b, 0)).toBe(91);
     expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThanOrEqual(1);
@@ -51,11 +52,44 @@ describe("la marche équilibrée (ADR 0280)", () => {
     }
   });
 
-  it("peu de troupes : une seule marche, avec tout le monde", () => {
-    const few = partyOf({ hunter: 3, armored: 3, swift: 3 });
-    expect(balancedParties(few, 3).map(size)).toEqual([9, 0, 0]);
-    expect(balancedParties(partyOf({ hunter: 20 }), 3).map(size)).toEqual([10, 10, 0]);
-    expect(balancedParties(partyOf(), 3).map(size)).toEqual([0, 0, 0]);
+  it("toujours en trois, à une unité près : 10 tueuses font 4, 3 et 3", () => {
+    const shared = (party: Partial<Record<TroopId, number>>): number[] =>
+      balancedParties(partyOf(party)).map(size);
+    expect(shared({ hunter: 10 })).toEqual([4, 3, 3]);
+    expect(shared({ hunter: 2 })).toEqual([1, 1, 0]);
+    expect(shared({ hunter: 20 })).toEqual([7, 7, 6]);
+    expect(shared({ hunter: 4, carrier: 4, swift: 4 })).toEqual([4, 4, 4]);
+    expect(shared({})).toEqual([0, 0, 0]);
+  });
+
+  it("la garde reste à la maison, sauf si une marche en était vide", () => {
+    expect(balancedParties(partyOf({ hunter: 3, armored: 9 })).map(size)).toEqual([1, 1, 1]);
+    expect(balancedParties(partyOf({ hunter: 2, armored: 9 })).map(size)).toEqual([4, 4, 3]);
+    expect(balancedParties(partyOf({ armored: 9 })).map(size)).toEqual([3, 3, 3]);
+  });
+
+  it("trois héros et un défenseur : un par marche, sans doublon, le défenseur à part", () => {
+    const state = armed();
+    const strong = { ...OWNED, level: 30 };
+    const owned = { ...state.heroes.owned, [THIRD]: OWNED, [STRONG]: strong };
+    const full = { ...state, heroes: { ...state.heroes, owned } };
+    expect(marchLeads(full)).toEqual([ATTACKER, STRONG, THIRD]);
+  });
+
+  it("le partage ne bouge pas quand une marche est en route", () => {
+    const state = armed({ troops: partyOf({ hunter: 10 }) });
+    const party = partyOf({ hunter: 4 });
+    const sent = ok(state, { type: "sendHunt", prey: prey(0), party, march: 0 });
+    expect(marchPlans(sent)).toEqual(marchPlans(state));
+    expect(marchViews(sent).map((view) => view.size)).toEqual([4, 3, 3]);
+    const all = ok(state, { type: "sendHunt", prey: prey(0), party: state.troops, march: 0 });
+    expect(marchViews(all).map(({ size: n, missing }) => [n, missing])).toEqual([
+      ...[
+        [10, 0],
+        [0, 3],
+        [0, 3],
+      ],
+    ]);
   });
 
   it("le héros d'attaque mène la première, les suivants les autres, le défenseur aucune", () => {
@@ -78,7 +112,7 @@ describe("la marche équilibrée (ADR 0280)", () => {
 });
 
 describe("la marche personnalisée (ADR 0280)", () => {
-  const plan = partyOf({ hunter: 20, carrier: 10 });
+  const plan = partyOf({ hunter: 10, carrier: 10 });
   const set = (march: number, hero: HeroId | null, party = plan): Order => ({
     ...{ type: "setMarch", march, hero, party },
   });
@@ -93,6 +127,38 @@ describe("la marche personnalisée (ADR 0280)", () => {
     const back = ok(mine, { type: "setMarchMode", mode: "balanced" });
     expect(back.marches.plans).toEqual(mine.marches.plans);
     expect(ok(back, { type: "setMarchMode", mode: "custom" }).marches).toEqual(mine.marches);
+    const free = { ...back, heroes: { ...back.heroes, offense: null } };
+    const again = ok(free, { type: "setMarchMode", mode: "custom" });
+    expect(marchLeads(again)).toEqual([null, THIRD, null]);
+  });
+
+  it("son cas : 10 tueuses, 8 ailleurs, la troisième n'en prend que 2", () => {
+    const state = ok(
+      { ...three(), troops: partyOf({ hunter: 10 }) },
+      { type: "setMarchMode", mode: "custom" },
+    );
+    const hunters = (hunter: number) => partyOf({ hunter });
+    expect(refusal(state, set(0, ATTACKER, hunters(5)))).toBe("noTroops");
+    const emptied = ok(state, set(2, null, hunters(0)));
+    const mine = ok(ok(emptied, set(0, ATTACKER, hunters(4))), set(1, THIRD, hunters(4)));
+    expect(marchRoom(mine, 2).hunter).toBe(2);
+    expect(refusal(mine, set(2, null, hunters(3)))).toBe("noTroops");
+    expect(refusal(mine, set(2, null, hunters(10)))).toBe("noTroops");
+    const last = ok(mine, set(2, null, hunters(2)));
+    expect(last.marches.plans.map(({ party }) => party.hunter)).toEqual([4, 4, 2]);
+    const walled = ok(mine, { type: "placeGuards", party: hunters(2) });
+    expect(marchRoom(walled, 2).hunter).toBe(0);
+    const back = ok(last, { type: "setMarchMode", mode: "balanced" });
+    expect(marchPlans(back).map(({ party }) => party.hunter)).toEqual([4, 3, 3]);
+    expect(marchPlans(back).map(({ hero }) => hero)).toEqual([null, THIRD, null]);
+    expect(marchViews(back).map((view) => view.size)).toEqual([4, 3, 3]);
+  });
+
+  it("après des pertes, une marche enregistrée se règle encore, sans jamais grossir", () => {
+    const state = ok(three(), set(0, ATTACKER, partyOf({ hunter: 11 })));
+    const fewer = { ...state, troops: partyOf({ hunter: 6 }) };
+    expect(ok(fewer, set(0, THIRD, partyOf({ hunter: 11 }))).heroes.offense).toBe(THIRD);
+    expect(refusal(fewer, set(0, THIRD, partyOf({ hunter: 12 })))).toBe("noTroops");
   });
 
   it("la marche part avec son héros, et la première garde le sien", () => {
@@ -120,9 +186,9 @@ describe("la marche personnalisée (ADR 0280)", () => {
   });
 
   it("des troupes manquent : elle part avec le reste et le compte se dit", () => {
-    const state = ok(three(), set(0, ATTACKER, partyOf({ hunter: 30 })));
-    const fewer = { ...state, troops: partyOf({ hunter: 12 }) };
-    expect(marchViews(fewer)[0]).toMatchObject({ status: "short", size: 12, missing: 18 });
+    const state = ok(three(), set(0, ATTACKER, partyOf({ hunter: 11 })));
+    const fewer = { ...state, troops: partyOf({ hunter: 5 }) };
+    expect(marchViews(fewer)[0]).toMatchObject({ status: "short", size: 5, missing: 6 });
     const none = { ...state, troops: partyOf() };
     expect(marchViews(none)[0]).toMatchObject({ status: "empty", size: 0 });
   });
@@ -139,7 +205,8 @@ describe("la marche personnalisée (ADR 0280)", () => {
     expect(refusal(armed(), set(1, THIRD))).toBe("noHero");
     const limule = led(null);
     const owned = { "heros-limule": OWNED } as const;
-    const state = { ...limule, heroes: { ...limule.heroes, owned } };
+    const heroes = { ...limule.heroes, owned };
+    const state = { ...limule, troops: ARMY, heroes };
     const answer = refusal(state, set(1, "heros-limule"));
     expect([null, "wrongSlot"]).toContain(answer);
   });

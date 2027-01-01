@@ -1,0 +1,113 @@
+import { applyOrder, createPlayer } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { HEROES } from "@o27/data";
+import type { HeroId } from "@o27/data";
+import { describe, expect, it } from "vitest";
+import { revealFor } from "../ui/reveals.fixture";
+import { openingAims, revealSays, summarySays } from "./guideChests";
+import { guideText } from "./guideText";
+import type { GuideAim } from "./guideSteps";
+import { revealsOf, summaryOf } from "./heroReveal";
+import type { Reveal } from "./heroReveal";
+import { heroName } from "./heroView";
+
+const AMMONITE: HeroId = "heros-ammonite";
+const OWNED = { level: 1, stars: 0, experience: 0 };
+const born = (seed = 7): PlayerState => {
+  const first = createPlayer(seed, 0, 1_000, { worldSeed: 27, slot: 4 });
+  return {
+    ...first,
+    tier: 4,
+    organelles: { ...first.organelles, symbiosome: 1 },
+    heroes: { ...first.heroes, chests: 20, arrival: 20 },
+  };
+};
+const withAmber = (amber: number): PlayerState => {
+  const state = born();
+  const owned = { [AMMONITE]: OWNED };
+  return { ...state, heroes: { ...state.heroes, owned, amber } };
+};
+const need = HEROES.rarities.common.cells;
+const said = (aim: Pick<GuideAim, "say" | "fill"> | null): string =>
+  aim === null ? "" : guideText("fr", aim.say, aim.fill);
+
+describe("la phrase d'un coffre suit l'état du héros (ADR 0279)", () => {
+  const says = (reveal: Reveal, state = born()): string => said(revealSays(state, reveal));
+  const cells = (extra: Partial<Reveal>): Reveal => revealFor("common", "cells", extra);
+
+  it("pas encore obtenu : le nombre exact qui manque, puis le singulier", () => {
+    expect(says(cells({ gathered: need - 3 }))).toBe(
+      "Des essences de *Ammonite*. Plus que 3, et ce héros est à vous.",
+    );
+    expect(says(cells({ gathered: need - 1 }))).toContain("Plus qu’une");
+  });
+
+  it("ces essences suffisent, ou le héros sort entier : il est débloqué", () => {
+    for (const kind of ["formed", "new"] as const)
+      expect(says(revealFor("common", kind))).toBe("*Ammonite* est débloqué. Félicitations.");
+  });
+
+  it("déjà obtenu : les essences le renforceront, jamais « il est à vous » plus tard", () => {
+    const text = says(cells({ known: true, gathered: need - 2 }), withAmber(999));
+    expect(text).toContain("*Ammonite* est déjà à vous.");
+    expect(text).toContain("étoiles");
+  });
+
+  it("jauge pleine : l'étoile se dit seulement si l'ambre suffit aussi", () => {
+    const full = cells({ known: true, gathered: need });
+    expect(says(full, withAmber(999))).toContain("peut gagner une étoile");
+    expect(says(full, withAmber(0))).toContain("vous le renforcerez");
+  });
+
+  it("déjà obtenu et sorti entier : ce double renforce le premier", () => {
+    expect(says(revealFor("common", "double"))).toContain("renforce le premier");
+  });
+});
+
+describe("le bilan du guide se calcule sur ce lot (ADR 0279)", () => {
+  const summary = (state: PlayerState, reveals: readonly Reveal[]): GuideAim | undefined =>
+    openingAims({
+      ...{ state, seen: new Set<string>(), scene: true, late: false },
+      opening: { reveals, index: reveals.length - 1, over: true },
+    })[0];
+
+  it("deux lots de suite : deux phrases justes, sur un héros de la liste", () => {
+    for (const seed of [1, 7, 42, 99, 1234, 5150]) {
+      let state = born(seed);
+      const texts: string[] = [];
+      for (const [batch, count] of [10, 10].entries()) {
+        const before = state;
+        const result = applyOrder(state, { type: "openHeroChest", count }, state.now);
+        if (!result.ok) throw new Error(result.error);
+        state = result.state;
+        const reveals = revealsOf(result.events, before);
+        const aim = summary(state, reveals);
+        const named = summaryOf(reveals).heroes.find(({ hero }) => aim?.lit?.includes(hero));
+        if (aim === undefined || named === undefined) throw new Error("héros affiché attendu");
+        const text = said(aim);
+        texts.push(text);
+        expect(text).toContain(heroName("fr", named.hero));
+        const isOwned = state.heroes.owned[named.hero] !== undefined;
+        const left = HEROES.rarities[HEROES.heroes[named.hero].rarity].cells;
+        const missing = left - state.heroes.cells[named.hero];
+        if (text.includes("plus qu")) expect(isOwned).toBe(false);
+        else expect(isOwned).toBe(true);
+        if (text.includes("plus que")) expect(text).toContain(`plus que *${String(missing)} `);
+        if (batch === 1 && state.heroes.owned[named.hero] !== undefined)
+          expect(text).toMatch(/débloqué|renforceront/);
+      }
+      expect(new Set(texts).size).toBe(2);
+    }
+  });
+
+  it("le premier lot dit ce qui manque au plus proche ; le suivant, d'abord ce qui est gagné", () => {
+    const won = revealFor("common", "new");
+    const near = revealFor("uncommon", "cells", { gathered: 3 });
+    const far = revealFor("rare", "cells", { gathered: 1 });
+    const fed = revealFor("common", "cells", { known: true });
+    expect(summarySays([won, near, far], true)?.hero).toBe(near.hero);
+    expect(said(summarySays([won, near, far], false))).toContain("est débloqué");
+    expect(said(summarySays([near, fed], false))).toContain("renforceront *Ammonite*");
+    expect(summarySays([far, near], false)?.hero).toBe(near.hero);
+  });
+});

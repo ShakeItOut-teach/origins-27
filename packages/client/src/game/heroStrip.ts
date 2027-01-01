@@ -2,6 +2,7 @@ import { sortieViews } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { contenders } from "@o27/core/hero-page";
 import type { Contender } from "@o27/core/hero-page";
+import { MARCHES, plannedLead } from "@o27/core/marches-page";
 import type { HeroId, HeroSlot, TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
@@ -38,7 +39,7 @@ function backIn(lang: Lang, state: PlayerState, one: Contender): string {
 }
 
 const leadsElsewhere = (state: PlayerState, hero: HeroId): boolean =>
-  state.marches.plans.some((plan) => plan.hero === hero);
+  MARCHES.some((march) => plannedLead(state, march) === hero);
 
 export function stripHeroes(
   lang: Lang,

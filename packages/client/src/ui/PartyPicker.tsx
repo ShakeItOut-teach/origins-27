@@ -1,8 +1,8 @@
 import { leaderAway, lockedSize } from "@o27/core";
-import type { PlayerState } from "@o27/core";
+import type { Party, PlayerState } from "@o27/core";
 import { contenders } from "@o27/core/hero-page";
 import type { HeroId, Order, TroopId } from "@o27/data";
-import { useId } from "react";
+import { Fragment, useId } from "react";
 import type { ReactNode } from "react";
 import { rowsOf } from "../game/army";
 import { formatFactor } from "../game/cutText";
@@ -15,6 +15,7 @@ import type { Lang } from "../game/text";
 import type { MarchPick } from "../game/useMarch";
 import type { PartyPick } from "../game/useParty";
 import { HeroStrip } from "./HeroStrip";
+import { HeroSwap } from "./HeroSwap";
 import { LineIcon } from "./LineIcon";
 import { LockedCount } from "./LockedCount";
 import { TroopSlider } from "./TroopSlider";
@@ -32,7 +33,6 @@ export function PartyShortcuts(props: {
   readonly just: boolean;
   readonly why: string;
   readonly more?: ReactNode;
-  readonly onChoose?: () => void;
   readonly children?: ReactNode;
 }) {
   const { lang, pick, just, more } = props;
@@ -59,7 +59,6 @@ export function PartyShortcuts(props: {
             data-testid={by === "just" ? "forecast-just" : `party-${by}`}
             onMouseDown={keepKeyboard}
             onClick={() => {
-              props.onChoose?.();
               pick.choose(by);
             }}
           >
@@ -88,21 +87,33 @@ export function PartyLeader(props: {
   const led = march?.index ?? null;
   const hero = state.heroes.offense;
   const away = led === null && leaderAway(state);
-  const pickByHand = (next: HeroId | null): void => {
-    if (next === null) return;
-    march?.leave();
-    if (onOrder({ type: "assignHero", slot: "offense", hero: next })) noteGesture("heroPicked");
+  const take = (order: Order): boolean => {
+    const taken = onOrder(order);
+    if (taken) march?.leave();
+    return taken;
   };
   if (contenders(state, "offense").length === 0) return null;
   return (
     <div className="party-leader" data-testid={away ? "leader-away" : "party-leader"}>
       <LineIcon name="attack" size={20} />
-      <HeroStrip
-        {...{ state, lang, onOrder }}
-        slot="offense"
-        gesture="heroPicked"
-        {...(led !== null && { lead: march?.lead ?? null, onLead: pickByHand })}
-      />
+      <HeroSwap {...{ state, lang }} slot="offense" gesture="heroPicked" onOrder={take}>
+        {(ask) => (
+          <HeroStrip
+            {...{ state, lang }}
+            slot="offense"
+            gesture="heroPicked"
+            onOrder={ask}
+            {...(led !== null && {
+              lead: march?.lead ?? null,
+              onLead: (next: HeroId | null) => {
+                if (next === null) return;
+                if (ask({ type: "assignHero", slot: "offense", hero: next }))
+                  noteGesture("heroPicked");
+              },
+            })}
+          />
+        )}
+      </HeroSwap>
       {away && hero !== null && (
         <p className="voice-only">
           {fillText(translate(lang, "hero.leads"), { h: heroName(lang, hero) })}
@@ -117,33 +128,42 @@ export function PartyRows(props: {
   readonly lang: Lang;
   readonly pick: PartyPick;
   readonly counter?: ((troop: TroopId) => number | null) | undefined;
+  readonly listed?: Party;
+  readonly elsewhere?: (troop: TroopId) => string | null;
 }) {
   const { state, lang, pick } = props;
   const locked = lockedSize(state);
   return (
     <div className="party-rows" data-testid="party-rows">
-      {rowsOf(state.troops).map((id) => {
+      {rowsOf(props.listed ?? state.troops).map((id) => {
         const counter = props.counter?.(id) ?? null;
+        const elsewhere = props.elsewhere?.(id) ?? null;
         return (
-          <TroopSlider
-            key={id}
-            lang={lang}
-            troop={id}
-            size="line"
-            value={pick.party[id]}
-            min={0}
-            max={state.troops[id]}
-            label={translate(lang, `troop.${id}.name`)}
-            onValue={(value, by) => {
-              pick.set(id, value, by);
-            }}
-          >
-            {counter !== null && (
-              <small className="party-counter" data-testid={`party-counter-${id}`}>
-                {fillText(translate(lang, "cut.times"), { n: formatFactor(counter, lang) })}
+          <Fragment key={id}>
+            <TroopSlider
+              lang={lang}
+              troop={id}
+              size="line"
+              value={pick.party[id]}
+              min={0}
+              max={state.troops[id]}
+              label={translate(lang, `troop.${id}.name`)}
+              onValue={(value, by) => {
+                pick.set(id, value, by);
+              }}
+            >
+              {counter !== null && (
+                <small className="party-counter" data-testid={`party-counter-${id}`}>
+                  {fillText(translate(lang, "cut.times"), { n: formatFactor(counter, lang) })}
+                </small>
+              )}
+            </TroopSlider>
+            {elsewhere !== null && (
+              <small className="party-elsewhere" data-testid={`party-elsewhere-${id}`}>
+                {elsewhere}
               </small>
             )}
-          </TroopSlider>
+          </Fragment>
         );
       })}
       {locked > 0 && (

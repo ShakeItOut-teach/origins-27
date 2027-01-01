@@ -1,6 +1,14 @@
-import { applyOrder, createPlayer, preyOffer, visiblePrey } from "@o27/core";
+import {
+  applyOrder,
+  createPlayer,
+  firstSortie,
+  partyOf,
+  partyPower,
+  preyOffer,
+  visiblePrey,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { TUTORIALS, tutorialChapter } from "@o27/data";
+import { FIRST_TROOP_COUNT, TUTORIALS, tutorialChapter } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -11,7 +19,6 @@ import {
   guidePrey,
   guideRival,
   guideStep,
-  nearestHero,
 } from "./guideSteps";
 import type { GuideLook } from "./guideSteps";
 
@@ -93,13 +100,13 @@ describe("la marche 1, juste après les coffres (ADR 0279, 0280)", () => {
   const said = (state: PlayerState) => march?.aims(look(state))[0];
 
   it("elle nomme le héros qui mène et compte ses tueuses", () => {
-    const fill = { n: 10, hero: { hero: "heros-limule" } };
+    const fill = { n: 4, hero: { hero: "heros-limule" } };
     expect(said(led("heros-limule", null))).toMatchObject({ say: "guide.marchTeam", fill });
   });
 
   it("sans héros d'attaque, elle dit qui garde la cellule, ou rien", () => {
     expect(said(led(null, "heros-ammonite"))).toMatchObject({ say: "guide.marchKeeper" });
-    expect(said(led(null, null))).toMatchObject({ say: "guide.marchAlone", fill: { n: 10 } });
+    expect(said(led(null, null))).toMatchObject({ say: "guide.marchAlone", fill: { n: 4 } });
   });
 
   it("enregistrée, ou sans cellule à la maison, elle laisse passer à la chasse", () => {
@@ -125,13 +132,63 @@ describe("le guide trouve toujours où mener (ADR 0279)", () => {
     }
   });
 
-  it("le héros le plus proche est celui à qui il manque le moins d'essences", () => {
-    const near = nearestHero(born);
-    const cells = { ...born.heroes.cells };
-    for (const hero of Object.keys(cells) as (keyof typeof cells)[]) cells[hero] = 0;
-    const last = Object.keys(cells).at(-1) as keyof typeof cells;
-    const close = { ...born, heroes: { ...born.heroes, cells: { ...cells, [last]: 999 } } };
-    expect(near?.missing).toBeGreaterThan(0);
-    expect(nearestHero(close)?.hero).toBe(last);
+  it("la première chasse est gagnée par les dix premières cellules, même sans héros", () => {
+    const party = partyOf({ hunter: FIRST_TROOP_COUNT });
+    for (const worldSeed of WORLDS) {
+      for (const slot of SLOTS) {
+        const state = { ...createPlayer(slot, 0, 1_000, { worldSeed, slot }), tier: 5 };
+        const prey = visiblePrey(worldSeed, slot).find((one) => one.id === guidePrey(state));
+        if (prey === undefined) throw new Error("proie attendue");
+        const { power } = preyOffer(prey);
+        expect([worldSeed, slot, partyPower(party, prey.kind) > power]).toEqual([
+          worldSeed,
+          slot,
+          true,
+        ]);
+      }
+    }
+  });
+
+  it("« moins de 30 secondes de trajet » est vrai partout", () => {
+    for (const worldSeed of WORLDS) {
+      for (const slot of SLOTS) {
+        const young = { ...createPlayer(slot, 0, 1_000, { worldSeed, slot }), tier: 3 };
+        const place = guidePlace(young) ?? "";
+        const sent = applyOrder(young, { type: "sendExpedition", place }, young.now);
+        if (!sent.ok) throw new Error(sent.error);
+        const back = firstSortie(sent.state, "expedition")?.returnsAt ?? Infinity;
+        expect(back - young.now).toBeLessThan(30_000);
+      }
+    }
+  });
+});
+
+describe("ce qui est montré fait avancer (ADR 0279)", () => {
+  const states = [born, { ...born, tier: 4 }, { ...born, tier: 5, firstRaidDone: true }];
+
+  it("une étape finie par un toucher : chaque écran de cette étape le prend, ou y mène", () => {
+    for (const step of GUIDE_STEPS) {
+      for (const state of states) {
+        const before = { ...look(state), late: true };
+        const after = { ...before, seen: new Set([step.id]) };
+        if (step.done(before) || !step.done(after)) continue;
+        const ends = step
+          .aims(before)
+          .filter((aim) => aim.marks === true || aim.ok !== undefined || aim.words === true);
+        expect([step.id, ends.length > 0]).toEqual([step.id, true]);
+      }
+    }
+  });
+
+  it("rien n'est encadré sans bouton : une phrase seule a le sien, sauf un trajet en cours", () => {
+    for (const step of GUIDE_STEPS) {
+      for (const state of states) {
+        for (const aim of step.aims({ ...look(state), late: true })) {
+          const own = aim.ok !== undefined || aim.words === true || aim.waits !== undefined;
+          expect([step.id, aim.say, aim.at !== null || own]).toEqual([step.id, aim.say, true]);
+          if (aim.ok !== undefined) expect([step.id, aim.at]).toEqual([step.id, null]);
+        }
+      }
+    }
   });
 });

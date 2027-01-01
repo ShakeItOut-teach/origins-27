@@ -1,15 +1,19 @@
-import { partyOf } from "@o27/core";
+import { marchViews, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { bestGuards } from "@o27/core/marches-page";
 import type { Order } from "@o27/data";
 import { line, legendOf } from "../game/facts";
 import { keepKeyboard } from "../game/keyboardRoom";
 import { marchText } from "../game/marchText";
+import { fillText, pluralForm } from "../game/text";
 import type { Lang } from "../game/text";
 import { useParty } from "../game/useParty";
 import { PartyRows, PartyShortcuts } from "./PartyPicker";
 import { SaveDock } from "./SaveDock";
 import { SendSheet } from "./SendSheet";
+
+const missingIn = (state: PlayerState): number =>
+  marchViews(state).reduce((sum, { missing }) => sum + missing, 0);
 
 export function GuardSheet(props: {
   readonly state: PlayerState;
@@ -20,6 +24,9 @@ export function GuardSheet(props: {
   const { state, lang, onOrder, onClose } = props;
   const home = { ...state, guards: partyOf() };
   const pick = useParty(home, { start: state.guards });
+  const short = missingIn({ ...state, guards: pick.party }) - missingIn(state);
+  const key = `guard.leaves.${pluralForm(short, lang)}` as const;
+  const shortText = fillText(marchText(lang, key), { n: short });
   return (
     <SendSheet
       lang={lang}
@@ -52,7 +59,7 @@ export function GuardSheet(props: {
         <SaveDock
           lang={lang}
           count={pick.count}
-          note={marchText(lang, "guard.home")}
+          note={short > 0 ? shortText : marchText(lang, "guard.home")}
           testId="guard-save"
           label={marchText(lang, "march.save")}
           onSave={() => {

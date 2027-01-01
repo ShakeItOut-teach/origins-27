@@ -1,28 +1,40 @@
-import { marchLeads, partyOf } from "@o27/core";
+import { partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { marchForce, marchPlans, marchPool, plannedLead } from "@o27/core/marches-page";
+import {
+  leadMove,
+  marchForce,
+  marchPlans,
+  marchPool,
+  marchRoom,
+  plannedLead,
+} from "@o27/core/marches-page";
 import { contenders } from "@o27/core/hero-page";
 import { TROOP_IDS } from "@o27/data";
-import type { HeroId, Order } from "@o27/data";
+import type { Order, TroopId } from "@o27/data";
 import { useState } from "react";
 import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { joinLegend, stripLegend } from "../game/heroStrip";
-import { marchFacts, marchName } from "../game/marchFacts";
+import { leadMoveText, marchFacts, marchName } from "../game/marchFacts";
 import { marchText } from "../game/marchText";
+import { fillText } from "../game/text";
 import type { Lang } from "../game/text";
 import { useParty } from "../game/useParty";
 import { FactView } from "./FactView";
 import { HeroStrip } from "./HeroStrip";
+import "./HeroSwap.css";
 import { LeadFigure } from "./LeadFigure";
 import { LineIcon } from "./LineIcon";
 import { PartyRows, PartyShortcuts } from "./PartyPicker";
 import { SaveDock } from "./SaveDock";
 import { SendSheet } from "./SendSheet";
 
-function firstLead(state: PlayerState, march: number): HeroId | null {
-  if (state.marches.custom || march === 0) return plannedLead(state, march);
-  return marchPlans(state)[march]?.hero ?? marchLeads(state)[march] ?? null;
+function elsewhereText(lang: Lang, others: number, posted: number): string | null {
+  const said = [
+    ...(others > 0 ? [fillText(marchText(lang, "march.elsewhere"), { n: others })] : []),
+    ...(posted > 0 ? [fillText(marchText(lang, "march.posted"), { n: posted })] : []),
+  ];
+  return said.length === 0 ? null : said.join(", ");
 }
 
 export function MarchSheet(props: {
@@ -33,14 +45,20 @@ export function MarchSheet(props: {
   readonly onOrder: (order: Order) => boolean;
 }) {
   const { state, lang, march, onOrder, onClose } = props;
-  const pool = { ...state, troops: marchPool(state), guards: partyOf() };
+  const all = marchPool(state);
+  const pool = { ...state, troops: marchRoom(state, march), guards: partyOf() };
   const [first] = useState(() => ({
-    hero: firstLead(state, march),
+    hero: plannedLead(state, march),
     party: marchPlans(state)[march]?.party ?? partyOf(),
   }));
   const pick = useParty(pool, { start: first.party });
   const [hero, setHero] = useState(first.hero);
-  const same = hero === first.hero && TROOP_IDS.every((id) => pick.party[id] === first.party[id]);
+  const isKept = TROOP_IDS.every(
+    (id) => pick.party[id] === Math.min(first.party[id], pool.troops[id]),
+  );
+  const same = hero === first.hero && isKept;
+  const party = isKept ? first.party : pick.party;
+  const move = hero === null || hero === first.hero ? null : leadMove(state, hero, march);
   const facts = marchFacts(lang, marchForce(state, hero, pick.party));
   const led = contenders(state, "offense").length > 0;
   return (
@@ -68,7 +86,7 @@ export function MarchSheet(props: {
           testId="march-save"
           label={marchText(lang, "march.save")}
           onSave={() => {
-            if (!same && !onOrder({ type: "setMarch", march, hero, party: pick.party })) return;
+            if (!same && !onOrder({ type: "setMarch", march, hero, party })) return;
             if (!same && hero !== null) noteGesture("heroPicked");
             onClose();
           }}
@@ -87,9 +105,20 @@ export function MarchSheet(props: {
               lead={hero}
               onLead={setHero}
             />
+            {hero !== null && move !== null && (
+              <p className="send-note is-warning hero-swap" role="status" data-testid="march-takes">
+                {leadMoveText(lang, hero, move)}
+              </p>
+            )}
           </div>
         )}
-        <PartyRows {...{ state: pool, lang, pick }} />
+        <PartyRows
+          {...{ state: pool, lang, pick }}
+          listed={marchPool({ ...state, guards: partyOf() })}
+          elsewhere={(id: TroopId) =>
+            elsewhereText(lang, all[id] - pool.troops[id], state.guards[id])
+          }
+        />
       </div>
     </SendSheet>
   );

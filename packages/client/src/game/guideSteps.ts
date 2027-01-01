@@ -9,18 +9,12 @@ import {
   visiblePrey,
 } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
-import {
-  BALANCE,
-  FIRST_TROOP_COUNT,
-  HEROES,
-  HERO_IDS,
-  SEASON_DAYS,
-  TUTORIALS,
-  tutorialChapter,
-} from "@o27/data";
+import { BALANCE, FIRST_TROOP_COUNT, SEASON_DAYS, TUTORIALS, tutorialChapter } from "@o27/data";
 import type { HeroId, OrganelleId, TroopId, TutorialId } from "@o27/data";
-import type { GuideTextKey } from "@o27/data/guide";
-import { firstMarch, marchTeam } from "./guideMarch";
+import type { GuideTextKey, GuideWait } from "@o27/data/guide";
+import { openingAims } from "./guideChests";
+import { firstMarch, marchTeam, teamAims } from "./guideMarch";
+import type { OpeningShown } from "./openingDesk";
 import type { Tab } from "./tabs";
 
 export interface GuideLook {
@@ -28,6 +22,7 @@ export interface GuideLook {
   readonly seen: ReadonlySet<string>;
   readonly scene: boolean;
   readonly late: boolean;
+  readonly opening?: OpeningShown | null;
 }
 
 export type GuideHole =
@@ -39,11 +34,12 @@ export type GuideHole =
 
 export interface GuideAim {
   readonly at: string | null;
+  readonly lit?: string;
   readonly say: GuideTextKey;
-  readonly fill?: Readonly<Record<string, GuideHole>>;
+  readonly fill?: Readonly<Record<string, GuideHole>> | undefined;
   readonly ok?: GuideTextKey;
   readonly marks?: boolean;
-  readonly waits?: boolean;
+  readonly waits?: GuideWait;
   readonly words?: boolean;
 }
 
@@ -126,38 +122,6 @@ function meets(id: string, role: string, say: GuideTextKey, troop?: TroopId): Gu
 const role = (...roles: readonly string[]): string =>
   roles.map((one) => inSheet("nursery", `troop-role-${one}`)).join(", ");
 
-const inScene = (what: string): string => `.capsule-veil ${what}`;
-
-const OPENING: readonly GuideAim[] = [
-  {
-    at: inScene(`[data-testid="capsule-scene"]:has(.is-unlocked) ${named("capsule-next")}`),
-    say: "guide.heroNew",
-  },
-  { at: inScene(named("capsule-next")), say: "guide.essences" },
-  { at: inScene(`${named("capsule-egg")}:not(:disabled)`), say: "guide.chest" },
-];
-
-export interface NearestHero {
-  readonly hero: HeroId;
-  readonly missing: number;
-}
-
-export function nearestHero(state: PlayerState): NearestHero | null {
-  const missing = HERO_IDS.filter((hero) => state.heroes.owned[hero] === undefined).map((hero) => ({
-    hero,
-    missing: HEROES.rarities[HEROES.heroes[hero].rarity].cells - state.heroes.cells[hero],
-  }));
-  return missing.sort((one, other) => one.missing - other.missing)[0] ?? null;
-}
-
-function summary(state: PlayerState): readonly GuideAim[] {
-  const near = nearestHero(state);
-  const at = inScene(named("summary-continue"));
-  if (near === null) return [{ at, say: "guide.heroNew" }];
-  const say = near.missing === 1 ? "guide.nearOne" : "guide.near";
-  return [{ at, say, fill: { hero: { hero: near.hero }, n: near.missing } }];
-}
-
 const leastOf = <T>(list: readonly T[], cost: (one: T) => number): T | undefined =>
   [...list].sort((one, other) => cost(one) - cost(other))[0];
 
@@ -185,9 +149,19 @@ function onMap(kind: "place" | "prey", id: string | undefined): readonly string[
 const lastReport = (state: PlayerState, kind: Report["kind"]): Report | undefined =>
   state.reports.find((report) => report.kind === kind);
 
-const waiting = (say: GuideTextKey, state: PlayerState, at: number): readonly GuideAim[] => [
-  { at: null, say, fill: { t: { ms: at - state.now } }, waits: true },
-];
+const WAIT_SAYS = {
+  expedition: "guide.harvestWait",
+  hunt: "guide.huntWait",
+  raid: "guide.raidWait",
+} as const;
+
+function waiting(state: PlayerState, waits: GuideWait): readonly GuideAim[] | null {
+  const sortie = firstSortie(state, waits);
+  if (sortie === null) return null;
+  return [
+    { at: null, say: WAIT_SAYS[waits], fill: { t: { ms: sortie.returnsAt - state.now } }, waits },
+  ];
+}
 
 const gained = (amount: number | undefined): number => Math.floor((amount ?? 0) / 1_000_000);
 
@@ -197,7 +171,8 @@ const onRow = (
   amount: number | undefined,
 ): readonly GuideAim[] => [
   {
-    at: `${named("journal-row")}[data-kind="${kind}"]`,
+    at: null,
+    lit: `${named("journal-row")}[data-kind="${kind}"]`,
     say,
     fill: { n: gained(amount) },
     ok: "guide.ok",
@@ -272,7 +247,12 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     tabs: ["map"],
     done: ({ state, seen }) => seen.has("marches") || state.counters.mapHarvests > 0,
     aims: () => [
-      { at: `.map-view:not([hidden]) ${named("cut-marches")}`, say: "guide.marches", marks: true },
+      {
+        at: `${named("marches-sheet")} ${named("glyph-close")}`,
+        say: "guide.marchesShown",
+        marks: true,
+      },
+      { at: `.map-view:not([hidden]) ${named("cut-marches")}`, say: "guide.marches" },
       { at: onTab("map"), say: "guide.map" },
     ],
   },
@@ -281,10 +261,7 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     chapter: "Expedition",
     tabs: ["map"],
     done: ({ state }) => state.counters.mapHarvests > 0,
-    aims: ({ state }) => {
-      const sortie = firstSortie(state, "expedition");
-      return sortie === null ? [] : waiting("guide.harvestWait", state, sortie.returnsAt);
-    },
+    aims: ({ state }) => waiting(state, "expedition") ?? [],
   },
   {
     id: "harvest-report",
@@ -299,11 +276,10 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     chapter: "Heroes",
     done: ({ state, scene }) =>
       !scene && (state.heroes.chests === 0 || state.heroes.opened >= CHESTS_TO_OPEN),
-    aims: ({ state }) => [
-      ...summary(state),
-      ...OPENING,
-      { at: named("hero-open-many"), say: "guide.chests", fill: { n: state.heroes.chests } },
-      { at: named("hero-open-one"), say: "guide.chests", fill: { n: state.heroes.chests } },
+    aims: (look) => [
+      ...openingAims(look),
+      { at: named("hero-open-many"), say: "guide.chests", fill: { n: look.state.heroes.chests } },
+      { at: named("hero-open-one"), say: "guide.chests", fill: { n: look.state.heroes.chests } },
       { at: onCell("symbiosome"), say: "guide.heroesVisit" },
       TO_CELL,
     ],
@@ -325,13 +301,10 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     tabs: ["map"],
     done: ({ state }) => state.counters.huntsWon > 0,
     aims: ({ state }) => {
-      const sortie = firstSortie(state, "hunt");
-      if (sortie !== null) return waiting("guide.huntWait", state, sortie.returnsAt);
+      const wait = waiting(state, "hunt");
+      if (wait !== null) return wait;
       return [
-        {
-          at: `${named("march-pick-1")}[aria-pressed="false"]:not(:disabled)`,
-          say: "guide.marchPick",
-        },
+        ...teamAims("prey-sheet", "guide.huntAll"),
         { at: `${named("prey-send")}:not(:disabled)`, say: "guide.hunt" },
         ...onMap("prey", guidePrey(state)).map((at) => ({ at, say: "guide.prey" }) as const),
         { at: onTab("map"), say: "guide.huntMap" },
@@ -351,10 +324,11 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     tabs: ["stories"],
     done: ({ state }) => state.firstRaidDone && firstSortie(state, "raid") === null,
     aims: ({ state }) => {
-      const sortie = firstSortie(state, "raid");
-      if (sortie !== null) return waiting("guide.raidWait", state, sortie.returnsAt);
+      const wait = waiting(state, "raid");
+      if (wait !== null) return wait;
       const rival = guideRival(state);
       return [
+        ...teamAims("rival-sheet", "guide.raidAll"),
         { at: `${named("rival-raid")}:not(:disabled)`, say: "guide.raid" },
         ...(rival === undefined
           ? []
@@ -392,9 +366,8 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
       (state.quests === null ||
         state.quests.items.some((quest) => quest.claimed) ||
         !state.quests.items.some(questReady)),
-    aims: ({ state }) => [
-      ...summary(state),
-      ...OPENING,
+    aims: (look) => [
+      ...openingAims(look),
       { at: `button[data-testid^="claim-"]`, say: "guide.quest" },
       { at: onCell("symbiosome"), say: "guide.questVisit" },
       TO_CELL,

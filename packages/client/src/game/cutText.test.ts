@@ -14,9 +14,14 @@ describe("le minuteur d'une sortie", () => {
   it("à l'aller : l'icône de l'aller, le temps, et la phrase qui le dit", () => {
     const line = tripLine(trip("out", 90_000), "fr");
     expect(line.icon).toBe("approach");
-    expect(line.text).not.toBe("");
-    expect(line.voice).toContain(line.text);
+    expect(line.text).toBe("2 min");
+    expect(line.voice).toContain("1 min 30");
     expect(line.voice).not.toMatch(/[{}]/);
+  });
+
+  it("sous la cible, une seule unité : jamais de secondes au-delà d’une minute", () => {
+    for (const ms of [61_000, 27 * 60_000 + 15_000, 59 * 60_000])
+      expect(tripLine(trip("back", ms), "fr").text).toMatch(/^\d+ min$/);
   });
 
   it("au combat : l'icône du combat, sans temps ; au retour, l'icône du retour", () => {

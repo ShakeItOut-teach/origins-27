@@ -3,7 +3,15 @@ import type { HeroId } from "@o27/data";
 import { partyOf, partySize } from "./hunt";
 import type { Party } from "./hunt";
 import { partyCarry } from "./loot";
-import { MARCHES, marchLeads, marchOut, marchParties, plannedLead, withLead } from "./marches";
+import {
+  MARCHES,
+  marchLeads,
+  marchOut,
+  marchParties,
+  marchPlans,
+  plannedLead,
+  withLead,
+} from "./marches";
 import { sortieView } from "./sorties";
 import type { SortieView } from "./sorties";
 import { withAttackBonus } from "./stats";
@@ -48,15 +56,15 @@ function statusOf(out: boolean, size: number, missing: number): MarchStatus {
 export function marchViews(state: PlayerState): readonly MarchView[] {
   const leads = marchLeads(state);
   const parties = marchParties(state);
+  const plans = marchPlans(state);
   return MARCHES.map((march) => {
     const gone = marchOut(state, march);
     const party = gone?.party ?? parties[march] ?? partyOf();
     const lead = gone === null ? (leads[march] ?? null) : (gone.leader ?? null);
-    const { custom, plans } = state.marches;
-    const asked = custom && gone === null ? partySize(plans[march]?.party ?? party) : 0;
+    const asked = gone === null ? partySize(plans[march]?.party ?? party) : 0;
     const size = partySize(party);
     const missing = Math.max(0, asked - size);
-    const planned = custom && gone === null ? plannedLead(state, march) : null;
+    const planned = state.marches.custom && gone === null ? plannedLead(state, march) : null;
     return {
       march,
       status: statusOf(gone !== null, size, missing),

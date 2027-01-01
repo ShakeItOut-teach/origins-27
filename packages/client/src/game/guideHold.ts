@@ -1,11 +1,14 @@
 import type { PlayerState } from "@o27/core";
 import type { TutorialId } from "@o27/data";
-import { CLOSE_MS, LATE_MS, NEW_LOCK, isHeldUp, nextLock, pickAim } from "./guideLock";
+import { CLOSE_MS, LATE_MS, NEW_LOCK, OWN, isHeldUp, nextLock, pickAim } from "./guideLock";
 import type { Aimed, Lock } from "./guideLock";
 import type { GuideAim, GuideLook, GuideStep } from "./guideSteps";
+import { openingShown } from "./openingDesk";
 import { moveFrame } from "./tutorialFrame";
 import { revealTarget, roomOnScreen } from "./tutorialReveal";
 
+const LIT = "data-guide-lit";
+const READ_MS = 2_000;
 const SETTLE_MS = 600;
 const ASK_AGAIN_MS = 2_000;
 export const CLOSERS: readonly GuideAim[] = [
@@ -29,11 +32,16 @@ function findShown(selector: string, veil: Element | null): Element | null {
 
 const isOff = (element: Element): boolean => element.matches(":disabled, [aria-disabled='true']");
 
+const own = (): Element | null => document.querySelector(OWN);
+
 export const comeIntoView = (element: Element): boolean =>
-  revealTarget(element, new WeakSet(), roomOnScreen);
+  element.closest("[data-guide]") === null && revealTarget(element, new WeakSet(), roomOnScreen);
 
 export interface Hold {
   element: Element | null;
+  lit: Element | null;
+  readAt: number | null;
+  backAt: number | null;
   settleAt: number | null;
   aim: GuideAim | null;
   closing: boolean;
@@ -46,6 +54,9 @@ export interface Hold {
 
 export const newHold = (): Hold => ({
   element: null,
+  lit: null,
+  readAt: null,
+  backAt: null,
   settleAt: null,
   aim: null,
   closing: false,
@@ -55,6 +66,23 @@ export const newHold = (): Hold => ({
   asked: null,
   lock: NEW_LOCK,
 });
+
+export function light(held: Hold, lit: Element | null): void {
+  if (lit === held.lit) return;
+  held.lit?.removeAttribute(LIT);
+  lit?.setAttribute(LIT, "");
+  if (lit !== null) comeIntoView(lit);
+  held.lit = lit;
+}
+
+export function isReading(held: Hold, found: Aimed | null, now: number): boolean {
+  if (held.aim?.waits === undefined || held.readAt === null || found?.aim.waits !== undefined) {
+    held.backAt = null;
+    return false;
+  }
+  held.backAt ??= now;
+  return now - Math.max(held.backAt, held.readAt) < READ_MS;
+}
 
 export function pointAt(held: Hold, element: Element | null, now: number): void {
   const isNew = element !== held.element;
@@ -78,7 +106,7 @@ export function isDueAgain(held: Hold, due: TutorialId, now: number): boolean {
 
 function closeOver(held: Hold, veil: Element | null, waited: number): Aimed | null {
   if (veil === null || waited < CLOSE_MS || document.querySelector(COMING) !== null) return null;
-  const closer = pickAim(CLOSERS, { find: (at) => findShown(at, veil), covered: true });
+  const closer = pickAim(CLOSERS, { find: (at) => findShown(at, veil), covered: true, own });
   if (waited >= 2 * CLOSE_MS || !(closer?.element instanceof HTMLElement)) return closer;
   held.closing = true;
   closer.element.click();
@@ -91,6 +119,7 @@ export function findAim(held: Hold, step: GuideStep, view: GuideLook, now: numbe
   const screen = {
     find: (selector: string) => findShown(selector, veil),
     covered: veil !== null,
+    own,
   };
   const found = pickAim(step.aims({ ...view, late: now - held.stepAt > LATE_MS }), screen);
   if (found !== null) {
@@ -119,4 +148,5 @@ export const lookOf = (state: PlayerState, seen: ReadonlySet<string>): GuideLook
   seen,
   scene: frontVeil()?.matches(".capsule-veil") === true,
   late: false,
+  opening: openingShown(),
 });

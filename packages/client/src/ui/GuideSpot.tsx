@@ -3,7 +3,7 @@ import type { TutorialView } from "../game/useTutorial";
 import type { GuideProps } from "./Guide";
 import { LazyGuide } from "./LazyGuide";
 
-interface Props extends Pick<GuideProps, "lang" | "state" | "clock"> {
+interface Props extends Pick<GuideProps, "lang" | "state"> {
   readonly isOn: boolean;
   readonly pauses: readonly boolean[];
   readonly tutorial: Pick<TutorialView, "learned" | "left">;

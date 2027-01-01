@@ -20,6 +20,7 @@ import { ArrivalGains } from "./ArrivalGains";
 import { DefensePanel } from "./DefensePanel";
 import { GuardSheet } from "./GuardSheet";
 import { HeroStrip } from "./HeroStrip";
+import { HeroSwap } from "./HeroSwap";
 import { IconLegend, LegendButton } from "./IconLegend";
 import { LeadFigure } from "./LeadFigure";
 import { PageHead } from "./PageHead";
@@ -46,7 +47,11 @@ function Defender({ state, lang, onOrder, onChests }: Props) {
             <LeadFigure hero={hero} stage="place" />
             {hero !== null && <strong>{heroName(lang, hero)}</strong>}
           </div>
-          <HeroStrip {...{ state, lang, onOrder }} slot="defense" gesture="heroPlaced" />
+          <HeroSwap {...{ state, lang, onOrder }} slot="defense" gesture="heroPlaced">
+            {(ask) => (
+              <HeroStrip {...{ state, lang }} slot="defense" gesture="heroPlaced" onOrder={ask} />
+            )}
+          </HeroSwap>
         </>
       ) : (
         <button type="button" className="button button-quiet" onClick={onChests}>

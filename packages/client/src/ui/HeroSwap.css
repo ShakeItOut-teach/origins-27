@@ -1,0 +1,19 @@
+.hero-swap {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: var(--space-2) var(--space-5) var(--space-2) 0;
+  color: var(--coral);
+}
+
+div.hero-swap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.hero-swap p {
+  flex: 1 1 180px;
+  margin: 0;
+  font: 400 var(--font-size-2) / 1.35 var(--font-text);
+}

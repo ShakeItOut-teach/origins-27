@@ -5,6 +5,7 @@ import { heroLegend } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import { openingImages } from "../game/heroView";
+import { showOpening } from "../game/openingDesk";
 import { capsuleFact, revealLegend, summaryLegend } from "../game/revealFacts";
 import { revealSaid } from "../game/revealWords";
 import { sendLootFrom } from "../game/lootFlight";
@@ -73,6 +74,15 @@ export function CapsuleOpening(props: {
     return [...loot, ...(open ? revealLegend(lang, head, reveal) : heroLegend(lang, [head]))];
   }, [shown, lang, taken, steps.done, open, reveal, reveals, head]);
   const over = steps.done || reveal === undefined;
+  useEffect(() => {
+    showOpening({ reveals, index: steps.index, over });
+  }, [reveals, steps.index, over]);
+  useEffect(
+    () => () => {
+      showOpening(null);
+    },
+    [],
+  );
   const close = { label: t("action.close"), onClose: leave };
   return (
     <Dialog

@@ -114,6 +114,12 @@ const choose = (mode) => `(() => {
   list.dispatchEvent(new Event("change", { bubbles: true }));
 })()`;
 
+async function lead(page, slot, hero) {
+  await touch(page, byId(`strip-${slot}-${hero}`));
+  await sleep(300);
+  if (await page.evaluate(has("hero-swap"))) await touch(page, byId("hero-swap-go"));
+}
+
 async function symbiosome(page, size) {
   const found = [];
   await openBuilding(page, "symbiosome");
@@ -123,7 +129,7 @@ async function symbiosome(page, size) {
   await touch(page, byId("march-2"));
   await sleep(400);
   await see(page, size, "reglage-marche", found);
-  await touch(page, byId("strip-offense-heros-plesiosaure"));
+  await lead(page, "offense", "heros-plesiosaure");
   await touch(page, byId("party-third"));
   await touch(page, byId("march-save"));
   await sleep(500);
@@ -182,7 +188,7 @@ async function wall(page, size) {
   await openBuilding(page, "wall");
   await sleep(900);
   await see(page, size, "paroi-vide", found);
-  await touch(page, byId("strip-defense-heros-tiktaalik"));
+  await lead(page, "defense", "heros-tiktaalik");
   await touch(page, byId("guard-change"));
   await sleep(400);
   await touch(page, byId("guard-best"));
@@ -230,6 +236,44 @@ async function toChests(page, size) {
   return found;
 }
 
+const hunters = (marches) => marches.plans.map(({ party }) => party.hunter);
+
+async function shared(page, size) {
+  const found = [];
+  const rows = `[...document.querySelectorAll(".march-row")].map((row) => row.textContent)`;
+  await openBuilding(page, "symbiosome");
+  await see(page, size, "dix-tueuses-equilibree", found);
+  await page.evaluate(choose("custom"));
+  await sleep(500);
+  const { marches } = await page.evaluate(GAME);
+  if (JSON.stringify(hunters(marches)) !== "[4,3,3]")
+    found.push(`partage : ${JSON.stringify(hunters(marches))}`);
+  await touch(page, byId("march-3"));
+  await sleep(400);
+  const most = await page.evaluate(
+    `document.querySelector('[role=dialog] input[type="range"]')?.max`,
+  );
+  if (most !== "3") found.push(`maximum de la marche 3 : ${String(most)}`);
+  await see(page, size, "marche-3-le-reste", found);
+  await touch(page, byId("strip-offense-heros-limule"));
+  await sleep(300);
+  if (!(await page.evaluate(has("march-takes"))))
+    found.push("le héros pris ailleurs ne le dit pas");
+  await see(page, size, "heros-pris-ailleurs", found);
+  await touch(page, byId("march-save"));
+  await sleep(500);
+  await see(page, size, "heros-deplace", found);
+  await page.evaluate(choose("balanced"));
+  await sleep(500);
+  const again = await page.evaluate(rows);
+  const counts = again.map((text) => /^\D*\d\D+?(\d)/.exec(text)?.[1]).join();
+  if (counts !== "4,3,3" || again.some((text) => text.includes("Sans héros")))
+    found.push(`« Équilibrée » ne refait pas le partage : ${again.join(" | ")}`);
+  return found;
+}
+
+const TEN = `
+  state.troops = { ...none, hunter: 10 };`;
 const ONE_HERO = `
   state.heroes.owned = { "heros-limule": { level: 3, stars: 0, experience: 0 } };
   state.heroes.defense = null;`;
@@ -237,6 +281,7 @@ const ONE_HERO = `
 const SCENES = [
   { name: "symbiosome", act: symbiosome },
   { name: "incomplete", more: CUSTOM, act: short },
+  { name: "partage", more: TEN, act: shared },
   { name: "envoi", act: send },
   { name: "attaque", act: raid },
   { name: "paroi", act: wall },

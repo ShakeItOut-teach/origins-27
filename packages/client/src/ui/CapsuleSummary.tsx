@@ -18,7 +18,7 @@ function SummaryLine({ one, lang }: { readonly one: SummaryHero; readonly lang: 
   const rarity = rarityOf(hero);
   const standing = heroStanding(lang, one);
   return (
-    <li className={`is-${state} rarity-${rarity}`}>
+    <li className={`is-${state} rarity-${rarity}`} data-hero={hero}>
       <HeroMedal hero={hero} unknown={unknown} />
       <span className="capsule-summary-way">
         <span className="capsule-summary-name">

@@ -76,6 +76,20 @@ describe("la garde et les marches passent par le serveur (ADR 0280)", () => {
     expect(await send({ ...hunt, prey: PREYS[1] })).toMatchObject(refused("marchOut"));
   });
 
+  it("les trois marches ne dépassent jamais l'armée, et changer un héros vide l'autre place", async () => {
+    const { deps, send } = await setup();
+    const more = { ...march, party: partyOf({ hunter: 21 }) };
+    expect(await send(more)).toMatchObject(refused("noTroops"));
+    expect(await send({ type: "setMarchMode", mode: "custom" })).toMatchObject(ACCEPTED);
+    expect(await send(more)).toMatchObject(refused("noTroops"));
+    expect(await send({ ...march, march: 2 })).toMatchObject(ACCEPTED);
+    const plans = (await seen(deps)).marches.plans;
+    expect(plans.map(({ hero }) => hero)).toEqual([null, null, SECOND]);
+    expect(plans.map((plan) => plan.party.hunter)).toEqual([20, 20, 20]);
+    expect(await send({ type: "setMarchMode", mode: "balanced" })).toMatchObject(ACCEPTED);
+    expect((await seen(deps)).marches.custom).toBe(false);
+  });
+
   it("une cellule placée ne part pas, même si le téléphone la demande", async () => {
     const { deps, send } = await setup();
     const place = { type: "placeGuards", party: partyOf({ hunter: 50, armored: 40 }) };

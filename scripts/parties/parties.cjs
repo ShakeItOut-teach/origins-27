@@ -3,6 +3,7 @@ const path = require("node:path");
 const { serveSite } = require("../essais/site.cjs");
 const { open } = require("../video/navigateur.cjs");
 const { estLa, jusqua, ouvrirJoueur, parNom, toucherJusqua } = require("./joueur.cjs");
+const { controlerSuivi, suiviNeuf, suivreJusqua } = require("./guide.cjs");
 const sauvegardes = require("./sauvegardes.cjs");
 
 const { appareilAvec, appareilNeuf, gardee } = sauvegardes;
@@ -23,13 +24,17 @@ const FERMER = [
   "[role=dialog] .button",
 ];
 const NAITRE = ["arrival-descend", "arrival-skip", "opening-start", "guide-welcome-follow"];
-const GUIDE = [
-  `[data-guide] ${parNom("guide-ok")}`,
-  parNom("guide-words-simple"),
-  "[data-tuto-ring]",
-];
 const REPERES = ["ribosome-start", "send", "chests", "march"];
 const jeuOuvert = `document.querySelector('main.page:not([data-tier="loading"])') !== null`;
+const LENT = "essai.lent";
+const ralentir = (lent) => `sessionStorage.setItem("${LENT}", "${lent ? "10" : "1"}")`;
+const horlogeLente = `(() => {
+  const frein = Number(sessionStorage.getItem("${LENT}") ?? "1");
+  if (!(frein > 1)) return;
+  const vraie = Date.now.bind(Date);
+  const depart = vraie();
+  Date.now = () => Math.round(depart + (vraie() - depart) / frein);
+})()`;
 const ecranSain = `!${estLa("crash-reload")} && !${estLa("empty-page")} && !${estLa("on-demand-failed")}
   && document.querySelector(".on-demand-failed") === null`;
 
@@ -42,10 +47,6 @@ const egal = (quoi, vu, voulu) => {
 
 const etape = `document.querySelector("[data-guide]")?.dataset.step`;
 const guideFini = `JSON.parse(localStorage.getItem("o27.guide.v1") ?? "{}").on === false`;
-
-async function suivreJusqua(page, quoi, atteint) {
-  await toucherJusqua(page, { quoi, selecteurs: GUIDE, atteint, repit: 400, defile: false });
-}
 
 async function toucherAilleurs(page) {
   const ailleurs = [parNom("slot-nucleus"), parNom("table-nucleus")];
@@ -67,13 +68,16 @@ async function naitreEtRevenir({ page, site }) {
     repit: 200,
   });
   await toucherAilleurs(page);
+  const suivi = suiviNeuf();
   for (const repere of REPERES) {
-    await suivreJusqua(page, `le guide à l'étape ${repere}`, `${etape} === "${repere}"`);
+    await suivreJusqua(page, suivi, `le guide à l'étape ${repere}`, `${etape} === "${repere}"`);
+    await page.evaluate(ralentir(repere === "send"));
     await ouvre(page, site, "/?vitesse=60");
     await jusqua(page, `${repere} retrouvée`, `${jeuOuvert} && ${etape} === "${repere}"`);
   }
-  await suivreJusqua(page, "la première chasse du guide", `${etape} === "hunt"`);
-  await suivreJusqua(page, "le guide fini", guideFini);
+  await suivreJusqua(page, suivi, "la première chasse du guide", `${etape} === "hunt"`);
+  await suivreJusqua(page, suivi, "le guide fini", guideFini);
+  controlerSuivi(suivi);
   const avant = await page.evaluate(gardee);
   const { organelles, counters, mutations, firstRaidDone } = avant;
   egal("aucun gène choisi par le guide", mutations.length, 0);
@@ -170,7 +174,7 @@ const precedente = () => sauvegardes.exempleAvant(sauvegardes.versionDuMoteur())
 
 const PARTIES = {
   "naître, suivre tout le guide, recharger": {
-    avant: () => appareilNeuf,
+    avant: () => `${appareilNeuf};${horlogeLente}`,
     jouer: naitreEtRevenir,
     taille: PETIT_TELEPHONE,
   },
