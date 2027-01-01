@@ -8,6 +8,8 @@
 /** Une fiche ou une fenêtre, reconnue à son rôle et non à son style. */
 export const SHEET = '[role="dialog"]';
 
+export const SCROLLED = ".troops-view, .send-scroll";
+
 export const FIXED_BARS = ".counters, .page-tabs, .tabbar";
 
 /** Le haut et le bas d'une boîte à l'écran. */
@@ -68,7 +70,8 @@ export function revealTarget(
   done.add(element);
   if (element.closest(FIXED_BARS) !== null) return false;
   const box = element.getBoundingClientRect();
-  const room = element.closest(SHEET)?.getBoundingClientRect() ?? screen(box);
+  const around = element.closest(SCROLLED) ?? element.closest(SHEET);
+  const room = around?.getBoundingClientRect() ?? screen(box);
   const below = element.closest(GUIDE_BELOW) === null ? 0 : GUIDE_DEPTH;
   if (fitsIn(room, { top: box.top, bottom: box.bottom + below })) return false;
   element.scrollIntoView({ block: "center" });

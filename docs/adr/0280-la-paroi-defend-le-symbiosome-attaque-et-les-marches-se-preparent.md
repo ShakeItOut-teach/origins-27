@@ -42,6 +42,10 @@ Puis, à la proposition de prendre la Paroi plutôt qu'un bâtiment de plus :
    alors lui-même le héros, et refuse une marche déjà dehors.
 9. **Sauvegarde 57** (55 : `recherche-t5`, 56 : réservée à `tuto-force`). Une partie d'avant s'ouvre
    sans cellule placée et en « Équilibrée » ; ses deux héros gardent leur effet.
+10. **Un héros qui sert bouge en grand** : dans le réglage de la marche qu'il mène, à la Paroi et sur sa fiche. Les lignes de
+    marche gardent un petit portrait fixe. Une seule image animée à la fois sur ces écrans.
+11. **Enregistrer une marche sans rien y changer la laisse en « Équilibrée »** : elle grandit avec l'armée. Seul un vrai
+    changement passe en « Personnalisée ».
 
 ## Ce qui n'est pas fait
 

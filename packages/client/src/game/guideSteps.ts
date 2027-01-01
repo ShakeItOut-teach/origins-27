@@ -20,6 +20,7 @@ import {
 } from "@o27/data";
 import type { HeroId, OrganelleId, TroopId, TutorialId } from "@o27/data";
 import type { GuideTextKey } from "@o27/data/guide";
+import { firstMarch, marchTeam } from "./guideMarch";
 import type { Tab } from "./tabs";
 
 export interface GuideLook {
@@ -308,16 +309,15 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     ],
   },
   {
-    id: "leader",
+    id: "march",
     chapter: "Heroes",
-    done: ({ state, seen }) =>
-      seen.has("leader") || (state.heroes.offense === null && state.heroes.defense === null),
-    aims: ({ state: { heroes } }) => {
-      const hero = heroes.offense ?? heroes.defense;
-      if (hero === null) return [];
-      const say = heroes.offense === null ? "guide.keeper" : "guide.leader";
-      return [{ at: null, say, fill: { hero: { hero } }, ok: "guide.ok" }];
-    },
+    done: ({ state, seen }) => seen.has("march") || firstMarch(state).size === 0,
+    aims: ({ state }) => [
+      marchTeam(state),
+      { at: named("march-1"), say: "guide.march" },
+      { at: onCell("symbiosome"), say: "guide.marchVisit" },
+      TO_CELL,
+    ],
   },
   {
     id: "hunt",
@@ -328,6 +328,10 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
       const sortie = firstSortie(state, "hunt");
       if (sortie !== null) return waiting("guide.huntWait", state, sortie.returnsAt);
       return [
+        {
+          at: `${named("march-pick-1")}[aria-pressed="false"]:not(:disabled)`,
+          say: "guide.marchPick",
+        },
         { at: `${named("prey-send")}:not(:disabled)`, say: "guide.hunt" },
         ...onMap("prey", guidePrey(state)).map((at) => ({ at, say: "guide.prey" }) as const),
         { at: onTab("map"), say: "guide.huntMap" },

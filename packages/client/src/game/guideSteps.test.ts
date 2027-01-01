@@ -1,6 +1,7 @@
 import { applyOrder, createPlayer, preyOffer, visiblePrey } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { TUTORIALS, tutorialChapter } from "@o27/data";
+import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   GUIDE_CHAPTERS,
@@ -34,7 +35,7 @@ describe("l'ordre du guide (ADR 0279)", () => {
       ...["mitochondrion-start", "mitochondrion-finish", "ribosome-start", "ribosome-finish"],
       ...["names", "nucleus-start", "nucleus-finish", "nursery-start", "nursery-finish"],
       ...["attack", "defense", "carry", "back", "train", "go", "send", "marches", "harvest"],
-      ...["harvest-report", "symbiosome-start", "symbiosome-finish", "chests", "leader"],
+      ...["harvest-report", "symbiosome-start", "symbiosome-finish", "chests", "march"],
       ...["hunt", "hunt-report", "raid", "raid-report", "night", "quest", "end"],
     ];
     expect(order).toEqual(path);
@@ -78,6 +79,33 @@ describe("l'étape se lit dans la partie (ADR 0279)", () => {
     expect(dueChapter(look(first))).toBeNull();
     const second = { ...first, organelles: { ...born.organelles, mitochondrion: 1 } };
     expect(dueChapter(look(second))).toBe("Build");
+  });
+});
+
+describe("la marche 1, juste après les coffres (ADR 0279, 0280)", () => {
+  const march = GUIDE_STEPS.find((step) => step.id === "march");
+  const army = { ...born, tier: 4, troops: { ...born.troops, hunter: 10 } };
+  const led = (offense: HeroId | null, defense: HeroId | null) => {
+    const owned = { level: 1, stars: 0, experience: 0 };
+    const own = Object.fromEntries([offense, defense].map((hero) => [hero ?? "", owned]));
+    return { ...army, heroes: { ...army.heroes, offense, defense, owned: own } } as PlayerState;
+  };
+  const said = (state: PlayerState) => march?.aims(look(state))[0];
+
+  it("elle nomme le héros qui mène et compte ses tueuses", () => {
+    const fill = { n: 10, hero: { hero: "heros-limule" } };
+    expect(said(led("heros-limule", null))).toMatchObject({ say: "guide.marchTeam", fill });
+  });
+
+  it("sans héros d'attaque, elle dit qui garde la cellule, ou rien", () => {
+    expect(said(led(null, "heros-ammonite"))).toMatchObject({ say: "guide.marchKeeper" });
+    expect(said(led(null, null))).toMatchObject({ say: "guide.marchAlone", fill: { n: 10 } });
+  });
+
+  it("enregistrée, ou sans cellule à la maison, elle laisse passer à la chasse", () => {
+    expect(march?.done(look(army))).toBe(false);
+    expect(march?.done(look(army, ["march"]))).toBe(true);
+    expect(march?.done(look({ ...army, troops: born.troops }))).toBe(true);
   });
 });
 

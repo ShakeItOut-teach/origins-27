@@ -37,6 +37,10 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
    joueur ne pouvait pas mettre de côté les 120 ATP des lipides et restait coincé.
 8. **Les trajets du guide durent 20 à 24 secondes**, une seule fois, et seulement au palier du débutant. La
    première attaque contre un Spécimen ne retire pas son bouclier au débutant.
+9. **Après les coffres, la marche 1** (ajouté le 01/01/2027, ADR 0280) : l'étape « march » remplace l'annonce du héros.
+   On ouvre la marche 1, on y voit son héros et ses 10 tueuses, on enregistre, puis on chasse avec elle :
+   trois touchers avant la carte. Sans héros d'attaque, la phrase dit qui garde la cellule. Sans cellule fille à la
+   maison, l'étape est sautée.
 
 ## Parties existantes
 

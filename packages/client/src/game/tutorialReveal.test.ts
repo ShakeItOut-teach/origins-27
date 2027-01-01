@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FIXED_BARS, SHEET, revealTarget, screenRoom } from "./tutorialReveal";
+import { FIXED_BARS, SCROLLED, SHEET, revealTarget, screenRoom } from "./tutorialReveal";
 import type { Revealable } from "./tutorialReveal";
 
 /** La fiche de l'essai : de 400 à 800 px du haut de l'écran, qui en fait 812. */
@@ -12,19 +12,23 @@ const SCREEN = (): { top: number; bottom: number } => ({ top: 0, bottom: 812 });
  */
 function element(
   top: number,
-  place: "sheet" | "page" | "bar" | "row" = "sheet",
+  place: "sheet" | "page" | "bar" | "row" | "scrolled" = "sheet",
   left = 100,
 ): Revealable & { readonly scrolls: ScrollIntoViewOptions[] } {
   const scrolls: ScrollIntoViewOptions[] = [];
   const parents = new Map([
     [SHEET, place === "sheet"],
+    [SCROLLED, place === "scrolled"],
     [FIXED_BARS, place === "bar"],
     [".rival, .cut-row", place === "row"],
   ]);
   return {
     scrolls,
-    closest: (selector) =>
-      parents.get(selector) === true ? { getBoundingClientRect: () => SHEET_BOX } : null,
+    closest: (selector) => {
+      if (parents.get(selector) !== true) return null;
+      const box = selector === SCROLLED ? { top: 400, bottom: 620 } : SHEET_BOX;
+      return { getBoundingClientRect: () => box };
+    },
     getBoundingClientRect: () => ({ top, bottom: top + 48, left, right: left + 200 }),
     scrollIntoView: (options) => {
       scrolls.push(options);
@@ -48,6 +52,11 @@ describe("ramener dans la vue de sa fiche, ou de l'écran, ce que montre un tuto
   it("un bouton coupé par le bord est ramené", () => {
     const button = element(780);
     expect(revealTarget(button, new WeakSet(), SCREEN)).toBe(true);
+  });
+
+  it("un bouton caché sous le bas fixe de la fiche est ramené dans ce qui défile", () => {
+    expect(revealTarget(element(600, "scrolled"), new WeakSet(), SCREEN)).toBe(true);
+    expect(revealTarget(element(560, "scrolled"), new WeakSet(), SCREEN)).toBe(false);
   });
 
   it("une seule fois par élément : le joueur garde la main pour faire défiler", () => {

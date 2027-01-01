@@ -28,7 +28,7 @@ const GUIDE = [
   parNom("guide-words-simple"),
   "[data-tuto-ring]",
 ];
-const REPERES = ["ribosome-start", "send", "chests"];
+const REPERES = ["ribosome-start", "send", "chests", "march"];
 const jeuOuvert = `document.querySelector('main.page:not([data-tier="loading"])') !== null`;
 const ecranSain = `!${estLa("crash-reload")} && !${estLa("empty-page")} && !${estLa("on-demand-failed")}
   && document.querySelector(".on-demand-failed") === null`;
