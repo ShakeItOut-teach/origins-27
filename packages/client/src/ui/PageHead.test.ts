@@ -3,14 +3,20 @@ import type { PlayerState } from "@o27/core";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { PageFrame } from "../game/pageFrame";
 import type { Place } from "../game/tabs";
 import { translate } from "../game/text";
+import type * as OnDemandViews from "./OnDemandViews";
 import { ResearchView } from "./ResearchView";
 import { RivalsView } from "./RivalsView";
 import { SheetFrame } from "./SheetFrame";
 import { TabPages } from "./TabPages";
+
+vi.mock("./OnDemandViews", async (original) => ({
+  ...(await original<typeof OnDemandViews>()),
+  ...(await import("./DefenseView")),
+}));
 
 /**
  * L'en-tête des pages d'onglet disparaît de l'écran (demande du propriétaire du 15/12/2026 :
@@ -43,6 +49,7 @@ function tabPage(place: Place): string {
       onOrder: () => true,
       send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenStore: () => undefined,
+      onChests: () => undefined,
       onOpenOrganelle: () => undefined,
       stock: nothing,
       arrival: null,

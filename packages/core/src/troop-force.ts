@@ -6,6 +6,7 @@
  */
 import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { TroopId } from "@o27/data";
+import { freeTroops } from "./guards";
 import { fallen, groupsOut } from "./sorties";
 import type { GroupSortie } from "./sorties";
 import { lockedIn } from "./splice-lots";
@@ -50,11 +51,12 @@ export type CellsMissing = "none" | "away" | "locked" | "both";
 
 export function cellsMissing(state: PlayerState, asked: Party): CellsMissing {
   const away = awayParty(state);
+  const free = freeTroops(state);
   let waits = false;
   let out = false;
   let held = false;
   for (const id of TROOP_IDS) {
-    const lack = asked[id] - state.troops[id];
+    const lack = asked[id] - free[id];
     if (lack <= 0) continue;
     const locked = lockedIn(state, id);
     if (lack > locked + away[id]) return "none";

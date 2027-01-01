@@ -172,7 +172,7 @@ export function EventSheet({ state, lang, event, onClose, onOrder }: SheetProps)
         state={state}
         lang={lang}
         target={{ id: event.id, kind: leviathanKind(event) }}
-        offer={leviathanOffer(state, event, state.now)}
+        offerOf={(led) => leviathanOffer(led, event, led.now)}
         title={t(zoneEventKeys(state, "leviathan").name)}
         note={leviathanNote(state, lang, event)}
         closed={

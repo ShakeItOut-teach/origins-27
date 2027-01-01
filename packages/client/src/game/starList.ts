@@ -1,7 +1,7 @@
 import { payableStars, starUpCost, starsInOrder } from "@o27/core";
 import type { PlayerState, StarCost } from "@o27/core";
 import { starUpRefusal } from "@o27/core/hero-page";
-import { HERO_IDS, HERO_SLOTS } from "@o27/data";
+import { HERO_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { legendOf, line } from "./facts";
 import type { LegendEntry } from "./facts";
@@ -38,10 +38,8 @@ export function starReady(state: PlayerState, hero: HeroId): boolean {
   return isVisible("heroGrowth", state.tier) && starUpRefusal(state.heroes, hero) === null;
 }
 
-export function starReadyAway(state: PlayerState): boolean {
-  const placed = HERO_SLOTS.map((slot) => state.heroes[slot]);
-  return HERO_IDS.some((hero) => !placed.includes(hero) && starReady(state, hero));
-}
+export const anyStarReady = (state: PlayerState): boolean =>
+  HERO_IDS.some((hero) => starReady(state, hero));
 
 function nearFace(state: PlayerState, lang: Lang, hero: HeroId, cost: StarCost): PurseFace {
   const { cells, amber } = state.heroes;

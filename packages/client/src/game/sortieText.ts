@@ -1,6 +1,7 @@
 import {
   aliveParty,
   cellsMissing,
+  freeTroops,
   groupsOut,
   partySize,
   sortieRefusal,
@@ -49,9 +50,10 @@ export function sortieBlocked(state: PlayerState, target: string, lang: Lang): s
 }
 
 export function cellsBlocked(state: PlayerState, lang: Lang): string | null {
-  if (partySize(state.troops) > 0) return null;
+  if (partySize(freeTroops(state)) > 0) return null;
   if (partySize(aliveParty(state)) === 0)
     return tutorialText(translate(lang, "state.noTroops"), (key) => translate(lang, key));
+  if (partySize(state.troops) > 0) return translate(lang, "state.allPlaced");
   const { escort, now, splicing } = state;
   const missing = cellsMissing(state, aliveParty(state));
   const ready = splicing?.nextAt ?? Infinity;

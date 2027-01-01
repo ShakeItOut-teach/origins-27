@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BALANCE, OrderSchema, en, fr } from "./index";
+import { BALANCE, MARCH_PLACES, OrderSchema, en, fr } from "./index";
 
 const valid = (order: unknown): boolean => OrderSchema.safeParse(order).success;
 
@@ -12,8 +12,9 @@ const TARGETS = {
 } as const;
 
 describe("les sorties", () => {
-  it("trois places en même temps", () => {
-    expect(BALANCE.sorties).toEqual({ places: 3 });
+  it("trois places en même temps, et dix cellules filles au moins par marche préréglée", () => {
+    expect(BALANCE.sorties).toEqual({ places: 3, marchMinimum: 10 });
+    expect(MARCH_PLACES).toBe(BALANCE.sorties.places);
   });
 
   it("rappeler ou frapper dit de quelle sortie il s'agit ; l'ancien ordre, sans cible, se lit encore", () => {

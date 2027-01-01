@@ -57,8 +57,9 @@ describe("ce qui se touche répond, dans les pages des héros (G-12, G-15)", () 
     expect(answers(readSheet("../ui/HeroGrowth.css"), "button.hero-row")).toEqual(ALL);
   });
 
-  it("la place d'un héros et la carte de la collection répondent au survol et à l'appui (G-12)", () => {
-    expect(answers(readSheet("../ui/Heroes.css"), "button.hero-place")).toEqual(ALL);
+  it("une marche et la carte de la collection répondent au survol et à l'appui (G-12)", () => {
+    expect(answers(readSheet("../ui/MarchRows.css"), ".march-row")).toEqual(ALL);
+    expect(answers(readSheet("../ui/MarchPicks.css"), ".march-pick")).toEqual(ALL);
     const lists = readSheet("../ui/HeroLists.css");
     expect(answers(lists, ".hero-card")).toEqual(ALL);
     expect(lists.indexOf(".hero-card:hover")).toBeGreaterThan(

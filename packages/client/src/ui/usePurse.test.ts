@@ -149,8 +149,8 @@ describe("depuis la languette, le chemin des coffres (G-38)", () => {
     mounted.push(live);
     let home: ReturnType<typeof mountLive> | null = null;
     const settle = (): void => {
-      const found = (walk(live.tree()) as ReactElement<{ readonly onOpenHero?: unknown }>[]).find(
-        (one) => one.props.onOpenHero !== undefined && "toChests" in one.props,
+      const found = (walk(live.tree()) as ReactElement<{ readonly toChests?: unknown }>[]).find(
+        (one) => "toChests" in one.props,
       );
       if (found === undefined) return;
       const page = found.type as (props: unknown) => unknown;

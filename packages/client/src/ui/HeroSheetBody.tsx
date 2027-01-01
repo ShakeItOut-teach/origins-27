@@ -2,10 +2,11 @@ import type { OrderResult, PlayerState } from "@o27/core";
 import { HERO_SLOTS } from "@o27/data";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import type { ReactNode } from "react";
-import { chanceFacts, slotBonusFact, slotFact, slotLine, uniqueBonusFact } from "../game/heroFacts";
+import { chanceFacts, slotBonusFact, slotFact, uniqueBonusFact } from "../game/heroFacts";
 import { cellsFact } from "../game/heroPurse";
 import { awayText } from "../game/heroAway";
-import { cellsProgress, slotFits, slotOf } from "../game/heroView";
+import { cellsProgress } from "../game/heroView";
+import { servesFact } from "../game/marchFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactView } from "./FactView";
@@ -56,44 +57,9 @@ function Bonuses({ state, lang, hero }: Pick<Props, "state" | "lang" | "hero">) 
   );
 }
 
-/** Mettre le héros à une place qui le prend, ou l'en retirer. */
-function Placing({ state, lang, hero, send }: Props) {
-  const t = (key: TextKey): string => translate(lang, key);
-  const held = slotOf(state.heroes, hero);
-  return (
-    <div className="hero-actions">
-      {held !== null && (
-        <FactView
-          fact={{
-            label: t(held === "offense" ? "hero.placedOffense" : "hero.placedDefense"),
-            parts: [{ icon: { kind: "line", name: "done" } }, ...slotFact(lang, held).parts],
-          }}
-          className="hero-placed"
-        />
-      )}
-      {HERO_SLOTS.filter((slot) => slot !== held && slotFits(hero, slot)).map((slot) => (
-        <button
-          key={slot}
-          type="button"
-          className="button button-quiet"
-          data-testid={`hero-assign-${slot}`}
-          onClick={() => send({ type: "assignHero", slot, hero })}
-        >
-          <LineIcon name={slotLine(slot)} size={20} />
-          {t(slot === "offense" ? "hero.placeOffense" : "hero.placeDefense")}
-        </button>
-      ))}
-      {held !== null && (
-        <button
-          type="button"
-          className="button button-quiet"
-          onClick={() => send({ type: "assignHero", slot: held, hero: null })}
-        >
-          {t("hero.leave")}
-        </button>
-      )}
-    </div>
-  );
+function Placed({ state, lang, hero }: Pick<Props, "state" | "lang" | "hero">) {
+  const fact = servesFact(lang, state, hero);
+  return fact === null ? null : <FactView fact={fact} className="hero-placed" />;
 }
 
 /** Un héros pas encore trouvé : ses chances par coffre, entier ou en cellules, et ses cellules. */
@@ -132,7 +98,7 @@ export function HeroSheetBody(props: Props) {
           {away}
         </p>
       )}
-      <Placing {...props} />
+      <Placed {...{ state, lang, hero }} />
     </>
   );
 }

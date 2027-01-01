@@ -1,0 +1,88 @@
+.march-picks {
+  display: grid;
+  flex: none;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.march-pick {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0 var(--space-1);
+  align-items: center;
+  min-height: 52px;
+  padding: var(--space-1) var(--space-2);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: transform var(--dur-press) var(--ease-precise);
+}
+
+.march-pick .hero-medal,
+.march-pick .lead-none {
+  width: 24px;
+  height: 24px;
+}
+
+.march-pick-name {
+  grid-column: 1 / -1;
+  order: -1;
+  font-size: var(--font-size-1);
+  white-space: nowrap;
+}
+
+.march-pick-count {
+  overflow: hidden;
+  font: 500 var(--font-size-2) var(--font-number);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .march-pick:hover {
+    background: var(--raised);
+  }
+}
+
+.march-pick:active {
+  transform: translateY(1px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .march-pick:active {
+    transform: none;
+  }
+}
+
+.march-pick[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--raised);
+}
+
+.march-pick[aria-pressed="true"] .march-pick-count {
+  color: var(--accent);
+}
+
+.march-pick:disabled {
+  background: transparent;
+  color: var(--text-soft);
+  cursor: default;
+}
+
+.march-pick:disabled .hero-medal {
+  opacity: 0.4;
+}
+
+@container send (max-width: 420px) {
+  .march-pick[data-status="out"] .hero-medal {
+    display: none;
+  }
+
+  .march-pick[data-status="out"] .march-pick-count {
+    grid-column: 1 / -1;
+  }
+}

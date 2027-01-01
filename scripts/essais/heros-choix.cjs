@@ -1,15 +1,6 @@
 const fs = require("node:fs");
 const { open, sleep } = require("../video/navigateur.cjs");
-const {
-  FROZEN,
-  byId,
-  closeSheet,
-  openBuilding,
-  openMap,
-  openTool,
-  shoot,
-  touch,
-} = require("./gestes.cjs");
+const { FROZEN, byId, closeSheet, openMap, openTool, shoot, touch } = require("./gestes.cjs");
 const { NO_TUTORIAL, openTrial, tierProblems } = require("./partie.cjs");
 
 const BASE = process.argv[2] ?? "http://127.0.0.1:5173";
@@ -258,90 +249,12 @@ async function rival(page, size) {
   return found;
 }
 
-const home = (name, check) => async (page, size) => {
-  await openBuilding(page, "symbiosome");
-  const found = layoutProblems(await page.evaluate(LAYOUT));
-  await photo(page, size, `${LANG}-${name}`);
-  await page.evaluate(`document.querySelector('.hero-team-line').scrollIntoView({ block: "end" })`);
-  await page.evaluate("scrollBy(0, 80)");
-  await photo(page, size, `${LANG}-${name}-bas`);
-  found.push(...(await check(page, size)));
-  return found;
-};
-
-async function under(page, size) {
-  const found = [];
-  await touch(page, strip("offense", DUNK));
-  await page.evaluate(`document.querySelector('${strip("defense", "heros-archelon")}').focus()`);
-  await page.press({ key: "Enter", code: "Enter", windowsVirtualKeyCode: 13, text: "\r" });
-  await sleep(700);
-  const held = await page.evaluate("document.activeElement?.dataset.testid ?? null");
-  if (held !== "strip-defense-heros-archelon") found.push(`le clavier perd sa place : ${held}`);
-  const now = await page.evaluate(HEROES_NOW);
-  if (now.offense !== DUNK || now.defense !== "heros-archelon")
-    found.push(`les places : ${JSON.stringify(now)}`);
-  await photo(page, size, `${LANG}-symbiosome-choisi`);
-  return found;
-}
-
-async function legend(page, size, name) {
-  const opened = await touch(page, byId("legend-open"));
-  await page.evaluate(
-    `document.querySelector('${byId("legend")}')?.scrollIntoView({ block: "center" })`,
-  );
-  await sleep(300);
-  await photo(page, size, `${LANG}-${name}-legende`);
-  return opened ? [] : ["le « ? » du Symbiosome manque"];
-}
-
-async function gone(page, size) {
-  const found = [];
-  await openPrey(page);
-  await touch(page, byId("party-third"));
-  await touch(page, strip("offense", DUNK));
-  await touch(page, byId("prey-send"));
-  await sleep(700);
-  await openBuilding(page, "symbiosome");
-  found.push(...layoutProblems(await page.evaluate(LAYOUT)));
-  if (!(await page.evaluate(has(byId("hero-away-offense"))))) found.push("le départ n'est pas dit");
-  if (!(await page.evaluate(`document.querySelector('${strip("offense", DUNK)}').disabled`)))
-    found.push("le héros parti se touche encore");
-  await photo(page, size, `${LANG}-meneur-parti`);
-  await page.evaluate(`document.querySelector('.hero-team-line').scrollIntoView({ block: "end" })`);
-  await page.evaluate("scrollBy(0, 80)");
-  await photo(page, size, `${LANG}-meneur-parti-bas`);
-  found.push(...(await legend(page, size, "meneur-parti")));
-  if (await page.evaluate(`/Choisir|Choose/.test(document.body.innerText)`))
-    found.push("« Choisir » se lit encore");
-  return found;
-}
-
-const only = (offense, defense) => async (page) => {
-  const seen = await page.evaluate(
-    `[${has(byId("strip-offense"))}, ${has(byId("strip-defense"))}]`,
-  );
-  return seen[0] === offense && seen[1] === defense ? [] : [`les rangées : ${seen.join()}`];
-};
-
 const SCENES = [
   { name: "envoi", state: {}, act: choose },
   { name: "parti", state: {}, act: away },
   { name: "rival", state: {}, act: rival },
   { name: "enfermees", state: { more: LOCKED({ hunter: 30, swift: 12 }) }, act: partLocked },
   { name: "tout-enferme", state: { more: LOCKED({}) }, act: allLocked },
-  { name: "symbiosome", state: {}, act: home("symbiosome", under) },
-  { name: "meneur", state: {}, act: gone },
-  { name: "souris", mouse: true, state: {}, act: home("souris", only(true, true)) },
-  {
-    name: "libre",
-    state: { offense: null, defense: null },
-    act: home("libre", only(true, true)),
-  },
-  {
-    name: "seul",
-    state: { owned: { [LIMULE]: 3 }, defense: null },
-    act: home("seul", only(false, false)),
-  },
 ];
 
 async function main() {
@@ -351,7 +264,7 @@ async function main() {
     const browser = await open(PORT);
     for (const scene of SCENES) {
       if (ONLY !== null && !ONLY.split(",").includes(scene.name)) continue;
-      const mobile = size.width < 600 && scene.mouse !== true;
+      const mobile = size.width < 600;
       const page = await browser.page({ ...size, mobile });
       await page.call("Emulation.setTouchEmulationEnabled", { enabled: mobile, maxTouchPoints: 5 });
       const run = async () => {

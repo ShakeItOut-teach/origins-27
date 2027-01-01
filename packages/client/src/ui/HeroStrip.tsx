@@ -17,12 +17,15 @@ interface Props {
   readonly slot: HeroSlot;
   readonly gesture: Gesture;
   readonly onOrder: (order: Order) => boolean;
+  readonly lead?: HeroId | null | undefined;
+  readonly onLead?: ((hero: HeroId | null) => void) | undefined;
 }
 
 function StripButton(props: {
   readonly one: StripHero;
   readonly slot: HeroSlot;
-  readonly onPick: (hero: HeroId) => void;
+  readonly planned: boolean;
+  readonly onPick: () => void;
 }) {
   const { one, slot } = props;
   return (
@@ -31,12 +34,10 @@ function StripButton(props: {
       className="glyph-button hero-strip-one"
       aria-pressed={one.here}
       aria-label={one.label}
-      disabled={one.away}
+      disabled={one.away && !props.planned}
       data-testid={`strip-${slot}-${one.hero}`}
       onMouseDown={keepKeyboard}
-      onClick={() => {
-        if (!one.here) props.onPick(one.hero);
-      }}
+      onClick={props.onPick}
     >
       <span className="hero-strip-medal">
         <HeroMedal hero={one.hero} />
@@ -54,9 +55,9 @@ function StripButton(props: {
   );
 }
 
-export function HeroStrip({ state, lang, slot, gesture, onOrder }: Props) {
+export function HeroStrip({ state, lang, slot, gesture, onOrder, lead, onLead }: Props) {
   const strip = useRef<HTMLDivElement>(null);
-  const heroes = stripHeroes(lang, state, slot);
+  const heroes = stripHeroes(lang, state, slot, lead);
   const chosen = heroes.find((one) => one.here)?.hero;
   useEffect(() => {
     const row = strip.current;
@@ -65,6 +66,10 @@ export function HeroStrip({ state, lang, slot, gesture, onOrder }: Props) {
     const end = here.offsetLeft + here.offsetWidth - row.clientWidth;
     row.scrollLeft = Math.min(Math.max(row.scrollLeft, end), here.offsetLeft);
   }, [chosen]);
+  const pick = ({ hero, here }: StripHero): void => {
+    if (onLead !== undefined) onLead(here ? null : hero);
+    else if (!here && onOrder({ type: "assignHero", slot, hero })) noteGesture(gesture);
+  };
   return (
     <div
       className="hero-strip"
@@ -78,8 +83,9 @@ export function HeroStrip({ state, lang, slot, gesture, onOrder }: Props) {
           key={one.hero}
           one={one}
           slot={slot}
-          onPick={(hero) => {
-            if (onOrder({ type: "assignHero", slot, hero })) noteGesture(gesture);
+          planned={onLead !== undefined}
+          onPick={() => {
+            pick(one);
           }}
         />
       ))}

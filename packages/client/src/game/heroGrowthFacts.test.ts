@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { growing, grown, rich } from "../ui/heroGrowth.fixture";
 import { factIcons, sideShape } from "./facts";
 import type { Fact } from "./facts";
-import { placeBonusFact } from "./heroFacts";
+import { placeBonusFact } from "./placeBonus.fixture";
 import {
   experienceGauge,
   experienceNotes,

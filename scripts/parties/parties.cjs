@@ -112,12 +112,12 @@ async function toutOuvrir({ page, site }) {
 
 async function rouvrirAncienne({ page, site }) {
   const moteur = sauvegardes.versionDuMoteur();
-  const ancienne = sauvegardes.exempleFige(moteur - 1);
+  const ancienne = sauvegardes.exempleAvant(moteur);
   await ouvre(page, site, "/");
   await jusqua(page, "le jeu", `${jeuOuvert} && ${ecranSain}`);
   await jusqua(
     page,
-    `la partie ${String(moteur - 1)} réécrite en ${String(moteur)}`,
+    `la partie ${String(ancienne.version)} réécrite en ${String(moteur)}`,
     `${gardee}?.version === ${String(moteur)}`,
   );
   const garde = ({ seed, tier, seasonStart }) => ({ seed, tier, seasonStart });
@@ -133,7 +133,7 @@ async function serveurMuet({ page, site, pannes }) {
 }
 
 const courante = () => sauvegardes.exempleFige(sauvegardes.versionDuMoteur());
-const precedente = () => sauvegardes.exempleFige(sauvegardes.versionDuMoteur() - 1);
+const precedente = () => sauvegardes.exempleAvant(sauvegardes.versionDuMoteur());
 
 const PARTIES = {
   "naître, suivre le guide, recharger": { avant: () => appareilNeuf, jouer: naitreEtRevenir },

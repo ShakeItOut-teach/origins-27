@@ -1,6 +1,7 @@
 import {
   aliveParty,
   cellsMissing,
+  freeTroops,
   lockedIn,
   lockedSize,
   maxSpliced,
@@ -35,7 +36,7 @@ export function spliceLines(state: PlayerState): ArmyLine[] {
       .map((troop) => ({
         troop,
         rank: rankOf(troop),
-        owned: state.troops[troop],
+        owned: freeTroops(state)[troop],
         growing: 0,
         locked: lockedIn(state, troop),
         open: true,
@@ -49,7 +50,7 @@ export function spliceLines(state: PlayerState): ArmyLine[] {
 }
 
 export function openingSplice(state: PlayerState, last: TroopId | null): TroopId | null {
-  if (last !== null && canSplice(state, last) && state.troops[last] > 0) return last;
+  if (last !== null && canSplice(state, last) && freeTroops(state)[last] > 0) return last;
   const lines = spliceLines(state);
   return (lines.find((line) => line.owned > 0) ?? lines[0])?.lead ?? null;
 }
@@ -61,7 +62,7 @@ export const reachesFar = (state: PlayerState): boolean =>
   TROOP_IDS.some((id) => spliceTop(state, id) !== spliceNext(state, id));
 
 export const readyFor = (state: PlayerState, troop: TroopId): boolean =>
-  state.organelles.spliceosome > 0 && state.troops[troop] > 0 && canSplice(state, troop);
+  state.organelles.spliceosome > 0 && freeTroops(state)[troop] > 0 && canSplice(state, troop);
 
 export interface Splice {
   readonly troop: TroopId;
@@ -82,7 +83,7 @@ export function spliceCount(state: PlayerState, splice: Splice, asked: Asked): n
   return withinRange(asked.count, { min: 1, max: Math.max(1, max) });
 }
 
-export type SpliceRefusalKind = "busy" | "price" | CellsMissing;
+export type SpliceRefusalKind = "busy" | "price" | "posted" | CellsMissing;
 
 export function spliceRefusalKind(
   state: PlayerState,
@@ -93,7 +94,8 @@ export function spliceRefusalKind(
   if (refusal === null) return null;
   if (refusal === "insufficient") return "price";
   if (refusal === "busy") return "busy";
-  return cellsMissing(state, partyOf({ [troop]: aliveParty(state)[troop] }));
+  const missing = cellsMissing(state, partyOf({ [troop]: aliveParty(state)[troop] }));
+  return missing === "none" && state.guards[troop] > 0 ? "posted" : missing;
 }
 
 export interface SpliceView {
@@ -112,7 +114,8 @@ export function spliceView(
   return {
     cost,
     time: leftText(durationMs, lang),
-    hunger: state.troops[troop] > 0 ? hungerAdded(state, upkeep, refusal === null, lang) : null,
+    hunger:
+      freeTroops(state)[troop] > 0 ? hungerAdded(state, upkeep, refusal === null, lang) : null,
   };
 }
 

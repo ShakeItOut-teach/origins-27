@@ -55,6 +55,8 @@ import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
+import { enMarchesPage } from "./i18n/en/marches-page";
+import { frMarchesPage } from "./i18n/fr/marches-page";
 import { enGuard, frGuard } from "./guard";
 
 describe("table de déblocage", () => {
@@ -402,6 +404,7 @@ const APART: readonly (readonly [
   ["de la page du Centrosome", frCentrosomePage, enCentrosomePage],
   ["du film de l'arrivée (ADR 0184)", frArrivalFilm, enArrivalFilm],
   ["des écrans du gardien (ADR 0202)", frGuard, enGuard],
+  ["des marches et de la garde (ADR 0280)", frMarchesPage, enMarchesPage],
 ];
 
 describe("textes", () => {

@@ -9,7 +9,6 @@ import {
 } from "@o27/core";
 import type { PlayerState, Prey } from "@o27/core";
 import { STRONG_AGAINST, TROOP_IDS } from "@o27/data";
-import type { Order } from "@o27/data";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -57,7 +56,7 @@ function anyPrey(): Prey {
 }
 
 const PREY = anyPrey();
-const hunt = (party: typeof ARMY): Order => ({ type: "sendHunt", prey: PREY.id, party });
+const hunt = (party: typeof ARMY) => ({ type: "sendHunt" as const, prey: PREY.id, party });
 
 const sheet = (state: PlayerState, more: { name?: string; level?: number } = {}): string =>
   renderToStaticMarkup(
@@ -65,7 +64,7 @@ const sheet = (state: PlayerState, more: { name?: string; level?: number } = {})
       state,
       lang: "fr",
       target: PREY,
-      offer: preyOffer(PREY, state),
+      offerOf: (led) => preyOffer(PREY, led),
       title: "Proie",
       order: hunt,
       onClose: () => undefined,

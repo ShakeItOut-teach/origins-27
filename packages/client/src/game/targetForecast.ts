@@ -7,6 +7,7 @@
 import {
   foePower,
   forceAgainst,
+  freeTroops,
   guardEstimate,
   huntForce,
   huntWins,
@@ -237,7 +238,7 @@ export function tableVerdict(state: PlayerState, target: CutTarget): TableVerdic
   if (target.side === "ally") return "ally";
   if (target.restingMs > 0) return "resting";
   const fight = fightOf(state, target);
-  return fight === null ? "harvest" : verdictOf(fight, state.troops);
+  return fight === null ? "harvest" : verdictOf(fight, freeTroops(state));
 }
 
 /** La garde au pire (ou celle du rapport), pour trier le tableau ; une récolte ou une garde inconnue passent après. */

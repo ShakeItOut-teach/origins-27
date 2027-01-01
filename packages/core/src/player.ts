@@ -20,6 +20,8 @@ import { readBoosts, writeBoosts } from "./save-boosts";
 import { readQuests, writeQuests } from "./save-quests";
 import { readSorties, writeSorties } from "./save-sorties";
 import { readPaths, writeIntels, writePaths, writeTroops } from "./save-paths";
+import { newMarches } from "./marches";
+import { readMarches, writeMarches } from "./save-marches";
 import { KNOWN_VERSIONS, readTraining, writeTraining } from "./save-births";
 import { migratedWithConstruction, writeConstruction } from "./save-construction";
 import { readOrganelles } from "./save-organelles";
@@ -106,6 +108,8 @@ export function createPlayer(
     sorties: [],
     placeReadyAt: {},
     troops: fill(TROOP_IDS, 0),
+    guards: fill(TROOP_IDS, 0),
+    marches: newMarches(),
     training: null,
     seed: seed >>> 0,
     rngState: seed >>> 0,
@@ -225,6 +229,7 @@ export function serializeState(state: PlayerState): string {
     nightOffUntil: state.nightOffUntil,
     nightReadyAt: state.nightReadyAt,
     troops: writeTroops(state.troops),
+    ...writeMarches(state),
     ...writePaths(state),
     training: writeTraining(state.training),
   });
@@ -364,6 +369,7 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     throw new TypeError("sauvegarde invalide : carte");
   }
   const extras = readExtras(raw);
+  const troops = beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, LATER_TROOPS);
   return migratedWithConstruction(version, raw.construction, {
     version: SAVE_VERSION,
     ...readPaths(raw),
@@ -406,7 +412,8 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
     ...readNight(raw),
     // Avant les quêtes : le joueur en recevra dès que le temps avancera.
     quests: version < 4 ? null : readQuests(raw.quests),
-    troops: beforeHunt ? fill(TROOP_IDS, 0) : readCounts(TROOP_IDS, raw.troops, LATER_TROOPS),
+    troops,
+    ...readMarches(raw, version, { troops, heroes: extras.heroes }),
     training: beforeHunt ? null : readTraining(raw.training),
     worldSeed: old ? (world?.worldSeed ?? seed) >>> 0 : (worldSeed as number),
     slot: old ? (world?.slot ?? 0) : (slot as number),

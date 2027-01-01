@@ -9,10 +9,13 @@ import { formedIn } from "../game/formedHeroes";
 import { revealsOf } from "../game/heroReveal";
 import type { Reveal } from "../game/heroReveal";
 import type { HeroView } from "../game/heroView";
+import { marchSigns } from "../game/marchFacts";
+import { marchText } from "../game/marchText";
 import { takeQuest } from "../game/questChest";
 import type { SendOrder } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { isOrderOpen } from "../game/unlock";
 import { useQuestVisit } from "../game/useQuestVisit";
 import { useWaitingView } from "../game/waitingView";
 import { CapsuleOpening } from "./CapsuleOpening";
@@ -48,7 +51,6 @@ interface Opening {
 
 function HeroesHome(
   props: Props & {
-    readonly onOpenHero: (hero: HeroId) => void;
     readonly onOpen: (count: number) => void;
     readonly onClaim: (index: number) => ChestLoot | null;
     readonly taken: ChestLoot | null;
@@ -61,10 +63,19 @@ function HeroesHome(
   const t = (key: TextKey): string => translate(lang, key);
   const legend = useLegend("legendHeroes");
   const arrived = useArrived();
+  const marches = isOrderOpen("setMarch", state.tier);
   const shown = legend.open;
   const entries = useMemo(
-    () => (shown ? arrivalLegend(state, arrived, lang, homeLegend(lang, state, taken)) : []),
-    [shown, arrived, lang, state, taken],
+    () =>
+      shown
+        ? arrivalLegend(
+            state,
+            arrived,
+            lang,
+            homeLegend(lang, state, taken, marches ? marchSigns(lang) : []),
+          )
+        : [],
+    [shown, arrived, lang, state, taken, marches],
   );
   const notes = useMemo(() => (shown ? homeNotes(lang, state) : []), [shown, lang, state]);
   const chests = useRef<HTMLDivElement>(null);
@@ -80,6 +91,12 @@ function HeroesHome(
       label={t("legend.title")}
       lead={<ArrivalGains {...{ state, lang }} />}
     >
+      {marches && (
+        <>
+          <p>{marchText(lang, "march.noteBalanced")}</p>
+          <p>{marchText(lang, "march.noteCustom")}</p>
+        </>
+      )}
       {notes.map((note) => (
         <p key={note}>{note}</p>
       ))}
@@ -92,12 +109,8 @@ function HeroesHome(
       <HeroTeam
         state={state}
         lang={lang}
-        onOpenHero={props.onOpenHero}
         onCollection={() => {
           props.onView("collection");
-        }}
-        onChests={() => {
-          chests.current?.scrollIntoView();
         }}
         onOrder={(order) => props.send(order).ok}
         help={arrived === null ? help : null}
@@ -177,7 +190,6 @@ export function HeroesView(props: Props) {
       {props.view === "chests" && (
         <HeroesHome
           {...props}
-          onOpenHero={openHero}
           onOpen={open}
           onClaim={claim}
           taken={taken}

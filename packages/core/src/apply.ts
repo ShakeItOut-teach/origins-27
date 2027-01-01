@@ -23,6 +23,9 @@ import type { PreviewContext } from "./paths";
 import { capacity, tapYield } from "./stats";
 import type { GameEvent, OrderErrorCode, OrderResult, OrganelleNeed, PlayerState } from "./types";
 import { claimQuest, trackQuests } from "./quests";
+import { placeGuards } from "./guards";
+import { isMarchOrder, marchOrder, sendMarch } from "./marches";
+import type { MarchOrder } from "./marches";
 import { trackReports } from "./reports";
 import { isSettingOrder, settingOrder } from "./settings";
 import { isAlly, reachableRivals } from "./rivals";
@@ -84,6 +87,7 @@ type CellOrder = Exclude<
   Order,
   | GeneOrder
   | HeroOrder
+  | MarchOrder
   | {
       readonly type:
         | "moveCell"
@@ -112,7 +116,13 @@ function dispatch(
   if (order.type === "takeFriendChests") return takeFriendChests(state, context);
   if (isGeneOrder(order)) return geneOrder(state, order);
   if (isHeroOrder(order)) return heroOrder(state, order);
-  return execute(state, order, context);
+  if (isMarchOrder(order)) {
+    return order.type === "placeGuards"
+      ? placeGuards(state, order.party)
+      : marchOrder(state, order);
+  }
+  if (!("march" in order) || order.march === undefined) return execute(state, order, context);
+  return sendMarch(state, order.march, (led) => execute(led, order, context));
 }
 
 function execute(state: PlayerState, order: CellOrder, context?: VersusContext): Outcome {

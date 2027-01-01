@@ -11,6 +11,7 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { isScience, setScience } from "../game/text";
 import { HeroSheet } from "./HeroSheet";
 import { HeroTasks } from "./HeroTasks";
+import type { HeroView } from "../game/heroView";
 import { HeroesView } from "./HeroesView";
 import { propsOf, walk } from "./heldHooks.fixture";
 
@@ -171,18 +172,24 @@ describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
   it("depuis la fiche, Ouvrir vos coffres ferme la fiche et descend jusqu'aux coffres, à chaque appui", () => {
     const views: string[] = [];
     const scrolls: number[] = [];
-    const view = mountLive(HeroesView, {
+    const props = (shown: HeroView) => ({
       state,
-      lang: "fr",
-      view: "chests",
-      send: () => ({ ok: false, error: "locked" }),
+      lang: "fr" as const,
+      view: shown,
+      send: () => ({ ok: false, error: "locked" }) as const,
       onScene: () => undefined,
       isHeld: false,
-      onView: (next) => views.push(next),
+      onView: (next: HeroView) => void views.push(next),
     });
-    type Page = ReactElement<{ readonly onOpenHero?: (hero: HeroId) => void }>;
+    const view = mountLive(HeroesView, props("chests"));
+    type Page = ReactElement<{
+      readonly onOpenHero?: (hero: HeroId) => void;
+      readonly onChestsShown?: () => void;
+    }>;
     const page = (): Page => {
-      const found = (walk(view.tree()) as Page[]).find((one) => one.props.onOpenHero);
+      const found = (walk(view.tree()) as Page[]).find(
+        (one) => one.props.onOpenHero ?? one.props.onChestsShown,
+      );
       if (found === undefined) throw new Error("page d'arrivée absente");
       return found;
     };
@@ -195,11 +202,13 @@ describe("depuis la fiche d'un héros, le chemin des coffres (G-38)", () => {
     const home = mountLive(page().type as (props: unknown) => unknown, page().props, place);
     expect(scrolls).toHaveLength(0);
     for (const press of [1, 2]) {
+      view.set(props("collection"));
       page().props.onOpenHero?.("heros-limule");
       const sheet = propsOf(view.tree(), HeroSheet);
       expect(sheet).not.toBeNull();
       sheet?.onChests();
       expect(propsOf(view.tree(), HeroSheet)).toBeNull();
+      view.set(props("chests"));
       home.set(page().props);
       expect(views).toHaveLength(press);
       expect(views.at(-1)).toBe("chests");

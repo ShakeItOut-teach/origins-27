@@ -28,6 +28,7 @@ import {
 } from "./heroFacts";
 import { cellsFact } from "./heroPurse";
 import { sheetLegend } from "./heroGrowthLegend";
+import { marchSigns } from "./marchFacts";
 import { revealsOf, summaryOf } from "./heroReveal";
 import { capsuleFact, revealFacts } from "./revealFacts";
 import type { Reveal } from "./heroReveal";
@@ -161,28 +162,12 @@ describe("la légende des héros : chaque icône vue, une fois, rien d'avance (F
     expect(homeNotes("fr", state).length).toBeGreaterThan(homeNotes("fr", opened(0).state).length);
   });
 
-  it("le « ? » du Symbiosome dit que le choisir ici vide son autre place", () => {
+  it("la légende de la page nomme les chiffres des marches, une fois chacun (G-60)", () => {
     const { state } = opened(8);
-    const one = { level: 3, stars: 0, experience: 0 };
-    const owned = { "heros-limule": one, "heros-tiktaalik": one, "heros-ammonite": one };
-    const said = (places: Partial<PlayerState["heroes"]>): string => {
-      const heroes = { ...state.heroes, owned, offense: null, defense: null, ...places };
-      const entries = homeLegend("fr", { ...state, heroes }, null);
-      const ids = entries.map((entry) => entry.id);
-      expect(new Set(ids).size).toBe(ids.length);
-      const icons = entries.flatMap(({ icon }) => (icon?.kind === "line" ? [icon.name] : []));
-      expect(new Set(icons).size).toBe(icons.length);
-      return entries.map((entry) => entry.text).join("\n");
-    };
-    const guards = translate("fr", "legend.heroGuards");
-    const leads = translate("fr", "legend.heroLeads");
-    expect(said({ defense: "heros-tiktaalik" })).toContain(guards);
-    expect(said({ defense: "heros-tiktaalik" })).not.toContain(leads);
-    expect(said({ offense: "heros-tiktaalik" })).toContain(leads);
-    expect(said({ offense: "heros-tiktaalik" })).not.toContain(guards);
-    const plain = said({});
-    expect(plain).not.toContain(guards);
-    expect(plain).not.toContain(leads);
+    const ids = homeLegend("fr", state, null, marchSigns("fr")).map((entry) => entry.id);
+    expect(ids).toEqual(expect.arrayContaining(["cells", "attack", "carry"]));
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(homeLegend("fr", state, null).map((entry) => entry.id)).not.toContain("carry");
   });
 
   it("la légende nomme l'énergie du coffre pris", () => {

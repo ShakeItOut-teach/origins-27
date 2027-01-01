@@ -48,7 +48,7 @@ const one = (page: string, hero: string): string =>
 
 interface Tap {
   readonly one: { readonly hero: string };
-  readonly onPick: (hero: string) => void;
+  readonly onPick: () => void;
 }
 
 function tap(state: PlayerState, hero: string, ok = true): Order[] {
@@ -63,7 +63,7 @@ function tap(state: PlayerState, hero: string, ok = true): Order[] {
   const found = (walk(live.tree()) as ReactElement<Partial<Tap>>[]).find(
     (node) => node.props.one?.hero === hero,
   );
-  found?.props.onPick?.(hero);
+  found?.props.onPick?.();
   return orders;
 }
 
@@ -137,7 +137,7 @@ describe("la rangée des héros (conseil 62)", () => {
     const [target] = visiblePrey(state.worldSeed, state.slot);
     if (target === undefined) throw new Error("aucune proie");
     const sheet = mountLive(PreySheet, {
-      ...{ state, target, lang: "fr", title: "proie", offer: preyOffer(target, state) },
+      ...{ state, target, lang: "fr", title: "proie", offerOf: () => preyOffer(target, state) },
       order: (party) => ({ type: "sendHunt", prey: target.id, party }),
       ...{ onClose: () => undefined, onOrder: () => true },
     });

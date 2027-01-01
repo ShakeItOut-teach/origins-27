@@ -30,6 +30,7 @@ const SAID: Readonly<Record<Stuck, PageTextKey>> = {
   away: "splice.away",
   both: "splice.both",
   none: "splice.none",
+  posted: "state.allPlaced",
 };
 
 const WAYS: Readonly<Record<Exclude<Stuck, "busy">, PageTextKey>> = {
@@ -37,6 +38,7 @@ const WAYS: Readonly<Record<Exclude<Stuck, "busy">, PageTextKey>> = {
   away: "splice.toTrips",
   both: "splice.toTrips",
   none: "splice.toNursery",
+  posted: "rub.defense",
 };
 
 export function SpliceRefusal(props: Props) {
@@ -46,6 +48,7 @@ export function SpliceRefusal(props: Props) {
   const go = (): void => {
     if (kind === "locked") onQueue();
     else if (kind === "none") onOpen("nursery");
+    else if (kind === "posted") onGo({ tab: "stories", rubric: "defense" });
     else onGo({ tab: "map", rubric: "chart" });
   };
   return (

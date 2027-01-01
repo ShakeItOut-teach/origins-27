@@ -4,6 +4,7 @@ import { en, fr } from "./index";
 import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enFriendsPage, frFriendsPage } from "./friends-page";
+import { enMarchesPage, frMarchesPage } from "./marches-page";
 import { enNameReports, frNameReports } from "./name-reports";
 import { enProfileName, frProfileName } from "./profile-name";
 import { enUpdates, frUpdates } from "./updates";
@@ -54,6 +55,7 @@ describe("une clé de texte, un seul module", () => {
         ...frFriendsPage,
         ...frProfileName,
         ...frNameReports,
+        ...frMarchesPage,
       },
     ],
     [
@@ -67,6 +69,7 @@ describe("une clé de texte, un seul module", () => {
         ...enFriendsPage,
         ...enProfileName,
         ...enNameReports,
+        ...enMarchesPage,
       },
     ],
   ] as const) {

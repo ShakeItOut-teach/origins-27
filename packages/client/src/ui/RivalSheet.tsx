@@ -12,6 +12,7 @@ import { sendLegend } from "../game/forecastLegend";
 import { joinLegend, stripLegend } from "../game/heroStrip";
 import { noteGesture } from "../game/gestures";
 import { keepKeyboard } from "../game/keyboardRoom";
+import { marchShort } from "../game/marchFacts";
 import { organismName } from "../game/organismName";
 import { weakenedKey } from "../game/rivalGuard";
 import {
@@ -34,12 +35,15 @@ import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { useFriendRival } from "../game/useFriendRival";
+import { marchOf, useMarch } from "../game/useMarch";
+import type { MarchPick } from "../game/useMarch";
 import { useParty } from "../game/useParty";
 import type { PartyPick } from "../game/useParty";
 import { useReveal } from "../game/useReveal";
 import { FriendFights } from "./FriendFights";
 import { LineIcon } from "./LineIcon";
 import { MarchNow } from "./MarchNow";
+import { MarchPicks } from "./MarchPicks";
 import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
 import { RaiderWarning } from "./RaiderWarning";
 import { RelationMark } from "./RelationMark";
@@ -59,13 +63,15 @@ interface Props {
 }
 
 export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
-  const offer = raidOffer(state, rival, state.now);
-  const fight = rivalFight(state, rival);
+  const march = useMarch(state);
+  const { led } = march;
+  const offer = raidOffer(led, rival, state.now);
+  const fight = rivalFight(led, rival);
   const mine = sortieAt(state, "raid", rival.id);
   const spying = spyingOn(state, rival);
   const blocked = raidBlocked(state, raidSituation(state, rival, offer.energy, lang), lang);
   const choosing = mine === null && blocked === null;
-  const pick = useParty(state, { memory: "rival", ...(choosing && { fight }) });
+  const pick = useParty(led, { memory: "rival", ...(choosing && { fight }) });
   const [tried, setTried] = useState(false);
   const failed = tried && spyFoiled(state, rival.id);
   const unseen = unseenKey(rival, spying, fight.guard);
@@ -112,13 +118,21 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
             rivalSigns(rival, spying, fight.guard, asked),
             report,
           ),
-          choosing ? stripLegend(lang, state, "offense") : [],
+          choosing
+            ? stripLegend(lang, state, "offense", march.index === null ? undefined : march.lead)
+            : [],
         );
       }}
-      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
+      quick={
+        choosing && (
+          <PartyShortcuts {...{ lang, pick, why }} just onChoose={march.leave}>
+            <MarchPicks {...{ state, lang, march, pick }} />
+          </PartyShortcuts>
+        )
+      }
       dock={
         <RivalDock
-          {...{ ...known, mine, fight, pick, spying, blocked, why, onOrder, onClose }}
+          {...{ ...known, mine, fight, pick, march, spying, blocked, why, onOrder, onClose }}
           onSpy={() => {
             setTried(onOrder({ type: "spyRival", rival: rival.id }));
           }}
@@ -136,8 +150,8 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
       </RivalReport>
       {choosing && (
         <div>
-          <PartyLeader {...{ state, lang, onOrder }} />
-          <PartyRows {...{ state, lang, pick }} counter={counterFor(fight, rival, spying)} />
+          <PartyLeader {...{ state, lang, onOrder, march }} />
+          <PartyRows {...{ lang, pick }} state={led} counter={counterFor(fight, rival, spying)} />
         </div>
       )}
       <RivalNotes {...{ ...known, spying, choosing }} />
@@ -156,13 +170,14 @@ function RivalDock(
     readonly mine: Sortie | null;
     readonly fight: Fight;
     readonly pick: PartyPick;
+    readonly march: MarchPick;
     readonly spying: Spying;
     readonly blocked: string | null;
     readonly why: string;
     readonly onSpy: () => void;
   },
 ) {
-  const { state, lang, rival, mine, fight, pick, spying, blocked, why, onOrder } = props;
+  const { state, lang, rival, mine, fight, pick, march, spying, blocked, why, onOrder } = props;
   const button = spying.more ? <SpyButton {...{ lang, spying }} onSpy={props.onSpy} /> : null;
   const note = spying.more && spying.probes === 0 ? noProbeText(state, lang) : undefined;
   if (mine !== null)
@@ -175,14 +190,17 @@ function RivalDock(
     );
   return (
     <SendDock
-      {...{ state, lang, pick, fight, why, note }}
+      {...{ lang, pick, fight, why }}
+      state={march.led}
+      note={marchShort(lang, march.view) ?? note}
       blocked={blocked === null ? null : { text: blocked, testId: "rival-status" }}
       spy={{ first: spying.probes > 0 && fight.guard.known === "range", button }}
       label={translate(lang, "action.raid")}
       offer={firstRaidOffer(state, lang)}
       testId="rival-raid"
       onSend={() => {
-        const order = { type: "sendRaid", rival: rival.id, party: pick.party } as const;
+        const base = { type: "sendRaid", rival: rival.id, party: pick.party } as const;
+        const order = { ...base, ...marchOf(march) };
         if (pick.sent(onOrder(order))) props.onClose();
       }}
     />

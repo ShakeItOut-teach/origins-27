@@ -77,6 +77,8 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     orders: [
       "trainTroop",
       "sendHunt",
+      "setMarchMode",
+      "setMarch",
       "strikeHunt",
       "cancelHunt",
       "buyMutation",
@@ -95,7 +97,15 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     condition: { counter: "huntsWon", atLeast: 1 },
     minDay: 2,
     ui: ["rivals", "spy", "raid", "defense", "protections"],
-    orders: ["spyRival", "sendRaid", "strikeRaid", "cancelRaid", "goAway", "setNight"],
+    orders: [
+      "spyRival",
+      "sendRaid",
+      "strikeRaid",
+      "cancelRaid",
+      "goAway",
+      "setNight",
+      "placeGuards",
+    ],
   },
   {
     tier: 6,

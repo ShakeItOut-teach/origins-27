@@ -107,6 +107,7 @@ export type OrderErrorCode =
   | "notEarned"
   /** Ce héros ne va pas à cette place : un héros d'attaque ne garde pas la cellule. */
   | "wrongSlot"
+  | "marchOut"
   /** Un héros ne se dévore pas lui-même. */
   | "sameHero"
   | "notWeaker"

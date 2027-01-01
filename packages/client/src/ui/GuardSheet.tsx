@@ -1,0 +1,68 @@
+import { partyOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { bestGuards } from "@o27/core/marches-page";
+import type { Order } from "@o27/data";
+import { line, legendOf } from "../game/facts";
+import { keepKeyboard } from "../game/keyboardRoom";
+import { marchText } from "../game/marchText";
+import type { Lang } from "../game/text";
+import { useParty } from "../game/useParty";
+import { PartyRows, PartyShortcuts } from "./PartyPicker";
+import { SaveDock } from "./SaveDock";
+import { SendSheet } from "./SendSheet";
+
+export function GuardSheet(props: {
+  readonly state: PlayerState;
+  readonly lang: Lang;
+  readonly onClose: () => void;
+  readonly onOrder: (order: Order) => boolean;
+}) {
+  const { state, lang, onOrder, onClose } = props;
+  const home = { ...state, guards: partyOf() };
+  const pick = useParty(home, { start: state.guards });
+  return (
+    <SendSheet
+      lang={lang}
+      testId="guard-sheet"
+      gesture="legendForecast"
+      title={marchText(lang, "guard.change")}
+      facts={<span className="send-note">{marchText(lang, "guard.stays")}</span>}
+      entries={() => legendOf(lang, [line("cells")])}
+      quick={
+        <PartyShortcuts
+          {...{ lang, pick }}
+          just={false}
+          why=""
+          more={
+            <button
+              type="button"
+              className="button button-small button-quiet"
+              data-testid="guard-best"
+              onMouseDown={keepKeyboard}
+              onClick={() => {
+                pick.take(bestGuards(state));
+              }}
+            >
+              {marchText(lang, "guard.best")}
+            </button>
+          }
+        />
+      }
+      dock={
+        <SaveDock
+          lang={lang}
+          count={pick.count}
+          note={marchText(lang, "guard.home")}
+          testId="guard-save"
+          label={marchText(lang, "march.save")}
+          onSave={() => {
+            if (onOrder({ type: "placeGuards", party: pick.party })) onClose();
+          }}
+        />
+      }
+      onClose={onClose}
+    >
+      <PartyRows {...{ state: home, lang, pick }} />
+    </SendSheet>
+  );
+}

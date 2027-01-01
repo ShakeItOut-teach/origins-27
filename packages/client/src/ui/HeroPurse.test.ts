@@ -196,9 +196,9 @@ describe("la liste des héros et de leurs essences", () => {
 });
 
 describe("le chemin du point d'or, du Symbiosome au bouton", () => {
-  it("à la place du héros prêt ; sinon à la porte de la collection, puis sur sa carte", () => {
+  it("à la porte de la collection, même pour un héros en place, puis sur sa carte", () => {
     const seated = team(placed(READY));
-    expect(seated).toMatch(/data-testid="hero-place-offense".*?data-testid="star-dot"/s);
+    expect(seated).toMatch(/data-testid="hero-collection-door".*?data-testid="star-dot"/s);
     expect(seated.match(/data-testid="star-dot"/g)).toHaveLength(1);
     const free = team(READY);
     expect(free).toMatch(/data-testid="hero-collection-door".*?data-testid="star-dot"/s);

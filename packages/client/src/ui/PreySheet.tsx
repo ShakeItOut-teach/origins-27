@@ -5,45 +5,53 @@ import type { Order, PreyKind, TroopId } from "@o27/data";
 import { preyBlocked } from "../game/blocked";
 import { FIGHT_SIGNS, sendLegend } from "../game/forecastLegend";
 import { joinLegend, stripLegend } from "../game/heroStrip";
+import { marchShort } from "../game/marchFacts";
 import { preyTarget } from "../game/partyMemory";
 import { notEnoughText } from "../game/sendText";
 import { counterOf, huntFight } from "../game/targetForecast";
 import { formatSigned, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { marchOf, useMarch } from "../game/useMarch";
 import { useParty } from "../game/useParty";
 import { FactLevel } from "./FactView";
 import { MarchNow } from "./MarchNow";
+import { MarchPicks } from "./MarchPicks";
 import { PartyLeader, PartyRows, PartyShortcuts } from "./PartyPicker";
 import { SendDock } from "./SendDock";
 import { SendFact, TripFacts } from "./SendFact";
 import { SendSheet } from "./SendSheet";
 import { Weakness } from "./Weakness";
 
+type HuntOrder = Extract<Order, { readonly type: "sendHunt" | "huntPredator" | "huntLeviathan" }>;
+
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly target: { readonly id: string; readonly kind: PreyKind };
-  readonly offer: PreyOffer;
+  readonly offerOf: (state: PlayerState) => PreyOffer;
   readonly title: string;
   readonly name?: string;
   readonly level?: number;
   readonly note?: string;
   readonly closed?: string | null;
-  readonly order: (party: Readonly<Record<TroopId, number>>) => Order;
+  readonly order: (party: Readonly<Record<TroopId, number>>) => HuntOrder;
   readonly onClose: () => void;
   readonly onOrder: (order: Order) => boolean;
 }
 
 export function PreySheet(props: Props) {
-  const { state, lang, target, offer, onOrder } = props;
+  const { state, lang, target, onOrder } = props;
+  const march = useMarch(state);
+  const { led } = march;
+  const offer = props.offerOf(led);
   const mine = sortieAt(state, "hunt", target.id);
-  const fight = huntFight(state, target.kind, offer.power);
-  const blocked = preyBlocked(state, props, lang);
+  const fight = huntFight(led, target.kind, offer.power);
+  const blocked = preyBlocked(state, { ...props, offer }, lang);
   const choosing = mine === null && blocked === null;
-  const pick = useParty(state, { memory: preyTarget(target.id), ...(choosing && { fight }) });
+  const pick = useParty(led, { memory: preyTarget(target.id), ...(choosing && { fight }) });
   const why = notEnoughText(fight.guard, lang);
   const counter = (id: TroopId): number | null => counterOf(fight, id);
-  const countered = TROOP_IDS.some((id) => state.troops[id] > 0 && counter(id) !== null);
+  const countered = TROOP_IDS.some((id) => led.troops[id] > 0 && counter(id) !== null);
   const shown = [
     "proteins",
     "time",
@@ -76,21 +84,32 @@ export function PreySheet(props: Props) {
         joinLegend(
           lang,
           sendLegend(lang, state.tier, shown, signs),
-          choosing ? stripLegend(lang, state, "offense") : [],
+          choosing
+            ? stripLegend(lang, state, "offense", march.index === null ? undefined : march.lead)
+            : [],
         )
       }
-      quick={choosing && <PartyShortcuts {...{ lang, pick, why }} just />}
+      quick={
+        choosing && (
+          <PartyShortcuts {...{ lang, pick, why }} just onChoose={march.leave}>
+            <MarchPicks {...{ state, lang, march, pick }} />
+          </PartyShortcuts>
+        )
+      }
       dock={
         mine !== null ? (
           <MarchNow {...{ state, lang, onOrder }} sortie={mine} name="prey" />
         ) : (
           <SendDock
-            {...{ state, lang, pick, fight, why }}
+            {...{ lang, pick, fight, why }}
+            state={led}
+            note={marchShort(lang, march.view)}
             blocked={blocked === null ? null : { text: blocked, testId: "prey-status" }}
             label={translate(lang, "action.hunt")}
             testId="prey-send"
             onSend={() => {
-              if (pick.sent(onOrder(props.order(pick.party)))) props.onClose();
+              if (pick.sent(onOrder({ ...props.order(pick.party), ...marchOf(march) })))
+                props.onClose();
             }}
           />
         )
@@ -99,8 +118,8 @@ export function PreySheet(props: Props) {
     >
       {choosing && (
         <div>
-          <PartyLeader {...{ state, lang, onOrder }} />
-          <PartyRows {...{ state, lang, pick, counter }} />
+          <PartyLeader {...{ state, lang, onOrder, march }} />
+          <PartyRows {...{ lang, pick, counter }} state={led} />
         </div>
       )}
       {!(choosing && countered) && <Weakness kind={target.kind} lang={lang} />}

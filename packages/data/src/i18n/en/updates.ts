@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.readyMarches":
+    "Your heroes’ page now prepares your marches too: the game balances them, or you set them one by one. When you attack or hunt, tap a march and go.",
+  "update.wallGuards":
+    "The Defense page gathers everything that protects your cell. Choose your defending hero there, and the daughter cells that always stay home.",
   "update.samePicture":
     "An organelle now has the same picture everywhere: what you see in the water is also on its sheet, in your building works and wherever the game shows it.",
   "update.threeDays":

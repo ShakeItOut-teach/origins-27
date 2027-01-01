@@ -57,7 +57,7 @@ La fête d'un héros formé par les combats reprend celle des coffres, sans l'œ
 
 ### Rangée des héros
 
-Pour choisir qui mène ou qui garde (ADR 0208), dans l'envoi et sous chaque place du Symbiosome : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
+Pour choisir qui mène ou qui garde (ADR 0208, ADR 0280), dans l'envoi, dans le réglage d'une marche et à la Paroi : des médaillons de 40 px côte à côte, 56 px au moins pour le doigt, le plus fort d'abord, sa force dessous en Plex Mono. Celui qui tient la place : un anneau à l'accent, sa force à l'accent. Parti : éteint, le temps avant son retour. Une marque de 14 px dans un rond de 20 px au coin dit où il est. Elle glisse au doigt, un médaillon coupé au bord dit la suite, passe à la ligne à la souris.
 
 ### Coffre d'une quête finie
 

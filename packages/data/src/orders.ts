@@ -24,6 +24,9 @@ import { PIGMENT_IDS } from "./pigments";
 import { PortraitOrderSchema } from "./portrait";
 import { PartySchema } from "./party";
 
+export const MARCH_PLACES = 3;
+export const MARCH_MODES = ["balanced", "custom"] as const;
+
 const RIVAL_ID = /^(r:-?\d{1,6}:-?\d{1,6}|o:\d{1,4})$/;
 const placeId = z.string().check(z.regex(/^-?\d{1,6}:-?\d{1,6}$/));
 const depositId = z
@@ -32,6 +35,8 @@ const depositId = z
 const preyId = z.string().check(z.regex(/^h:-?\d{1,6}:-?\d{1,6}$/));
 const predatorId = z.string().check(z.regex(/^p:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/));
 const eventId = z.string().check(z.regex(/^e:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/));
+const march = z.int().check(z.gte(0), z.lt(MARCH_PLACES));
+const sentMarch = z.optional(march);
 const tripTarget = z.optional(z.union([placeId, depositId]));
 const quarryTarget = z.optional(z.union([preyId, predatorId, eventId]));
 
@@ -79,6 +84,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("sendHunt"),
     prey: preyId,
     party: PartySchema,
+    march: sentMarch,
   }),
   z.strictObject({ type: z.literal("strikeHunt"), target: quarryTarget }),
   z.strictObject({ type: z.literal("cancelHunt"), target: quarryTarget }),
@@ -103,6 +109,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("sendRaid"),
     rival: z.string().check(z.regex(RIVAL_ID)),
     party: PartySchema,
+    march: sentMarch,
   }),
   z.strictObject({
     type: z.literal("strikeRaid"),
@@ -138,6 +145,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("huntLeviathan"),
     event: eventId,
     party: PartySchema,
+    march: sentMarch,
   }),
   /** Se ranger sous une bannière (ou en changer). */
   z.strictObject({ type: z.literal("joinAlliance"), banner: z.enum(BANNER_IDS) }),
@@ -195,6 +203,7 @@ export const OrderSchema = z.discriminatedUnion("type", [
     type: z.literal("huntPredator"),
     predator: predatorId,
     party: PartySchema,
+    march: sentMarch,
   }),
   /** Remonter d'une zone vers la surface. */
   z.strictObject({ type: z.literal("migrate") }),
@@ -216,6 +225,14 @@ export const OrderSchema = z.discriminatedUnion("type", [
     slot: z.enum(HERO_SLOTS),
     hero: z.nullable(z.enum(HERO_IDS)),
   }),
+  z.strictObject({ type: z.literal("setMarchMode"), mode: z.enum(MARCH_MODES) }),
+  z.strictObject({
+    type: z.literal("setMarch"),
+    march,
+    hero: z.nullable(z.enum(HERO_IDS)),
+    party: PartySchema,
+  }),
+  z.strictObject({ type: z.literal("placeGuards"), party: PartySchema }),
   z.strictObject({ type: z.literal("starUpHero"), hero: z.enum(HERO_IDS) }),
   z.strictObject({
     type: z.literal("devourHero"),

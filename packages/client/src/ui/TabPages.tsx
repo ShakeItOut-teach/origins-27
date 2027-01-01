@@ -1,5 +1,5 @@
 import type { PlayerState, Report } from "@o27/core";
-import type { Order, OrganelleId, TextKey } from "@o27/data";
+import type { Order, OrganelleId } from "@o27/data";
 import type { ReactNode } from "react";
 import type { Community } from "../game/community";
 import { PageArrival, PageFrame } from "../game/pageFrame";
@@ -15,11 +15,11 @@ import { isVisible } from "../game/unlock";
 import { BuildingHead } from "./BuildingHead";
 import type { AlliancePart } from "./AllianceSheet";
 import { CalendarSheet } from "./CalendarSheet";
-import { DefensePanel } from "./DefensePanel";
 import {
   AllianceSheet,
   ApexSheet,
   ContestSheet,
+  DefenseView,
   EventsSheet,
   GazetteSheet,
   HeroesView,
@@ -30,7 +30,6 @@ import {
   RivalsView,
 } from "./OnDemandViews";
 import { EdgeTabs } from "./EdgeTabs";
-import { PageHead } from "./PageHead";
 import { PageTabs } from "./PageTabs";
 import { ALLIANCE_ICONS } from "../game/pageIcons";
 import { useRememberedScroll } from "../game/placeScroll";
@@ -56,6 +55,7 @@ interface Props {
   readonly send: SendOrder;
   readonly onScene: (open: boolean) => void;
   readonly onOpenStore: () => void;
+  readonly onChests: () => void;
   readonly onOpenOrganelle: (id: OrganelleId) => void;
   /** La rubrique « Stock », montée ailleurs : elle garde la mémoire de ce qui est nouveau. */
   readonly stock: ReactNode;
@@ -183,20 +183,8 @@ function Heroes(props: Props & { readonly view: HeroView }) {
   );
 }
 
-/** La rubrique Défense : une page à elle, dans l'onglet Récits (ADR 0134). */
-function Defense(props: Props) {
-  const t = (key: TextKey): string => translate(props.lang, key);
-  return (
-    <section className="rivals" data-testid="rivals-defense">
-      <PageHead title={t("rub.defense")} />
-      <DefensePanel
-        state={props.state}
-        lang={props.lang}
-        onOrder={props.onOrder}
-        incoming={props.incoming}
-      />
-    </section>
-  );
+function Defense({ state, lang, onOrder, incoming, onChests }: Props) {
+  return <DefenseView {...{ state, lang, onOrder, incoming, onChests }} />;
 }
 
 function Research(props: Props & { readonly part: ResearchPart }) {

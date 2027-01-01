@@ -7,6 +7,8 @@ export const frSorties = {
     "Toutes vos cellules filles sont en route\u00A0: un premier groupe rentre dans {t}.",
   "state.allGuarding":
     "Toutes vos cellules filles défendent un allié\u00A0: elles rentrent après le combat.",
+  "state.allPlaced":
+    "Vos cellules filles restées à la maison gardent la Paroi\u00a0: retirez-en dans «\u00a0Défense\u00a0».",
   "again.cellsOut":
     "Des cellules de la dernière fois sont encore en route\u00A0: attendez leur retour.",
   "splice.voice.locked": "En transformation\u00A0: {n}",

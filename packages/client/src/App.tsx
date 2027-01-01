@@ -25,6 +25,7 @@ import { firstNote, withLoss } from "./game/lossNotes";
 import type { Loss } from "./game/lossNotes";
 import type { Account } from "./game/api";
 import type { Community } from "./game/community";
+import { requestChests } from "./game/chestsFocus";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
 import { saveScience, savedScience, setScience, translate } from "./game/text";
@@ -474,6 +475,10 @@ export function App({
           send={store.send}
           onScene={chest.onScene}
           onOpenStore={openStore}
+          onChests={() => {
+            requestChests();
+            go("cell", "chests");
+          }}
           onOpenOrganelle={openOrganelle}
           stock={stock(true)}
           arrival={arrived.id}

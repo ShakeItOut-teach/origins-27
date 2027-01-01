@@ -33,6 +33,7 @@ const pickOf = (hunter: number, more: Partial<PartyPick> = {}): PartyPick => ({
   best: partyOf({ hunter: 11 }),
   mark: null,
   choose: () => undefined,
+  take: () => undefined,
   set: () => undefined,
   sent: () => true,
   ...more,

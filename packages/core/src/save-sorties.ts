@@ -1,4 +1,4 @@
-import { HERO_IDS, PLACE_KINDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
+import { BALANCE, HERO_IDS, PLACE_KINDS, PREY_KINDS, TROOP_IDS } from "@o27/data";
 import type { HeroId } from "@o27/data";
 import { findPredator } from "./predators";
 import { heroOf, readBattle, writeBattle } from "./save-battle";
@@ -37,6 +37,12 @@ function readLeader(value: Raw, what: string): { readonly leader?: HeroId } {
   return leader === undefined ? invalid(what) : { leader };
 }
 
+function readMarch(value: Raw, what: string): { readonly march?: number } {
+  const { march } = value;
+  if (march === undefined) return {};
+  return isCount(march) && march < BALANCE.sorties.places ? { march } : invalid(what);
+}
+
 function readExpedition(value: Raw): Expedition {
   const what = "expédition";
   if (value.auto !== undefined && value.auto !== true) invalid(what);
@@ -71,6 +77,7 @@ function readGroup<K extends string>(group: Raw, what: string, counts: readonly 
           },
     cancelled: flag(value.cancelled, what),
     ...readLeader(value, what),
+    ...readMarch(value, what),
   };
 }
 

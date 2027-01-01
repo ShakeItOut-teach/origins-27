@@ -132,7 +132,7 @@ const BalanceFields = z.strictObject({
       )
       .check(z.length(3)),
   }),
-  sorties: z.strictObject({ places: positiveInt }),
+  sorties: z.strictObject({ places: positiveInt, marchMinimum: positiveInt }),
   /** Les cellules filles : ce que chacune coûte et le temps qu'elle met à naître. */
   troops: TroopsSchema,
   paths: PathsSchema,

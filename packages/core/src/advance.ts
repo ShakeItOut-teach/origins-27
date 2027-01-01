@@ -28,6 +28,7 @@ import { announceDue } from "./incoming-raid";
 import { ensureIncoming } from "./protection";
 import { duelRoom, raidBack, reserveRoom } from "./loot";
 import { resolveRaid } from "./rivals";
+import { keepGuards } from "./guards";
 import { ledBy } from "./sortie-hero";
 import { removeSortie, sortiesOf } from "./sorties";
 import type { SortieOf, SortieType } from "./sorties";
@@ -365,7 +366,7 @@ const HANDLERS: Readonly<Record<Kind, (ready: PlayerState, at: number) => Step>>
 
 /** Après chaque événement : paliers, alliance, concours, quêtes, bilans et rapports à jour. */
 function settleTurn(step: Step, at: number): Step {
-  const tiers = evaluateTier(step.state, at);
+  const tiers = evaluateTier(keepGuards(step.state), at);
   const enlisted = ensureAlliance(tiers.state, at);
   // Un chantier qui démarre dans une alliance : l'aide part toute seule.
   const joined = autoHelp(enlisted.state, at);

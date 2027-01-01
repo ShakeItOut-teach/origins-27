@@ -296,10 +296,6 @@
 }
 
 @media (min-width: 768px) {
-  .hero-places {
-    grid-template-columns: repeat(2, minmax(0, 280px));
-  }
-
   .hero-grid {
     grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
   }

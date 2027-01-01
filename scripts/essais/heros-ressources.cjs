@@ -275,7 +275,7 @@ const SCENES = [
   {
     name: "chemin",
     state: "prete",
-    act: (page, size) => symbiosome(page, size, "chemin", byId("hero-place-offense")),
+    act: (page, size) => symbiosome(page, size, "chemin", byId("hero-collection-door")),
   },
   {
     name: "collection",

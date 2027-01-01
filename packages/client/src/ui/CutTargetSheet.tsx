@@ -37,7 +37,7 @@ export function CutTargetSheet({ state, lang, target, onClose, onOrder }: Props)
           state={state}
           lang={lang}
           target={target.prey}
-          offer={preyOffer(target.prey, state)}
+          offerOf={(led) => preyOffer(target.prey, led)}
           title={targetName(target, lang)}
           order={(party) => ({ type: "sendHunt", prey: target.prey.id, party })}
           onClose={onClose}
@@ -92,7 +92,7 @@ function PredatorSheet(props: {
       state={state}
       lang={lang}
       target={predator}
-      offer={predatorOffer(state, predator, state.now)}
+      offerOf={(led) => predatorOffer(led, predator, led.now)}
       title={fillText(t("cut.predatorTitle"), { n: t(keys.name), l: String(predator.level + 1) })}
       name={t(keys.name)}
       level={predator.level + 1}

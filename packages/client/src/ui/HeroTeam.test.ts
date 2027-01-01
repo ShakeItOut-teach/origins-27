@@ -1,106 +1,106 @@
-import { createPlayer } from "@o27/core";
-import type { Heroes, PlayerState } from "@o27/core";
-import { HEROES } from "@o27/data";
-import type { HeroId, Order } from "@o27/data";
+import { applyOrder, partyOf } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import type { Order } from "@o27/data";
+import type * as React from "react";
 import { createElement } from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+import { mountLive } from "../game/liveHooks.fixture";
+import { LEADER, hunt, sent, troopPlayer } from "../game/sorties.fixture";
 import { HeroStars } from "./HeroPlate";
-import { HeroSheetBody } from "./HeroSheetBody";
 import { HeroTeam } from "./HeroTeam";
-import { walk } from "./heldHooks.fixture";
+import { MarchRows } from "./MarchRows";
+import { MarchSheet } from "./MarchSheet";
+import { propsOf, walk } from "./heldHooks.fixture";
 
-const ATTACKER: HeroId = "heros-limule";
-const nothing = (): void => undefined;
-
-function player(owned: readonly HeroId[]): PlayerState {
-  const base = createPlayer(7, 0, 1000);
-  const one = { level: 1, stars: 0, experience: 0 };
-  const heroes: Heroes = {
-    ...base.heroes,
-    owned: Object.fromEntries(owned.map((hero) => [hero, one])),
-  };
-  return { ...base, tier: 8, heroes };
-}
-
-const team = (state: PlayerState, onOrder: (order: Order) => boolean = () => true) => ({
-  ...{ state, lang: "fr" as const, help: null, onOrder },
-  ...{ onOpenHero: nothing, onCollection: nothing, onChests: nothing },
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
-const body = (state: PlayerState, hero: HeroId): string =>
+const nothing = (): void => undefined;
+const army = (more: Partial<PlayerState> = {}): PlayerState => ({
+  ...troopPlayer(),
+  troops: partyOf({ hunter: 30, carrier: 30 }),
+  ...more,
+});
+const team = (state: PlayerState): string =>
   renderToStaticMarkup(
-    createElement(HeroSheetBody, {
-      state,
-      lang: "fr",
-      hero,
-      send: () => ({ ok: true }) as never,
-      onChests: nothing,
+    createElement(HeroTeam, {
+      ...{ state, lang: "fr", help: null, onOrder: () => true, onCollection: nothing },
     }),
   );
+const row = (html: string, march: number): string =>
+  new RegExp(`<button[^>]*data-testid="march-${String(march)}".*?</button>`, "s").exec(html)?.[0] ??
+  "";
+const played = (state: PlayerState, order: Order): PlayerState => {
+  const result = applyOrder(state, order, state.now);
+  if (!result.ok) throw new Error(result.error);
+  return result.state;
+};
 
-describe("ce que l'équipe montre d'un héros en place", () => {
-  it("l'équipe ne montre les étoiles qu'au palier qui les ouvre (F-03)", () => {
-    const base = player([ATTACKER]);
-    const heroes = { ...base.heroes, offense: ATTACKER };
-    const shown = (tier: number): string =>
-      renderToStaticMarkup(createElement(HeroTeam, team({ ...base, tier, heroes })));
-    expect(shown(HEROES.growTier - 1)).toContain("Limule");
-    expect(shown(HEROES.growTier - 1)).not.toContain('class="hero-stars"');
-    expect(shown(HEROES.growTier)).toContain('class="hero-stars"');
+describe("le Symbiosome : trois marches (ADR 0280)", () => {
+  it("équilibrée d'office : trois lignes prêtes, le héros d'attaque en tête de la première", () => {
+    const html = team(army());
+    expect(html).toMatch(/<option value="balanced" selected="">Équilibrée</);
+    for (const march of [1, 2, 3]) {
+      expect(row(html, march)).toContain('data-status="ready"');
+      expect(row(html, march)).toMatch(/aria-label="Votre groupe\s: 20"/);
+    }
+    expect(row(html, 1)).toContain("Prête");
+    expect(row(html, 1)).not.toContain("Sans héros");
+    expect(row(html, 2)).toContain("Sans héros");
   });
-});
 
-describe("le bouton d'une place vide", () => {
-  it("vers les coffres quand aucun héros trouvé n'y va, ou qu'aucun n'est trouvé", () => {
-    type Part = ReactElement<{ readonly slot?: string; readonly onClick?: () => void }>;
-    const drawn = (part: Part): Part[] =>
-      walk((part.type as (props: unknown) => unknown)(part.props)) as Part[];
-    const press = (state: PlayerState): readonly string[] => {
-      const went: string[] = [];
-      const page = HeroTeam({
-        ...team(state),
-        onChests: () => went.push("chests"),
-        onCollection: () => went.push("collection"),
-      });
-      const columns = (walk(page) as Part[]).filter((one) => one.props.slot === "defense");
-      const places = columns.flatMap(drawn).filter((one) => one.props.slot === "defense");
-      const buttons = places.flatMap(drawn).filter((one) => one.type === "button");
-      for (const button of buttons) button.props.onClick?.();
-      return went;
+  it("une marche dehors dit quand elle rentre, une marche incomplète combien il manque", () => {
+    const out = played(army(), { ...hunt(0), party: partyOf({ hunter: 9 }), march: 0 } as Order);
+    expect(row(team(out), 1)).toMatch(/data-status="out".*En route\u00a0: \d/s);
+    const asked = { type: "setMarch", march: 1, hero: null, party: partyOf({ hunter: 30 }) };
+    const fewer = { ...played(army(), asked as Order), troops: partyOf({ hunter: 12 }) };
+    expect(row(team(fewer), 2)).toContain('data-status="short"');
+  });
+
+  it("aucune marche avant le palier des troupes (F-03)", () => {
+    expect(team(army({ tier: 3 }))).not.toContain('data-testid="marches"');
+    expect(team(army({ tier: 3 }))).toContain('data-testid="hero-collection-door"');
+  });
+
+  it("la liste envoie l'ordre, et toucher une marche ouvre son réglage", () => {
+    const orders: Order[] = [];
+    const props = {
+      ...{ state: army(), lang: "fr" as const },
+      onOrder: (order: Order) => orders.push(order) > 0,
     };
-    expect(press(player([ATTACKER]))).toEqual(["chests"]);
-    expect(press(player([]))).toEqual(["chests"]);
-  });
-});
-
-describe("la rangée sous une place (conseil 62)", () => {
-  const html = (state: PlayerState): string =>
-    renderToStaticMarkup(createElement(HeroTeam, team(state)));
-
-  it("elle attend un choix : rien quand le seul héros tient déjà sa place", () => {
-    const base = player([ATTACKER]);
-    expect(html(base)).toContain('data-testid="strip-offense"');
-    expect(html(base)).not.toContain('data-testid="strip-defense"');
-    const held = { ...base, heroes: { ...base.heroes, offense: ATTACKER } } as const;
-    expect(html(held)).not.toContain('data-testid="strip-offense"');
-    expect(html(held)).toContain("Attaque +");
+    const live = mountLive(MarchRows, props);
+    type Node = ReactElement<{
+      readonly onChange?: (event: object) => void;
+      readonly onOpen?: () => void;
+    }>;
+    const nodes = (): Node[] => walk(live.tree()) as Node[];
+    const list = nodes().find((node) => node.type === "select");
+    list?.props.onChange?.({ target: { value: "custom" } });
+    expect(orders).toEqual([{ type: "setMarchMode", mode: "custom" }]);
+    nodes()
+      .filter((node) => node.props.onOpen !== undefined)[1]
+      ?.props.onOpen?.();
+    expect(propsOf(live.tree(), MarchSheet)?.march).toBe(1);
   });
 
-  it("la force ne se lit qu'une fois : sous la place, plus dedans", () => {
-    const base = player([ATTACKER, "heros-plesiosaure"]);
-    const held = { ...base, heroes: { ...base.heroes, offense: ATTACKER } } as const;
-    expect(html(held)).toContain('data-testid="strip-offense-heros-plesiosaure"');
-    expect(html(held)).not.toContain('class="fact hero-bonus"');
+  it("le réglage s'ouvre sur la marche telle qu'elle est, son héros choisi", () => {
+    const html = renderToStaticMarkup(
+      createElement(MarchSheet, {
+        ...{ state: army(), lang: "fr", march: 0, onClose: nothing, onOrder: () => true },
+      }),
+    );
+    expect(html).toMatch(new RegExp(`aria-pressed="true"[^>]*strip-offense-${LEADER}`));
+    expect(html).toContain("Enregistrer");
+    expect(html).toContain("<b>20</b>");
   });
-});
 
-describe("la fiche d'un héros : placer", () => {
-  it("ne propose que les places qui prennent le héros", () => {
-    const html = body(player([ATTACKER]), ATTACKER);
-    expect(html).toContain('data-testid="hero-assign-offense"');
-    expect(html).not.toContain('data-testid="hero-assign-defense"');
+  it("le héros parti à la main n'apparaît pas à la tête d'une marche équilibrée", () => {
+    const html = team(sent(troopPlayer(), hunt(0)));
+    expect(row(html, 1)).toContain("Sans héros");
   });
 
   it("les étoiles d'un héros : la phrase suit le nombre (G-35)", () => {

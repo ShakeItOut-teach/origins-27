@@ -1,4 +1,4 @@
-import { escortTrip } from "@o27/core";
+import { escortTrip, withoutGuards } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { TextKey, TroopId } from "@o27/data";
 import { escortBlocked } from "../game/blocked";
@@ -22,7 +22,8 @@ export function DefendSheet(props: {
 }) {
   const { state, lang, attack } = props;
   const t = (key: TextKey): string => translate(lang, key);
-  const pick = useParty(state);
+  const home = withoutGuards(state);
+  const pick = useParty(home);
   const trip = escortTrip(state, attack.defenderSlot);
   const blocked = props.over ?? escortBlocked(state, { trip, resolveAt: attack.resolveAt }, lang);
   return (
@@ -47,7 +48,7 @@ export function DefendSheet(props: {
       }
       onClose={props.onClose}
     >
-      {blocked === null && <PartyRows {...{ state, lang, pick }} />}
+      {blocked === null && <PartyRows {...{ lang, pick }} state={home} />}
       <p className="send-note">{t("feed.defendHint")}</p>
       {props.over === null && (
         <p className="send-note" data-testid="defend-trip">

@@ -5,7 +5,7 @@ import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { growing, grown, rich } from "../ui/heroGrowth.fixture";
 import { amberFact } from "./heroPurse";
-import { purseFace, starReady, starReadyAway, starRows } from "./starList";
+import { purseFace, starReady, anyStarReady, starRows } from "./starList";
 import { purseShown, starsReady } from "./starPurse";
 import { isVisible } from "./unlock";
 
@@ -114,12 +114,12 @@ describe("la liste des héros sous la languette", () => {
 });
 
 describe("le chemin du point d'or", () => {
-  it("la porte de la collection s'allume pour un héros prêt qui ne tient pas de place", () => {
+  it("la porte de la collection s'allume pour tout héros prêt, en place ou non", () => {
     const state = team(price.amber, { [LIMULE]: [0, price.cells] });
-    expect(starReadyAway(state)).toBe(true);
+    expect(anyStarReady(state)).toBe(true);
     const placed = { ...state, heroes: { ...state.heroes, offense: LIMULE } } as const;
-    expect(starReadyAway(placed)).toBe(false);
-    expect(starReady(placed, LIMULE)).toBe(true);
+    expect(anyStarReady(placed)).toBe(true);
     expect(starReady(placed, AMMONITE)).toBe(false);
+    expect(anyStarReady(team(0, {}))).toBe(false);
   });
 });

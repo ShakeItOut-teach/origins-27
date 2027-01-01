@@ -1,0 +1,74 @@
+import { MICRO, marchViews } from "@o27/core";
+import type { MarchView, PlayerState } from "@o27/core";
+import { plannedLead } from "@o27/core/marches-page";
+import type { MarchForce } from "@o27/core/marches-page";
+import type { HeroId, TextKey } from "@o27/data";
+import { line } from "./facts";
+import type { Fact, FactLine } from "./facts";
+import { marchText } from "./marchText";
+import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
+import type { Lang } from "./text";
+import { isOrderOpen } from "./unlock";
+
+const DONE = line("done");
+
+function countFact(lang: Lang, icon: FactLine, name: TextKey, value: number): Fact {
+  const text = formatCount(value, lang);
+  const label = fillText(translate(lang, "centro.voice.cost"), {
+    r: translate(lang, name),
+    n: text,
+  });
+  return { label, parts: [{ icon: line(icon), text }] };
+}
+
+export function marchFacts(lang: Lang, { size, force, carry }: MarchForce): readonly Fact[] {
+  return [
+    countFact(lang, "cells", "label.party", size),
+    countFact(lang, "attack", "stat.attack", force),
+    countFact(lang, "carry", "stat.carry", Math.floor(carry / MICRO)),
+  ];
+}
+
+export const marchName = (lang: Lang, march: number): string =>
+  fillText(marchText(lang, "march.name"), { n: march + 1 });
+
+export function marchStatus(lang: Lang, state: PlayerState, view: MarchView): string {
+  const { status, missing, sortie } = view;
+  if (status === "short") return fillText(marchText(lang, "march.short"), { n: missing });
+  if (status !== "out") return marchText(lang, `march.${status}`);
+  const left = (sortie?.returnsAt ?? 0) - state.now;
+  return left > 0
+    ? fillText(marchText(lang, "march.out"), { t: formatDuration(left, lang) })
+    : translate(lang, "versus.waiting");
+}
+
+export function marchShort(lang: Lang, view: MarchView | null): string | undefined {
+  if (view === null || view.status !== "short") return undefined;
+  const key = `march.leaves.${pluralForm(view.missing, lang)}` as const;
+  return fillText(marchText(lang, key), { n: view.missing });
+}
+
+function marchLedBy(lang: Lang, state: PlayerState, hero: HeroId): Fact | null {
+  const found = marchViews(state).find(({ march, lead, status }) =>
+    state.marches.custom && status !== "out"
+      ? plannedLead(state, march) === hero
+      : lead === hero && status !== "empty",
+  );
+  if (found === undefined) return null;
+  return {
+    label: fillText(marchText(lang, "march.leads"), { n: found.march + 1 }),
+    parts: [{ icon: DONE }, { icon: line("attack"), text: marchName(lang, found.march) }],
+  };
+}
+
+export function servesFact(lang: Lang, state: PlayerState, hero: HeroId): Fact | null {
+  if (isOrderOpen("placeGuards", state.tier) && state.heroes.defense === hero)
+    return {
+      label: translate(lang, "hero.placedDefense"),
+      parts: [{ icon: DONE }, { icon: line("defense"), text: translate(lang, "rub.defense") }],
+    };
+  return isOrderOpen("setMarch", state.tier) ? marchLedBy(lang, state, hero) : null;
+}
+
+export const marchSigns = (lang: Lang): readonly Fact[] =>
+  marchFacts(lang, { size: 0, force: 0, carry: 0 });

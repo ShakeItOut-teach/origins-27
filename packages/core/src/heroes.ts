@@ -3,7 +3,15 @@ import type { EvolutionId, HeroId, HeroRole, HeroSlot, StatId } from "@o27/data"
 import { heroHousePercent } from "./buildings";
 import { isHeroAway } from "./sortie-hero";
 import { evolutionPercent } from "./evolutions";
-import type { GameEvent, Heroes, OrderErrorCode, OwnedHero, PlayerState, Step } from "./types";
+import type {
+  GameEvent,
+  Heroes,
+  Marches,
+  OrderErrorCode,
+  OwnedHero,
+  PlayerState,
+  Step,
+} from "./types";
 
 type Outcome = Step | { readonly error: OrderErrorCode };
 
@@ -173,6 +181,12 @@ export function addCells(
 }
 
 /** Mettre un héros à une place (il quitte l'autre s'il y était), ou la vider. */
+function withoutLead(marches: Marches, hero: HeroId): Marches {
+  if (marches.plans.every((plan) => plan.hero !== hero)) return marches;
+  const plans = marches.plans.map((plan) => (plan.hero === hero ? { ...plan, hero: null } : plan));
+  return { ...marches, plans };
+}
+
 export function assignHero(state: PlayerState, slot: HeroSlot, hero: HeroId | null): Outcome {
   const heroes = state.heroes;
   if (hero === null)
@@ -181,5 +195,6 @@ export function assignHero(state: PlayerState, slot: HeroSlot, hero: HeroId | nu
   if (!slotAccepts(HEROES.heroes[hero].role, slot)) return { error: "wrongSlot" };
   const other: HeroSlot = slot === "offense" ? "defense" : "offense";
   const freed = heroes[other] === hero ? { ...heroes, [other]: null } : heroes;
-  return { state: { ...state, heroes: { ...freed, [slot]: hero } }, events: [] };
+  const marches = withoutLead(state.marches, hero);
+  return { state: { ...state, marches, heroes: { ...freed, [slot]: hero } }, events: [] };
 }

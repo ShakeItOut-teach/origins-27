@@ -106,7 +106,7 @@ async function allOut(page, width, say, { base, out }) {
   await touch(page, byId("tab-cell"));
   await touch(page, byId("slot-symbiosome"));
   await sleep(1500);
-  await touch(page, byId("hero-place-offense"));
+  await touch(page, byId("hero-collection-door"));
   await sleep(900);
   if ((await page.evaluate(textOf("hero-away"))) === null)
     say("la fiche ne dit pas le héros parti");

@@ -260,6 +260,16 @@ export interface Heroes {
   readonly essences?: HeroEssences;
 }
 
+export interface MarchPlan {
+  readonly hero: HeroId | null;
+  readonly party: Readonly<Record<TroopId, number>>;
+}
+
+export interface Marches {
+  readonly custom: boolean;
+  readonly plans: readonly MarchPlan[];
+}
+
 export interface HeroEssences {
   readonly followed: HeroId | null;
   readonly waiting: number;
@@ -402,6 +412,8 @@ export interface PlayerState {
   readonly placeReadyAt: Readonly<Record<string, number>>;
   /** Cellules filles à la maison, par type. */
   readonly troops: Readonly<Record<TroopId, number>>;
+  readonly guards: Readonly<Record<TroopId, number>>;
+  readonly marches: Marches;
   readonly training: Training | null;
   /** Les lots de naissances qui attendent derrière celui en cours, dans l'ordre (ADR 0096). */
   readonly trainingQueue: readonly QueuedTraining[];

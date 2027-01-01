@@ -1,4 +1,4 @@
-import { heroArmyHundredths, heroSlotBonusIn, starUpCost } from "@o27/core";
+import { starUpCost } from "@o27/core";
 import {
   chestChances,
   chestsToLegendary,
@@ -7,15 +7,13 @@ import {
   slotBonusWith,
 } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
-import { CHEST_RANKS, HEROES, HERO_SLOTS, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
+import { CHEST_RANKS, HEROES, HERO_SLOT_KEYS, SEASON_DAYS } from "@o27/data";
 import type { HeroId, HeroRole, HeroSlot, TextKey } from "@o27/data";
 import { factIcons, legendOf, levelOf, line, signed } from "./facts";
 import type { Fact, FactIcon, FactLine, LegendEntry, LegendWords } from "./facts";
 import { boostsFact, chestGains } from "./chestGains";
 import type { ChestLoot } from "./chestLoot";
 import type { RevealSummary, SummaryHero } from "./heroReveal";
-import { awayFact } from "./heroAway";
-import { joinLegend, stripLegend, stripShown } from "./heroStrip";
 import { amberFact, cellsFact, gainedAmberFact } from "./heroPurse";
 import {
   cellsProgress,
@@ -74,18 +72,6 @@ export function levelFact(lang: Lang, level: number, max?: number): Fact {
     label: fillText(t(lang, "hero.levelOfLabel"), { n: level, max }),
     parts: [levelOf(lang, level, max)],
   };
-}
-
-/** Ce que donne vraiment le héros en place (le moteur le plafonne) ; rien si elle est libre. */
-export function placeBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
-  const bonus = heroSlotBonusIn(state, slot);
-  return bonus === null ? null : heroBonusFact(lang, bonus.stat, bonus.hundredths);
-}
-
-export function houseBonusFact(lang: Lang, state: PlayerState, slot: HeroSlot): Fact | null {
-  if (slot !== "offense" || heroSlotBonusIn(state, slot)?.stat === "attack") return null;
-  const house = heroArmyHundredths(state, "attack");
-  return house > 0 ? heroBonusFact(lang, "attack", house) : null;
 }
 
 export function slotBonusFact(
@@ -298,22 +284,15 @@ export function collectionLegend(lang: Lang, state: PlayerState): LegendEntry[] 
 }
 
 /** Ce que montre la page d'arrivée des héros (équipe, coffres, quêtes), pour sa légende. */
-export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | null): LegendEntry[] {
-  const facts: Fact[] = [];
+export function homeLegend(
+  lang: Lang,
+  state: PlayerState,
+  taken: ChestLoot | null,
+  signs: readonly Fact[] = [],
+): LegendEntry[] {
+  const facts: Fact[] = [...signs];
   const extra: FactIcon[] = [];
   const grows = isVisible("heroGrowth", state.tier);
-  for (const slot of HERO_SLOTS) {
-    facts.push(slotFact(lang, slot));
-    const hero = state.heroes[slot];
-    const owned = hero === null ? undefined : state.heroes.owned[hero];
-    if (owned === undefined) continue;
-    facts.push(levelFact(lang, owned.level));
-    if (grows) extra.push(line("star"));
-    const bonus = stripShown(state, slot) ? null : placeBonusFact(lang, state, slot);
-    if (bonus !== null) facts.push(bonus);
-    const away = hero === null ? null : awayFact(lang, state, hero);
-    if (away !== null) facts.push(away);
-  }
   facts.push(collectionFact(lang, 0, 0));
   if (grows) facts.push(amberFact(lang, state.heroes.amber));
   facts.push(chestsFact(lang, state.heroes.chests), legendaryFact(lang, state.heroes));
@@ -325,9 +304,7 @@ export function homeLegend(lang: Lang, state: PlayerState, taken: ChestLoot | nu
     facts.push(taskChestFact(lang), bonusChestFact(lang, 0, 0), renewFact(lang, 0));
     if (taken !== null) facts.push(...chestGains(lang, taken).map(({ fact }) => fact));
   }
-  const strips = HERO_SLOTS.filter((slot) => stripShown(state, slot));
-  const signs = strips.flatMap((slot) => stripLegend(lang, state, slot));
-  return joinLegend(lang, heroLegend(lang, facts, extra), signs);
+  return heroLegend(lang, facts, extra);
 }
 
 /** Ce qui se dit en phrases sous la légende de la page d'arrivée : les règles des coffres. */

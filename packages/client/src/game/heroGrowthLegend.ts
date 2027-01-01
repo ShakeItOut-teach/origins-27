@@ -18,6 +18,7 @@ import {
 import { cellsFact } from "./heroPurse";
 import { levelsGained, sourcesFact, starGains, starGauges } from "./heroGrowthFacts";
 import { mealRows, mealsFor, tableOf } from "./heroMeals";
+import { servesFact } from "./marchFacts";
 import type { Lang } from "./text";
 import { isVisible } from "./unlock";
 
@@ -77,7 +78,7 @@ export function sheetLegend(
   }
   facts.push(uniqueFact(lang, hero));
   const extra: FactIcon[] = [];
-  if (HERO_SLOTS.some((slot) => state.heroes[slot] === hero)) extra.push(line("done"));
+  if (servesFact(lang, state, hero) !== null) extra.push(line("done"));
   if (isVisible("heroGrowth", state.tier)) {
     extra.push(line("star"));
     facts.push(...growthLegend(lang, state, hero, owned));

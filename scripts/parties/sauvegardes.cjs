@@ -10,6 +10,17 @@ const lire = (fichier) => fs.readFileSync(fichier, "utf8");
 const versionDuMoteur = () =>
   Number(/export const SAVE_VERSION = (\d+);/.exec(lire(path.join(CORE, "save-version.ts")))?.[1]);
 
+function exempleAvant(version) {
+  for (let avant = version - 1; avant > 0; avant -= 1) {
+    try {
+      return exempleFige(avant);
+    } catch {
+      continue;
+    }
+  }
+  throw new Error(`Aucun exemple figé d'avant la version ${String(version)} (règle B-20).`);
+}
+
 function exempleFige(version) {
   const debut = `'{"version":${String(version)},`;
   for (const nom of fs.readdirSync(CORE).filter((un) => /^saves.*\.fixture\.ts$/.test(un))) {
@@ -53,4 +64,4 @@ const appareilNeuf = `(() => {
 
 const gardee = `JSON.parse(localStorage.getItem("${PARTIE}") ?? "null")`;
 
-module.exports = { appareilAvec, appareilNeuf, exempleFige, gardee, versionDuMoteur };
+module.exports = { appareilAvec, appareilNeuf, exempleAvant, exempleFige, gardee, versionDuMoteur };

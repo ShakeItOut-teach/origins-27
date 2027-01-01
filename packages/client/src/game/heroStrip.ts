@@ -2,7 +2,7 @@ import { sortieViews } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { contenders } from "@o27/core/hero-page";
 import type { Contender } from "@o27/core/hero-page";
-import type { HeroSlot, TextKey } from "@o27/data";
+import type { HeroId, HeroSlot, TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { LegendEntry } from "./facts";
 import { awayFact } from "./heroAway";
@@ -24,9 +24,11 @@ export interface StripHero extends Contender {
 
 const BADGES = { offense: "attack", defense: "defense" } as const;
 
-function badgeOf(one: Contender, slot: HeroSlot): StripBadge | null {
+function badgeOf(state: PlayerState, one: Contender, chosen: HeroId | null): StripBadge | null {
   if (one.away) return "homeward";
-  return one.holds === null || one.holds === slot ? null : BADGES[one.holds];
+  if (one.hero === chosen) return null;
+  if (one.holds !== null) return BADGES[one.holds];
+  return state.marches.custom && leadsElsewhere(state, one.hero) ? "attack" : null;
 }
 
 function backIn(lang: Lang, state: PlayerState, one: Contender): string {
@@ -35,11 +37,20 @@ function backIn(lang: Lang, state: PlayerState, one: Contender): string {
   return formatDuration(led.returnsAt - state.now, lang);
 }
 
-export function stripHeroes(lang: Lang, state: PlayerState, slot: HeroSlot): StripHero[] {
+const leadsElsewhere = (state: PlayerState, hero: HeroId): boolean =>
+  state.marches.plans.some((plan) => plan.hero === hero);
+
+export function stripHeroes(
+  lang: Lang,
+  state: PlayerState,
+  slot: HeroSlot,
+  lead?: HeroId | null,
+): StripHero[] {
+  const chosen = lead === undefined ? state.heroes[slot] : lead;
   return contenders(state, slot).map((one) => {
     const name = heroName(lang, one.hero);
     const { stat, hundredths } = one.bonus;
-    const badge = badgeOf(one, slot);
+    const badge = badgeOf(state, one, chosen);
     const said = [
       one.away
         ? (awayFact(lang, state, one.hero)?.label ?? "")
@@ -50,16 +61,11 @@ export function stripHeroes(lang: Lang, state: PlayerState, slot: HeroSlot): Str
     return {
       ...one,
       ...{ name, badge, moves: !one.away && stat === "travelTime" },
-      here: one.holds === slot && !one.away,
+      here: one.hero === chosen && (lead !== undefined || !one.away),
       value: one.away ? backIn(lang, state, one) : heroBonusSigned(lang, hundredths),
       label: said.reduce((a, b) => fillText(translate(lang, "hero.stripLabel"), { a, b }), name),
     };
   });
-}
-
-export function stripShown(state: PlayerState, slot: HeroSlot): boolean {
-  const all = contenders(state, slot);
-  return all.length > 1 || (all.length === 1 && all[0]?.holds !== slot);
 }
 
 const STRIP_WORDS: Readonly<Record<StripBadge, TextKey>> = {
@@ -68,8 +74,13 @@ const STRIP_WORDS: Readonly<Record<StripBadge, TextKey>> = {
   attack: "legend.heroLeads",
 };
 
-export function stripLegend(lang: Lang, state: PlayerState, slot: HeroSlot): LegendEntry[] {
-  const heroes = stripHeroes(lang, state, slot);
+export function stripLegend(
+  lang: Lang,
+  state: PlayerState,
+  slot: HeroSlot,
+  lead?: HeroId | null,
+): LegendEntry[] {
+  const heroes = stripHeroes(lang, state, slot, lead);
   const entry = (id: StripBadge | "route", key: TextKey): LegendEntry => ({
     ...{ id, icon: line(id) },
     text: translate(lang, key),

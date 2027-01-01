@@ -132,7 +132,13 @@ describe("la fiche d'un renfort", () => {
     renderToStaticMarkup(
       createElement(PreySheet, {
         ...{ state, lang: "fr" as const, target: prey, title: "Proie" },
-        offer: { power: 1, proteins: MICRO, energy: 1, durationMs: 60_000, restMs: 60_000 },
+        offerOf: () => ({
+          power: 1,
+          proteins: MICRO,
+          energy: 1,
+          durationMs: 60_000,
+          restMs: 60_000,
+        }),
         order: (party) => ({ type: "sendHunt" as const, prey: prey.id, party }),
         onClose: () => undefined,
         onOrder: () => true,

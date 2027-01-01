@@ -18,6 +18,7 @@ import { duelDefenderEvent } from "./duel-events";
 import { attacksToday, duelsAt, oneMore } from "./duels";
 import { helperLinesOf, withFallen } from "./duel-helpers";
 import { bounceRaid } from "./escort";
+import { keepGuards } from "./guards";
 import { combatLossPercent, partyOf, partySize, spared, takeLosses } from "./hunt";
 import { duelRoom, partyCarry } from "./loot";
 import { missingTroops, troopsLeft } from "./party";
@@ -363,7 +364,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
     troopsLost: defenderLost,
     ...{ battle: asDefender, friend: raid.friend },
   });
-  const defended: PlayerState = {
+  const defended: PlayerState = keepGuards({
     ...d,
     troops,
     resources: {
@@ -381,7 +382,7 @@ export function resolveDuel(input: DuelInput): DuelResult {
       attacksRepelled: d.counters.attacksRepelled + (won ? 0 : 1),
       duelPoints: d.counters.duelPoints + attackerLost,
     },
-  };
+  });
 
   // L'attaquant : l'issue rangée dans son attaque ; le butin entre à son retour.
   const helpersLost = helperLosses.reduce((sum, losses) => sum + partySize(losses), 0);

@@ -5,6 +5,7 @@ import { enGuard, frGuard } from "./guard";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enScience, frScience } from "./i18n/science";
 import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
+import { enMarchesPage, frMarchesPage } from "./marches-page";
 import { enNameReports, frNameReports } from "./name-reports";
 import { enProfileName, frProfileName } from "./profile-name";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
@@ -31,6 +32,8 @@ export const TEXT_SETS: readonly (readonly [
   ["enProfileName", enProfileName],
   ["frNameReports", frNameReports],
   ["enNameReports", enNameReports],
+  ["frMarchesPage", frMarchesPage],
+  ["enMarchesPage", enMarchesPage],
   ["frGuard", frGuard],
   ["enGuard", enGuard],
   ["frScience", frScience],

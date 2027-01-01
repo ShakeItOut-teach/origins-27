@@ -24,10 +24,6 @@
   cursor: pointer;
 }
 
-.hero-column .hero-strip-one {
-  flex-basis: max(56px, 40%);
-}
-
 .hero-strip-one:focus-visible {
   outline-offset: -2px;
 }

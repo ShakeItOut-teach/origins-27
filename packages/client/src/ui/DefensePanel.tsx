@@ -14,6 +14,7 @@ interface Props {
   readonly incoming?: ReactNode;
   /** Envoie un ordre ; renvoie vrai s'il a été accepté. */
   readonly onOrder: (order: Order) => boolean;
+  readonly children?: ReactNode;
 }
 
 const LATE = 23;
@@ -28,7 +29,7 @@ const nightHint = (kept: number | null): TextKey =>
  * Se défendre : sa défense, les attaques en route, le bouclier, le mode absent et l'heure de la
  * nuit.
  */
-export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
+export function DefensePanel({ state, lang, onOrder, incoming, children }: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const raidBack = raidsBackAt(state);
   const shieldLeft = protectedUntil(state, state.now) - state.now;
@@ -49,6 +50,7 @@ export function DefensePanel({ state, lang, onOrder, incoming }: Props) {
         <span>{t("label.yourDefense")}</span> <strong>{defensePower(state)}</strong>
       </p>
       {incoming}
+      {children}
       <p
         className={shieldLeft > 0 || isNewcomer(state) ? "is-safe" : "is-exposed"}
         data-testid="shield"

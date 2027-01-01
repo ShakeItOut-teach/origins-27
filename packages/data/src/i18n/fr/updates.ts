@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.readyMarches":
+    "La page de vos héros prépare aussi vos marches : le jeu les équilibre, ou vous les réglez une par une. Au départ d’une attaque ou d’une chasse, touchez une marche et partez.",
+  "update.wallGuards":
+    "La page Défense réunit tout ce qui protège votre cellule. Vous y choisissez le héros défenseur, et les cellules filles qui restent toujours à la maison.",
   "update.samePicture":
     "Un organite a maintenant la même image partout\u00A0: celle que vous voyez dans l’eau se retrouve sur sa fiche, dans vos chantiers et partout où le jeu le montre.",
   "update.threeDays":

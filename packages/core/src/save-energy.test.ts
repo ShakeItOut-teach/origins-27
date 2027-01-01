@@ -9,6 +9,7 @@ import {
   serializeState,
 } from "./index";
 import type { PlayerState } from "./index";
+import { SAVE_VERSION } from "./save-version";
 import { SAVE_V54 } from "./saves-demi-energie.fixture";
 import { renumbered } from "./save-former.fixture";
 import { SAVE_V11 } from "./saves.fixture";
@@ -71,7 +72,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     const once = serializeState(deserializeState(SAVE_V53));
     expect(raw(once)).toEqual({
       ...before,
-      ...{ version: 54, energy: 10 },
+      ...{ version: SAVE_VERSION, energy: 10 },
       sorties: before.sorties.map((sortie) => ({ ...sortie, energy: 4 })),
       chests: before.chests.map((chest, index) => ({ ...chest, energy: [10, 0][index] })),
     });
@@ -92,12 +93,14 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     expect(advance(eve, end).state.contest?.week).toBe(3);
   });
 
-  it("l'exemple figé de la version 54 se relit et se réécrit à l'identique, une demie comprise", () => {
+  it("l'exemple figé de la version 54 se relit et se réécrit, seul son numéro change, une demie comprise", () => {
     expect(SAVE_V54).toContain('"version":54');
     const state = deserializeState(SAVE_V54);
     expect(heldBy(state)).toEqual({ gauge: 13, sorties: [1, 2], chests: [10, 0] });
     expect(state.contest).toEqual({ week: 2, base: 0 });
-    expect(serializeState(state)).toBe(SAVE_V54);
+    expect(serializeState(state)).toBe(
+      SAVE_V54.replace('"version":54', `"version":${String(SAVE_VERSION)}`),
+    );
   });
 
   it("les sorties gardées à l'ancienne, avant la version 34, doublent aussi", () => {

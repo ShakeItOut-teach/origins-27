@@ -1,6 +1,7 @@
 import { BALANCE, RESOURCE_IDS, TROOP_NEXT, UNDO } from "@o27/data";
 import type { ResourceId, TroopId } from "@o27/data";
 import { transformSpeedPercent } from "./buildings";
+import { freeTroops } from "./guards";
 import { birthMsAt } from "./hunt";
 import { organelleOpen } from "./open-organelles";
 import { birthUpkeep } from "./reserves";
@@ -57,7 +58,7 @@ export function maxSpliced(
   const paid = RESOURCE_IDS.filter((id) => price[id] > 0).map((id) =>
     Math.floor((state.resources[id] * percent) / (100 * price[id])),
   );
-  return paid.length === 0 ? 0 : Math.max(0, Math.min(state.troops[troop], ...paid));
+  return paid.length === 0 ? 0 : Math.max(0, Math.min(freeTroops(state)[troop], ...paid));
 }
 
 export function spliceRefusal(
@@ -70,7 +71,7 @@ export function spliceRefusal(
   if (state.organelles.spliceosome === 0) return "notBuilt";
   if (spliceSteps(troop, into).length === 0) return "wrongTroop";
   if (!rankAcquired(state, into)) return "needsResearch";
-  if (state.troops[troop] < count) return "noTroops";
+  if (freeTroops(state)[troop] < count) return "noTroops";
   if (spliceLots(state).length > BALANCE.splicing.queueSize) return "busy";
   const cost = spliceCost(troop, into, count);
   return RESOURCE_IDS.some((id) => state.resources[id] < cost[id]) ? "insufficient" : null;
@@ -186,7 +187,7 @@ export function spliceOffer(
   into: TroopId,
   count: number,
 ): SpliceOffer {
-  const sent = Math.min(count, state.troops[troop]);
+  const sent = Math.min(count, freeTroops(state)[troop]);
   const troops = { ...state.troops, [troop]: state.troops[troop] - sent };
   return {
     cost: spliceCost(troop, into, count),

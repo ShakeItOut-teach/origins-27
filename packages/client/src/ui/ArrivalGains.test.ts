@@ -14,6 +14,7 @@ vi.mock("./SlideParts", async (original) => ({
 }));
 vi.mock("./OnDemandViews", async (original) => ({
   ...(await original<typeof OnDemandViews>()),
+  ...(await import("./DefenseView")),
   ...(await import("./HeroesView")),
   ...(await import("./ResearchView")),
   ...(await import("./AllianceSheet")),

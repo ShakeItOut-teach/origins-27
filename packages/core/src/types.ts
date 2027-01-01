@@ -41,6 +41,8 @@ export type {
   Sortie,
   Heroes,
   HeroEssences,
+  MarchPlan,
+  Marches,
   OwnedHero,
   IncomingRaid,
   OceanCell,

@@ -7,6 +7,7 @@ import type { ApexSheet as ApexSheetNow, MuseumSheet as MuseumSheetNow } from ".
 import type { CellCanvas as CellCanvasNow } from "../cell/CellCanvas";
 import type { CheatPanel as CheatPanelNow } from "./CheatPanel";
 import type { ContestSheet as ContestSheetNow } from "./ContestSheet";
+import type { DefenseView as DefenseViewNow } from "./DefenseView";
 import type { EventsSheet as EventsSheetNow } from "./EventsSheet";
 import { createPart, failedAction } from "../game/lazyPart";
 import type { PartGap } from "../game/lazyPart";
@@ -78,6 +79,7 @@ const heroPurse = createPart(() => import("./HeroPurse").then((module) => module
 const heroPurseSheets = createPart(() =>
   import("./HeroPurseSheets").then((module) => module.HeroPurseSheets),
 );
+const defenseView = createPart(() => import("./DefenseView").then((module) => module.DefenseView));
 const heroesView = createPart(() => import("./HeroesView").then((module) => module.HeroesView));
 const genesOpen = createPart(() =>
   import("./GenesOpenSheet").then((module) => module.GenesOpenSheet),
@@ -308,6 +310,10 @@ export function HeroPurseSheets(props: ComponentProps<typeof HeroPurseSheetsNow>
     props.onOpen(null);
   };
   return <OnDemand part={heroPurseSheets} props={props} sheet showWait onDismiss={close} />;
+}
+
+export function DefenseView(props: ComponentProps<typeof DefenseViewNow>) {
+  return <OnDemand part={defenseView} props={props} />;
 }
 
 export function HeroesView(props: ComponentProps<typeof HeroesViewNow>) {

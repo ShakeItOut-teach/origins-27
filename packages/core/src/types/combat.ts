@@ -199,6 +199,7 @@ export interface Hunt {
   /** Rappelée avant d'atteindre la proie. */
   readonly cancelled: boolean;
   readonly leader?: HeroId;
+  readonly march?: number;
   readonly hero?: BattleHero;
 }
 
@@ -247,6 +248,7 @@ export interface Raid {
    */
   readonly attackPercent?: number;
   readonly leader?: HeroId;
+  readonly march?: number;
   readonly avenges?: number;
   readonly foe?: string;
   readonly friend?: true;

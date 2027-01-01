@@ -15,6 +15,7 @@ const pickOf = (change: Partial<PartyPick> = {}): PartyPick => ({
   best: troops,
   mark: null,
   choose: () => undefined,
+  take: () => undefined,
   set: () => undefined,
   sent: () => true,
   ...change,

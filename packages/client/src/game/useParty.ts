@@ -24,6 +24,7 @@ export interface PartyPick {
   readonly best: Party | null;
   readonly mark: Shortcut | null;
   readonly choose: (by: Shortcut) => void;
+  readonly take: (party: Party) => void;
   readonly set: (troop: TroopId, count: number, by: ChosenBy | "undone") => void;
   readonly sent: (accepted: boolean) => boolean;
 }
@@ -31,12 +32,17 @@ export interface PartyPick {
 interface Against {
   readonly memory?: PartyTarget;
   readonly fight?: Fight;
+  readonly start?: Party;
 }
 
-export function useParty(state: PlayerState, { memory, fight }: Against = {}): PartyPick {
+export function useParty(
+  state: Pick<PlayerState, "troops">,
+  { memory, fight, start }: Against = {},
+): PartyPick {
   const { troops } = state;
   const best = fight === undefined ? null : justEnough(fight, troops);
   const [opened] = useState(() => {
+    if (start !== undefined) return { by: "last", party: start, recalled: false } as const;
     const last = memory === undefined ? null : readPartyMemory(deviceShelf(), memory);
     return openingChoice(troops, last, best);
   });
@@ -50,6 +56,11 @@ export function useParty(state: PlayerState, { memory, fight }: Against = {}): P
     mark: markOf(choice, troops, best),
     choose: (by) => {
       const next = shortcutParty(by, troops, best);
+      setChoice(next);
+      setKept(next);
+    },
+    take: (group) => {
+      const next = { by: "last", party: group } as const;
       setChoice(next);
       setKept(next);
     },

@@ -280,6 +280,9 @@ export const ORDER_TYPES = [
   // Les héros (ADR 0135).
   "openHeroChest",
   "assignHero",
+  "setMarchMode",
+  "setMarch",
+  "placeGuards",
   "starUpHero",
   "devourHero",
   "followHero",

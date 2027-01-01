@@ -27,6 +27,7 @@ vi.mock("./SlideParts", async (original) => ({
 
 vi.mock("./OnDemandViews", async (original) => ({
   ...(await original<typeof OnDemandViews>()),
+  ...(await import("./DefenseView")),
   ...(await import("./HeroesView")),
   ...(await import("./ResearchView")),
   ...(await import("./AllianceSheet")),
@@ -223,7 +224,7 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
     const heroes = tabPage({ tab: "cell", rubric: "chests" }, null, housed);
     const troops = tabPage({ tab: "evolve", rubric: "troops" }, null, housed);
     for (const [html, before] of [
-      [heroes, "hero-place-offense"],
+      [heroes, "hero-collection-door"],
       [troops, "drills-legend"],
     ] as const) {
       expect(count(html, 'data-testid="legend-open"'), before).toBe(1);
