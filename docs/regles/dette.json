@@ -411,7 +411,7 @@
       "packages/client/src/game/useSlideLook.test.ts": 3,
       "packages/client/src/game/useSlideLook.ts": 6,
       "packages/client/src/game/useTutorial.test.ts": 5,
-      "packages/client/src/game/useTutorial.ts": 24,
+      "packages/client/src/game/useTutorial.ts": 23,
       "packages/client/src/game/visit.test.ts": 1,
       "packages/client/src/game/visit.ts": 20,
       "packages/client/src/index.ts": 1,

@@ -224,6 +224,21 @@ function useLearned(apply: (move: Move) => void, current: { readonly current: Tu
   );
 }
 
+function useHappened(
+  apply: (move: Move) => void,
+  current: { readonly current: TutorialSession },
+  latest: { readonly current: TutorialInput },
+  onEvents: TutorialInput["store"]["onEvents"],
+): void {
+  useEffect(
+    () =>
+      onEvents((events) => {
+        apply(happened(current.current, events, latest.current.state.now));
+      }),
+    [apply, current, latest, onEvents],
+  );
+}
+
 function useBlocked(
   apply: (move: Move) => void,
   current: { readonly current: TutorialSession },
@@ -282,16 +297,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
     });
   }, [apply, tab, rubric]);
 
-  // Ce que le jeu fait peut finir un tuto, où que ce soit fait (un coffre ouvert ailleurs).
-  const { onEvents } = input.store;
-  useEffect(
-    () =>
-      onEvents((events) => {
-        apply(happened(current.current, events, latest.current.state.now));
-      }),
-    [apply, onEvents],
-  );
-
+  useHappened(apply, current, latest, input.store.onEvents);
   useTaps(apply, current, latest, asides);
   const ring = useRing(
     session.running,
