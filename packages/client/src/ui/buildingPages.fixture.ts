@@ -62,6 +62,7 @@ export function tabPage(
       send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenStore: nothing,
       onOpenOrganelle: nothing,
+      onGo: nothing,
       stock: place.rubric === "stock" ? stock : none,
     }),
   );

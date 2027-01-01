@@ -87,6 +87,7 @@ function page(
       send: (order) => applyOrder(state, order, state.now),
       onOpenStore: noop,
       onOpenOrganelle: noop,
+      onGo: noop,
       stock: null,
       arrival: null,
     }),

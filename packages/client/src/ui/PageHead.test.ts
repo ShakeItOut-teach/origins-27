@@ -50,6 +50,7 @@ function tabPage(place: Place): string {
       send: () => ({ ok: false as const, error: "locked" as const }),
       onOpenStore: () => undefined,
       onOpenOrganelle: () => undefined,
+      onGo: () => undefined,
       stock: nothing,
       arrival: null,
     }),

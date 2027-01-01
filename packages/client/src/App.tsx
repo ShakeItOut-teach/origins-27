@@ -473,8 +473,7 @@ export function App({
           }}
           send={store.send}
           onScene={chest.onScene}
-          onOpenStore={openStore}
-          onOpenOrganelle={openOrganelle}
+          {...{ onOpenStore: openStore, onOpenOrganelle: openOrganelle, onGo: go }}
           stock={stock(true)}
           arrival={arrived.id}
         />
