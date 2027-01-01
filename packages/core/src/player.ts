@@ -58,8 +58,6 @@ export interface WorldPlace {
   readonly slot: number;
 }
 
-const OLD_TAP_BUDGET_MS = 3000;
-
 /** Crée un joueur au palier 0 : une cellule, rien d'autre. */
 export function createPlayer(
   seed: number,
@@ -121,7 +119,7 @@ export function createPlayer(
     mutationOffer: null,
     counters: fill(COUNTER_IDS, 0),
     tier: 0,
-    tapBudgetAt: now - OLD_TAP_BUDGET_MS,
+    tapBudgetAt: now - 3000,
   };
 }
 

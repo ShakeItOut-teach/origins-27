@@ -37,7 +37,7 @@ async function main() {
   };
   const body = {
     orderId: "00000000-0000-4000-8000-000000000001",
-    order: { type: "harvest", taps: 1 },
+    order: { type: "build", organelle: "mitochondrion" },
   };
   const visit = await server.handleState(deps, "essai");
   const first = await server.handleOrder(deps, "essai", body);
@@ -47,7 +47,8 @@ async function main() {
     first.status === "done" &&
     first.outcome.ok === true &&
     again.status === "done" &&
-    again.state.counters.harvests === 1;
+    again.state.counters.harvests === 1 &&
+    again.state.construction?.organelle === "mitochondrion";
   if (!fine) throw new Error("Le fichier assemblé ne se comporte pas comme attendu");
   process.stdout.write("Serveur assemblé et vérifié : supabase/functions/_shared/server.js\n");
 }

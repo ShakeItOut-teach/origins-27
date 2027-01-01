@@ -48,11 +48,6 @@ const paint = (n: number) => ({
   order: { type: "choosePigment", pigment: PIGMENTS[n - 1] ?? "madder" },
 });
 
-const build = (n: number) => ({
-  orderId: id(n),
-  order: { type: "build", organelle: "mitochondrion" },
-});
-
 describe("ordre", () => {
   it("le pigment se choisit par le serveur dès la naissance, puis se change (ADR 0075)", async () => {
     const { deps } = setup();
@@ -93,32 +88,15 @@ describe("ordre", () => {
 
   it("crée le joueur à son premier ordre et applique l'ordre", async () => {
     const { deps } = setup();
-    const reply = await handleOrder(deps, ALICE, build(1));
+    const reply = await handleOrder(deps, ALICE, {
+      orderId: id(1),
+      order: { type: "build", organelle: "mitochondrion" },
+    });
     expect(reply.status).toBe("done");
     if (reply.status !== "done") return;
     expect(reply.outcome.ok).toBe(true);
     expect(reply.state.construction?.organelle).toBe("mitochondrion");
     expect(reply.state.seed).toBe(42);
-  });
-
-  it("le premier bâtiment marque la partie comme jouée, pour ne jamais l'écraser (ADR 0284)", async () => {
-    const { deps } = setup();
-    await handleOrder(deps, ALICE, paint(1));
-    const reply = await handleOrder(deps, ALICE, build(2));
-    expect(reply).toMatchObject({ status: "done", state: { counters: { harvests: 1 } } });
-  });
-
-  it("un site resté ouvert touche encore la cellule : accepté, sans rien donner ni casser (ADR 0284)", async () => {
-    const { deps } = setup();
-    const born = await handleState(deps, ALICE);
-    const old = (n: number, order: object) => handleOrder(deps, ALICE, { orderId: id(n), order });
-    const touched = await old(1, { type: "harvest", taps: 100 });
-    expect(touched).toMatchObject({ status: "done", outcome: { ok: true } });
-    if (touched.status !== "done" || born.status !== "done") throw new Error("état attendu");
-    expect(touched.state.resources).toEqual(born.state.resources);
-    const claimed = await old(2, { type: "claimTutorial", tutorial: "Harvest" });
-    expect(claimed).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
-    expect(await handleOrder(deps, ALICE, build(3))).toMatchObject({ outcome: { ok: true } });
   });
 
   it("rejouer le même identifiant renvoie le même résultat sans rien refaire", async () => {

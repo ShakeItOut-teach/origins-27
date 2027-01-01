@@ -4,11 +4,6 @@
       "count": 1
     }
   },
-  "packages/client/src/cell/CellCanvas.tsx": {
-    "no-restricted-syntax": {
-      "count": 1
-    }
-  },
   "packages/client/src/ui/ApexSheets.tsx": {
     "react-hooks/exhaustive-deps": {
       "count": 1
