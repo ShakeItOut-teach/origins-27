@@ -22,6 +22,8 @@ pictogrammes de rôle dessinés avant elles (ADR 0104). La charte l'écrivait ai
 5. Le Noyau reste dessiné par le code au cœur de la cellule (ADR 0074). Sa gravure, déjà dans la file et
    le prochain pas, est sur sa fiche ; elle se charge avec la lame pour être prête au toucher.
 6. La couleur choisie pour un organite reste sur la lame seule, comme avant.
+7. Les pages de présentation (`/decouvrir/`, `/discover/`) montrent le jeu d'aujourd'hui : leurs quatre
+   captures sont refaites. Leur film date d'avant les gravures ; il attend sa refonte (G-39).
 
 ## Conséquences
 
