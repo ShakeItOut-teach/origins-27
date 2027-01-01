@@ -4,7 +4,7 @@ import type { OrderResult, PlayerState } from "@o27/core";
 import type { HeroId, Order, TextKey } from "@o27/data";
 import type { ReactNode } from "react";
 import { line, signed } from "../game/facts";
-import { starGains, starGauges, starMissing } from "../game/heroGrowthFacts";
+import { starGains, starGauges } from "../game/heroGrowthFacts";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { FactGlyph, FactView } from "./FactView";
@@ -77,12 +77,6 @@ export function HeroStarUp(props: Props) {
       </button>
       {short && (
         <div className="hero-star-short" data-testid="hero-star-short">
-          <p>
-            <span>{t("missing.title")}</span>
-            {starMissing(lang, state.heroes, hero, cost).map((fact) => (
-              <FactView key={fact.label} fact={fact} />
-            ))}
-          </p>
           {byFights ? (
             <p>{t("hero.starFights")}</p>
           ) : (

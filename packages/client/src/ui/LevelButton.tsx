@@ -1,13 +1,12 @@
 import type { PlayerState } from "@o27/core";
 import { useRef } from "react";
 import type { MouseEvent } from "react";
-import { amountLabel, durationFact } from "../game/cellFacts";
+import { durationFact } from "../game/cellFacts";
 import { doneAtText } from "../game/doneAt";
 import { isTooSoon } from "../game/doubleSend";
 import { followApexRace } from "../game/landRank";
 import type { LevelOffer, LevelOrder, LevelRunning, LevelStep } from "../game/levelButton";
 import { useLevelPaths } from "../game/levelWays";
-import { wholeLack } from "../game/missing";
 import { useOpenOrganelle } from "../game/organelleOpener";
 import { shownResources } from "../game/priceIcons";
 import { fillText, formatDuration, translate } from "../game/text";
@@ -17,32 +16,6 @@ import { PriceFigure, TimeFigure } from "./PriceFigure";
 import "./LevelButton.css";
 
 type Fresh = (event: MouseEvent) => boolean;
-
-function Lacking({ offer, lang }: { readonly offer: LevelOffer; readonly lang: Lang }) {
-  const { waitMs } = offer;
-  return (
-    <span className="level-row level-lacking" data-testid="missing-brief">
-      {offer.lacks.map(({ resource, missing }) => {
-        const amount = wholeLack(missing);
-        return (
-          <PriceFigure
-            key={resource}
-            {...{ lang, amount, id: resource, missing: true, brief: true }}
-            className="level-figure"
-            testId={`missing-${resource}`}
-            label={amountLabel(lang, resource, amount, "missing.amount")}
-          />
-        );
-      })}
-      {waitMs !== null && (
-        <TimeFigure
-          {...{ lang, when: waitMs, className: "level-figure is-soft", testId: "missing-wait" }}
-          label={fillText(translate(lang, "missing.wait"), { t: formatDuration(waitMs, lang) })}
-        />
-      )}
-    </span>
-  );
-}
 
 function Price(props: {
   readonly state: PlayerState;
@@ -63,15 +36,11 @@ function Price(props: {
           />
         ))}
       </span>
-      {offer.lacks.length > 0 ? (
-        <Lacking {...{ offer, lang }} />
-      ) : (
-        <TimeFigure
-          {...{ lang, when: durationMs, className: "level-figure is-soft" }}
-          label={durationFact(lang, durationMs).label}
-          testId="sheet-cost-time"
-        />
-      )}
+      <TimeFigure
+        {...{ lang, when: durationMs, className: "level-figure is-soft" }}
+        label={durationFact(lang, durationMs).label}
+        testId="sheet-cost-time"
+      />
     </span>
   );
 }
@@ -99,8 +68,10 @@ function ActButton(props: {
       <LineIcon name={offer.icon} />
       <span className="level-words">
         <strong>{translate(lang, offer.verb)}</strong>
-        {offer.lacks.length > 0 && (
-          <small aria-hidden="true">{translate(lang, "missing.title")}</small>
+        {offer.waitMs !== null && (
+          <small data-testid="missing-wait">
+            {fillText(translate(lang, "missing.wait"), { t: formatDuration(offer.waitMs, lang) })}
+          </small>
         )}
       </span>
       <Price {...{ state, offer, lang }} />

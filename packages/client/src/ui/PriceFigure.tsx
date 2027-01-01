@@ -12,7 +12,6 @@ export function PriceFigure(props: {
   readonly missing: boolean;
   readonly className: string;
   readonly testId: string | undefined;
-  readonly label?: string;
   readonly brief?: boolean;
 }) {
   const { lang, id, amount, missing } = props;
@@ -20,7 +19,7 @@ export function PriceFigure(props: {
     <span
       className={`${props.className}${missing ? " is-missing" : ""}`}
       role="img"
-      aria-label={props.label ?? amountLabel(lang, id, amount)}
+      aria-label={amountLabel(lang, id, amount, missing ? "missing.amount" : "fact.amount")}
       data-testid={props.testId}
       data-missing={missing ? "" : undefined}
     >

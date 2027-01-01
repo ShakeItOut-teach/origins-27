@@ -149,21 +149,19 @@ describe("le bouton de niveau", () => {
     expect(props.onAct).toHaveBeenCalledTimes(1);
   });
 
-  it("trop cher : éteint, le prix qui manque en corail, ce qui manque et l'attente à la place de la durée", () => {
+  it("trop cher : éteint, le prix qui manque en corail et l'attente, sans ligne « Il manque »", () => {
     const poor = {
       ...player(),
       resources: { sugar: 90_000 * MICRO, bricks: 5 * MICRO, proteins: 0 },
     };
     const html = draw(poor, "mitochondrion");
     expect(html).toMatch(/^<button[^>]*disabled=""/);
-    expect(html).toContain("Il manque");
+    expect(html).not.toContain("Il manque");
     expect(html).toMatch(/class="level-figure is-missing"[^>]*data-testid="sheet-cost-bricks"/);
     expect(html).toMatch(/class="level-figure"[^>]*data-testid="sheet-cost-sugar"/);
-    const brief = html.slice(html.indexOf('data-testid="missing-brief"'));
-    expect(brief).toContain('data-testid="missing-bricks"');
-    expect(brief).toContain('data-testid="missing-wait"');
-    expect(brief).not.toContain("missing-sugar");
-    expect(html).not.toContain("sheet-cost-time");
+    expect(html).not.toContain('data-testid="missing-bricks"');
+    expect(words(html)).toMatch(/Améliorer\s*payable dans \d/);
+    expect(html).toContain('data-testid="sheet-cost-time"');
   });
 
   it("trop cher : la voix distingue le prix de ce qui manque", () => {
@@ -173,27 +171,20 @@ describe("le bouton de niveau", () => {
     };
     const said = (lang: Lang): string[] =>
       [
-        ...draw(poor, "mitochondrion", lang)
-          .replace(/<small aria-hidden="true">[^<]*<\/small>/g, "")
-          .matchAll(/aria-label="([^"]*)"|<strong>([^<]*)</g),
-      ].map(([, label, word]) => (label ?? word ?? "").replace(/\s/gu, " ").replace(/\d.*/, "n"));
+        ...draw(poor, "mitochondrion", lang).matchAll(
+          /aria-label="([^"]*)"|<(?:strong|small[^>]*)>([^<]*)</g,
+        ),
+      ].map(([, label, word]) =>
+        (label ?? word ?? "").replace(/\s/gu, " ").replace(/\d.*?(?=, \D|$)/, "n"),
+      );
     expect(said("fr")).toEqual([
-      ...["Améliorer", "ATP : n", "Lipides : n"],
-      ...["Il manque ATP : n", "Il manque Lipides : n", "prêt dans n"],
+      ...["Améliorer", "payable dans n"],
+      ...["ATP : n, il en manque", "Lipides : n, il en manque", "Durée : n"],
     ]);
     expect(said("en")).toEqual([
-      ...["Upgrade", "ATP: n", "Lipids: n"],
-      ...["Missing ATP: n", "Missing Lipids: n", "ready in n"],
+      ...["Upgrade", "affordable in n"],
+      ...["ATP: n, not enough", "Lipids: n, not enough", "Duration: n"],
     ]);
-    expect(words(draw(poor, "mitochondrion"))).toContain("Il manque");
-  });
-
-  it("ce qui manque s'arrondit au-dessus : une part de ressource en compte une", () => {
-    const { step } = levelView(player(), "mitochondrion");
-    if (step?.kind !== "offer") throw new Error("pas de prix");
-    const resources = { ...step.cost, bricks: step.cost.bricks - 1.5 * MICRO };
-    const html = draw({ ...player(), resources }, "mitochondrion");
-    expect(html).toMatch(/data-testid="missing-bricks"[^>]*>.*?<\/svg>2</);
   });
 
   it("seuls des organites manquent : éteint, sans un « Il manque » que rien ne suit", () => {
@@ -268,17 +259,9 @@ describe("la forme du bouton de niveau", () => {
     expect(ruleOf(css, ".sheet-head > .level-button")).toContain("grid-column: 1 / span 3");
   });
 
-  it("trop cher : l'icône du prix garde sa couleur, celle de ce qui manque est corail", () => {
+  it("trop cher : l'icône du prix garde sa couleur, le chiffre qui manque est corail", () => {
     expect(ruleOf(css, ".level-figure .line-icon")).toContain("color: var(--icon)");
-    const coral = ".level-figure.is-missing,\n.level-lacking .is-missing .line-icon";
-    expect(ruleOf(css, coral)).toContain("color: var(--coral)");
-    const html = draw(
-      { ...player(), resources: { sugar: 0, bricks: 0, proteins: 0 } },
-      "mitochondrion",
-    );
-    const [price, lacking] = html.split('level-lacking"');
-    expect(price).toContain('data-testid="sheet-cost-bricks"');
-    expect(lacking).toContain('data-testid="missing-bricks"');
+    expect(ruleOf(css, ".level-figure.is-missing")).toContain("color: var(--coral)");
   });
 
   it("la jauge pleine : le temps qui reste et l'heure de fin se lisent encore", () => {

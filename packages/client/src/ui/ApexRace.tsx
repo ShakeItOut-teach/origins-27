@@ -108,7 +108,7 @@ export function ApexDeparture(
         />
       )}
       <StorageHint state={state} cost={offer.cost} lang={lang} onOpenStore={onOpenStore} />
-      {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} brief />}
+      {offer.blocked === null && <MissingHint state={state} cost={offer.cost} lang={lang} />}
       <CostLine
         state={state}
         cost={offer.cost}

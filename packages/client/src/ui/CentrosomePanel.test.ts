@@ -483,11 +483,11 @@ describe("le panneau du bas : la cellule choisie, son nombre, son prix, « Naît
     expect(html).not.toContain('data-missing=""');
   });
 
-  it("trop pauvre : « Naître » éteint, et ce qui manque prend la place du curseur (G-13, G-38)", () => {
+  it("trop pauvre : « Naître » éteint, et le chemin prend la place du curseur (G-13, G-38)", () => {
     const html = bar(player(false), "hunter", typed(10));
     for (const id of ["train-hunter", "troop-one-hunter"])
       expect(button(html, id), id).toContain('disabled=""');
-    expect(html).toMatch(/data-testid="birth-missing"[^]*?data-testid="missing-sugar"/);
+    expect(html).toMatch(/data-testid="birth-missing"[^]*?data-testid="birth-path-/);
     expect(html).toContain('data-missing=""');
     expect(html).not.toContain("slider-range");
     const why = /aria-describedby="([^"]+)"/.exec(html)?.[1] ?? "absent";

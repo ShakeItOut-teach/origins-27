@@ -3,13 +3,11 @@ import type { OrganelleId, ResourceId } from "@o27/data";
 import { birthPath } from "../game/birthPath";
 import type { BirthPath } from "../game/birthPath";
 import { centrosomeText } from "../game/centrosomeText";
-import { shortfalls, wholeLack } from "../game/missing";
-import type { Shortfall } from "../game/missing";
+import { shortfalls } from "../game/missing";
 import type { Place } from "../game/tabs";
-import { fillText, formatAmount, formatDuration } from "../game/text";
+import { fillText, formatDuration } from "../game/text";
 import type { Lang } from "../game/text";
 import { GoMark } from "./GoMark";
-import { ResourceIcon } from "./icons";
 
 interface Props {
   readonly state: PlayerState;
@@ -47,31 +45,6 @@ function pathText(path: BirthPath, lang: Lang): string {
   }
 }
 
-function Lacks(props: { readonly lacks: readonly Shortfall[]; readonly lang: Lang }) {
-  const { lacks, lang } = props;
-  return (
-    <p className="is-missing">
-      {centrosomeText(lang, "missing.title")}
-      {lacks.map(({ resource, missing }) => {
-        const n = formatAmount(wholeLack(missing), lang);
-        const r = centrosomeText(lang, `resource.${resource}`);
-        return (
-          <span
-            key={resource}
-            className="troop-figure"
-            role="img"
-            aria-label={fillText(centrosomeText(lang, "centro.voice.cost"), { r, n })}
-            data-testid={`missing-${resource}`}
-          >
-            <ResourceIcon id={resource} />
-            {n}
-          </span>
-        );
-      })}
-    </p>
-  );
-}
-
 export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Props) {
   if (full)
     return (
@@ -90,14 +63,12 @@ export function TroopRefusal({ state, lang, id, full, cost, onOpen, onGo }: Prop
     );
   return (
     <div className="troop-refusal" id={id} data-testid="birth-missing">
-      {path.kind === "store" ? (
+      {path.kind === "store" && (
         <p className="is-missing">
           {fillText(centrosomeText(lang, "sheet.tooBig"), {
             o: centrosomeText(lang, "organelle.vacuole.name"),
           })}
         </p>
-      ) : (
-        <Lacks {...{ lacks, lang }} />
       )}
       {path.kind === "wait" ? (
         <small data-testid="birth-path-wait">{text}</small>

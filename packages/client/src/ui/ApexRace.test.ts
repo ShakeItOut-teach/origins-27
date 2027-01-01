@@ -80,7 +80,7 @@ describe("la sortie des eaux, collée en bas (ADR 0085, G-13, G-20)", () => {
     const html = departure(racer({ resources: { sugar: 0, bricks: 0, proteins: 0 } }, { wall: 9 }));
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="apex-go"/);
     expect(html.indexOf("apex-gauge")).toBeLessThan(html.indexOf("apex-go"));
-    expect(html).not.toContain('data-testid="missing-brief"');
+    expect(html).not.toContain('data-testid="missing-hint"');
   });
 
   it("au téléphone, sans défiler : le bloc collé nomme les premiers organites qui manquent", () => {
@@ -117,9 +117,9 @@ describe("la sortie des eaux, collée en bas (ADR 0085, G-13, G-20)", () => {
     expect(html).toMatch(/<button[^>]*disabled=""/);
   });
 
-  it("des ressources manquent : le bouton s'éteint, et ce qui manque est compté", () => {
+  it("des ressources manquent : le bouton s'éteint, et le chemin est dit", () => {
     const html = departure(racer({ resources: { sugar: 0, bricks: 0, proteins: 0 } }));
     expect(html).toMatch(/<button[^>]*disabled=""/);
-    expect(html).toContain('data-testid="missing-brief"');
+    expect(html).toContain('data-testid="missing-hint"');
   });
 });

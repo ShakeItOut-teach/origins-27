@@ -7,7 +7,7 @@ import { line, sideShape, signed } from "./facts";
 import type { Fact, FactPart } from "./facts";
 import { amberFact, cellsFact } from "./heroPurse";
 import { humanNote } from "./heroTimes";
-import { heroName, slotFits, slotOf } from "./heroView";
+import { slotFits, slotOf } from "./heroView";
 import { changeFact, heroBonusSigned, heroBonusText, statFact } from "./statFacts";
 import { countOf, fillText, formatCount, translate } from "./text";
 import type { Lang } from "./text";
@@ -113,17 +113,6 @@ export function starGauges(
     { fact: cellsFact(lang, cells[hero], cost.cells), now: cells[hero], max: cost.cells },
     { fact: amberFact(lang, amber, cost.amber), now: amber, max: cost.amber },
   ];
-}
-
-export function starMissing(lang: Lang, heroes: Heroes, hero: HeroId, cost: StarCost): Fact[] {
-  const cells = cost.cells - heroes.cells[hero];
-  const amber = cost.amber - heroes.amber;
-  const n = (value: number): string => formatCount(value, lang);
-  const missingCells: Fact = {
-    label: fillText(t(lang, "hero.gotCells"), { n: n(cells), name: heroName(lang, hero) }),
-    parts: [{ icon: line("heroCells"), text: n(cells) }],
-  };
-  return [...(cells > 0 ? [missingCells] : []), ...(amber > 0 ? [amberFact(lang, amber)] : [])];
 }
 
 export function levelsGained(lang: Lang, levels: number): Fact {
