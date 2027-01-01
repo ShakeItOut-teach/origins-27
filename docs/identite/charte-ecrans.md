@@ -137,6 +137,8 @@ lit est un minuteur, une pilule sur `--panel`, au filet, et les niveaux, des chi
 
 ### Carte
 
+La cellule du joueur, au centre de la goutte et à sa case dans l'océan, est celle de l'onglet Cellule (`cell/draw.ts`) : sa teinte, ses organites, ses évolutions, peinte une fois, immobile (`ui/MapCell.tsx`, ADR 0281), dans un anneau signature de 2,5 px sur la nuit.
+
 La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.
 
 **La carte** n'a qu'une vue à la fois (ADR 0169) : la goutte, la cellule au centre ; puis, l'océan
@@ -195,7 +197,7 @@ jamais la proie qu'il faut toucher pendant le combat.
 - Guide des tutos (ADR 0235) : 52 px, la couleur de la signature sur un détour de nuit ; 112 px dans la
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
-  carte, au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+  carte (à côté de lui, à mi-hauteur, quand le bord de la carte est trop près ; le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
   Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
   double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
   cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.
@@ -206,8 +208,8 @@ jamais la proie qu'il faut toucher pendant le combat.
 - Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur (104 sous 600 px de haut, ADR 0226), 60 dans une case
   et à l'arrivée par un lien, 52 dans une place de l'onglet Amis (48 sous 360 px de large), 40 dans
   l'en-tête, une ligne du classement, de _Vos amis_ et des demandes, 36 dans un bouton de partie. Sur la carte et dans ses
-  fiches, un portrait prend la place et la taille d'une gravure ; il remplit l'anneau de sa propre
-  cellule.
+  fiches, un portrait prend la place et la taille d'une gravure. Sa propre cellule n'y porte pas son
+  portrait, mais son vrai dessin (ADR 0281).
 - Nom d'un joueur (ADR 0229) : choisi, il est droit ; seul un nom d'espèce est en italique. Au Profil, 19 px,
   l'espèce en 12 dessous, le crayon à côté dans une case de 48 (`--touch`) dont la place reste quand il s'efface ; toucher le nom vaut
   toucher le crayon. Sur

@@ -12,6 +12,8 @@ Changé en partie par l'ADR 0232 (27/12/2026) : plus d'étiquette « humain » ;
 
 Changé en partie par l'ADR 0229 (27/12/2026) : sous un nom choisi, la fiche dit l'espèce.
 
+Changé en partie par l'ADR 0281 (01/01/2027) : sur la carte, sa propre cellule est son vrai dessin, plus son portrait.
+
 Étend l'**ADR 0191** (le dessin du portrait) et l'**ADR 0183** (les écrans à la demande). **Change la règle G-05 de
 `docs/identite/charte.md`** : les tailles du portrait hors de « Ma partie ». Ni serveur, ni migration, ni format de
 partie, ni chiffre d'équilibre.

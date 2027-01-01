@@ -6,7 +6,7 @@ import { guideText } from "../game/guideText";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useGuide } from "../game/useGuide";
-import { useGuideRoom } from "../game/guideRoom";
+import { useGuideShift } from "../game/guideShift";
 import { GuideLine } from "./GuideLine";
 import { GuideWait } from "./GuideWait";
 import "./TutorialGuideShape.css";
@@ -25,7 +25,7 @@ export function Guide({ lang, onWords, left, ...input }: GuideProps) {
   const desk = guideDesk();
   const [shown, onRead] = useGuide({ ...input, desk });
   const box = useRef<HTMLElement>(null);
-  useGuideRoom(box, shown?.aim.waits !== undefined);
+  useGuideShift(box, shown?.aim.waits !== undefined);
   if (shown === null) return null;
   const { aim, step, side, open, chapter, isBack } = shown;
   const see = (): void => {
