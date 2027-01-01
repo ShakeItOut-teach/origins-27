@@ -1,0 +1,47 @@
+# ADR 0283 — Décision du propriétaire : le guide tient dans une bande en haut, une phrase par but
+
+Date : 2027-01-01 · État : décidé par le propriétaire (01/01/2027) ; ce qui n'est pas entre guillemets
+est de Claude. Change les points 1, 4, 9 et 12 de l'ADR 0279.
+
+## Contexte
+
+Le propriétaire, le 01/01/2027, mot pour mot :
+
+> « Dans le tuto, je comprends pas pourquoi tu passes la fenêtre en haut. Elle était au début en bas. […] il
+> faut une continuité dans notre tutoriel pour que le texte explicatif soit toujours au même endroit.
+> J'aimerais que le texte explicatif soit aussi toujours au minimum des mots et au plus clair. […] On met
+> le mot centrosome, entre parenthèses, le petit bâtiment du centrosome, pour que le joueur, quand il
+> regarde le tuto, s'habitue. »
+>
+> « Je n'aime pas trop que ça décalé tout vers le bas le bandeau du tuto »
+>
+> « Produisez l'ATP en construisant la mitocondrie »
+
+## Décision
+
+1. **Une bande fixe en haut**, du premier au dernier pas, sur tous les écrans. Elle a la place et la hauteur
+   exactes de la première rangée (jour, aide, profil), cachée pendant le guide : rien ne se décale. Dans une
+   fiche plein écran et pendant l'ouverture des coffres, elle prend la place du titre et de la croix.
+2. **Deux lignes au plus** à 360 px de large. L'essai `guideText.test.ts` le mesure dans les deux langues et les
+   deux jeux de noms, sur le plus large de deux alphabets, car le jeu prend la police de l'appareil.
+3. **Une phrase par but** : le but, puis l'action. Elle ne change pas d'un toucher à l'autre ; le cadre et la petite
+   cellule montrent le toucher. Les étapes « back » et « go », qui ne demandaient qu'une lecture,
+   disparaissent, et la marche 1 ne redit plus ce que sa fiche montre.
+4. **Un nom en gras, puis son image entre parenthèses**, celle du jeu. Nom, article et image s'écrivent
+   ensemble dans les données (`guide.word.*`, `i18n/guide-science.ts`) : « la Centrale », « le Réticulum lisse ».
+   Un héros n'a pas d'image dans la phrase : tant qu'il n'est pas gagné, le jeu ne montre que son ombre.
+5. **Les boutons du guide restent en bas**, à 72 px du bord, sans fenêtre autour. « Continuer sans guide » paraît là
+   aussi, et monte seulement s'il cachait ce qu'il faut toucher.
+6. **Une astuce** se lit dans la bande. Ses deux boutons sont juste dessous, sur la rangée des ressources, le
+   temps de la lecture : plus bas, ils cachaient la troupe en route une fois sur vingt-cinq. Repliée, la
+   bande dit le temps de retour, et les ressources reviennent.
+7. L'accueil et l'écran de fin gardent leur fenêtre.
+
+## Conséquences
+
+- « Ma partie » (le son, les Réglages) n'est plus à l'écran pendant le guide. « Non merci », à l'arrivée, reste la
+  façon de s'en passer.
+- Plus de placement haut ou bas calculé, ni de carte qui remonte (`guideShift.ts` retiré).
+- Le verrou compte les touchers par élément montré, et non par phrase : la même phrase sert à plusieurs touchers.
+- Le robot de `pnpm parties` refuse une bande qui bouge, une phrase de plus de deux lignes, et un bouton du guide
+  posé sur ce qu'on montre.

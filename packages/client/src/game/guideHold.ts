@@ -135,9 +135,10 @@ const isReachable = (found: Aimed | null): boolean =>
 
 export function lockOn(held: Hold, step: GuideStep, found: Aimed | null, now: number): void {
   held.aim = found?.aim ?? null;
-  const say = held.aim?.say ?? held.lock.key.split(" ")[1] ?? "";
+  const key = `${step.id} ${held.aim?.at ?? ""} ${held.aim?.say ?? ""}`;
+  const isKept = held.aim === null && held.lock.key.startsWith(`${step.id} `);
   held.lock = nextLock(held.lock, {
-    key: `${step.id} ${say}`,
+    key: isKept ? held.lock.key : key,
     now,
     reachable: isReachable(found),
   });

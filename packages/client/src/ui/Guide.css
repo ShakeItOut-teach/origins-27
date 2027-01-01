@@ -1,141 +1,172 @@
 .guide {
+  --guide-room: calc(max(var(--space-2), env(safe-area-inset-top)) + 44px);
+
   position: fixed;
   z-index: var(--layer-tuto);
-  left: 50%;
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  width: min(calc(100vw - 2 * var(--space-3)), 420px);
-  padding: var(--space-3) var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
   color: var(--text);
   font-family: var(--font-text);
   font-size: var(--font-size-3);
-  line-height: 1.35;
-  translate: -50% 0;
+  line-height: 1.3;
   pointer-events: none;
+}
+
+.guide.is-band {
+  top: 0;
+  right: 0;
+  left: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--guide-room);
+  padding: env(safe-area-inset-top) max(var(--space-3), 50% - 210px) 0;
+  border-bottom: var(--line);
+  background: var(--bar);
+}
+
+.guide.is-window {
+  top: 34%;
+  left: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  width: min(calc(100vw - 2 * var(--space-3)), 420px);
+  padding: var(--space-4);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  text-align: center;
+  translate: -50% 0;
   animation: guide-in var(--dur-appear) var(--ease-enter);
 }
 
-.guide.is-top {
-  top: max(var(--space-3), env(safe-area-inset-top));
+:root:has(.guide.is-band)
+  :is(.season-day, .season-countdown, .info-rail, .help-open, .account-open, .stage-head),
+:root:has(.guide.is-band)
+  .organelle-sheet.is-full
+  > .sheet-head
+  > :not(.level-button, .level-progress) {
+  visibility: hidden;
 }
 
-.guide.is-bottom {
-  bottom: calc(72px + env(safe-area-inset-bottom));
-}
-
-.guide.is-middle {
-  top: 34%;
-  flex-direction: column;
-  padding-block: var(--space-4);
-  text-align: center;
-}
-
-.guide.is-wait {
-  right: max(var(--space-3), calc(50% - 210px));
-  bottom: calc(var(--tabs-room, 72px) + var(--space-2));
-  left: auto;
-  width: min(calc(100vw - var(--tabs-side, 0px) - var(--touch) - 3 * var(--space-3)), 360px);
-  padding: var(--space-3);
-  translate: none;
-}
-
-.guide.is-wait .guide-figure {
-  position: absolute;
-  top: -20px;
-  right: var(--space-3);
-  width: 36px;
-  height: 36px;
-}
-
-.guide.is-wait .guide-acts {
-  justify-content: flex-start;
-  margin-top: var(--space-2);
-}
-
-.guide.is-wait .guide-acts .button {
-  flex: 1 1 0;
+.guide p {
+  flex: 1;
   min-width: 0;
-  padding-inline: var(--space-2);
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.guide strong {
+  font-weight: 700;
+}
+
+.guide-sign {
   white-space: nowrap;
 }
 
-.guide.is-wait .guide-acts [data-testid="guide-leave"] {
-  flex-basis: 100%;
+.guide-sign > * {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  margin: -6px 2px;
+  object-fit: contain;
+  vertical-align: middle;
 }
 
-.guide-time {
-  display: block;
-  color: var(--text-soft);
-  font-size: var(--font-size-2);
-}
-
-.map-drop {
-  translate: 0 calc(-1 * var(--guide-shift, 0px));
-  transition: translate var(--dur-appear) var(--ease-natural);
+.guide-sign > .line-icon {
+  width: 20px;
+  height: 20px;
 }
 
 .guide-figure {
-  position: relative;
   flex: none;
-  width: var(--tuto-guide-size);
-  height: var(--tuto-guide-size);
+  width: 32px;
+  height: 32px;
   background: var(--signature);
   -webkit-mask: var(--tuto-guide) center / contain no-repeat;
   mask: var(--tuto-guide) center / contain no-repeat;
   animation: guide-sway var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
 }
 
-.guide.is-middle .guide-figure {
-  width: 84px;
-  height: 84px;
-}
-
-.guide-words {
-  flex: 1;
-  min-width: 0;
-}
-
-.guide-words p {
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.guide-words strong {
-  font-weight: 700;
+.guide.is-band .guide-acts {
+  position: fixed;
+  right: max(var(--space-3), 50% - 210px);
+  bottom: max(calc(72px + env(safe-area-inset-bottom)), var(--guide-lift));
+  left: max(var(--space-3), 50% - 210px);
 }
 
 .guide-acts {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  display: grid;
   gap: var(--space-2);
-  margin-top: var(--space-3);
+  width: 100%;
 }
 
-.guide-acts[data-guide-go],
-.guide-acts .button {
+.guide.is-band .guide-acts {
+  width: auto;
+}
+
+.guide .button {
+  min-width: 0;
   pointer-events: auto;
 }
 
-.guide-acts .button {
-  flex: 1;
+.guide .button-quiet {
+  background: var(--panel);
 }
 
-.guide-acts .guide-word {
+.guide-leave {
+  justify-self: center;
+  color: var(--text-soft);
+}
+
+.guide-words {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--night);
+  pointer-events: auto;
+}
+
+.guide-words .guide-word {
   display: grid;
   justify-items: center;
-  min-width: 120px;
   padding: var(--space-2);
 }
 
 .guide-word small {
   color: var(--text-soft);
   font-size: var(--font-size-2);
+}
+
+.guide-word small strong {
   font-weight: 400;
+}
+
+.guide-tips {
+  position: fixed;
+  top: var(--guide-room);
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: calc(var(--counters-room) - var(--guide-room) - 1px);
+  padding-inline: max(var(--space-3), 50% - 210px);
+  background: var(--bar);
+}
+
+.guide-tips .button {
+  position: relative;
+  flex: 1;
+  min-height: 34px;
+  padding: 0;
+}
+
+.guide-tips .button::after {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
 }
 
 [data-tuto-shake][data-tuto-ring][data-tuto-ring]::before,
@@ -146,11 +177,6 @@
 
 .capsule-stage .button[data-tuto-ring] {
   --tuto-guide-left: calc(100% - 46px);
-}
-
-:root:has(.guide.is-top) .capsule-stage.is-over {
-  align-content: start;
-  padding-top: calc(var(--guide-room, 0px) + 2 * var(--space-3) + env(safe-area-inset-top));
 }
 
 .capsule-summary-list [data-guide-lit] {

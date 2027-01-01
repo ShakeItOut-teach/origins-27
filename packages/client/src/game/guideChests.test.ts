@@ -37,39 +37,42 @@ describe("la phrase d'un coffre suit l'état du héros (ADR 0279)", () => {
 
   it("pas encore obtenu : le nombre exact qui manque, puis le singulier", () => {
     expect(says(cells({ gathered: need - 3 }))).toBe(
-      "Des essences pour *Ammonite*. Plus que 3, et ce héros est à vous.",
+      "Plus que [3 essences|heroCells] pour obtenir *Ammonite*.",
     );
-    expect(says(cells({ gathered: need - 1 }))).toContain("Plus qu’une");
+    expect(says(cells({ gathered: need - 1 }))).toContain("Plus qu’[une essence|");
   });
 
   it("ces essences suffisent, ou le héros sort entier : il est débloqué", () => {
     for (const kind of ["formed", "new"] as const)
-      expect(says(revealFor("common", kind))).toBe("*Ammonite* est débloqué. Félicitations.");
+      expect(says(revealFor("common", kind))).toBe("*Ammonite* est débloqué.");
   });
 
   it("déjà obtenu : les essences le renforceront, jamais « il est à vous » plus tard", () => {
     const text = says(cells({ known: true, gathered: need - 2 }), withAmber(999));
-    expect(text).toContain("*Ammonite* est déjà à vous.");
-    expect(text).toContain("étoiles");
+    expect(text).toContain("donneront des étoiles à *Ammonite*");
+    expect(text).not.toContain("obtenir");
   });
 
   it("jauge pleine : l'étoile se dit seulement si l'ambre suffit aussi", () => {
     const full = cells({ known: true, gathered: need });
-    expect(says(full, withAmber(999))).toContain("peut gagner une étoile");
-    expect(says(full, withAmber(0))).toContain("vous le renforcerez");
+    expect(says(full, withAmber(999))).toContain("peut gagner [une étoile|star]");
+    expect(says(full, withAmber(0))).toContain("donneront des étoiles");
   });
 
-  it("déjà obtenu et sorti entier : ce double renforce le premier", () => {
-    expect(says(revealFor("common", "double"))).toContain("renforce le premier");
+  it("déjà obtenu et sorti entier : ce double devient des essences", () => {
+    expect(says(revealFor("common", "double"))).toContain("Ce double de *Ammonite*");
   });
 });
 
 describe("le bilan du guide se calcule sur ce lot (ADR 0279)", () => {
   const summary = (state: PlayerState, reveals: readonly Reveal[]): GuideAim | undefined =>
-    openingAims({
-      ...{ state, seen: new Set<string>(), scene: true, late: false },
-      opening: { reveals, index: reveals.length - 1, over: true },
-    })[0];
+    openingAims(
+      {
+        ...{ state, seen: new Set<string>(), scene: true, late: false },
+        opening: { reveals, index: reveals.length - 1, over: true },
+      },
+      "guide.chests",
+    )[0];
 
   it("deux lots de suite : deux phrases justes, sur un héros de la liste", () => {
     for (const seed of [1, 7, 42, 99, 1234, 5150]) {
@@ -90,11 +93,11 @@ describe("le bilan du guide se calcule sur ce lot (ADR 0279)", () => {
         const isOwned = state.heroes.owned[named.hero] !== undefined;
         const left = HEROES.rarities[HEROES.heroes[named.hero].rarity].cells;
         const missing = left - state.heroes.cells[named.hero];
-        if (text.includes("plus qu")) expect(isOwned).toBe(false);
+        if (text.includes("Plus qu")) expect(isOwned).toBe(false);
         else expect(isOwned).toBe(true);
-        if (text.includes("plus que")) expect(text).toContain(`plus que *${String(missing)} `);
+        if (text.includes("Plus que")) expect(text).toContain(`Plus que [${String(missing)} `);
         if (batch === 1 && state.heroes.owned[named.hero] !== undefined)
-          expect(text).toMatch(/débloqué|renforceront/);
+          expect(text).toMatch(/débloqué|donneront des étoiles/);
       }
       expect(new Set(texts).size).toBe(2);
     }
@@ -107,7 +110,7 @@ describe("le bilan du guide se calcule sur ce lot (ADR 0279)", () => {
     const fed = revealFor("common", "cells", { known: true });
     expect(summarySays([won, near, far], true)?.hero).toBe(near.hero);
     expect(said(summarySays([won, near, far], false))).toContain("est débloqué");
-    expect(said(summarySays([near, fed], false))).toContain("renforceront *Ammonite*");
+    expect(said(summarySays([near, fed], false))).toContain("donneront des étoiles à *Ammonite*");
     expect(summarySays([far, near], false)?.hero).toBe(near.hero);
   });
 });

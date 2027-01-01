@@ -88,7 +88,7 @@ describe("jamais enfermé (ADR 0279)", () => {
 
   it("un trajet qui aurait dû finir depuis dix secondes compte comme bloqué", () => {
     const wait = (ms: number) =>
-      isHeldUp({ at: null, say: "guide.huntWait", fill: { t: { ms } }, waits: "hunt" });
+      isHeldUp({ at: null, say: "guide.wait", fill: { t: { ms } }, waits: "hunt" });
     expect(wait(5_000)).toBe(false);
     expect(wait(-1_000)).toBe(false);
     expect(wait(-STUCK_MS - 1)).toBe(true);
@@ -101,7 +101,7 @@ describe("ce que le guide montre", () => {
 
   it("une ligne dont on parle est éclairée, et le cadre va sur « Continuer »", () => {
     const line = { at: null, lit: "#row", say: "guide.harvestGain", ok: "guide.ok" } as const;
-    const report = { at: "#tab", say: "guide.report" } as const;
+    const report = { at: "#tab", say: "guide.harvestGain" } as const;
     const shown = (here: string) => ({
       covered: false,
       own: () => button,
@@ -115,7 +115,7 @@ describe("ce que le guide montre", () => {
     expect(pickAim([line, report], shown("#tab"))?.aim).toBe(report);
   });
   const send = { at: "#send", say: "guide.send" } as const;
-  const map = { at: "#map", say: "guide.map" } as const;
+  const map = { at: "#map", say: "guide.send" } as const;
 
   it("le premier repère présent à l'écran, sinon ce qui y mène, sinon rien", () => {
     const only = (...here: string[]) => ({
@@ -129,7 +129,7 @@ describe("ce que le guide montre", () => {
   });
 
   it("une phrase seule attend que la fenêtre ouverte se referme, un trajet en cours non", () => {
-    const go = { at: null, say: "guide.go" } as const;
+    const go = { at: null, say: "guide.night" } as const;
     const covered = { covered: true, find: () => null, own: () => null };
     expect(pickAim([go], covered)).toBeNull();
     expect(pickAim([go], { ...covered, covered: false })?.aim).toBe(go);

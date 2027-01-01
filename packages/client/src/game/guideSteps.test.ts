@@ -9,7 +9,6 @@ import {
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { FIRST_TROOP_COUNT, TUTORIALS, tutorialChapter } from "@o27/data";
-import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   GUIDE_CHAPTERS,
@@ -41,7 +40,7 @@ describe("l'ordre du guide (ADR 0279)", () => {
     const path = [
       ...["mitochondrion-start", "mitochondrion-finish", "ribosome-start", "ribosome-finish"],
       ...["names", "nucleus-start", "nucleus-finish", "nursery-start", "nursery-finish"],
-      ...["attack", "defense", "carry", "back", "train", "go", "send", "marches", "harvest"],
+      ...["attack", "defense", "carry", "train", "send", "marches", "harvest"],
       ...["harvest-report", "symbiosome-start", "symbiosome-finish", "chests", "march"],
       ...["hunt", "hunt-report", "raid", "raid-report", "night", "quest", "end"],
     ];
@@ -92,22 +91,6 @@ describe("l'étape se lit dans la partie (ADR 0279)", () => {
 describe("la marche 1, juste après les coffres (ADR 0279, 0280)", () => {
   const march = GUIDE_STEPS.find((step) => step.id === "march");
   const army = { ...born, tier: 4, troops: { ...born.troops, hunter: 10 } };
-  const led = (offense: HeroId | null, defense: HeroId | null) => {
-    const owned = { level: 1, stars: 0, experience: 0 };
-    const own = Object.fromEntries([offense, defense].map((hero) => [hero ?? "", owned]));
-    return { ...army, heroes: { ...army.heroes, offense, defense, owned: own } } as PlayerState;
-  };
-  const said = (state: PlayerState) => march?.aims(look(state))[0];
-
-  it("elle nomme le héros qui mène et compte ses tueuses", () => {
-    const fill = { n: 4, hero: { hero: "heros-limule" } };
-    expect(said(led("heros-limule", null))).toMatchObject({ say: "guide.marchTeam", fill });
-  });
-
-  it("sans héros d'attaque, elle dit qui garde la cellule, ou rien", () => {
-    expect(said(led(null, "heros-ammonite"))).toMatchObject({ say: "guide.marchKeeper" });
-    expect(said(led(null, null))).toMatchObject({ say: "guide.marchAlone", fill: { n: 4 } });
-  });
 
   it("enregistrée, ou sans cellule à la maison, elle laisse passer à la chasse", () => {
     expect(march?.done(look(army))).toBe(false);
@@ -160,6 +143,31 @@ describe("le guide trouve toujours où mener (ADR 0279)", () => {
         expect(back - young.now).toBeLessThan(30_000);
       }
     }
+  });
+});
+
+describe("une phrase par but (ADR 0283)", () => {
+  const ready = { ...born, tier: 5, troops: { ...born.troops, hunter: 10 } };
+
+  it("elle reste la même jusqu'au but, de l'onglet au dernier bouton", () => {
+    const beside: Readonly<Record<string, string>> = {
+      attack: "guide.troops",
+      defense: "guide.troops",
+      carry: "guide.troops",
+      train: "guide.finish",
+    };
+    for (const step of GUIDE_STEPS) {
+      const says = new Set<string>(step.aims(look(ready)).map((aim) => aim.say));
+      says.delete(beside[step.id] ?? "");
+      expect([step.id, says.size <= 1]).toEqual([step.id, true]);
+    }
+  });
+
+  it("la proie de l'image est celle qu'on montre", () => {
+    const hunt = GUIDE_STEPS.find((step) => step.id === "hunt")?.aims(look(ready)) ?? [];
+    const prey = visiblePrey(ready.worldSeed, ready.slot).find(({ id }) => id === guidePrey(ready));
+    expect(hunt.length).toBeGreaterThan(3);
+    for (const aim of hunt) expect(aim.fill).toEqual({ prey: prey?.kind });
   });
 });
 

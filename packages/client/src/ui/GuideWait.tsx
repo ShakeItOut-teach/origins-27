@@ -1,7 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { GuideWait as WaitKind } from "@o27/data/guide";
 import { useEffect, useState } from "react";
-import type { ReactNode } from "react";
 import type { GuideDesk } from "../game/guideDesk";
 import { guideText } from "../game/guideText";
 import { nextTip, tipFill, tipMark } from "../game/guideTips";
@@ -15,7 +14,6 @@ export function GuideWait(props: {
   readonly kind: WaitKind;
   readonly line: string;
   readonly onRead: (reading: boolean) => void;
-  readonly children: ReactNode;
 }) {
   const { lang, state, desk, kind, line, onRead } = props;
   const [tip, setTip] = useState(() => nextTip(state, desk.get().seen, kind));
@@ -31,26 +29,19 @@ export function GuideWait(props: {
     },
     [onRead],
   );
-  const time = (
-    <small className="guide-time" data-testid="guide-time">
-      {line}
-    </small>
-  );
   if (shown === null)
     return (
-      <div className="guide-words">
-        {time}
-        {props.children}
-      </div>
+      <p role="timer" data-testid="guide-time">
+        {line}
+      </p>
     );
   const next = nextTip(state, new Set([...desk.get().seen, tipMark(shown)]), kind);
   return (
-    <div className="guide-words">
+    <>
       <p role="status" data-testid="guide-tip" data-tip={shown.id}>
         <GuideLine text={guideText(lang, shown.say, tipFill(shown))} />
       </p>
-      {time}
-      <div className="guide-acts">
+      <div className="guide-tips">
         {next !== null && (
           <button
             type="button"
@@ -73,8 +64,7 @@ export function GuideWait(props: {
         >
           {guideText(lang, "guide.tipSkip")}
         </button>
-        {props.children}
       </div>
-    </div>
+    </>
   );
 }

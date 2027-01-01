@@ -30,9 +30,16 @@ const REGARD = `(() => {
   const ligne = document.querySelector("[data-guide-lit]:not(.capsule-anywhere)");
   const astuce = guide.querySelector('${parNom("guide-tip")}');
   const { left, top, right, bottom } = guide.getBoundingClientRect();
+  const boutons = [...guide.querySelectorAll("button")].map((un) => {
+    const ici = un.getBoundingClientRect();
+    return { left: ici.left, top: ici.top, right: ici.right, bottom: ici.bottom };
+  });
+  const phrase = guide.querySelector("p");
+  const { lineHeight } = getComputedStyle(phrase);
   const attend = guide.classList.contains("is-wait");
   const maison = attend ? document.querySelector('.map-view:not([hidden]) ${parNom("map-home")}') : null;
   const fleche = attend ? document.querySelector('.map-view:not([hidden]) ${parNom("cut-marches")}') : null;
+  const troupe = attend ? document.querySelector('.map-view:not([hidden]) .map-spot.is-aimed') : null;
   return {
     etape: guide.dataset.step,
     texte: guide.querySelector("p")?.textContent ?? guide.textContent,
@@ -45,8 +52,10 @@ const REGARD = `(() => {
     astuce: astuce?.dataset.tip ?? null,
     attend,
     partir: guide.querySelector('${parNom("guide-leave")}') !== null,
-    bulle: { left, top, right, bottom },
-    montres: { cadre: boite(cadre), ligne: boite(ligne), maison: boite(maison), fleche: boite(fleche) },
+    bande: guide.classList.contains("is-band") ? [left, top, right, bottom].map(Math.round).join() : null,
+    lignes: Math.round(phrase.getBoundingClientRect().height / parseFloat(lineHeight)),
+    bulle: [{ left, top, right, bottom }, ...boutons],
+    montres: { cadre: boite(cadre), ligne: boite(ligne), maison: boite(maison), fleche: boite(fleche), troupe: boite(troupe) },
   };
 })()`;
 
@@ -56,16 +65,24 @@ const seCroisent = (une, autre) =>
 
 const recouverts = (vu) =>
   Object.entries(vu.montres)
-    .filter(([, boite]) => boite !== null && seCroisent(vu.bulle, boite))
+    .filter(([, boite]) => boite !== null && vu.bulle.some((une) => seCroisent(une, boite)))
     .map(([nom]) => nom);
+
+function controlerBande(suivi, vu) {
+  if (vu.bande === null) return;
+  suivi.bande ??= vu.bande;
+  if (vu.bande !== suivi.bande)
+    throw new Error(`la bande a bougé à ${vu.etape} : ${suivi.bande} puis ${vu.bande}`);
+  if (vu.lignes > 2) throw new Error(`« ${vu.texte} » prend ${String(vu.lignes)} lignes`);
+}
 
 const regarder = (page) => page.evaluate(REGARD).catch(() => null);
 
 async function controlerBilan(page, vu) {
   const partie = await jusqua(page, "la partie gardée", gardee);
   const aLui = partie.heroes.owned[vu.heros] !== undefined;
-  const manque = /plus que (\d+)/.exec(vu.texte);
-  const ditPresque = /plus qu/.test(vu.texte);
+  const manque = /Plus que (\d+)/.exec(vu.texte);
+  const ditPresque = /Plus qu/.test(vu.texte);
   const faux =
     ditPresque === aLui ||
     (manque !== null &&
@@ -108,6 +125,7 @@ async function attendre(page, suivi, vu) {
 }
 
 const suiviNeuf = () => ({
+  bande: null,
   etapes: new Set(),
   attentes: new Set(),
   astuces: new Set(),
@@ -126,6 +144,7 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
       await sleep(PAS_MS);
       continue;
     }
+    controlerBande(suivi, vu);
     suivi.etapes.add(vu.etape);
     suivi.journal.push(`${String(Date.now() % 1_000_000)} ${vu.etape} ${vu.cadre} « ${vu.texte} »`);
     if (vu.partir) {

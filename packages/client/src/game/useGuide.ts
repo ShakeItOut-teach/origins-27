@@ -17,17 +17,19 @@ import { dueChapter, guideStep } from "./guideSteps";
 import type { GuideAim, GuideStep } from "./guideSteps";
 import { watchTouches } from "./guideTouch";
 import { moveFrame } from "./tutorialFrame";
+import type { Box } from "./tutorialReveal";
 
 const LOOK_MS = 200;
-const SUMMARY = ".chest-summary";
+const ROOM_PX = 72;
+const LEAVE_PX = 60;
+const CLEAR_PX = 12;
 
 export interface GuideShown {
   readonly step: string;
   readonly chapter: TutorialId;
   readonly aim: GuideAim;
-  readonly side: "top" | "bottom" | "middle" | "wait";
   readonly open: boolean;
-  readonly isBack: boolean;
+  readonly lift: number;
 }
 
 export interface GuideInput {
@@ -37,23 +39,23 @@ export interface GuideInput {
   readonly learned: (chapter: TutorialId) => void;
 }
 
-function sideOf(element: Element | null): GuideShown["side"] {
-  if (element === null) return "middle";
-  if (element.closest(SUMMARY) !== null) return "top";
-  const box = element.getBoundingClientRect();
-  return box.top + box.height / 2 > window.innerHeight / 2 ? "top" : "bottom";
+export function liftOver(box: Box | null, height: number): number {
+  const floor = height - ROOM_PX;
+  if (box === null || box.top >= floor || box.bottom <= floor - LEAVE_PX) return 0;
+  return Math.round(Math.min(height - box.top + CLEAR_PX, height / 2));
 }
 
 const sameShown = (one: GuideShown | null, other: GuideShown | null): boolean =>
   one === other || JSON.stringify(one) === JSON.stringify(other);
 
 function nextShown(before: GuideShown | null, step: GuideStep, held: Hold): GuideShown | null {
-  const { aim, element, lit, lock } = held;
+  const { aim, element, lock } = held;
   const { open } = lock;
-  const isBack = held.backAt !== null;
-  if (aim === null) return before === null ? null : { ...before, open, isBack };
-  const side = aim.waits === undefined ? sideOf(aim.at === null ? lit : element) : "wait";
-  return { step: step.id, chapter: step.chapter, aim, side, open, isBack };
+  const isShown = open && typeof aim?.at === "string";
+  const box = isShown ? (element?.getBoundingClientRect() ?? null) : null;
+  const lift = liftOver(box, window.innerHeight);
+  if (aim === null) return before === null ? null : { ...before, open, lift };
+  return { step: step.id, chapter: step.chapter, aim, open, lift };
 }
 
 function enter(held: Hold, step: GuideStep, desk: GuideDesk, now: number): void {

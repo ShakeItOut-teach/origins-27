@@ -1,44 +1,132 @@
-import { enGuidePage, frGuidePage } from "@o27/data/guide";
+import { HERO_IDS, ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
+import { enGuidePage, enGuideTerms, frGuidePage, frGuideTerms } from "@o27/data/guide";
 import type { GuideTextKey } from "@o27/data/guide";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
+import { guidePicture } from "../ui/GuideLine";
+import type { GuideHole } from "./guideSteps";
 import { guideParts, guideText } from "./guideText";
+import { guideLines } from "./guideWidth.fixture";
+import { heroName } from "./heroView";
+import { setScience, translate } from "./text";
+import type { Lang } from "./text";
 
-const KEYS = Object.keys(frGuidePage) as GuideTextKey[];
+const KEYS = (Object.keys(frGuidePage) as GuideTextKey[]).filter(
+  (key) => !key.startsWith("guide.word."),
+);
 const LANGS = ["fr", "en"] as const;
-const FILL = {
-  n: 12,
-  d: 27,
-  t: { ms: 24_000 },
-  a: { troop: "hunter" },
-  hero: { hero: "heros-ammonite" },
-} as const;
+const WORDS = [true, false];
+const WINDOW: GuideTextKey = "guide.end";
+const ROOM_AT_360 = 360 - 2 * 12 - 32 - 8;
+const NIGHT: GuideTextKey = "guide.night";
 
-const said = (lang: "fr" | "en", key: GuideTextKey): string =>
-  guideParts(guideText(lang, key, FILL))
+const longest = (lang: Lang) =>
+  [...HERO_IDS].sort((one, two) => heroName(lang, two).length - heroName(lang, one).length)[0] ??
+  "heros-ammonite";
+
+const fillFor = (lang: Lang, key: GuideTextKey): Readonly<Record<string, GuideHole>> => ({
+  n: 2_500,
+  d: 27,
+  t: { ms: key === NIGHT ? 30_600_000 : 24_000 },
+  prey: "soft",
+  hero: { hero: longest(lang) },
+});
+
+const bare = (lang: Lang, key: GuideTextKey): string =>
+  guideParts(guideText(lang, key, fillFor(lang, key)))
     .map((part) => part.text)
     .join("");
 
-describe("les phrases du guide (ADR 0279)", () => {
-  it("les deux langues disent les mêmes choses, avec les mêmes trous", () => {
-    expect(Object.keys(enGuidePage).sort()).toEqual([...KEYS].sort());
-    const holes = (text: string) => [...text.matchAll(/\{[^}]+\}/g)].map(([hole]) => hole).sort();
-    for (const key of KEYS) {
-      expect([key, holes(enGuidePage[key])]).toEqual([key, holes(frGuidePage[key])]);
-    }
+afterEach(() => {
+  setScience(true);
+});
+
+function each(check: (lang: Lang, key: GuideTextKey, real: boolean) => void): void {
+  for (const real of WORDS) {
+    setScience(real);
+    for (const lang of LANGS) for (const key of KEYS) check(lang, key, real);
+  }
+}
+
+describe("les phrases du guide (ADR 0279, 0283)", () => {
+  it("les deux langues disent les mêmes choses, avec les mêmes trous et les mêmes images", () => {
+    expect(Object.keys(enGuidePage).sort()).toEqual(Object.keys(frGuidePage).sort());
+    const marks = (text: string) =>
+      [...text.matchAll(/\{[^}]+\}|\|[^\]]+\]/g)].map(([mark]) => mark).sort();
+    for (const key of Object.keys(frGuidePage) as GuideTextKey[])
+      expect([key, marks(enGuidePage[key])]).toEqual([key, marks(frGuidePage[key])]);
   });
 
-  it("courtes, sans point d'exclamation, et aucun trou laissé vide", () => {
-    for (const lang of LANGS) {
-      for (const key of KEYS) {
-        const text = said(lang, key);
-        expect(text).not.toMatch(/[!{}*]/);
-        expect([key, text.length <= 100]).toEqual([key, true]);
+  it("sans point d'exclamation, sans félicitations, et aucun trou laissé vide", () => {
+    each((lang, key) => {
+      expect(bare(lang, key)).not.toMatch(/[!{}*[\]|]|élicitation|ongratulation/);
+    });
+  });
+
+  it("deux lignes au plus à 360 px de large, même avec le plus long nom de héros", () => {
+    each((lang, key, real) => {
+      if (key === WINDOW) return;
+      const lines = guideLines(guideText(lang, key, fillFor(lang, key)), ROOM_AT_360);
+      expect([lang, real, key, lines <= 2]).toEqual([lang, real, key, true]);
+    });
+  });
+
+  it("la mesure des lignes refuse bien une phrase trop longue", () => {
+    const old =
+      "Ammonite est déjà à vous. Grâce à ces essences, vous le renforcerez avec des étoiles neuves.";
+    expect(guideLines(old, ROOM_AT_360)).toBeGreaterThan(2);
+  });
+});
+
+describe("un nom, son image (ADR 0283)", () => {
+  it("tout ce qui est en gras a son image, sauf un héros, et chaque image existe", () => {
+    each((lang, key) => {
+      for (const { text, strong, sign } of guideParts(guideText(lang, key, fillFor(lang, key)))) {
+        if (!strong) continue;
+        const isHero = text === heroName(lang, longest(lang));
+        expect([key, text, sign !== null || isHero]).toEqual([key, text, true]);
+        if (sign !== null) expect([key, sign, guidePicture(sign)]).not.toContain(null);
       }
-    }
+    });
   });
 
-  it("le gain se lit en gras", () => {
-    const parts = guideParts(guideText("fr", "guide.harvestGain", { n: 240 }));
-    expect(parts.filter((part) => part.strong).map((part) => part.text)).toEqual(["240 ATP"]);
+  it("aucun nom de bâtiment, de ressource, de troupe ou d'onglet ne reste sans image", () => {
+    const other = {
+      fr: ["tueuse", "protectrice", "porteuse", "accélérateur", "coffre", "essence", "proie"],
+      en: ["killer", "protector", "carrier", "speed-up", "chest", "essence", "prey"],
+    };
+    const spared: readonly GuideTextKey[] = ["guide.tip.weak"];
+    each((lang, key) => {
+      if (spared.includes(key)) return;
+      const names = [
+        ...ORGANELLE_IDS.map((id) => translate(lang, `organelle.${id}.name`)),
+        ...RESOURCE_IDS.map((id) => translate(lang, `resource.${id}`)),
+        ...TROOP_IDS.map((id) => translate(lang, `troop.${id}.name`)),
+        ...other[lang],
+      ].map((name) => name.toLowerCase());
+      const plain = guideParts(guideText(lang, key, fillFor(lang, key)))
+        .filter((part) => !part.strong)
+        .map((part) => part.text.toLowerCase())
+        .join(" ");
+      expect([key, names.filter((name) => plain.includes(name))]).toEqual([key, []]);
+    });
+  });
+
+  it("l'article suit le nom, en mots simples comme en vrais termes", () => {
+    const said = (key: GuideTextKey, real: boolean): string => {
+      setScience(real);
+      return bare("fr", key);
+    };
+    const mito = (real: boolean) => said("guide.mito", real);
+    expect(mito(true)).toBe("Produisez l’ATP en construisant la Mitochondrie.");
+    expect(mito(false)).toBe("Produisez le sucre en construisant la Centrale.");
+    expect(said("guide.ribo", true)).toContain("des lipides en construisant le Réticulum lisse");
+    expect(said("guide.ribo", false)).toContain("des briques en construisant la Fabrique");
+    expect(said("guide.nursery", true)).toContain("le Centrosome");
+    expect(said("guide.nursery", false)).toContain("la Pouponnière");
+  });
+
+  it("les vrais termes ne remplacent que des mots du guide", () => {
+    for (const terms of [frGuideTerms, enGuideTerms])
+      for (const key of Object.keys(terms)) expect(key).toMatch(/^guide\.word\./);
   });
 });

@@ -48,18 +48,9 @@ describe("les astuces pendant un trajet (ADR 0279)", () => {
       if (tip === undefined) throw new Error(id);
       return guideText("fr", tip.say, tipFill(tip));
     };
-    expect(said("marches")).toContain(`*${String(BALANCE.sorties.places)} marches*`);
-    expect(said("weak")).toContain(`*${String(BALANCE.hunt.strongMultiplier)} fois*`);
+    expect(said("marches")).toContain(`[${String(BALANCE.sorties.places)} marches|`);
+    expect(said("weak")).toContain(`${String(BALANCE.hunt.strongMultiplier)} fois`);
     const kinds = new Set(TROOP_IDS.map((id) => STRONG_AGAINST[id]).filter((one) => one !== null));
     expect(kinds.size).toBeGreaterThan(1);
-  });
-
-  it("deux lignes au plus sur un téléphone", () => {
-    for (const lang of ["fr", "en"] as const)
-      for (const tip of GUIDE_TIPS)
-        expect([tip.id, guideText(lang, tip.say, tipFill(tip)).length <= 84]).toEqual([
-          tip.id,
-          true,
-        ]);
   });
 });

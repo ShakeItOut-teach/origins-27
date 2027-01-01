@@ -19,15 +19,16 @@ function canStar({ heroes }: PlayerState, { hero, gathered }: Reveal): boolean {
   return !("error" in starPlan({ ...heroes, cells }, hero));
 }
 
+const lacks = (hero: HeroId, left: number): Said => ({
+  say: left === 1 ? "guide.essencesOne" : "guide.essences",
+  fill: named(hero, left),
+});
+
 export function revealSays(state: PlayerState, reveal: Reveal): Said {
   const { hero, kind, known, gathered, need } = reveal;
   if (isUnlocked(reveal)) return { say: "guide.heroNew", fill: named(hero) };
   if (kind === "double") return { say: "guide.heroTwice", fill: named(hero) };
-  if (!known) {
-    const left = need - gathered;
-    const say = left === 1 ? "guide.essencesOne" : "guide.essences";
-    return { say, fill: named(hero, left) };
-  }
+  if (!known) return lacks(hero, need - gathered);
   const say = canStar(state, reveal) ? "guide.starReady" : "guide.heroMine";
   return { say, fill: named(hero) };
 }
@@ -38,10 +39,7 @@ function nearSays(heroes: readonly SummaryHero[]): (Said & { readonly hero: Hero
   const near = heroes
     .filter(({ state }) => state === "toFind")
     .sort((one, other) => leftFor(one) - leftFor(other))[0];
-  if (near === undefined) return null;
-  const left = leftFor(near);
-  const say = left === 1 ? "guide.nearOne" : "guide.near";
-  return { hero: near.hero, say, fill: named(near.hero, left) };
+  return near === undefined ? null : { hero: near.hero, ...lacks(near.hero, leftFor(near)) };
 }
 
 export function summarySays(
@@ -54,16 +52,15 @@ export function summarySays(
   const won = heroes.find(({ state }) => state === "unlocked");
   if (won !== undefined) return { hero: won.hero, say: "guide.heroNew", fill: named(won.hero) };
   const fed = heroes.find(({ state, cells }) => state === "owned" && cells > 0);
-  if (fed !== undefined) return { hero: fed.hero, say: "guide.fed", fill: named(fed.hero) };
+  if (fed !== undefined) return { hero: fed.hero, say: "guide.heroMine", fill: named(fed.hero) };
   return near;
 }
 
-export function openingAims({ state, opening }: GuideLook): readonly GuideAim[] {
-  const egg: GuideAim = {
-    at: `${inScene("capsule-egg")}:not(:disabled)`,
-    lit: CARD,
-    say: "guide.chest",
-  };
+export function openingAims(
+  { state, opening }: GuideLook,
+  say: GuideAim["say"],
+): readonly GuideAim[] {
+  const egg: GuideAim = { at: `${inScene("capsule-egg")}:not(:disabled)`, lit: CARD, say };
   if (opening === undefined || opening === null) return [egg];
   const { reveals, index, over } = opening;
   if (over) {

@@ -1,19 +1,19 @@
-import { enGuidePage, frGuidePage } from "@o27/data/guide";
+import { enGuidePage, enGuideTerms, frGuidePage, frGuideTerms } from "@o27/data/guide";
 import type { GuideTextKey } from "@o27/data/guide";
 import type { GuideHole } from "./guideSteps";
 import { heroName } from "./heroView";
-import { fillText, formatDuration, isScience, pickText, translate } from "./text";
+import { fillText, formatCount, formatDuration, isScience, pickText, translate } from "./text";
 import type { Lang, WordSets } from "./text";
 import { tutorialText } from "./tutorial";
 
 const TEXTS: WordSets<GuideTextKey> = {
-  fr: { simple: frGuidePage, terms: {} },
-  en: { simple: enGuidePage, terms: {} },
+  fr: { simple: frGuidePage, terms: frGuideTerms },
+  en: { simple: enGuidePage, terms: enGuideTerms },
 };
 
-function holeText(lang: Lang, hole: GuideHole): string | number {
-  if (typeof hole !== "object") return hole;
-  if ("troop" in hole) return translate(lang, `troop.${hole.troop}.name`);
+function holeText(lang: Lang, hole: GuideHole): string {
+  if (typeof hole === "number") return formatCount(hole, lang);
+  if (typeof hole === "string") return hole;
   return "ms" in hole ? formatDuration(hole.ms, lang) : heroName(lang, hole.hero);
 }
 
@@ -22,18 +22,33 @@ export function guideText(
   key: GuideTextKey,
   fill: Readonly<Record<string, GuideHole>> = {},
 ): string {
+  const pick = (one: GuideTextKey): string => pickText(TEXTS, lang, one, isScience());
   const holes = Object.entries(fill).map(([name, hole]) => [name, holeText(lang, hole)] as const);
-  const text = pickText(TEXTS, lang, key, isScience());
+  const text = pick(key).replace(/\{w:(\w+)\}/g, (_, word: string) =>
+    pick(`guide.word.${word}` as GuideTextKey),
+  );
   return tutorialText(fillText(text, Object.fromEntries(holes)), (one) => translate(lang, one));
 }
 
 export interface GuidePart {
   readonly text: string;
   readonly strong: boolean;
+  readonly sign: string | null;
 }
 
-export const guideParts = (text: string): GuidePart[] =>
-  text
-    .split("*")
-    .map((part, index) => ({ text: part, strong: index % 2 === 1 }))
-    .filter((part) => part.text !== "");
+const MARKED = /\[([^|\]]+)\|([^\]]+)\]|\*([^*]+)\*/g;
+
+export function guideParts(text: string): GuidePart[] {
+  const parts: GuidePart[] = [];
+  const plain = (piece: string): void => {
+    if (piece !== "") parts.push({ text: piece, strong: false, sign: null });
+  };
+  let from = 0;
+  for (const found of text.matchAll(MARKED)) {
+    plain(text.slice(from, found.index));
+    parts.push({ text: found[1] ?? found[3] ?? "", strong: true, sign: found[2] ?? null });
+    from = found.index + found[0].length;
+  }
+  plain(text.slice(from));
+  return parts;
+}
