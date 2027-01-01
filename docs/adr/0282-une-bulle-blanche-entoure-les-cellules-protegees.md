@@ -30,21 +30,46 @@ Jusqu'ici, il fallait ouvrir la fiche d'un rival pour apprendre qu'on ne peut pa
 6. **Elle disparaît seule** à l'instant où la protection finit.
 7. « Protégée » est dit au lecteur d'écran, et le « ? » de la carte l'explique.
 
-## Ce que la bulle ne sait pas encore
+## La protection qui commence sans le joueur
 
 La vitrine d'un joueur est calculée à sa dernière visite. Deux protections commencent pourtant sans
 lui : **une nuit qui débute après son départ**, et **le bouclier d'une heure après une attaque perdue en
-son absence**. Le serveur refuse bien l'attaque, mais aucun autre joueur ne voit la bulle avant que le
-protégé revienne. Ce défaut existait déjà dans la fiche du rival.
+son absence**. Le serveur refusait bien l'attaque, mais personne ne voyait la bulle. Or on dort
+presque toujours après être parti. Le serveur calcule donc la fin de protection quand il montre la foule.
 
-Le plus petit ajout sûr, côté serveur, à décider à part : en lisant la foule d'un monde (une lecture par
-minute, déjà faite), la base rend aussi, pour le serveur seul, `shieldUntil`, `nightStart` et
-`nightOffUntil` de chaque partie ; le serveur calcule la fin de protection à cet instant avec
-`protectedUntil`, la met dans `shield`, et n'envoie rien d'autre. L'heure de la nuit ne sort jamais du
-serveur.
+8. **La base rend le strict nécessaire, au serveur seul.** `lire_foule_du_monde`, déjà appelée une fois par
+   minute et par monde, rend en plus `gardes` : pour chaque place, `shieldUntil`, `nightStart` et
+   `nightOffUntil` de la partie gardée. C'est la partie que lit le refus d'attaque.
+9. **Le moteur calcule, à l'instant de la réponse** : `withShields` appelle `protectedUntil`, la fonction du
+   refus, et met la fin dans `shield`. La foule gardée une minute en mémoire ne retarde donc pas une nuit
+   réglée avant. Un changement dans la partie (un bouclier reçu, une nuit réglée ou rompue) peut, lui,
+   avoir **une minute de retard**, comme tout le reste de la foule : c'est accepté. L'écran déjà ouvert
+   d'un autre joueur l'apprend à son prochain échange avec le serveur.
+10. **Rien d'autre ne sort.** `gardes` est à part des vitrines et n'est jamais recopié, ni dans la réponse, ni
+    dans un journal. Une nuit à venir ne se devine pas : rien n'est envoyé avant son début, même si un
+    bouclier doit finir pendant elle. Une protection finie envoie 0, pas son ancienne fin, qui
+    dirait l'heure d'un combat.
+11. **Ce qu'on peut déduire** : pendant la protection, `shield` dit sa fin, comme la fiche du rival l'affiche
+    déjà (« encore 3 h »). Comme la durée d'une nuit est connue, qui note cette fin plusieurs jours de
+    suite peut deviner une nuit. C'était déjà vrai d'un joueur passé pendant la sienne ; c'est
+    maintenant vrai de tous. Le cacher demanderait de ne plus afficher le temps restant.
+12. **Une panne ou une base d'avant** : sans `gardes`, ou pour une place sans partie, la fin de la vitrine
+    sert comme avant. Le serveur d'avant ignore `gardes`. Les deux ordres de mise en ligne marchent.
+
+Une migration, `20270104000000` : elle remplace une fonction, sans toucher à une table, sans verrou sur les
+données. Écarté : écrire le réglage de la nuit dans la vitrine, sans migration. Le bouclier reçu en
+l'absence n'y serait pas, sauf à réécrire la vitrine d'un autre joueur pendant sa visite, et les
+joueurs déjà partis n'auraient pas de bulle avant de revenir.
+
+**Le coût**, pour 500 joueurs, calculé et non mesuré en ligne : aucune requête de plus ; par minute et par
+monde, 500 parties relues par leur clé (environ 9 Ko chacune, 3 Ko compressées, soit 1,5 Mo), 42 Ko de
+plus de la base au serveur, rien de plus vers les joueurs.
 
 ## Contrôle
 
 `packages/client/src/game/shelter.test.ts` (chaque cas, la fin, et la bulle liée au refus),
-`packages/client/src/ui/Shelter.test.ts`, `packages/client/src/ui/CutLegend.test.ts` ; dans un vrai
+`packages/client/src/ui/Shelter.test.ts`, `packages/client/src/ui/CutLegend.test.ts` ;
+`packages/server/src/withShields.test.ts` (chaque cas de nuit et de bouclier),
+`packages/server/src/shields.test.ts` (la fin envoyée et le refus à la même seconde, et rien de la nuit
+dans la réponse), `supabase/tests/acces.sql` (ce que rend la base) ; dans un vrai
 navigateur, `scripts/essais/bulle-de-protection.cjs`.

@@ -20,11 +20,13 @@ export function nextDelay(state: PlayerState, at: number): number {
 
 const DAY = 24 * HOUR_MS;
 
+export type Guard = Pick<PlayerState, "shieldUntil" | "nightStart" | "nightOffUntil">;
+
 /**
  * Fin de la nuit protégée en cours, ou 0 si le joueur n'est pas dans sa nuit (pas réglée,
  * pas l'heure, ou rompue parce qu'il a attaqué).
  */
-export function nightEnd(state: PlayerState, at: number): number {
+export function nightEnd(state: Omit<Guard, "shieldUntil">, at: number): number {
   if (state.nightStart === null) return 0;
   const length = BALANCE.rivals.night.hours * HOUR_MS;
   const today = at - (at % DAY) + state.nightStart * 60_000;
@@ -36,7 +38,7 @@ export function nightEnd(state: PlayerState, at: number): number {
 }
 
 /** Instant jusqu'auquel le joueur est à l'abri : bouclier, mode absent ou nuit. */
-export function protectedUntil(state: PlayerState, at: number): number {
+export function protectedUntil(state: Guard, at: number): number {
   return Math.max(state.shieldUntil, nightEnd(state, at));
 }
 
