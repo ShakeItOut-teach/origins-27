@@ -3,7 +3,9 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.livingHeroes":
-    "Your heroes in place come alive: the Ammonite waves its arms and the Horseshoe crab swings its tail in their place and on their card.",
+    "Your heroes in place come alive: all fourteen species move, in their place and on their card. The Megalodon beats its tail, the Ammonite waves its arms.",
+  "update.samePicture":
+    "An organelle now has the same picture everywhere: what you see in the water is also on its sheet, in your building works and wherever the game shows it.",
   "update.threeDays":
     "Contests now last {contestDays} days. The Daughter cells contest therefore ends on {contestEndDay} January at {contestEndHour}:{contestEndMinute}, Paris time, instead of {contestFormerDay} January, with the same rewards. Then come, in turn, the best raider and the biggest power gain: each gives fewer resources and boosters, but they come more often, and even the last of the season gives a reward.",
   "update.boldSpecimens":

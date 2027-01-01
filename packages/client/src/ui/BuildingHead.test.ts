@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { countGesturesOn, pendingGestures } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
+import { gravureUrl } from "../game/slideGravure";
 import { elementTier } from "../game/unlock";
 import { BuildingHead } from "./BuildingHead";
 import { buildingPages, housed, pagePlayer as player, tabPage } from "./buildingPages.fixture";
@@ -48,7 +49,7 @@ describe("la tête d'un bâtiment sur sa page", () => {
   it("dit son icône, son nom et son niveau, et porte le bouton de niveau lui-même", () => {
     const html = head(player(), "wall");
     expect(html).toContain('data-testid="building-arrival"');
-    expect(html).toContain('data-glyph="organelle-wall"');
+    expect(html).toContain(`src="${gravureUrl("wall")}"`);
     expect(html).toContain("Paroi");
     expect(html).toContain('aria-label="Niveau 3"');
     expect(html).toMatch(/<button[^>]*data-testid="sheet-action"/);

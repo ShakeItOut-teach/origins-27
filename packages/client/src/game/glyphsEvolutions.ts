@@ -9,8 +9,7 @@
  */
 import type { EvolutionId } from "@o27/data";
 import type { Layer } from "./engrave";
-import { body, circle, dot, ellipse, spokes, stroke } from "./engrave";
-import { hexagon } from "./glyphsOrganelles";
+import { body, circle, dot, ellipse, spokes, stroke, hexagon } from "./engrave";
 
 /** Une brique, comme au compteur : un pavé de 12 sur 6. */
 const brick = (x: number, y: number): string => `M${String(x)} ${String(y)}h12v6h-12z`;

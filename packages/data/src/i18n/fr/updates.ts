@@ -1,7 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.livingHeroes":
-    "Vos héros en place prennent vie\u00A0: l’Ammonite agite ses bras et la Limule balance sa queue à leur place comme sur leur fiche.",
+    "Vos héros en place prennent vie\u00A0: les quatorze espèces remuent, à leur place comme sur leur fiche. Le Mégalodon bat de la queue, l’Ammonite agite ses bras.",
+  "update.samePicture":
+    "Un organite a maintenant la même image partout\u00A0: celle que vous voyez dans l’eau se retrouve sur sa fiche, dans vos chantiers et partout où le jeu le montre.",
   "update.threeDays":
     "Les concours durent maintenant {contestDays} jours. Celui des Cellules filles finit donc le {contestEndDay}er janvier à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, au lieu du {contestFormerDay}, avec les mêmes récompenses. Ensuite viennent, à tour de rôle, le meilleur pilleur et le meilleur gain de puissance\u00A0: chacun donne moins de ressources et d’accélérateurs, mais ils reviennent plus souvent, et le dernier de la saison récompense aussi.",
   "update.boldSpecimens":

@@ -23,11 +23,9 @@ export function heroMedalImage(hero: HeroId): string {
   return `/heros/medaillon/${hero}.webp`;
 }
 
-export const MOVING_HEROES: readonly HeroId[] = ["heros-ammonite", "heros-limule"];
-
 export function heroMovingImage(heroes: Heroes, hero: HeroId): string | null {
   const leads = heroes.owned[hero] !== undefined && slotOf(heroes, hero) !== null;
-  return leads && MOVING_HEROES.includes(hero) ? `/heros/anime/${hero}.webp` : null;
+  return leads ? `/heros/anime/${hero}.webp` : null;
 }
 
 /** La capsule d'œufs, fermée ou ouverte : le coffre des héros. */

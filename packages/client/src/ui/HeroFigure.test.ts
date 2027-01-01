@@ -4,7 +4,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mayLive } from "../game/heroLife";
-import { MOVING_HEROES, heroMovingImage } from "../game/heroView";
+import { heroMovingImage } from "../game/heroView";
 import { HeroTeam } from "./HeroTeam";
 import { growing, grown } from "./heroGrowth.fixture";
 
@@ -52,12 +52,6 @@ describe("un héros obtenu et en place bouge (demande du 01/01/2027)", () => {
     expect(team(null)).not.toContain("/heros/anime/");
   });
 
-  it("un héros sans image animée reste fixe", () => {
-    const hero = HERO_IDS.find((id) => !MOVING_HEROES.includes(id)) ?? "heros-megalodon";
-    const heroes = { ...led(hero), owned: { [hero]: grown(1) } };
-    expect(heroMovingImage(heroes, hero)).toBeNull();
-  });
-
   it("« réduire les animations » : la gravure fixe seule", () => {
     vi.stubGlobal("matchMedia", () => ({
       matches: true,
@@ -76,10 +70,10 @@ describe("un héros obtenu et en place bouge (demande du 01/01/2027)", () => {
     expect(mayLive("sheet", true, true)).toBe(false);
   });
 
-  it("chaque image animée existe, sans intruse, et pèse moins de 600 Ko", () => {
+  it("chaque héros a son image animée, sans intruse, et pèse moins de 600 Ko", () => {
     const folder = new URL("../../public/heros/anime/", import.meta.url);
     const files = disk.readdirSync(folder);
-    expect(files.sort()).toEqual(MOVING_HEROES.map((hero) => `${hero}.webp`).sort());
+    expect(files.sort()).toEqual(HERO_IDS.map((hero) => `${hero}.webp`).sort());
     for (const file of files)
       expect(disk.statSync(new URL(file, folder)).size).toBeLessThan(600 * 1024);
   });

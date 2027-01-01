@@ -6,6 +6,7 @@ vers ce qu'il abrite ») est remplacée par l'ADR 0125 : le toucher mène tout d
 bâtiment, les liens « On y trouve » de sa fiche et le bandeau permanent du Plasmide sur les
 évolutions n'existent plus.
 Le code arrive par lots (cahier du 14/12/2026, parties 2 à 5).
+Remplacé en partie par l'ADR 0278 (01/01/2027) : un organite a partout la même image, sa gravure, plus de pictogramme.
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : le Symbiosome est la maison des héros, présent
 dès le début ; il n'y a plus de compagnon.

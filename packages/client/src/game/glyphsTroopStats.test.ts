@@ -1,9 +1,8 @@
-import { EVOLUTION_BRANCHES, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
+import { EVOLUTION_BRANCHES, MUTATION_IDS } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { ENGRAVED_RUBRICS, rubricGlyph, SCREEN_GLYPHS } from "./glyphs";
 import { BRANCH_GLYPHS } from "./glyphsBranches";
 import { GENE_GLYPHS } from "./glyphsGenes";
-import { ORGANELLE_GLYPHS } from "./glyphsOrganelles";
 import { STAT_GLYPHS, TROOP_STAT_GLYPHS } from "./glyphsTroopStats";
 
 const drawn = (layers: readonly { readonly d: string }[]): string =>
@@ -39,7 +38,6 @@ describe("les signes gravés du Centrosome (G-01, G-02, G-04, G-07, ADR 0131)", 
     const others = new Set(
       [
         ...MUTATION_IDS.map((id) => GENE_GLYPHS[id]),
-        ...ORGANELLE_IDS.map((id) => ORGANELLE_GLYPHS[id]),
         ...EVOLUTION_BRANCHES.map((branch) => BRANCH_GLYPHS[branch]),
         ...rubrics,
         ...Object.values(SCREEN_GLYPHS),
