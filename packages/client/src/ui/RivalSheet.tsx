@@ -35,7 +35,7 @@ import {
 } from "../game/rivalView";
 import type { Spying } from "../game/rivalView";
 import { rivalFacts } from "../game/rivalReport";
-import { firstRaidOffer, noProbeText, notEnoughText } from "../game/sendText";
+import { firstOdds, firstRaidOffer, noProbeText, notEnoughText } from "../game/sendText";
 import { counterOf, rivalFight } from "../game/targetForecast";
 import type { Fight } from "../game/targetForecast";
 import { fillText, translate } from "../game/text";
@@ -79,7 +79,8 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const unseen = unseenKey(rival, spying, fight.guard);
   const why =
     unseen === null
-      ? notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying))
+      ? (firstOdds(state, fight, lang) ??
+        notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying)))
       : translate(lang, unseen);
   const report = rivalFacts(state, lang, rival, offer);
   const known = { state, lang, rival };
