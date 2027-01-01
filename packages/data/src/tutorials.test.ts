@@ -109,11 +109,10 @@ describe("les tutos", () => {
     }
   });
 
-  it("la récolte automatique dit que sa réserve commence après la première heure", () => {
-    for (const key of ["tuto.AutoHarvest.know", "faq.Auto.a"]) {
-      expect(french[key], key).toContain("Passé votre première heure");
-      expect(english[key], key).toContain("After your first hour");
-    }
+  it("la récolte automatique dit sa limite d'énergie dans le tuto, et sa première heure dans l'aide", () => {
+    for (const lang of texts) expect(lang["tuto.AutoHarvest.know"]).toContain("{energyAuto}");
+    expect(french["faq.Auto.a"]).toContain("Passé votre première heure");
+    expect(english["faq.Auto.a"]).toContain("After your first hour");
   });
 
   it("« Espionner » accorde sa phrase au nom de l'organite", () => {
@@ -161,7 +160,12 @@ describe("les tutos", () => {
 
   it("les minutes d'énergie tombent juste : un arrondi rendrait le texte faux", () => {
     expect(BALANCE.energy.regenSeconds % 60).toBe(0);
-    expect(TUTORIAL_VALUES).toMatchObject({ energyMinutes: 20, energyMax: 10, energyKept: 6 });
+    expect(TUTORIAL_VALUES).toMatchObject({
+      energyMinutes: 20,
+      energyMax: 10,
+      energyKept: 6,
+      energyAuto: 4,
+    });
   });
 
   it("aucun chiffre écrit en dur dans un objectif ou « À savoir » : il passe par un trou", () => {
