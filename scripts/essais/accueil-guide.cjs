@@ -315,7 +315,7 @@ const PLACES = {
   ],
   rivaux: [
     tabs("tab-stories", "rubric-rivals"),
-    ["button.rival:not(.is-out)", byId("rubric-defense")],
+    ["button.rival:not(.is-out)", byId("rubric-reports")],
   ],
   attaque: [
     async (page) => {
@@ -324,7 +324,7 @@ const PLACES = {
     },
     ids("rival-raid", "rival-spy"),
   ],
-  nuit: [tabs("tab-stories", "rubric-defense"), ids("night-set")],
+  nuit: [slot("wall"), ids("night-set")],
   coffres: [slot("symbiosome"), ids("hero-open-many")],
   compte: [tabs("tab-cell", "account-open"), ids("account-tab-friends")],
   onglets: [tabs("tab-cell"), ids("tab-cell", "tab-map", "tab-alliance", "account-open")],

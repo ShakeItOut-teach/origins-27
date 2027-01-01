@@ -91,9 +91,7 @@ describe("les questions fréquentes", () => {
   });
 
   it("la réponse sur les attaques dit où choisir l'heure de sa nuit", () => {
-    for (const lang of texts)
-      for (const key of ["tab.stories", "rub.defense"])
-        expect(lang["faq.Attacked.a"], key).toContain(lang[key]);
+    for (const lang of texts) expect(lang["faq.Attacked.a"]).toContain(lang["organelle.wall.name"]);
   });
 
   it("la réponse sur la vengeance compte le repos de la place, puis la rancune", () => {

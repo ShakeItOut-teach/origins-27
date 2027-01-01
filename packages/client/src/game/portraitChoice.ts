@@ -147,7 +147,7 @@ export function gapTold({ kind }: PortraitGap, part: PortraitPart): GapTold {
       return {
         text: "portrait.gap.repelled",
         path: "portrait.path.repelled",
-        to: ["stories", "defense"],
+        to: ["cell", "defense"],
       };
     case "title":
       return {

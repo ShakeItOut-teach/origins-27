@@ -185,7 +185,7 @@ const HEAD = 'data-testid="building-arrival"';
 
 describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125)", () => {
   it("la Paroi : une fois, avant le titre lu à voix haute", () => {
-    const html = tabPage({ tab: "stories", rubric: "defense" }, "wall");
+    const html = tabPage({ tab: "cell", rubric: "defense" }, "wall");
     expect(count(html, HEAD)).toBe(1);
     const title = html.search(/<h2[^>]*data-testid="page-title"[^>]*>Défense<\/h2>/);
     expect(title).toBeGreaterThan(html.indexOf(HEAD));
@@ -197,8 +197,17 @@ describe("la tête se pose en haut de la page où le bâtiment a mené (ADR 0125
     expect(chests.indexOf('data-testid="hero-team"')).toBeGreaterThan(chests.indexOf(HEAD));
   });
 
+  it("la défense ouverte par un lien garde la tête de la Paroi (ADR 0287)", () => {
+    const linked = tabPage({ tab: "cell", rubric: "defense" }, null);
+    expect(count(linked, HEAD)).toBe(1);
+    const wall = { ...player().organelles, wall: 0 };
+    const unbuilt = tabPage({ tab: "cell", rubric: "defense" }, null, player({ organelles: wall }));
+    expect(unbuilt).toContain("Construire");
+    expect(unbuilt).toContain('data-testid="night-set"');
+  });
+
   it("sans bâtiment touché, la page garde son seul titre lu", () => {
-    const plain = tabPage({ tab: "stories", rubric: "defense" }, null);
+    const plain = tabPage({ tab: "cell", rubric: "chests" }, null, housed);
     expect(plain).not.toContain(HEAD);
     expect(count(plain, 'data-testid="page-title"')).toBe(1);
   });

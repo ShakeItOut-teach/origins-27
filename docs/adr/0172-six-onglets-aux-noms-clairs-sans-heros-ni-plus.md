@@ -14,6 +14,8 @@ au toucher ; et la pastille de la Vacuole.
 
 Complété par l'ADR 0263 (29/12/2026) : le nom du classement ou du concours ouvert, et son « ? » qui dit les points.
 
+Changé en partie par l'ADR 0287 (02/01/2027) : la page Défense quitte Récits, elle s'ouvre par la Paroi.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

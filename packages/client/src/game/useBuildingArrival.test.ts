@@ -58,7 +58,7 @@ function leaveAndComeBack(): (OrganelleId | null)[] {
     seen[step] = arrival.id;
     if (step === 0) arrival.touch("wall");
     if (step === 1) here = { tab: "cell", rubric: "chests" };
-    if (step === 2) here = { tab: "stories", rubric: "defense" };
+    if (step === 2) here = { tab: "cell", rubric: "defense" };
     if (step < 3) setStep(step + 1);
     return null;
   };
@@ -70,7 +70,7 @@ describe("le hook du toucher des bâtiments (ADR 0125)", () => {
   it("la Paroi touchée mène à la défense, et sa tête s'y montre", () => {
     expect(arrivedWith("wall")).toEqual({
       shown: "wall",
-      here: { tab: "stories", rubric: "defense" },
+      here: { tab: "cell", rubric: "defense" },
       opened: [],
     });
   });

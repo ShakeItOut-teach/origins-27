@@ -48,7 +48,7 @@ export function SpliceRefusal(props: Props) {
   const go = (): void => {
     if (kind === "locked") onQueue();
     else if (kind === "none") onOpen("nursery");
-    else if (kind === "posted") onGo({ tab: "stories", rubric: "defense" });
+    else if (kind === "posted") onGo({ tab: "cell", rubric: "defense" });
     else onGo({ tab: "map", rubric: "chart" });
   };
   return (

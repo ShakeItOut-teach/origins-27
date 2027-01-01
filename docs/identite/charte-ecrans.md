@@ -19,7 +19,7 @@ Au téléphone, en bas, fixe : Cellule · Évoluer · Carte · Récits · Saison
 
 ### Pages d'un onglet
 
-Une seule rangée en haut, fixe sous l'en-tête (ADR 0130), jamais deux : des noms sans cadre, celui de la page ouverte sur le fond levé (`--raised`). Ce qui n'y tient pas va sur le bord droit, en icônes au trait dans des boutons de 48 px, le nom de la page ouverte en titre : les classements et l'alliance (ADR 0172). L'organite qui abrite une page y mène aussi (ADR 0125).
+Une seule rangée en haut, fixe sous l'en-tête (ADR 0130), jamais deux : des noms sans cadre, celui de la page ouverte sur le fond levé (`--raised`). Ce qui n'y tient pas va sur le bord droit, en icônes au trait dans des boutons de 48 px, le nom de la page ouverte en titre : les classements et l'alliance (ADR 0172). L'organite qui abrite une page y mène aussi (ADR 0125). Les héros, le stock et la défense ne s'ouvrent que par leur bâtiment ; la Paroi y mène même avant d'être bâtie (ADR 0287).
 
 ### Page
 
@@ -72,7 +72,7 @@ Dans la tête de chaque bâtiment, juste sous le nom et le niveau (ADR 0195), le
 **Le Centrosome, la grande troupe** (ADR 0196) : sous la tête et son bouton de niveau (ADR 0195), une
 seule troupe en grand, dans l'eau (`--stage-water`), avec son nom, combien on en a (celles qui vont
 naître en vert, « +21 »), son attaque (une pointe qui perce une membrane), sa défense (l'écu de la
-rubrique Défense) et la proie qu'elle frappe plus fort. Dessous, une case par rôle (Attaque, Défense,
+page Défense) et la proie qu'elle frappe plus fort. Dessous, une case par rôle (Attaque, Défense,
 Vitesse, Transport, et Branche pour qui en a pris une), puis une rangée de niveaux du rôle choisi, chacun avec le nombre qu'on en a ; un
 niveau fermé porte le cadenas au trait à la place du nombre et un filet en pointillé, comme un rôle dont
 aucun niveau n'est encore ouvert. Ce qui est choisi est sur le fond levé

@@ -43,7 +43,7 @@ export const frFaq = {
     "Chacune mange sur vos réserves. Quand elles se vident, les cellules en trop meurent de faim.",
   "faq.Attacked.q": "Peut-on m’attaquer ?",
   "faq.Attacked.a":
-    "Oui. Une défense au moins égale à l’attaque la repousse. Le bouclier de nuit protège {h:nightHours}, une fois son heure choisie (onglet Récits, page Défense).",
+    "Oui. Une défense au moins égale à l’attaque la repousse. Le bouclier de nuit protège {h:nightHours}, une fois son heure choisie (touchez la Paroi).",
   "faq.Revenge.q": "Et si je pille un rival\u00A0?",
   "faq.Revenge.a":
     "Un rival pillé peut chercher à se venger pendant {h:revengeHours} après le retour de votre groupe.",

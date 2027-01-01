@@ -138,7 +138,7 @@ describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
     expect(layer(player(SLOTS_TIER))).toContain("slot-level-symbiosome");
   });
 
-  it("la Vacuole dit ce qui est nouveau dans le stock ; la défense se lit dans Récits", () => {
+  it("la Vacuole dit ce qui est nouveau dans le stock, la Paroi qu'une attaque arrive (ADR 0287)", () => {
     const html = layer(
       player(8),
       null,
@@ -146,7 +146,7 @@ describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
       { stock: { count: 2, tone: "alert" }, defense: { count: 1, tone: "alert" } },
     );
     expect(html).toContain(badge("vacuole"));
-    expect(html).not.toContain(badge("wall"));
+    expect(html).toContain(badge("wall"));
   });
 });
 

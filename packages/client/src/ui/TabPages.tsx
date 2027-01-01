@@ -74,7 +74,7 @@ export function TabPages(props: Props) {
   useRememberedScroll(place);
   const rubric = place.rubric;
   if (rubric === null) return null;
-  const id = props.arrival;
+  const id = props.arrival ?? (rubric === "defense" ? "wall" : null);
   const arrival =
     id === null
       ? null

@@ -21,7 +21,7 @@ const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
   cilia: [],
   golgi: [],
   lysosome: [],
-  wall: [["stories", "defense"]],
+  wall: [["cell", "defense"]],
   receptor: [],
   reticulum: [["evolve", "troops"]],
   plasmid: [
@@ -33,16 +33,14 @@ const HOMES: Readonly<Record<OrganelleId, readonly Home[]>> = {
   spliceosome: [],
 };
 
-/**
- * La page où mène ce bâtiment à ce niveau : sa première page ouverte. `null` quand il n'en a
- * pas, qu'aucune n'est ouverte, ou qu'il n'est pas encore bâti (sa fiche le bâtit).
- */
+const OPEN_UNBUILT: ReadonlySet<OrganelleId> = new Set(["wall"]);
+
 export function buildingPage(
   id: OrganelleId,
   level: number,
   context: TabsContext,
 ): HomePlace | null {
-  if (level <= 0) return null;
+  if (level <= 0 && !OPEN_UNBUILT.has(id)) return null;
   for (const [tab, rubric] of HOMES[id]) {
     const shown = settlePlace({ tab, rubric }, context);
     if (shown.tab === tab && shown.rubric === rubric) return { tab, rubric };

@@ -124,7 +124,7 @@ describe("les pages d'un onglet, en une seule rangée (ADR 0172)", () => {
 
   it("une page seule, ou une page qu'un organite ouvre, n'a pas de rangée", () => {
     expect(names(page({ tab: "map", rubric: "calendar" }, 12))).toEqual([]);
-    expect(names(page({ tab: "stories", rubric: "reports" }, 5))).toHaveLength(3);
+    expect(names(page({ tab: "stories", rubric: "reports" }, 5))).toHaveLength(2);
   });
 
   it("un combat, un bilan ou une annonce qui attend retient la page des coffres (G-18)", () => {

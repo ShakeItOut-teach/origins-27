@@ -7,7 +7,7 @@ export const enSorties = {
   "state.allGuarding":
     "All your daughter cells are defending an ally: they return after the fight.",
   "state.allPlaced":
-    "The daughter cells left at home are guarding the Wall: take some back in “Defence”.",
+    "The daughter cells left at home are guarding the Wall: tap it to take some back.",
   "again.cellsOut": "Some of last time’s cells are still out: wait for them to return.",
   "splice.voice.locked": "Transforming: {n}",
   "party.locked": "transforming",

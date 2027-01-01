@@ -122,7 +122,7 @@ describe("un choix refusé dit ce qui manque et où le gagner (G-38)", () => {
   it("chaque manque a sa phrase et son chemin", () => {
     expect(gapTold({ kind: "hero" }, "figure").to).toEqual(["cell", "chests"]);
     expect(gapTold({ kind: "repelled", done: 6, needed: 10 }, "outline").to).toEqual([
-      "stories",
+      "cell",
       "defense",
     ]);
     const figure = gapTold({ kind: "title" }, "figure");

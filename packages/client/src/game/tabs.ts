@@ -19,10 +19,10 @@ export type AlliancePart = (typeof ALLIANCE_PARTS)[number];
 
 /** Les rubriques de chaque onglet, dans l'ordre où on les montre. */
 export interface Rubrics {
-  readonly cell: "slide" | "chests" | "collection" | "stock";
+  readonly cell: "slide" | "chests" | "collection" | "stock" | "defense";
   readonly evolve: ResearchPart;
   readonly map: "chart" | "events" | "calendar";
-  readonly stories: "reports" | "defense" | "rivals";
+  readonly stories: "reports" | "rivals";
   readonly season: "power" | "apex" | "gazette" | "species" | "contest" | "museum";
   readonly alliance: AlliancePart;
 }
@@ -47,7 +47,7 @@ export const HOMES: Readonly<Record<Tab, Rubric>> = {
   alliance: "news",
 };
 
-const INNER: readonly Rubric[] = ["chests", "collection", "stock", "events", "calendar"];
+const INNER: readonly Rubric[] = ["chests", "collection", "stock", "defense", "events", "calendar"];
 
 export function isInner(rubric: Rubric): boolean {
   return INNER.includes(rubric);
@@ -63,6 +63,7 @@ export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[]
         ["chests", isVisible("heroes", tier)],
         ["collection", isVisible("heroes", tier)],
         ["stock", isVisible("stock", tier)],
+        ["defense", isVisible("rivals", tier)],
       ]);
     case "evolve":
       return researchParts(tier);
@@ -75,7 +76,6 @@ export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[]
     case "stories":
       return open([
         ["reports", isVisible("reports", tier)],
-        ["defense", isVisible("rivals", tier)],
         ["rivals", isVisible("rivals", tier)],
       ]);
     case "season":
@@ -223,7 +223,9 @@ export function moveTo(from: Place, wanted: Place, context: TabsContext): Move {
 }
 
 export function readsFeeds(place: Place, ocean: boolean): boolean {
-  return place.tab === "alliance" || (ocean && place.tab === "stories");
+  return (
+    place.tab === "alliance" || (ocean && (place.tab === "stories" || place.rubric === "defense"))
+  );
 }
 
 /** Les rapports se lisent dans leur rubrique : l'ouvrir les marque comme lus. */

@@ -36,7 +36,7 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     expect(page("plasmid")).toEqual({ tab: "evolve", rubric: "cell" });
     expect(page("reticulum")).toEqual({ tab: "evolve", rubric: "troops" });
     expect(page("symbiosome")).toEqual({ tab: "cell", rubric: "chests" });
-    expect(page("wall")).toEqual({ tab: "stories", rubric: "defense" });
+    expect(page("wall")).toEqual({ tab: "cell", rubric: "defense" });
     expect(page("vacuole")).toEqual({ tab: "cell", rubric: "stock" });
   });
 
@@ -82,7 +82,13 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
   });
 
   it("un bâtiment pas encore bâti ouvre sa fiche, pour qu'on le bâtisse", () => {
-    for (const id of ORGANELLE_IDS) expect(page(id, allied, 0), id).toBeNull();
+    for (const id of ORGANELLE_IDS.filter((one) => one !== "wall"))
+      expect(page(id, allied, 0), id).toBeNull();
+  });
+
+  it("la Paroi pas encore bâtie mène déjà à la défense (ADR 0287)", () => {
+    expect(page("wall", allied, 0)).toEqual({ tab: "cell", rubric: "defense" });
+    expect(page("wall", { tier: 4, inAlliance: false }, 0)).toBeNull();
   });
 
   it("mène à la page, n'ouvre pas la fiche, et compte `buildingToHome`", () => {
@@ -94,9 +100,9 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
       go: (tab, rubric) => went.push({ tab, rubric }),
       open: (id) => opened.push(id),
     });
-    expect(went).toEqual([{ tab: "stories", rubric: "defense" }]);
+    expect(went).toEqual([{ tab: "cell", rubric: "defense" }]);
     expect(opened).toEqual([]);
-    expect(arrival).toEqual({ id: "wall", place: { tab: "stories", rubric: "defense" } });
+    expect(arrival).toEqual({ id: "wall", place: { tab: "cell", rubric: "defense" } });
     expect(pendingGestures(shelf)).toEqual({ buildingToHome: 1 });
   });
 
@@ -110,9 +116,9 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
       open: (id: OrganelleId) => opened.push(id),
     };
     expect(touchBuilding(player("mitochondrion"), "mitochondrion", ways)).toBeNull();
-    expect(touchBuilding(player("wall", 0), "wall", ways)).toBeNull();
+    expect(touchBuilding(player("symbiosome", 0), "symbiosome", ways)).toBeNull();
     expect(went).toEqual([]);
-    expect(opened).toEqual(["mitochondrion", "wall"]);
+    expect(opened).toEqual(["mitochondrion", "symbiosome"]);
     expect(pendingGestures(shelf)).toEqual({});
   });
 });
@@ -132,20 +138,25 @@ describe("la pastille d'un organite (ADR 0172)", () => {
     expect(organelleWaiting("symbiosome")).toBeUndefined();
   });
 
+  it("la Paroi porte celle d'une attaque qui arrive (ADR 0287)", () => {
+    expect(organelleWaiting("wall", { chests, defense })).toBe(defense);
+  });
+
   it("un organite dont la page a son bouton dans un onglet n'en porte pas", () => {
-    for (const id of ORGANELLE_IDS.filter((one) => one !== "symbiosome" && one !== "vacuole")) {
+    const housing = new Set<OrganelleId>(["symbiosome", "vacuole", "wall"]);
+    for (const id of ORGANELLE_IDS.filter((one) => !housing.has(one))) {
       expect(organelleWaiting(id, { chests, stock, defense, genes: chests }), id).toBeUndefined();
     }
   });
 });
 
 describe("la tête du bâtiment sur sa page (ADR 0125)", () => {
-  const arrival: Arrival = { id: "wall", place: { tab: "stories", rubric: "defense" } };
+  const arrival: Arrival = { id: "wall", place: { tab: "cell", rubric: "defense" } };
 
   it("n'est là que sur la page où le bâtiment a mené", () => {
-    expect(arrivalHere(arrival, { tab: "stories", rubric: "defense" })).toBe(arrival);
+    expect(arrivalHere(arrival, { tab: "cell", rubric: "defense" })).toBe(arrival);
     expect(arrivalHere(arrival, { tab: "stories", rubric: "reports" })).toBeNull();
     expect(arrivalHere(arrival, { tab: "cell", rubric: null })).toBeNull();
-    expect(arrivalHere(null, { tab: "stories", rubric: "defense" })).toBeNull();
+    expect(arrivalHere(null, { tab: "cell", rubric: "defense" })).toBeNull();
   });
 });

@@ -4,6 +4,8 @@ Date : 2027-01-01 · État : demandé par le propriétaire ; ce qui n'est pas en
 Claude. Change l'ADR 0208 (la place du défenseur quitte le Symbiosome), complète l'ADR 0161 (trois
 sorties à la fois).
 
+Complété par l'ADR 0287 (02/01/2027) : cette page ne s'ouvre plus que par la Paroi.
+
 ## Contexte
 
 Le propriétaire, le 01/01/2027, mot pour mot :

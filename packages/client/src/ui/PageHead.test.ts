@@ -78,7 +78,7 @@ const appCss = disk.readFileSync(new URL("../theme/app.css", import.meta.url), "
 
 describe("une page d'onglet commence par son contenu", () => {
   it("la défense : ni « Planche » ni grand titre à l'écran, le titre lu à voix haute", () => {
-    const html = tabPage({ tab: "stories", rubric: "defense" });
+    const html = tabPage({ tab: "cell", rubric: "defense" });
     expect(html).not.toContain("Planche");
     expect(heading(html)?.text).toBe("Défense");
   });

@@ -81,7 +81,7 @@ export const TUTORIAL_PLACE_OF: Readonly<Record<TutorialPlace, Place>> = {
   heroTeam: { tab: "cell", rubric: "chests" },
   contest: { tab: "season", rubric: "contest" },
   rivals: { tab: "stories", rubric: "rivals" },
-  defense: { tab: "stories", rubric: "defense" },
+  defense: { tab: "cell", rubric: "defense" },
   reports: { tab: "stories", rubric: "reports" },
   ranking: { tab: "season", rubric: "power" },
   gazette: { tab: "season", rubric: "gazette" },
@@ -103,7 +103,16 @@ const RAIL_PATHS: Readonly<Partial<Record<TutorialPlace, string>>> = {
   events: fromRail("events-open"),
 };
 
-export const SYMBIOSOME = `.slide:not(.is-away) ${id("slot-symbiosome")}, ${id("table-symbiosome")}`;
+const building = (name: string): string =>
+  `.slide:not(.is-away) ${id(`slot-${name}`)}, ${id(`table-${name}`)}`;
+
+export const SYMBIOSOME = building("symbiosome");
+
+const HOUSES: Readonly<Partial<Record<TutorialPlace, string>>> = {
+  quests: SYMBIOSOME,
+  heroTeam: SYMBIOSOME,
+  defense: building("wall"),
+};
 
 export function isAtPlace(here: Place, place: TutorialPlace): boolean {
   if (place === "cell") return onSlide(here);
@@ -138,6 +147,7 @@ export function placeSelector(here: Place, place: TutorialPlace): string {
   if (rail !== undefined) return rail;
   const { tab, rubric } = TUTORIAL_PLACE_OF[place];
   const toTab = id(`tab-${tab}`);
-  if (rubric === "chests") return onSlide(here) ? SYMBIOSOME : toTab;
+  const house = HOUSES[place];
+  if (house !== undefined) return onSlide(here) ? house : toTab;
   return here.tab !== tab || rubric === HOMES[tab] ? toTab : id(`rubric-${String(rubric)}`);
 }

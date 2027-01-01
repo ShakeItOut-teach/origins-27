@@ -20,6 +20,8 @@ Remplacé en partie par l'ADR 0201 (25/12/2026) : les Jonctions n'existent plus,
 Remplacé en partie par l'ADR 0195 (25/12/2026) : le bandeau d'arrivée (point 2) laisse la place à la tête
 du bâtiment, qui porte le bouton de niveau lui-même ; le tuto de la défense (point 6) ne passe plus par lui.
 
+Changé en partie par l'ADR 0287 (02/01/2027) : la Paroi mène à sa page même avant d'être bâtie.
+
 ## Contexte
 
 Le propriétaire a écrit, le 15/12/2026, mot pour mot :

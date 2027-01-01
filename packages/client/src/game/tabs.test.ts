@@ -56,8 +56,9 @@ describe("le jeu par six onglets (ADR 0172) : chaque onglet arrive avec sa premi
     expect(tabsOf(at(3))).toEqual(["cell", "map"]);
     expect(rubricsOf("map", at(3))).toEqual(["chart"]);
     expect(rubricsOf("cell", at(4))).toEqual(["slide", "chests", "collection", "stock"]);
+    expect(rubricsOf("cell", at(5))).toContain("defense");
     expect(rubricsOf("stories", at(4))).toEqual(["reports"]);
-    expect(rubricsOf("stories", at(5))).toEqual(["reports", "defense", "rivals"]);
+    expect(rubricsOf("stories", at(5))).toEqual(["reports", "rivals"]);
   });
 
   it("la saison arrive avec son classement, l'alliance seulement avec une alliance", () => {
@@ -105,7 +106,7 @@ describe("le jeu par six onglets (ADR 0172) : chaque onglet arrive avec sa premi
     expect(pageRow("cell", top)).toEqual([]);
     expect(pageRow("map", top)).toEqual([]);
     expect(pageRow("evolve", top)).toEqual(["cell", "troops", "genes"]);
-    expect(pageRow("stories", top)).toEqual(["reports", "defense", "rivals"]);
+    expect(pageRow("stories", top)).toEqual(["reports", "rivals"]);
     expect(pageRow("season", top)).toHaveLength(6);
     expect(pageRow("alliance", top)).toEqual([...ALLIANCE_PARTS]);
     for (const tab of TABS) {
@@ -237,9 +238,9 @@ describe("passer d'un onglet à l'autre", () => {
   const home = { tab: "cell", rubric: "slide" } as const;
 
   it("compte l'onglet puis la rubrique", () => {
-    const move = moveTo(home, { tab: "stories", rubric: "defense" }, top);
-    expect(move.place).toEqual({ tab: "stories", rubric: "defense" });
-    expect(move.gestures).toEqual(["tabRivals", "rubDefense"]);
+    const move = moveTo(home, { tab: "stories", rubric: "rivals" }, top);
+    expect(move.place).toEqual({ tab: "stories", rubric: "rivals" });
+    expect(move.gestures).toEqual(["tabRivals", "rubRivals"]);
   });
 
   it("sans rubrique dite, un onglet ouvre sa page d'arrivée (ADR 0138)", () => {
@@ -250,14 +251,16 @@ describe("passer d'un onglet à l'autre", () => {
   });
 
   it("ne compte rien quand on touche ce qui est déjà ouvert", () => {
-    const here = { tab: "stories", rubric: "defense" } as const;
+    const here = { tab: "cell", rubric: "defense" } as const;
     const move = moveTo(here, here, top);
     expect(move.gestures).toEqual([]);
   });
 
   it("change de rubrique sans recompter l'onglet", () => {
     const here = { tab: "stories", rubric: "reports" } as const;
-    expect(moveTo(here, { tab: "stories", rubric: "defense" }, top).gestures).toEqual([
+    expect(moveTo(here, { tab: "stories", rubric: "rivals" }, top).gestures).toEqual(["rubRivals"]);
+    const chests = { tab: "cell", rubric: "chests" } as const;
+    expect(moveTo(chests, { tab: "cell", rubric: "defense" }, top).gestures).toEqual([
       "rubDefense",
     ]);
   });
@@ -281,7 +284,7 @@ describe("passer d'un onglet à l'autre", () => {
 
   it("les rapports ne sont lus que dans leur rubrique", () => {
     expect(readsReports({ tab: "stories", rubric: "reports" })).toBe(true);
-    expect(readsReports({ tab: "stories", rubric: "defense" })).toBe(false);
+    expect(readsReports({ tab: "cell", rubric: "defense" })).toBe(false);
     expect(readsReports(home)).toBe(false);
   });
 
@@ -289,7 +292,7 @@ describe("passer d'un onglet à l'autre", () => {
     expect(readsFeeds({ tab: "alliance", rubric: "chat" }, false)).toBe(true);
     expect(readsFeeds({ tab: "stories", rubric: "rivals" }, false)).toBe(false);
     expect(readsFeeds({ tab: "stories", rubric: "rivals" }, true)).toBe(true);
-    expect(readsFeeds({ tab: "stories", rubric: "defense" }, true)).toBe(true);
+    expect(readsFeeds({ tab: "cell", rubric: "defense" }, true)).toBe(true);
     expect(readsFeeds({ tab: "season", rubric: "power" }, true)).toBe(false);
     expect(readsFeeds(home, true)).toBe(false);
   });

@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.guideAndMarches":
-    "Your daughter cells get organised. Your heroes’ page prepares your marches: the game balances them, or you set them one by one, then you tap a march and it leaves. The Defense page gathers everything that protects your cell, with your defending hero and the daughter cells that always stay home. Heroes at work come alive, and genes can be taken separately, each at its own price. Last, the start of the game shows step by step what to touch: a friend you invite knows right away what to do. Tapping your cell no longer harvests: your organelles and the map do it. And on the map, a white bubble surrounds protected cells, yours included.",
+    "Your daughter cells get organised. Your heroes’ page prepares your marches: the game balances them, or you set them one by one, then you tap a march and it leaves. The Wall gathers everything that protects your cell, with your defending hero and the daughter cells that always stay home. Heroes at work come alive, and genes can be taken separately, each at its own price. Last, the start of the game shows step by step what to touch: a friend you invite knows right away what to do. Tapping your cell no longer harvests: your organelles and the map do it. And on the map, a white bubble surrounds protected cells, yours included.",
   "update.samePicture":
     "An organelle now has the same picture everywhere: what you see in the water is also on its sheet, in your building works and wherever the game shows it.",
   "update.threeDays":
@@ -58,7 +58,7 @@ export const enUpdates = {
   "update.queueFinish":
     "The current worksite can also be finished from the worksite queue, with your booster buttons: “Finish” when they are enough.",
   "update.longerNight":
-    "The night shield lasts longer. It only protects you once you have chosen its hour: Stories tab, Defence page.",
+    "The night shield lasts longer. It only protects you once you have chosen its hour: tap the Wall.",
   "update.firstStrike":
     "Each season, your first attack on a rival is free: it costs no energy. The tutorial now lets you choose which one.",
   "update.longTrips":

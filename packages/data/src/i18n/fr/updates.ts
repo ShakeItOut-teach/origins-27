@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.guideAndMarches":
-    "Vos cellules filles s’organisent. La page de vos héros prépare vos marches\u00A0: le jeu les équilibre, ou vous les réglez une par une, puis vous touchez une marche et elle part. La page Défense réunit tout ce qui protège votre cellule, avec le héros défenseur et les cellules filles qui restent toujours à la maison. Les héros qui servent prennent vie, et les gènes se prennent séparément, chacun à son prix. Enfin, le début du jeu montre pas à pas ce qu’il faut toucher\u00A0: un ami que vous invitez sait tout de suite quoi faire. Toucher votre cellule ne récolte plus\u00A0: vos organites et la carte s’en chargent. Et sur la carte, une bulle blanche entoure les cellules protégées, la vôtre comprise.",
+    "Vos cellules filles s’organisent. La page de vos héros prépare vos marches\u00A0: le jeu les équilibre, ou vous les réglez une par une, puis vous touchez une marche et elle part. La Paroi réunit tout ce qui protège votre cellule, avec le héros défenseur et les cellules filles qui restent toujours à la maison. Les héros qui servent prennent vie, et les gènes se prennent séparément, chacun à son prix. Enfin, le début du jeu montre pas à pas ce qu’il faut toucher\u00A0: un ami que vous invitez sait tout de suite quoi faire. Toucher votre cellule ne récolte plus\u00A0: vos organites et la carte s’en chargent. Et sur la carte, une bulle blanche entoure les cellules protégées, la vôtre comprise.",
   "update.samePicture":
     "Un organite a maintenant la même image partout\u00A0: celle que vous voyez dans l’eau se retrouve sur sa fiche, dans vos chantiers et partout où le jeu le montre.",
   "update.threeDays":
@@ -57,7 +57,7 @@ export const frUpdates = {
   "update.queueFinish":
     "Le chantier en cours se finit aussi depuis la file des chantiers, avec les boutons de vos accélérateurs\u00A0: «\u00A0Finir\u00A0» quand ils suffisent.",
   "update.longerNight":
-    "Le bouclier de nuit dure plus longtemps. Il ne protège que si vous avez choisi son heure\u00A0: onglet Récits, page Défense.",
+    "Le bouclier de nuit dure plus longtemps. Il ne protège que si vous avez choisi son heure\u00A0: touchez la Paroi.",
   "update.firstStrike":
     "Chaque saison, votre première attaque contre un rival est offerte\u00A0: elle ne coûte pas d’énergie. Le tuto vous laisse choisir lequel.",
   "update.longTrips":

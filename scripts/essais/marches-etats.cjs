@@ -114,9 +114,9 @@ async function allOut(page, width, say, { base, out }) {
   await shoot("14-fiche-d-un-heros-en-route");
   await closeSheet(page);
 
-  await touch(page, byId("tab-stories"));
+  await touch(page, byId("tab-cell"));
   await sleep(900);
-  await touch(page, byId("rubric-defense"));
+  await touch(page, byId("slot-wall"));
   await sleep(1200);
   if (!(await page.evaluate(textOf("away-hint")))?.includes("Votre groupe attaque")) {
     say("« Mode absent » ne dit pas pourquoi il est éteint");

@@ -236,6 +236,14 @@ describe("les repères des tutos à l'écran", () => {
     }
   });
 
+  it("la défense : la Paroi sur la cellule, l'onglet Cellule d'ailleurs (ADR 0287)", () => {
+    const onCell = placeSelector({ tab: "cell", rubric: "slide" }, "defense");
+    expect(onCell).toContain('[data-testid="slot-wall"]');
+    expect(placeSelector({ tab: "stories", rubric: "reports" }, "defense")).toBe(
+      '[data-testid="tab-cell"]',
+    );
+  });
+
   it.each([
     ["calendar", "season-next"],
     ["events", "events-open"],
