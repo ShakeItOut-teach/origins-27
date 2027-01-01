@@ -31,15 +31,16 @@ const words = (state: PlayerState): string =>
     }),
   ).replace(/<[^>]*>/g, " ");
 
-describe("ce qui manque, et quand ce sera prêt", () => {
+describe("ce qui manque, où le trouver et dans combien de temps", () => {
   it("rien ne produit les lipides : le refus nomme l'organite à bâtir", () => {
     setScience(false);
     const text = words(player());
     expect(text).toContain("à bâtir pour en produire\u00A0: Fabrique");
-    expect(text).not.toContain("prêt dans");
+    expect(text).not.toContain("payable dans");
+    expect(text).not.toContain("Il manque");
   });
 
-  it("le Réticulum en chantier : tout arrive seul, « prêt dans … »", () => {
+  it("le Réticulum en chantier : tout arrive seul, « payable dans … »", () => {
     const text = words(
       player({
         construction: {
@@ -51,7 +52,7 @@ describe("ce qui manque, et quand ce sera prêt", () => {
         },
       }),
     );
-    expect(text).toContain("prêt dans");
+    expect(text).toContain("payable dans");
     expect(text).not.toContain("à bâtir");
   });
 });

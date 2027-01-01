@@ -102,7 +102,7 @@ export function GeneRowTake(props: Props) {
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
       )}
-      <MissingHint state={state} cost={cost} lang={lang} brief />
+      <MissingHint state={state} cost={cost} lang={lang} />
       <div className="gene-take-line">
         {picks.length > 1 && (
           <button

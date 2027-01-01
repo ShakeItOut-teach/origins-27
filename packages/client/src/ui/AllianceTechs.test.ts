@@ -271,7 +271,6 @@ describe("le panneau de la recherche choisie", () => {
     expect(off(html, `donate-${tech}`)).toBe(true);
     expect(tag(html, "donation-cost-bricks")).toContain("data-missing");
     expect(tag(html, "donation-cost-sugar")).not.toContain("data-missing");
-    expect(html).toContain('data-testid="missing-bricks"');
     expect(html).toMatch(/data-testid="birth-path-/);
     expect(html).not.toContain('data-testid="donation-range"');
     const why = /aria-describedby="([^"]+)"/.exec(tag(html, `donate-${tech}`))?.[1] ?? "?";

@@ -11,7 +11,7 @@ export const frTroops = {
   "label.weaknessIs": "Point faible\u00a0:",
   "label.party": "Votre groupe",
   "missing.title": "Il manque :",
-  "missing.wait": "prêt dans {t}",
+  "missing.wait": "payable dans {t}",
   "missing.hunt": "à gagner en chassant ou en pillant",
   "missing.eaten": "vos cellules filles mangent toute la production",
   "missing.idle": "rien n’en produit pour l’instant",

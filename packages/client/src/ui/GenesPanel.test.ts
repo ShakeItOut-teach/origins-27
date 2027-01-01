@@ -226,7 +226,7 @@ describe("prendre une ligne", () => {
     const poor = player({ resources: { sugar: 0, bricks: 0, proteins: 0 } });
     const html = take(poor, ["swiftCilia", "thickWall"]);
     expect(html).toMatch(/data-testid="genes-price-sugar" data-missing=""/);
-    expect(html).toContain('data-testid="missing-brief"');
+    expect(html).toContain('data-testid="missing-hint"');
     expect(html).toMatch(/disabled=""[^>]*data-testid="mutation-take"/);
   });
 });

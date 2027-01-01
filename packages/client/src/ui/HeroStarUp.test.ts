@@ -56,7 +56,8 @@ describe("ajouter une étoile (ADR 0173)", () => {
     ] as const) {
       const shown = html(rich(HERO, grown(1), cells, amber));
       expect(shown).toContain("disabled");
-      expect(shown).toContain(translate("fr", "missing.title"));
+      expect(shown).toContain('data-missing="true"');
+      expect(shown).not.toContain(translate("fr", "missing.title"));
       expect(shown).toContain(translate("fr", "hero.toChests"));
     }
   });

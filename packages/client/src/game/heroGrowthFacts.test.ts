@@ -12,7 +12,6 @@ import {
   sourcesFact,
   starGains,
   starGauges,
-  starMissing,
 } from "./heroGrowthFacts";
 import { fillText, translate } from "./text";
 
@@ -138,30 +137,5 @@ describe("ce que coûte une étoile (ADR 0173)", () => {
       [3, cost.cells],
       [6, cost.amber],
     ]);
-  });
-
-  it("une seule essence qui manque se dit au bon nombre", () => {
-    const { heroes } = rich(hero, grown(1), cost.cells - 1, cost.amber);
-    expect(starMissing("fr", heroes, hero, cost)[0]?.label).toBe("Essences pour Limule\u00a0: 1");
-    expect(starMissing("en", heroes, hero, cost)[0]?.label).toBe("Essences for Horseshoe crab: 1");
-  });
-
-  it("ce qui manque se dit en bon français pour les quatorze héros", () => {
-    for (const id of HERO_IDS) {
-      const label = starMissing("fr", growing({}).heroes, id, cost)[0]?.label;
-      expect(label).toContain("Essences pour");
-      expect(label).not.toMatch(/\bde [AEIOUYHÉ]/);
-    }
-  });
-
-  it("ce qui manque ne nomme que ce qui manque", () => {
-    const missing = (cells: number, amber: number): (string | undefined)[] =>
-      starMissing("fr", rich(hero, grown(1), cells, amber).heroes, hero, cost).map(
-        (fact) => fact.parts[0]?.text,
-      );
-    expect(missing(cost.cells - 2, cost.amber)).toEqual(["2"]);
-    expect(missing(cost.cells, cost.amber - 5)).toEqual(["5"]);
-    expect(missing(cost.cells - 2, cost.amber - 5)).toEqual(["2", "5"]);
-    expect(missing(cost.cells, cost.amber)).toEqual([]);
   });
 });

@@ -19,7 +19,7 @@ export const enIcons = {
   "fact.duration": "Duration: {d}",
   "fact.doneAt": "Done around {at}",
   "fact.amount": "{what}: {n}",
-  "missing.amount": "Missing {what}: {n}",
+  "missing.amount": "{what}: {n}, not enough",
   "fact.depth": "Depth: {n} m",
   "fact.endsIn": "Ends in {d}",
   "fact.level": "Level {n}",

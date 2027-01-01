@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.guideAndMarches":
-    "Vos cellules filles s’organisent. La page de vos héros prépare vos marches\u00A0: le jeu les équilibre, ou vous les réglez une par une, puis vous touchez une marche et elle part. La page Défense réunit tout ce qui protège votre cellule, avec le héros défenseur et les cellules filles qui restent toujours à la maison. Les héros qui servent prennent vie, et les gènes se prennent séparément, chacun à son prix. Enfin, le début du jeu montre pas à pas ce qu’il faut toucher\u00A0: un ami que vous invitez sait tout de suite quoi faire.",
+    "Vos cellules filles s’organisent. La page de vos héros prépare vos marches\u00A0: le jeu les équilibre, ou vous les réglez une par une, puis vous touchez une marche et elle part. La page Défense réunit tout ce qui protège votre cellule, avec le héros défenseur et les cellules filles qui restent toujours à la maison. Les héros qui servent prennent vie, et les gènes se prennent séparément, chacun à son prix. Enfin, le début du jeu montre pas à pas ce qu’il faut toucher\u00A0: un ami que vous invitez sait tout de suite quoi faire. Et un prix trop cher se lit d’un coup d’œil\u00A0: le chiffre en rouge, et dans combien de temps vous pourrez payer.",
   "update.samePicture":
     "Un organite a maintenant la même image partout\u00A0: celle que vous voyez dans l’eau se retrouve sur sa fiche, dans vos chantiers et partout où le jeu le montre.",
   "update.threeDays":

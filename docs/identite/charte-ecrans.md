@@ -67,7 +67,7 @@ Au moment calme, la page des coffres s'ouvre d'elle-même, le bouton « Prendre 
 
 ### Bouton de niveau
 
-Dans la tête de chaque bâtiment, juste sous le nom et le niveau (ADR 0195), le même en fiche, au Centrosome et en haut d’une page : une pilule discrète de 48 px, le double chevron or, le geste en gras ; à droite, le prix en Plex Mono et, dessous, la durée en retrait. Trop cher : éteint, ce qui manque en corail. En chantier : une jauge or à 22 %, « Vers le niveau 17 », le temps qui reste et l’heure de fin. Un chemin d’abord (le Noyau, la terre ferme) : pointillé, le cadenas, où aller, le chevron de côté. Plus rien au-dessus : une ligne calme, la coche or.
+Dans la tête de chaque bâtiment, juste sous le nom et le niveau (ADR 0195), le même en fiche, au Centrosome et en haut d’une page : une pilule discrète de 48 px, le double chevron or, le geste en gras ; à droite, le prix en Plex Mono et, dessous, la durée en retrait. Trop cher : éteint, le prix qui manque en corail, et sous le geste « payable dans 12 min » (ADR 0285) ; aucun compte de ce qui manque. En chantier : une jauge or à 22 %, « Vers le niveau 17 », le temps qui reste et l’heure de fin. Un chemin d’abord (le Noyau, la terre ferme) : pointillé, le cadenas, où aller, le chevron de côté. Plus rien au-dessus : une ligne calme, la coche or.
 
 **Le Centrosome, la grande troupe** (ADR 0196) : sous la tête et son bouton de niveau (ADR 0195), une
 seule troupe en grand, dans l'eau (`--stage-water`), avec son nom, combien on en a (celles qui vont

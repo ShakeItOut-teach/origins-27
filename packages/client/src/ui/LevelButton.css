@@ -100,8 +100,7 @@
   color: var(--text-soft);
 }
 
-.level-figure.is-missing,
-.level-lacking .is-missing .line-icon {
+.level-figure.is-missing {
   color: var(--coral);
 }
 

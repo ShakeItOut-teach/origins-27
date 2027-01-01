@@ -58,8 +58,8 @@ export function TroopCost(props: {
             key={id}
             className={`troop-figure${missing ? " is-missing" : ""}`}
             role="img"
-            aria-label={fillText(translate(lang, "centro.voice.cost"), {
-              r: translate(lang, `resource.${id}`),
+            aria-label={fillText(translate(lang, missing ? "missing.amount" : "fact.amount"), {
+              what: translate(lang, `resource.${id}`),
               n: formatAmount(wholeLack(cost[id]), lang),
             })}
             data-testid={`${props.testId}-${id}`}

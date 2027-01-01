@@ -142,7 +142,8 @@ describe("la fiche de la zone : « Redescendre » sous « Remonter » (ADR 0243)
       const price = descentOffer(state)?.riseCost;
       if (price === undefined) throw new Error("prix attendu");
       for (const id of RESOURCE_IDS) {
-        expect(sheet.html()).toContain(`aria-label="${amountLabel("fr", id, price[id])}"`);
+        const said = missing > 0 ? "missing.amount" : "fact.amount";
+        expect(sheet.html()).toContain(`aria-label="${amountLabel("fr", id, price[id], said)}"`);
       }
       expect(sheet.html().split("is-missing")).toHaveLength(missing + 1);
     }

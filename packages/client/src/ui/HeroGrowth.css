@@ -151,17 +151,7 @@
   font-size: var(--font-size-2);
 }
 
-.hero-star-short p:first-child {
-  display: flex;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.hero-star-short .fact {
-  color: var(--coral);
-}
-
-.hero-star-short p + p {
+.hero-star-short p {
   color: var(--text-soft);
 }
 
