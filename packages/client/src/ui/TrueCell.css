@@ -14,6 +14,7 @@
 .true-cell-before {
   position: absolute;
   inset: 0;
+  opacity: 0;
   animation: true-cell-leave var(--dur-appear) var(--ease-natural) both;
 }
 
@@ -22,8 +23,8 @@
 }
 
 @keyframes true-cell-leave {
-  to {
-    opacity: 0;
+  from {
+    opacity: 1;
   }
 }
 

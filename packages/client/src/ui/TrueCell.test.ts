@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { paintFace } from "../cell/stillFace";
 import type * as still from "../cell/stillFace";
 import { mountLive } from "../game/liveHooks.fixture";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { AccountFace } from "./AccountFace";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { OnDemand } from "./OnDemand";
@@ -65,6 +66,11 @@ describe("la vraie cellule en haut à droite (ADR 0281)", () => {
       { kind: "crashed" },
     ] as const)
       expect(propsOf(part?.props.still?.(gap), Portrait)).toMatchObject({ size: "icon" });
+  });
+
+  it("sans animation, l'ancien dessin ne reste pas posé sur la vraie cellule", () => {
+    const styles = readSheet("../ui/TrueCell.css");
+    expect(styles).toMatch(/\.true-cell-before \{[^}]*opacity: 0;/);
   });
 
   it("ne se redessine que si la cellule change, pas quand une réserve bouge", () => {
