@@ -174,6 +174,14 @@ dans la même PR, dans son propre commit.
 
 ### C-14 — Rien ne sort sans le gardien
 
+**En mode `atelier`** (`docs/regles/mode.json`, ADR 0276) : un changement dont aucun fichier sensible
+n'a bougé depuis la dernière relecture part sans verdict, la CI au vert. Sinon, un seul relecteur lit
+ces fichiers une fois, pour le bloquant et l'important, et `pnpm gardien bon` inscrit le verdict sans
+rejouer `pnpm check`. La liste fermée est dans `scripts/regles/sensibles.cjs`. La comparaison porte
+sur les fichiers, pas sur le dernier commit : un changement sensible ne se cache pas derrière un autre.
+
+**En mode `lance`**, tout ce qui suit :
+
 Tout changement est relu en entier par la revue `/revue` (ADR 0148), dont les relecteurs ne
 l'ont pas écrit. Sans verdict
 **BON À SORTIR** portant sur ce changement précis, il ne part pas. Le verdict est le dernier
@@ -203,8 +211,8 @@ dossier `.claude`). La machine le prouve au push et dans la CI.
 - **Pourquoi :** tout le code est écrit par des agents ; il faut un regard qui n'est pas celui
   de l'auteur.
 - **Contrôle :** Machine (`pnpm gardien` : crochet avant le push vers `main`, et CI avant la
-  mise en ligne ; `pnpm gardien reporte` pour garder un verdict ; le passage des documents seuls sans verdict ; essais dans
-  `scripts/regles/regles.test.cjs`).
+  mise en ligne ; `pnpm gardien reporte` pour garder un verdict ; le passage des documents seuls sans verdict ; `pnpm gardien sensible` en mode atelier ; essais dans
+  `scripts/regles/regles.test.cjs` et `scripts/regles/atelier.test.cjs`).
 
 ### C-15 — Une décision d'architecture a son ADR
 

@@ -8,6 +8,24 @@ argument-hint: <branche> [base] [contexte libre]
 
 Arguments : `$ARGUMENTS`
 
+## Mode atelier : une seule relecture, ou aucune
+
+Lire d'abord `docs/regles/mode.json` sur la branche. S'il dit `atelier` (ADR 0276), **cette section
+remplace toute la suite du fichier**, qui ne vaut qu'en mode `lance` (valeur absente ou illisible :
+`lance`).
+
+1. Depuis le dossier de la branche ou du lot : `pnpm gardien sensible`. « Non » : le dire, s'arrêter là.
+2. « Oui » : lancer **un seul** `relecteur`, une fois, sur les fichiers listés et avec la commande
+   `git diff` affichée. Il lit `docs/regles/essentiel.md` et ne rend que le **bloquant** et
+   l'**important** : partie perdue, triche, fuite, panne, écran cassé. Ni style, ni rangement, ni mineur.
+3. Pas de contre-vérification, pas de second tour, pas de fichier d'état. L'auteur corrige ce qui est
+   juste, avec un test. Un point contesté va au propriétaire, en une phrase.
+4. `pnpm gardien bon "Relu une fois : <quoi>, <points corrigés>."`, puis pousser. La CI joue les tests.
+
+Une relecture suffit pour tout un lot : la faire sur `prochaine-version`, pas branche par branche.
+
+## Mode lance : la suite du fichier
+
 - 1er : la branche à relire (poussée sur `origin`). Obligatoire, sinon demander.
 - 2e, facultatif : sa base. Par défaut `origin/main` ; `origin/refonte-v3` pour une branche
   `refonte-v3-*` ; `origin/prochaine-version` pour une branche qui en est partie (tout changement du

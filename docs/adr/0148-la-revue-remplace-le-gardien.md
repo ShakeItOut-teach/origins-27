@@ -12,6 +12,9 @@ plus que ce qui a planté, et refait tout si ça bloque (décisions 3 et 9 ci-de
 Remplacé en partie par l'ADR 0206 (25/12/2026 ; gardé après l'essai, ADR 0213) : un point avéré de rangement interne est
 noté et ne bloque plus la clôture.
 
+Changé par l'ADR 0276 (01/01/2027) : en mode `atelier`, une seule relecture, et seulement pour les
+fichiers sensibles ; en mode `lance`, rien ne change ici.
+
 Fichiers de la barrière touchés :
 
 - `.claude/agents/chef-de-projet.md` (retiré) et `.claude/agents/relecteur.md` (ajouté) ;

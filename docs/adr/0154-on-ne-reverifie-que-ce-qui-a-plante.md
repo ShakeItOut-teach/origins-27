@@ -5,6 +5,9 @@ revue `/revue` et ajoute ce qu'on fait quand ça bloque. Il remplace en partie l
 (décisions 3 et 9) et l'ADR 0126 (décisions 2 et 3). Le livre de règles, le verrou (C-14), le
 verdict et les contrôles machine restent entiers.
 
+Changé par l'ADR 0276 (01/01/2027) : en mode `atelier`, une seule relecture, et seulement pour les
+fichiers sensibles ; en mode `lance`, rien ne change ici.
+
 Fichiers de la barrière touchés :
 
 - `.claude/skills/revue/SKILL.md` : la passe 4, la section « Blocage », la clôture, l'état ;

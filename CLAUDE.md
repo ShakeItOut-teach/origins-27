@@ -18,7 +18,21 @@ coûts, la façon de le faire connaître.
   compte rendu ; la session qui t'a lancé le lui transmet. Le `relecteur` n'est pas concerné : il
   rend le format demandé, rien d'autre.
 
-## À lire avant d'agir
+## Le mode du moment : `docs/regles/mode.json`
+
+**`atelier`** (depuis le 01/01/2027, ADR 0276) : on avance vite, le propriétaire essaie lui-même.
+
+- **Lis seulement** `docs/regles/essentiel.md` et le `CLAUDE.md` du paquet touché ; le reste à la
+  demande. Cela remplace la liste ci-dessous et celles de `.claude/agents/`.
+- `pnpm rapide` pendant le travail, pas `pnpm check`. Tous les tests tournent une fois, dans la CI,
+  pour le lot qui part sur `main`.
+- Une relecture seulement si `pnpm gardien sensible` dit oui : un relecteur, une fois, le bloquant et
+  l'important, puis `pnpm gardien bon "…"`. Sinon, aucune.
+
+**`lance`** : tout ce qui suit s'applique en entier. Le propriétaire le décidera quand le jeu sera
+lancé ; valeur absente ou illisible = `lance`. Aucun agent ne change ce mot de lui-même.
+
+## À lire avant d'agir (mode `lance`)
 
 1. `docs/CONCEPT.md` — l'intention du jeu.
 2. `docs/specs/` — la conception validée. `docs/plans/` — le plan en cours : prends une tâche, pas plus.
@@ -55,15 +69,17 @@ Chaque palier est livré complet avant de commencer le suivant.
 ## Commandes
 
 - `pnpm check` — format, lint, types, frontières, règles, essai de la fonction du serveur, tests.
-  **À lancer et à coller avant de dire « terminé ».** La CI lance en plus la construction, le
+  **En mode `lance`, à lancer et à coller avant de dire « terminé ».** La CI lance en plus la construction, le
   poids et la base de données (ADR 0133), et les dates de la saison dans huit mondes,
   `pnpm test:mondes` (ADR 0142).
+- `pnpm rapide` — format, lint, types, règles et tests liés aux seuls fichiers changés.
 - `docs/regles/pieges.md` — les pièges qui font refuser le plus souvent, et comment attaquer son
   travail avant le gardien (ADR 0133).
 - `pnpm regles` — les contrôles du livre de règles, et ce qu'il reste de dette.
 - `pnpm decisions [mots]` — l'index des décisions (`docs/adr`), et ce qui a été remplacé.
 - `pnpm dette` — met les registres de dette à jour après une correction (à la baisse seulement).
 - `pnpm gardien` — le verdict du gardien : ce qu'il y a à relire, et si c'est bon à sortir.
+  `pnpm gardien sensible` — des fichiers sensibles ont-ils changé, et lesquels (ADR 0276).
 - `pnpm build` puis `pnpm poids` — le budget de poids du premier chargement.
 - `pnpm format:fix` — remet en forme.
 - `pnpm hooks` — installe les crochets Git locaux.
@@ -75,7 +91,7 @@ Chaque palier est livré complet avant de commencer le suivant.
 - Le test d'abord. Un bug corrigé = un test qui échouait avant.
 - Jamais de règle désactivée, de test ignoré ni de seuil abaissé pour faire passer une PR.
   Changer une règle ou un contrôle demande un ADR dans le même changement.
-- **Rien n'arrive sur `main` sans une revue close** (le gardien, ADR 0148). Une branche prête
+- **En mode `lance`, rien n'arrive sur `main` sans une revue close** (le gardien, ADR 0148). Une branche prête
   se relit par le skill `/revue <branche>` : des relecteurs neufs, un angle chacun, puis chaque
   point contre-vérifié ; la liste des points est ensuite gelée. Puis on ne revérifie que ce
   qui a planté : les points encore ouverts, et l'axe 1 sur les lignes des correctifs qui le
@@ -106,7 +122,7 @@ Chaque palier est livré complet avant de commencer le suivant.
   (`/// <reference … />`, `#!`). Les commentaires d'avant sont en dette et ne font que baisser.
 - **Mettre en ligne** ne demande pas l'accord du propriétaire tant que le jeu a peu de joueurs
   (ADR 0206, seuil porté à 200 par l'ADR 0273), une fois la revue close, `pnpm check` et la CI au
-  vert. Au-delà de 200 joueurs actifs
+  vert (en mode `atelier` : la CI au vert, et la relecture des fichiers sensibles s'il y en a). Au-delà de 200 joueurs actifs
   sur 7 jours (écran du gardien, « Actifs sur 7 jours »), ne mets plus rien en ligne sans son
   accord et demande-lui de revoir la règle. Seule exception : si une mise en ligne casse, reviens
   d'abord à la version précédente, sans attendre son accord (B-27), et préviens-le aussitôt. Tu ne peux pas lire ce chiffre : rappelle-le-lui dans

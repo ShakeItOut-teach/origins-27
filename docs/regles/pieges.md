@@ -1,5 +1,8 @@
 # Avant le gardien : les pièges et l'attaque de son propre travail
 
+À lire d'office en mode `lance` seulement ; en mode `atelier`, voir [essentiel.md](essentiel.md)
+(ADR 0276).
+
 Ce n'est pas un cahier de règles : aucune règle nouvelle ici, seulement celles des trois cahiers
 (`communes.md`, `backend.md`, `interface.md`) qui font refuser le plus souvent, et la façon de
 les trouver soi-même avant la relecture. Décision du propriétaire : ADR 0133.

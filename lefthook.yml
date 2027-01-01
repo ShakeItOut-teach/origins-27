@@ -1,4 +1,5 @@
-# Crochets locaux : les mêmes vérifications que la CI. Installer avec `pnpm hooks`.
+# Crochets locaux. Installer avec `pnpm hooks`. En mode lancé (docs/regles/mode.json), pousser rejoue
+# tout `pnpm check` ; en mode atelier, seulement quelques secondes de contrôles (ADR 0276).
 # Ce fichier fait partie de la barrière du livre de règles : le modifier demande un ADR.
 pre-commit:
   commands:
@@ -23,4 +24,4 @@ pre-push:
       run: node scripts/regles/gardien.cjs avant-push
     check:
       priority: 2
-      run: pnpm check
+      run: node scripts/regles/avant-envoi.cjs

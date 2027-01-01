@@ -8,6 +8,17 @@ changement, et que personne ne contourne.
 l'urgence, quel que soit son auteur. Une seule exception : un écart de rangement interne
 que la machine ne contrôle pas est noté et corrigé plus tard, par lots (ADR 0206, 0213).
 
+## Deux modes, un seul mot
+
+`docs/regles/mode.json` dit `atelier` ou `lance` (ADR 0276). **Cette page décrit le mode `lance`**,
+le protocole complet, qui dort en mode `atelier` et revient en changeant ce mot. Absent ou illisible
+vaut `lance`.
+
+En mode `atelier`, décidé par le propriétaire le 01/01/2027, la page à lire est
+[essentiel.md](essentiel.md) : quinze règles et le chemin court. La relecture n'a lieu que si un
+fichier sensible a changé (`scripts/regles/sensibles.cjs`, `pnpm gardien sensible`), par un seul
+relecteur, une fois. La machine contrôle les mêmes règles dans les deux modes ; aucune ne change.
+
 ## Les trois cahiers
 
 | Cahier                       | Préfixe | Ce qu'il couvre                                   | Qui le tient       |

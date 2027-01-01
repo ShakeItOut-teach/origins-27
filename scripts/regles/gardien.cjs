@@ -5,8 +5,8 @@
 //   pnpm gardien reporte <v>  garde le verdict <v> pour la même branche remise à jour sur main,
 //                             si chacun de ses fichiers est celui qui a été relu et si main n'a
 //                             touché à aucun d'eux (ADR 0119) ; relance tous les contrôles d'abord
-//   pnpm gardien depuis <c>   les fichiers changés depuis le commit <c> relu en entier (ADR 0126) ;
-//                             la revue ne s'en sert plus (ADR 0154)
+//   pnpm gardien depuis <c>   les fichiers changés depuis le commit <c> relu en entier (ADR 0126)
+//   pnpm gardien sensible     oui ou non, et lesquels : ce qui demande une relecture en atelier
 //   pnpm gardien verifie      dit si le commit courant porte un verdict valable, ou s'il n'a changé
 //                             que des documents depuis le dernier verdict (CI, ADR 0127)
 //   pnpm gardien avant-push   refuse un push vers main sans verdict (crochet Git), sauf pour des
@@ -18,6 +18,8 @@
 // Ce fichier n'utilise que Node et Git : la CI le lance sans rien installer.
 const { execFileSync, spawnSync } = require("node:child_process");
 const fs = require("node:fs");
+const { examiner, expliquer } = require("./atelier.cjs");
+const { modeDe } = require("./mode.cjs");
 
 const TITRE = "chore(gardien): bon à sortir";
 const MARQUE = /^Arbre-relu: ([0-9a-f]{40,64})$/m;
@@ -81,9 +83,14 @@ function refuser(lignes) {
   process.exit(1);
 }
 
+const examenDe = (commit) => examiner(commit, { git, nomsDes, estUnVerdict, titre: TITRE });
+
 /** Ce que `pnpm gardien` dit du verdict d'un commit. */
 function verdictDe(commit) {
   if (aUnVerdict(commit)) return "BON À SORTIR";
+  if (modeDe(commit) === "atelier") {
+    return examenDe(commit).libre ? "pas besoin — rien de sensible" : "à demander — du sensible";
+  }
   if (documentsSeuls(commit)) {
     return "pas besoin — seuls des documents ont changé depuis le dernier verdict (ADR 0127)";
   }
@@ -96,6 +103,7 @@ function etat() {
   dire([
     `Branche : ${git(["rev-parse", "--abbrev-ref", "HEAD"])}`,
     `Arbre   : ${arbreDe("HEAD")}`,
+    `Mode    : ${modeDe("HEAD")}`,
     `Verdict : ${verdictDe("HEAD")}`,
     "",
     "À relire en entier (git diff origin/main...HEAD) :",
@@ -148,13 +156,8 @@ function preparer(resume) {
   return { base, tete: git(["rev-parse", "HEAD"]) };
 }
 
-function bon(resume) {
-  const { base, tete } = preparer(resume);
-  if (aUnVerdict("HEAD")) {
-    dire(["Ce changement porte déjà son verdict."]);
-    return;
-  }
-  // Le gardien ne croit personne sur parole : il relance lui-même tous les contrôles.
+function rejouerLesControles() {
+  if (modeDe("HEAD") === "atelier") return;
   const controles = spawnSync("pnpm", ["check"], { stdio: "inherit", shell: true });
   if (controles.status !== 0) {
     refuser(["", "REFUSÉ : `pnpm check` échoue. Aucun verdict n'est inscrit."]);
@@ -162,6 +165,19 @@ function bon(resume) {
   if (git(["status", "--porcelain"]) !== "") {
     refuser(["Les contrôles ont modifié des fichiers : rien n'est inscrit. Regarde `git status`."]);
   }
+}
+
+function bon(resume) {
+  const { base, tete } = preparer(resume);
+  if (aUnVerdict("HEAD")) {
+    dire(["Ce changement porte déjà son verdict."]);
+    return;
+  }
+  if (modeDe("HEAD") === "atelier" && examenDe("HEAD").libre) {
+    dire(["Rien de sensible à relire : ce changement part sans verdict."]);
+    return;
+  }
+  rejouerLesControles();
   inscrire(resume, base, tete);
   dire(["", `BON À SORTIR — verdict inscrit pour l'arbre ${arbreDe("HEAD")}.`]);
 }
@@ -202,7 +218,7 @@ function inscrire(resume, base, tete) {
       "-m",
       replier(resume),
       "-m",
-      `Arbre-relu: ${arbre}\nBase-relue: ${base}`,
+      `Arbre-relu: ${arbre}\nBase-relue: ${base}\nMode-relu: ${modeDe("HEAD")}`,
     ],
     { stdio: "inherit" },
   );
@@ -314,13 +330,7 @@ function reporter(ancien) {
       "Le verdict ne se garde pas : le gardien doit relire (pnpm gardien bon).",
     ]);
   }
-  const controles = spawnSync("pnpm", ["check"], { stdio: "inherit", shell: true });
-  if (controles.status !== 0) {
-    refuser(["", "REFUSÉ : `pnpm check` échoue. Aucun verdict n'est inscrit."]);
-  }
-  if (git(["status", "--porcelain"]) !== "") {
-    refuser(["Les contrôles ont modifié des fichiers : rien n'est inscrit. Regarde `git status`."]);
-  }
+  rejouerLesControles();
   const court = git(["rev-parse", "--short", ancien]);
   const resume = `Verdict reporté de ${court} (ADR 0119) : les mêmes fichiers, octet pour octet, sur une base où main n'a touché à aucun d'eux. Relecture d'origine : ${messageDe(ancien).split("\n\n")[1] ?? ""}`;
   inscrire(resume, base, tete);
@@ -430,6 +440,18 @@ function verifier(commit) {
     dire([`Verdict du gardien : BON À SORTIR (${arbreDe(commit)}).`]);
     return;
   }
+  if (modeDe(commit) === "atelier") {
+    const examen = examenDe(commit);
+    if (examen.libre) {
+      dire(expliquer(examen));
+      return;
+    }
+    refuser([
+      "REFUSÉ : des fichiers sensibles ont changé sans relecture (règle C-14, mode atelier).",
+      ...expliquer(examen),
+      'Un seul relecteur les lit, une fois, puis : pnpm gardien bon "…" (ADR 0276).',
+    ]);
+  }
   if (documentsSeuls(commit)) {
     dire([
       "Pas de gardien : depuis le dernier verdict, seuls des documents ont changé (ADR 0127).",
@@ -466,6 +488,7 @@ function principal() {
   else if (commande === "bon") bon(reste.join(" "));
   else if (commande === "reporte") reporter(reste[0]);
   else if (commande === "depuis") depuis(reste[0]);
+  else if (commande === "sensible") dire(expliquer(examenDe("HEAD")));
   else if (commande === "verifie") verifier(reste[0] ?? "HEAD");
   else if (commande === "avant-push") avantPush();
   else refuser([`Commande inconnue : ${commande}. Voir l'en-tête de scripts/regles/gardien.cjs.`]);
