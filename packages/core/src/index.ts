@@ -341,7 +341,6 @@ export { attacksToday, duelsAt } from "./duels";
 export {
   escortTrip,
   humanTarget,
-  isSheltered,
   lootable,
   releaseEscort,
   resolveDuel,

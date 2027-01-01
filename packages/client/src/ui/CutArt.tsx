@@ -17,7 +17,7 @@ export function CutArt(props: {
   return (
     <span className="cut-art">
       <PlayerFace look={art} size={size} />
-      {props.isProtected === true && <Shelter />}
+      <Shelter isOn={props.isProtected} />
     </span>
   );
 }

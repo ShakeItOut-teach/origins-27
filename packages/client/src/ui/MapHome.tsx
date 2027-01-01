@@ -31,7 +31,7 @@ export function MapHome(props: {
       <span className="map-home-ring" aria-hidden="true">
         <MapCell state={props.state} size={props.size} />
       </span>
-      {isSafe && <Shelter />}
+      <Shelter isOn={isSafe} />
     </button>
   );
 }

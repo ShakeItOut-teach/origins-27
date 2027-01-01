@@ -1,6 +1,7 @@
 import "./Shelter.css";
 
-export function Shelter() {
+export function Shelter({ isOn }: { readonly isOn: boolean | undefined }) {
+  if (isOn !== true) return null;
   return (
     <svg className="shelter" viewBox="0 0 100 100" aria-hidden="true" data-testid="shelter">
       <circle cx="50" cy="50" r="48.5" />

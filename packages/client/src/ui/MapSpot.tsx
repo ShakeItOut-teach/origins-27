@@ -67,7 +67,7 @@ export function MapSpot(props: {
     >
       <span className="map-ring" aria-hidden="true">
         <CutArt art={props.art} size="icon" />
-        {props.isProtected === true && <Shelter />}
+        <Shelter isOn={props.isProtected} />
         <span className="map-ring-side">
           <SideShape side={side} />
         </span>

@@ -96,7 +96,7 @@ export function CutLegend(props: Props) {
             {isVisible("protections", props.tier) && (
               <li className="cut-legend-shelter">
                 <i>
-                  <Shelter />
+                  <Shelter isOn />
                 </i>
                 {t("cut.legend.protected")}
               </li>
