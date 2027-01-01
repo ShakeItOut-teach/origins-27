@@ -4,6 +4,8 @@ export const enCut = {
   "cut.legend.pve": "The world",
   "cut.legend.pvp": "Human species",
   "cut.legend.ally": "Your allies",
+  "cut.legend.protected": "A white bubble: a protected cell, nobody can attack it.",
+  "cut.protected": "Protected",
   "cut.toYou": "Back to your cell",
   "cut.icon.alert": "Coordinates to check",
   "cut.side.pve": "The world",

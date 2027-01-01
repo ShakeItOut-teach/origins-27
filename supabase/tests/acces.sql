@@ -476,6 +476,47 @@ begin
 end;
 $$;
 
+savepoint avant_les_gardes;
+do $$
+declare
+  alice constant uuid := '00000000-0000-4000-8000-00000000000a';
+  bob constant uuid := '00000000-0000-4000-8000-00000000000b';
+  la_saison bigint;
+  foule jsonb;
+begin
+  select id into strict la_saison from public.saisons order by debut desc limit 1;
+  delete from public.etats_joueur where joueur = bob;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  values (
+    alice, la_saison,
+    '{"shieldUntil":1800000000000,"nightStart":1320,"nightOffUntil":7,"seed":99,"nightReadyAt":5}', 1
+  )
+  on conflict (joueur) do update set etat = excluded.etat;
+  foule := public.lire_foule_du_monde(la_saison, 1, 500, 5000);
+  if foule -> 'gardes' is distinct from
+    '{"3":{"shieldUntil":1800000000000,"nightStart":1320,"nightOffUntil":7}}'::jsonb then
+    raise exception 'ECHEC : les protections lues avec la foule sont fausses : %', foule -> 'gardes';
+  end if;
+  if jsonb_array_length(foule -> 'cards') <> 2 then
+    raise exception 'ECHEC : une vitrine sans partie disparaît de la foule';
+  end if;
+  if (foule -> 'cards')::text like '%nightStart%' then
+    raise exception 'ECHEC : une vitrine porte le réglage de la nuit';
+  end if;
+  update public.etats_joueur set etat = '{}' where joueur = alice;
+  if public.lire_foule_du_monde(la_saison, 1, 500, 5000) -> 'gardes' is distinct from
+    '{"3":{"shieldUntil":null,"nightStart":null,"nightOffUntil":null}}'::jsonb then
+    raise exception 'ECHEC : une partie sans protection fait échouer ou fausse la foule';
+  end if;
+  if public.lire_foule_du_monde(la_saison, 1, 0, 5000) -> 'gardes' <> '{}'::jsonb
+    or public.lire_foule_du_monde(la_saison, 2, 500, 5000) -> 'gardes' <> '{}'::jsonb
+    or public.lire_foule_du_monde(la_saison + 1000, 1, 500, 5000) -> 'gardes' <> '{}'::jsonb then
+    raise exception 'ECHEC : les protections sortent de leur monde, de leur saison ou de la borne';
+  end if;
+end;
+$$;
+rollback to savepoint avant_les_gardes;
+
 set local role authenticated;
 do $$
 declare

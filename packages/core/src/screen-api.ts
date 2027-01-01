@@ -41,6 +41,7 @@ export { marginSpan } from "./span";
 export { isSpecimen, specimenAt } from "./specimen";
 export type { OrganismName } from "./specimen";
 export { humanSeen, nextSpyAt } from "./spy";
+export { isSheltered } from "./versus";
 export { shownHue } from "./vitrine";
 export {
   PASSAGE_CODE_LENGTH,

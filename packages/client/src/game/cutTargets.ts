@@ -22,6 +22,7 @@ import type { TextKey } from "@o27/data";
 import { organismName } from "./organismName";
 import { playerLook } from "./playerLook";
 import type { PlayerLook } from "./playerLook";
+import { isProtected } from "./shelter";
 import { translate } from "./text";
 import type { Lang } from "./text";
 
@@ -38,6 +39,7 @@ interface Base {
   readonly durationMs: number;
   /** Le temps avant qu'on puisse y retourner (repos d'un lieu, protection d'un rival) ; 0 sinon. */
   readonly restingMs: number;
+  readonly isProtected?: boolean | undefined;
 }
 
 export type CutBeing =
@@ -117,6 +119,7 @@ export const rivalTarget = (state: PlayerState, rival: Rival): CutTarget => ({
   art: playerLook(state, rival.id),
   durationMs: raidOffer(state, rival, state.now).durationMs,
   restingMs: restingMs(state, rival.id),
+  isProtected: isProtected(state, rival.id),
 });
 
 export const depositTarget = (state: PlayerState, deposit: Deposit): CutTarget => ({

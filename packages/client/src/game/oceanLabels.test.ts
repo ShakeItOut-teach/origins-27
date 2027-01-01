@@ -39,6 +39,7 @@ const INK: Ink = {
   caps: "caps",
   number: "number",
   sides: { pve: "", pvp: "", ally: "" },
+  film: "",
 };
 
 interface Drawn {

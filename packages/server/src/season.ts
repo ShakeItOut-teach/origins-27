@@ -12,6 +12,7 @@ import {
 import type { Crowd, HallOfFameLine } from "@o27/core";
 import { isRecord, unreadable } from "./db";
 import type { DbClient, DbResult } from "./db";
+import { withShields } from "./withShields";
 
 export interface Season {
   readonly id: number;
@@ -87,7 +88,7 @@ export interface CrowdCache {
 
 interface Kept {
   readonly at: number;
-  readonly cards: unknown;
+  readonly found: Readonly<Record<string, unknown>>;
 }
 
 /** Le monde d'un joueur dans la saison, tel que la base le dit ; `null` (et le journal) sinon. */
@@ -137,6 +138,10 @@ function createFameKeeper(
   };
 }
 
+function crowdAt(found: Kept["found"], now: number): Crowd {
+  return withShields(readCrowd(found), found.gardes, now);
+}
+
 export function createCrowdCache(
   db: DbClient,
   clock: () => number,
@@ -156,7 +161,7 @@ export function createCrowdCache(
     const now = clock();
     const key = `${String(season)}/${String(world)}`;
     const known = kept.get(key);
-    if (known !== undefined && now - known.at < CROWD_MS) return readCrowd(known.cards);
+    if (known !== undefined && now - known.at < CROWD_MS) return crowdAt(known.found, now);
     const { data, error } = await db.rpc("lire_foule_du_monde", {
       p_saison: season,
       p_monde: world,
@@ -167,8 +172,8 @@ export function createCrowdCache(
       log(error ?? unreadable("lire_foule_du_monde"));
       return null;
     }
-    keep(key, { at: now, cards: data });
-    return readCrowd(data);
+    keep(key, { at: now, found: data });
+    return crowdAt(data, now);
   };
   return {
     async read(season, playerId, must = false) {
