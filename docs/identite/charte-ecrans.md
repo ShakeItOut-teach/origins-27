@@ -172,7 +172,7 @@ fondent en elle.
 
 **La bulle de protection** (ADR 0282, `ui/Shelter.tsx`) : une cellule qu'on ne peut pas attaquer parce
 qu'elle est protégée porte un filet blanc (`--white`) de 1,5 px hors de son anneau, un film translucide au
-bord et deux reflets fixes ; un point, un cercle blanc fin. Ce blanc ne veut rien dire d'autre sur la carte. La forme
+bord, en deux paliers, et deux reflets fixes ; un point, un cercle blanc fin. Ce blanc ne veut rien dire d'autre sur la carte. La forme
 du camp, le niveau et le nom passent devant. Elle ne bouge jamais, et ne dit pas pourquoi la cellule est protégée.
 
 **Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
