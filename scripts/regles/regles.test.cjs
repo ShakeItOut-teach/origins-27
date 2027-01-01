@@ -891,7 +891,13 @@ test("B-27 : le site part après le serveur", () => {
     ci.split(/^ {2}(?=\S)/m).find((texte) => texte.startsWith(`${travail}:`)) ?? "";
   const attendus = (travail) => /^ {4}needs: \[(.*)\]$/m.exec(bloc(travail))?.[1].split(", ") ?? [];
   assert.ok(attendus("deploy").includes("deploy-server"));
-  assert.deepEqual(attendus("deploy-server"), ["check", "mondes", "database", "gardien"]);
+  assert.deepEqual(attendus("deploy-server"), [
+    "check",
+    "parties",
+    "mondes",
+    "database",
+    "gardien",
+  ]);
   const etapes = [...bloc("deploy-server").matchAll(/^ {6}- (?:name: )?(.*)$/gm)].map(
     ([, nom]) => nom,
   );
