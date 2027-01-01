@@ -10,21 +10,27 @@ const GROWN: PlayerState = {
   mutations: ["swiftCilia", "thrift", "flagellum"],
 };
 
-function inksOf(state: PlayerState, size: "icon" | "big"): { inks: string; wide: number } {
+function inksOf(state: PlayerState, size: "icon" | "big") {
   const inks = new Set<unknown>();
+  const alphas: unknown[] = [];
   const ctx = new Proxy<Record<string, unknown>>(
     {},
     {
       get: () => () => undefined,
       set: (_, name, value) => {
         if (name === "fillStyle" || name === "strokeStyle") inks.add(value);
+        if (name === "globalAlpha") alphas.push(value);
         return true;
       },
     },
   );
   const board = { width: 0, height: 0, getContext: () => ctx };
   paintFace(board as unknown as HTMLCanvasElement, faceScene(state, size), size);
-  return { inks: [...inks].sort().join(), wide: board.width };
+  return {
+    inks: [...inks].sort().join(),
+    wide: board.width,
+    faintest: Math.min(...alphas.map(Number)),
+  };
 }
 
 afterEach(() => {
@@ -53,6 +59,12 @@ describe("la vraie cellule du joueur sur son bouton et son profil (ADR 0281)", (
     expect(inksOf({ ...BORN, pigment: "verdigris" }, "icon").inks).not.toBe(blue.inks);
     const organelles = { ...BORN.organelles, lysosome: 1 };
     expect(inksOf({ ...BORN, pigment: "cobalt", organelles }, "icon").inks).not.toBe(blue.inks);
+  });
+
+  it("ne pose aucun halo : le fond reste transparent", () => {
+    vi.stubGlobal("devicePixelRatio", 2);
+    expect(inksOf(GROWN, "icon").faintest).toBeGreaterThan(0.01);
+    expect(inksOf(GROWN, "big").faintest).toBeGreaterThan(0.01);
   });
 
   it("sans toile, le dit : l'ancien dessin garde alors la place", () => {
