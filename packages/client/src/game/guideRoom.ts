@@ -1,4 +1,4 @@
-import { GUIDE_SIZE, WEIGHT, placeGuide } from "./guidePlace";
+import { GUIDE_SIZE, WEIGHT, isFree, placeGuide } from "./guidePlace";
 import type { Block, Ground, Place } from "./guidePlace";
 import { FRAME } from "./tutorialFrame";
 import { FIXED_BARS } from "./tutorialReveal";
@@ -7,6 +7,8 @@ import type { Span } from "./tutorialReveal";
 const LOOK_MS = 200;
 const AGAIN_MS = 1_000;
 const AROUND = 90;
+const FLOAT = 3;
+const WORD_GAP = 6;
 const PARTS =
   'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="progressbar"], .forecast-scale, img, svg';
 const BAND = ".guide.is-band";
@@ -46,9 +48,10 @@ function textBlocks(root: Element, target: Element, near: Span): Block[] {
     range.selectNodeContents(node);
     const boxes = [...range.getClientRects()].filter((box) => crosses(box, near));
     if (boxes.length === 0 || !isSeen(around)) continue;
-    const plain = target.contains(around) ? WEIGHT.ownText : WEIGHT.text;
-    const weight = /\d/.test(node.textContent ?? "") ? WEIGHT.part : plain;
-    blocks.push(...boxes.map((box) => ({ box: spanOf(box), weight })));
+    const other = /\d/.test(node.textContent ?? "") ? WEIGHT.part : WEIGHT.text;
+    const weight = target.contains(around) ? WEIGHT.own : other;
+    const margin = weight === WEIGHT.own ? WORD_GAP : 0;
+    blocks.push(...boxes.map((box) => ({ box: grown(box, margin), weight })));
   }
   return blocks;
 }
@@ -58,10 +61,12 @@ function partBlocks(root: Element, target: Element, box: Span, near: Span): Bloc
   for (const part of root.querySelectorAll(PARTS)) {
     if (part.contains(target)) continue;
     const at = part.getBoundingClientRect();
-    if (at.width === 0 || !crosses(at, near) || holds(at, box) || !isSeen(part)) continue;
+    const isOwn = target.contains(part);
+    if (at.width === 0 || !crosses(at, near) || !isSeen(part)) continue;
+    if (!isOwn && holds(at, box)) continue;
     blocks.push({
-      box: spanOf(at),
-      weight: target.contains(part) ? WEIGHT.ownImage : WEIGHT.part,
+      box: isOwn ? grown(at, FLOAT) : spanOf(at),
+      weight: isOwn ? WEIGHT.own : WEIGHT.part,
     });
   }
   return blocks;
@@ -138,6 +143,15 @@ function put(target: HTMLElement, place: Place): void {
 interface Settled {
   readonly key: string;
   readonly at: number;
+  readonly place: Place | null;
+}
+
+function moved(place: Place | null, from: string, to: string): Place | null {
+  if (place === null) return null;
+  const [left = 0, top = 0, width, height] = from.split(" ").map(Number);
+  const [x = 0, y = 0, wide, high] = to.split(" ").map(Number);
+  if (width !== wide || height !== high) return null;
+  return { ...place, x: place.x + x - left, y: place.y + y - top };
 }
 
 const keyOf = (element: Element): string => {
@@ -156,11 +170,16 @@ function settle(held: Map<HTMLElement, Settled>): void {
     const before = held.get(target);
     const key = keyOf(target);
     if (before?.key === key && now - before.at < AGAIN_MS) continue;
-    held.set(target, { key, at: now });
+    const ground = groundOf(target);
+    const last = before === undefined ? null : moved(before.place, before.key, key);
+    if (last !== null && isFree(last, ground)) {
+      held.set(target, { key, at: now, place: last });
+      continue;
+    }
     const rest = restOf(target);
-    if (rest === null) continue;
-    const place = placeGuide(rest, groundOf(target));
-    if (place !== rest) put(target, place);
+    const place = rest === null ? null : placeGuide(rest, ground);
+    held.set(target, { key, at: now, place });
+    if (place !== null && place !== rest) put(target, place);
   }
 }
 

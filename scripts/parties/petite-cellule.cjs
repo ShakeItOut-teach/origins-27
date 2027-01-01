@@ -1,7 +1,8 @@
 const PARTIES =
   'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="progressbar"], .forecast-scale, img, svg';
 const MARGE_PX = 1.5;
-const LOIN_PX = 4;
+const LOIN_PX = 6;
+const VIDE_PX = 2;
 
 const PETITE_CELLULE = `(() => {
   const cible = document.querySelector("[data-tuto-ring]");
@@ -25,25 +26,26 @@ const PETITE_CELLULE = `(() => {
   }
   const loin = ({ x, y, r }, b) =>
     Math.hypot(x - Math.min(Math.max(x, b.left), b.right), y - Math.min(Math.max(y, b.top), b.bottom)) - r;
-  const sur = (b) => corps.some((rond) => loin(rond, b) < -${String(MARGE_PX)});
+  const sur = (b, vide = -${String(MARGE_PX)}) => corps.some((rond) => loin(rond, b) < vide);
   const voile = cible.closest(".veil");
   const racine = voile ?? document.body;
   const vu = (un) => un.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const nom = (un) => un.dataset.testid ?? un.getAttribute("aria-label") ?? un.getAttribute("class") ?? un.tagName;
   const caches = [];
   for (const un of racine.querySelectorAll('${PARTIES}')) {
-    if (un === cible || un.contains(cible) || cible.contains(un)) continue;
+    if (un === cible || un.contains(cible)) continue;
     const b = un.getBoundingClientRect();
-    const fond = b.left <= boite.left && b.top <= boite.top && b.right >= boite.right && b.bottom >= boite.bottom;
+    const fond = !cible.contains(un) && b.left <= boite.left && b.top <= boite.top && b.right >= boite.right && b.bottom >= boite.bottom;
     if (b.width > 0 && !fond && vu(un) && sur(b)) caches.push(nom(un));
   }
   const mots = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   const portee = document.createRange();
   while (mots.nextNode()) {
     const texte = mots.currentNode;
-    if (!/\\d/.test(texte.textContent)) continue;
+    const sien = cible.contains(texte);
+    if (texte.textContent.trim() === "" || (!sien && !/\\d/.test(texte.textContent))) continue;
     portee.selectNodeContents(texte);
-    if ([...portee.getClientRects()].some(sur) && vu(texte.parentElement)) caches.push("« " + texte.textContent.trim() + " »");
+    if ([...portee.getClientRects()].some((b) => sur(b, sien ? ${String(VIDE_PX)} : undefined)) && vu(texte.parentElement)) caches.push("« " + texte.textContent.trim() + " »");
   }
   const dehors = corps.some(({ x, y, r }) => x + r < 0 || y + r < 0 || x - r > innerWidth || y - r > innerHeight);
   const touche = Math.min(...corps.map((rond) => loin(rond, boite))) <= ${String(LOIN_PX)};

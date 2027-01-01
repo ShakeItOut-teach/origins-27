@@ -38,7 +38,7 @@ describe("la petite cellule touche sa cible et ne couvre rien d'autre (ADR 0283)
       part(NEXT_STEP),
       part(box(0, 752, 137, 66)),
       part(box(274, 752, 138, 66)),
-      { box: box(188, 792, 36, 16), weight: WEIGHT.ownText },
+      { box: box(188, 792, 36, 16), weight: WEIGHT.own },
     ];
     expect(costOf(ABOVE_TAB, { target: MAP_TAB, blocks, room: PHONE })).toBeGreaterThan(
       WEIGHT.part,
@@ -60,17 +60,27 @@ describe("la petite cellule touche sa cible et ne couvre rien d'autre (ADR 0283)
     ]);
     const under = { x: target.left + 40, y: target.top + 78, turn: 0 };
     const place = placeGuide(under, { target, blocks, room: PHONE });
-    expect(costOf(place, { target, blocks, room: PHONE })).toBeLessThan(WEIGHT.ownText);
+    expect(costOf(place, { target, blocks, room: PHONE })).toBeLessThan(WEIGHT.own);
     expect(gap(place, target)).toBeLessThanOrEqual(0);
   });
 
   it("sur un large bouton, elle tient dedans, entre le libellé et le chiffre", () => {
     const target = box(20, 600, 372, 50);
     const gauge = part(box(20, 582, 372, 12));
-    const label = { box: box(150, 616, 60, 18), weight: WEIGHT.ownText };
+    const label = { box: box(150, 616, 60, 18), weight: WEIGHT.own };
     const ground = { target, blocks: [gauge, label, part(box(216, 616, 24, 18))], room: PHONE };
     const place = placeGuide({ x: 380, y: 588, turn: -70 }, ground);
     expect(costOf(place, ground)).toBe(0);
+  });
+
+  it("un mot qui remplit presque le bouton reste lisible : elle se pose à cheval sur le bord", () => {
+    const target = box(22, 602, 190, 50);
+    const word = { box: box(50, 610, 134, 34), weight: WEIGHT.own };
+    const blocks = [word, part(box(218, 602, 186, 50)), part(box(121, 554, 187, 36))];
+    const ground = { target, blocks, room: box(0, 0, 412, 680) };
+    const place = placeGuide({ x: 212, y: 629, turn: 15 }, ground);
+    expect(costOf(place, ground)).toBeLessThan(WEIGHT.text);
+    expect(gap(place, target)).toBeLessThanOrEqual(0);
   });
 
   it("sans aucune place libre, elle couvre le moins possible et reste dans l'écran", () => {

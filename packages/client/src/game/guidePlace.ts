@@ -12,14 +12,15 @@ const BODY: readonly (readonly [along: number, radius: number])[] = [
   [12.5, 4],
   [17.5, 4],
 ];
-const INSET = 5;
-const STEPS = [0, 0.25, 0.5, 0.75, 1];
+const INSETS = [9, 5, 0, -6];
+const ACROSS = Array.from({ length: 17 }, (_, rank) => rank / 16);
+const DOWN = [0, 0.5, 1];
 const ANGLES = Array.from({ length: 24 }, (_, rank) => rank * 15);
 const OUTSIDE = 10_000;
 const FAR = 0.02;
 const KEPT = 3;
 
-export const WEIGHT = { part: 1_000, text: 60, ownText: 20, ownImage: 8 } as const;
+export const WEIGHT = { part: 1_000, text: 60, own: 400 } as const;
 const BESIDE = 3;
 
 export interface Block {
@@ -68,10 +69,15 @@ const meets = ({ x, y, r }: Disc, box: Span): boolean =>
 const isInside = ({ x, y, r }: Disc, room: Span): boolean =>
   x - r >= room.left && x + r <= room.right && y - r >= room.top && y + r <= room.bottom;
 
-export function costOf(place: Place, { target, blocks, room }: Ground): number {
+export function costOf(
+  place: Place,
+  { target, blocks, room }: Ground,
+  most = Number.POSITIVE_INFINITY,
+): number {
   const body = bodyAt(place);
   const count = (span: Span): number => body.filter((disc) => !isInside(disc, span)).length;
   const around = count(room) * OUTSIDE + count(target) * BESIDE;
+  if (around >= most) return around;
   return blocks.reduce(
     (sum, { box, weight }) => sum + weight * body.filter((disc) => meets(disc, box)).length,
     around,
@@ -79,20 +85,25 @@ export function costOf(place: Place, { target, blocks, room }: Ground): number {
 }
 
 function* placesOn(target: Span): Generator<Place> {
-  const wide = target.right - target.left - 2 * INSET;
-  const high = target.bottom - target.top - 2 * INSET;
-  for (const across of STEPS)
-    for (const down of STEPS)
-      for (const angle of ANGLES) {
-        const turn = angle - LEAN;
-        const way = heading(turn);
-        yield {
-          x: target.left + INSET + wide * across - way.x * TIP_UNITS * UNIT,
-          y: target.top + INSET + high * down - way.y * TIP_UNITS * UNIT,
-          turn,
-        };
-      }
+  for (const angle of ANGLES) {
+    const turn = angle - LEAN;
+    const way = heading(turn);
+    for (const inset of INSETS) {
+      const wide = target.right - target.left - 2 * inset;
+      const high = target.bottom - target.top - 2 * inset;
+      for (const across of ACROSS)
+        for (const down of DOWN)
+          yield {
+            x: target.left + inset + wide * across - way.x * TIP_UNITS * UNIT,
+            y: target.top + inset + high * down - way.y * TIP_UNITS * UNIT,
+            turn,
+          };
+    }
+  }
 }
+
+export const isFree = (place: Place, ground: Ground): boolean =>
+  costOf(place, ground) < WEIGHT.text;
 
 export function placeGuide(now: Place, ground: Ground): Place {
   const kept = costOf(now, ground);
@@ -100,7 +111,7 @@ export function placeGuide(now: Place, ground: Ground): Place {
   let best = { place: now, cost: kept - KEPT };
   for (const place of placesOn(ground.target)) {
     const far = Math.hypot(place.x - now.x, place.y - now.y) * FAR;
-    const cost = costOf(place, ground) + far;
+    const cost = costOf(place, ground, best.cost) + far;
     if (cost < best.cost) best = { place, cost };
   }
   return best.place;
