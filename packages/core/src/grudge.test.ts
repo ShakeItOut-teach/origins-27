@@ -46,6 +46,7 @@ function player({ day, slot, hunters = 5000 }: Home): PlayerState {
       mapHarvests: 5,
       huntsWon: 1,
     },
+    firstRaidDone: true,
     mutations: ["thrift"],
     organelles: { ...base.organelles, mitochondrion: 3, nucleus: 6, vacuole: 14, nursery: 2 },
     resources: { sugar: 1000 * MICRO, bricks: 1000 * MICRO, proteins: 0 },

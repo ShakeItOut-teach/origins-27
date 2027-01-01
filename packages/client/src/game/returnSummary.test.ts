@@ -62,9 +62,9 @@ describe("le bilan du retour", () => {
     ]);
   });
 
-  it("au début du jeu, seul le sucre : ni briques, ni cellules, ni combats (règle F-03)", () => {
+  it("au début du jeu, l'ATP et les lipides : ni cellules, ni combats (règle F-03)", () => {
     const view = returnView(busy, 1);
-    expect(view.resources.map((row) => row.id)).toEqual(["sugar"]);
+    expect(view.resources.map((row) => row.id)).toEqual(["sugar", "bricks"]);
     expect(view.troops).toEqual([]);
     expect(view.losses).toEqual([]);
     expect(view.counts).toEqual([]);

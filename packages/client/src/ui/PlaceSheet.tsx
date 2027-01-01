@@ -25,7 +25,7 @@ export function PlaceSheet({
   onOrder,
 }: SheetProps & { place: Place }) {
   const t = (key: TextKey): string => translate(lang, key);
-  const offer = placeOffer(place);
+  const offer = placeOffer(place, state);
   const mine = sortieAt(state, "expedition", place.id);
   const restingFor = restingMs(state, place.id);
   const room = harvestRoom(state, offer.resource);

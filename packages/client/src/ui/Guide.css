@@ -1,0 +1,143 @@
+.guide {
+  position: fixed;
+  z-index: var(--layer-tuto);
+  left: 50%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: min(calc(100vw - 2 * var(--space-3)), 420px);
+  padding: var(--space-3) var(--space-4);
+  border: var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--font-size-3);
+  line-height: 1.35;
+  translate: -50% 0;
+  pointer-events: none;
+  animation: guide-in var(--dur-appear) var(--ease-enter);
+}
+
+.guide.is-top {
+  top: max(var(--space-3), env(safe-area-inset-top));
+}
+
+.guide.is-bottom {
+  bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+.guide.is-middle {
+  top: 34%;
+  flex-direction: column;
+  padding-block: var(--space-4);
+  text-align: center;
+}
+
+.guide-figure {
+  position: relative;
+  flex: none;
+  width: var(--tuto-guide-size);
+  height: var(--tuto-guide-size);
+  background: var(--signature);
+  -webkit-mask: var(--tuto-guide) center / contain no-repeat;
+  mask: var(--tuto-guide) center / contain no-repeat;
+  animation: guide-sway var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
+}
+
+.guide.is-middle .guide-figure {
+  width: 84px;
+  height: 84px;
+}
+
+.guide-words {
+  flex: 1;
+  min-width: 0;
+}
+
+.guide-words p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+.guide-words strong {
+  font-weight: 700;
+}
+
+.guide-acts {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+
+.guide-acts .button {
+  flex: 1;
+  pointer-events: auto;
+}
+
+.guide-acts .guide-word {
+  display: grid;
+  justify-items: center;
+  min-width: 120px;
+  padding: var(--space-2);
+}
+
+.guide-word small {
+  color: var(--text-soft);
+  font-size: var(--font-size-2);
+  font-weight: 400;
+}
+
+[data-tuto-shake][data-tuto-ring][data-tuto-ring]::before,
+[data-tuto-shake][data-tuto-ring][data-tuto-ring]::after,
+[data-tuto-shake] .guide-figure {
+  animation: guide-shake 120ms linear 6 alternate;
+}
+
+.story-row[data-tuto-ring] {
+  padding: var(--space-2) var(--space-3);
+}
+
+.story-row[data-tuto-ring] .story-row-gains {
+  color: var(--text);
+  font-size: var(--font-size-5);
+  font-weight: 700;
+}
+
+@keyframes guide-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes guide-sway {
+  to {
+    transform: translate(3px, 4px);
+  }
+}
+
+@keyframes guide-shake {
+  from {
+    transform: scale(1.5) rotate(-16deg);
+  }
+
+  to {
+    transform: scale(1.5) rotate(16deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide,
+  .guide-figure {
+    animation: none;
+  }
+
+  [data-tuto-shake][data-tuto-ring][data-tuto-ring]::before,
+  [data-tuto-shake][data-tuto-ring][data-tuto-ring]::after,
+  [data-tuto-shake] .guide-figure {
+    animation: none;
+    transform: scale(1.5);
+  }
+}

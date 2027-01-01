@@ -4,11 +4,11 @@ import type { PlayerState } from "@o27/core";
 import { TUTORIALS, tutorialChapter } from "@o27/data";
 import {
   FIRST_MINUTES_SECONDS,
-  TUTORIALS_DONE,
   nextStepOrder,
   noteNucleus,
   playFirstSession,
 } from "./first-session";
+import { TUTORIALS_DONE } from "./first-steps";
 
 vi.setConfig({ testTimeout: 30_000 });
 
@@ -42,7 +42,14 @@ describe("le prochain pas que suit le joueur de la première session", () => {
       {
         ...fresh,
         tier: 3,
-        organelles: { ...fresh.organelles, mitochondrion: 1, vacuole: 1, cilia: 1, ribosome: 1 },
+        organelles: {
+          ...fresh.organelles,
+          mitochondrion: 1,
+          vacuole: 1,
+          cilia: 1,
+          ribosome: 1,
+          nursery: 1,
+        },
         resources: { sugar: 5000 * MICRO, bricks: 5000 * MICRO, proteins: 0 },
       },
       SEASON,
@@ -78,10 +85,12 @@ describe("ce que mesure la première session", () => {
     expect(seconds).toEqual([160]);
   });
 
-  it("tous les tutos des chapitres 0 à 3 sont dans la liste du robot", () => {
+  it("tous les tutos des chapitres 0 à 3, les coffres et les gènes sont dans la liste du robot", () => {
     const early = TUTORIALS.filter((tutorial) => tutorialChapter(tutorial) <= 3);
     const known = TUTORIALS_DONE.map(([id]) => id);
-    expect([...known].sort()).toEqual(early.map((tutorial) => tutorial.id).sort());
+    expect([...known].sort()).toEqual(
+      [...early.map((tutorial) => tutorial.id), "Heroes", "Mutate"].sort(),
+    );
   });
 });
 
@@ -112,10 +121,8 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       });
       expect(report.fabriqueSeconds).not.toBeNull();
       expect(report.longestIdleSeconds).toBeLessThanOrEqual(180);
-      // Les coffres et le premier chantier dans la première minute, la carte avant 5 minutes,
-      // la chasse (le premier combat) ouverte avant la fin des 20 minutes.
       const { chests, build, map, hunt } = report.arrival;
-      expect(chests).toBe(0);
+      expect(chests).toBeLessThanOrEqual(5 * 60);
       expect(build).toBeLessThanOrEqual(60);
       expect(map).toBeLessThanOrEqual(5 * 60);
       expect(hunt).toBeLessThanOrEqual(FIRST_MINUTES_SECONDS);
@@ -132,7 +139,7 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
     },
   );
 
-  it("sans récolte ni « Finir », jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
+  it("sans récolte après celle du guide ni « Finir », jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.
     for (const [seed, worldSeed, slot] of WORLDS) {
       const report = playFirstSession({

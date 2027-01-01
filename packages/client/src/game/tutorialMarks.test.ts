@@ -265,7 +265,7 @@ describe("les onglets où mène un tuto (ADR 0147)", () => {
     const open: Tab[] = ["cell", "evolve", "map", "stories", "season"];
     const need = tutorialTabs(rank?.steps ?? []);
     expect(need).toEqual(["season"]);
-    expect(shownTabs(open, ["cell", "evolve", "map"], false, need)).toContain("season");
+    expect(shownTabs(open, ["cell", "evolve", "map"], need)).toContain("season");
   });
 });
 

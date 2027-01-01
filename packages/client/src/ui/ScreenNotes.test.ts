@@ -23,6 +23,8 @@ const tutorial: TutorialView = {
   skipAll: null,
   refuseAll: () => undefined,
   gotIt: () => undefined,
+  learned: () => undefined,
+  left: () => undefined,
   start: () => undefined,
   helpOpened: () => undefined,
   reward: null,

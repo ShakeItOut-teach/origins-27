@@ -11,7 +11,7 @@ vi.mock("../game/geneShares", () => ({
 
 const T0 = 1_800_000_000_000;
 const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
-const state = { ...base, tier: 2, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
+const state = { ...base, tier: 4, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
 
 const html = (): string =>
   renderToStaticMarkup(

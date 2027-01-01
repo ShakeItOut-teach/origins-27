@@ -5,8 +5,6 @@ import { TABS } from "./tabs";
 import type { Tab } from "./tabs";
 import { tokenMs } from "./tokens";
 
-const HOLD: readonly Tab[] = ["cell"];
-
 export const TABS_MET_V1_KEY = "o27.onglets.v1";
 export const TABS_MET_KEY = "o27.onglets.v2";
 
@@ -38,21 +36,18 @@ export function saveTabsMet(shelf: Shelf | null, met: readonly Tab[]): void {
 export function newTab(
   open: readonly Tab[],
   met: readonly Tab[],
-  hold = false,
   told: readonly Tab[] = [],
 ): Tab | null {
-  const order = hold ? HOLD : [...told, ...TABS];
-  return order.find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
+  return [...told, ...TABS].find((tab) => open.includes(tab) && !met.includes(tab)) ?? null;
 }
 
 export function shownTabs(
   open: readonly Tab[],
   met: readonly Tab[],
-  hold = false,
   need: readonly Tab[] = [],
   told: readonly Tab[] = [],
 ): Tab[] {
-  const kept = [...met, ...need, ...told, newTab(open, met, hold, told)];
+  const kept = [...met, ...need, ...told, newTab(open, met, told)];
   return open.filter((tab) => kept.includes(tab));
 }
 

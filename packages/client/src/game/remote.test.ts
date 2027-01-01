@@ -124,7 +124,13 @@ describe("un ordre lié au précédent (ADR 0177)", () => {
       index === 0 ? { ...quest, progress: quest.target, claimed } : quest,
     );
     const heroes = { ...born.heroes, chests, arrival: 0 };
-    return { ...born, tier: 8, quests: { ...drawn, items }, heroes };
+    return {
+      ...born,
+      tier: 8,
+      organelles: { ...born.organelles, symbiosome: 1 },
+      quests: { ...drawn, items },
+      heroes,
+    };
   };
   const play = async (server: ReturnType<typeof fakeServer>, device: PlayerState) => {
     const store = setup(server, { [SAVE_KEY]: serializeState(device) });

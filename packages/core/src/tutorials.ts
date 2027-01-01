@@ -28,6 +28,8 @@ function chapterOf(id: TutorialId): number {
 
 /** Ce que rapporte un tuto, en unités entières : rien d'une ressource pas encore à l'écran. */
 export function tutorialLoot(id: TutorialId): Readonly<Record<ResourceId, number>> {
+  const gift = TUTORIALS.find((entry) => entry.id === id)?.gift;
+  if (gift !== undefined) return { ...gift, proteins: 0 };
   const chapter = chapterOf(id);
   const share = TUTORIAL_REWARD_STEP ** Math.max(0, elementTier(TUTORIAL_REWARD_FULL_AT) - chapter);
   const amount = (resource: ResourceId): number =>

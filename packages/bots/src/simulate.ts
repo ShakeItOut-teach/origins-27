@@ -19,15 +19,23 @@ import {
   reachableRivals,
   nearRivals,
   winChance,
-  plannedLevel,
   questReady,
   sortiesOf,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, energyShown, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import {
+  BALANCE,
+  elementTier,
+  energyShown,
+  ORGANELLE_IDS,
+  STRONG_AGAINST,
+  TROOP_IDS,
+} from "@o27/data";
 import type { Order, OrganelleId } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
+import { dueTutorials, guidedOrder } from "./first-steps";
 import { genesToChoose } from "./genes";
+import { boostTarget } from "./habits";
 import {
   canGather,
   canSendGroup,
@@ -90,6 +98,7 @@ export interface Report {
   readonly profile: string;
   readonly seed: number;
   /** Secondes de jeu avant d'atteindre chaque palier (index = palier). `null` : jamais atteint. */
+  readonly firstBuildSeconds: number | null;
   readonly tierSeconds: readonly (number | null)[];
   /** Secondes avant le choix de la première ligne de gènes (ADR 0112). */
   readonly mutationSeconds: number | null;
@@ -135,16 +144,8 @@ function isPresent(profile: Profile, second: number): boolean {
   return second % cycle < profile.sessions.activeSeconds;
 }
 
-/**
- * Les organites que le robot essaie de bâtir, dans l'ordre de la table : ceux de son palier, pas
- * encore bâtis. Au palier 4, la Pouponnière passe avant tout autre tant qu'elle n'est pas lancée :
- * c'est elle qui ouvre la chasse (journal d'équilibrage, 19/12/2026).
- */
-function toBuild(state: PlayerState): OrganelleId[] {
-  const open = ORGANELLE_IDS.filter((id) => state.organelles[id] === 0 && organelleOpen(state, id));
-  const nurseryFirst = state.tier >= 4 && plannedLevel(state, "nursery") === 0;
-  return nurseryFirst ? open.filter((id) => id === "nursery") : open;
-}
+const toBuild = (state: PlayerState): OrganelleId[] =>
+  ORGANELLE_IDS.filter((id) => state.organelles[id] === 0 && organelleOpen(state, id));
 
 /** Fait jouer un robot jusqu'à son but, ou jusqu'à `maxSeconds`. */
 export function simulate(
@@ -155,6 +156,7 @@ export function simulate(
 ): Report {
   let state: PlayerState = createPlayer(seed, SEASON_START, SEASON_START);
   const tierSeconds: (number | null)[] = [0, null, null, null, null, null];
+  let firstBuildSeconds: number | null = null;
   let firstRaidSeconds: number | null = null;
   const tally = emptyTally();
   let firstHuntSeconds: number | null = null;
@@ -220,7 +222,10 @@ export function simulate(
         mutationSeconds ??= second;
         acted = true;
       }
-      for (const organelle of toBuild(state)) {
+      for (const order of dueTutorials(state)) send(order, now);
+      const guided = guidedOrder(state);
+      if (guided !== null && send(guided, now)) acted = true;
+      for (const organelle of guided === null ? toBuild(state) : []) {
         if (send({ type: "build", organelle }, now)) {
           acted = true;
           break;
@@ -228,9 +233,7 @@ export function simulate(
       }
       // Une fois sur la carte, le robot dépense aussi ses briques : il améliore ce qu'il peut,
       // en commençant par la réserve, pour ne pas perdre de butin.
-      // Au palier 4, il garde d'abord de quoi construire la Pouponnière.
-      const savingForNursery = state.tier >= 4 && state.organelles.nursery === 0;
-      if (state.tier >= 3 && state.construction === null && !savingForNursery) {
+      if (state.tier >= 3 && state.construction === null && guided === null) {
         // Le Noyau vient juste après la réserve : c'est lui qui ouvre les niveaux des autres.
         for (const organelle of [
           "vacuole",
@@ -353,6 +356,11 @@ export function simulate(
       acted = true;
     }
 
+    if (state.construction !== null) firstBuildSeconds ??= second;
+    const finish = state.tier < elementTier("rivals") ? boostTarget(state, now) : null;
+    if (finish !== null && second % profile.decisionEverySeconds === 0) {
+      send({ type: "useBoost", target: finish }, now);
+    }
     stuck = acted ? 0 : stuck + 1;
     longestStuck = Math.max(longestStuck, stuck);
     for (let tier = 1; tier <= state.tier; tier++) tierSeconds[tier] ??= second;
@@ -371,6 +379,7 @@ export function simulate(
     ...counted,
     profile: profile.name,
     seed,
+    firstBuildSeconds,
     tierSeconds,
     mutationSeconds,
     firstExpeditionSeconds,

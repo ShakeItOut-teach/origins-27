@@ -23,7 +23,7 @@ describe("l'entrée « Notifications » de « Ma partie »", () => {
 
   it("ne se montre pas sans sorte, sans serveur ou sur un appareil qui ne sait pas", () => {
     const cases = [
-      { tier: 0, community, support: "ok" as const },
+      { tier: -1, community, support: "ok" as const },
       { tier: 5, community: null, support: "ok" as const },
       { tier: 5, community, support: "none" as const },
     ];

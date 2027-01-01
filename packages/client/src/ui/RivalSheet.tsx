@@ -1,4 +1,12 @@
-import { attackEndsShield, attacksToday, isAlly, isSpecimen, raidOffer, sortieAt } from "@o27/core";
+import {
+  attackEndsShield,
+  attacksToday,
+  isAlly,
+  isSpecimen,
+  keepsShield,
+  raidOffer,
+  sortieAt,
+} from "@o27/core";
 import type { PlayerState, Rival, Sortie } from "@o27/core";
 import { contenders } from "@o27/core/hero-page";
 import { BALANCE } from "@o27/data";
@@ -233,9 +241,10 @@ function RivalWarnings(props: {
 }) {
   const { state, lang } = props;
   const said = useReveal<HTMLParagraphElement>(props.failed);
+  const endsShield = attackEndsShield(state, state.now) && !keepsShield(state, !props.rival.human);
   const told: readonly (readonly [string, TextKey, boolean])[] = [
     ["rival-weakened", weakenedKey(state), props.weakened],
-    ["shield-drop", "label.shieldDrop", props.choosing && attackEndsShield(state, state.now)],
+    ["shield-drop", "label.shieldDrop", props.choosing && endsShield],
   ];
   return (
     <>

@@ -1,5 +1,9 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.oneGene":
+    "Les gènes se prennent maintenant séparément, chacun à son prix\u00A0: rien ne vous oblige à tout choisir d’un coup.",
+  "update.guidedStart":
+    "Le début du jeu se joue maintenant pas à pas, et montre ce qu’il faut toucher\u00A0: un ami que vous invitez sait tout de suite quoi faire. Votre partie ne change pas.",
   "update.threeDays":
     "Les concours durent maintenant {contestDays} jours. Celui des Cellules filles finit donc le {contestEndDay}er janvier à {contestEndHour}\u00A0h\u00A0{contestEndMinute}, heure de Paris, au lieu du {contestFormerDay}, avec les mêmes récompenses. Ensuite viennent, à tour de rôle, le meilleur pilleur et le meilleur gain de puissance\u00A0: chacun donne moins de ressources et d’accélérateurs, mais ils reviennent plus souvent, et le dernier de la saison récompense aussi.",
   "update.boldSpecimens":

@@ -9,6 +9,7 @@ import {
   OrderSchema,
   RETIRED_ORGANELLES,
   UNLOCKS,
+  elementTier,
   UNOPENED_ORDERS,
   en,
   fr,
@@ -219,12 +220,12 @@ describe("les héros (ADR 0135)", () => {
     expect(HERO_RARITIES.map((one) => rarities[one].cells)).toEqual([10, 20, 40, 70, 100, 500]);
   });
 
-  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer au palier 0, étoiler et dévorer avec les troupes", () => {
+  it("ouverts avec leur écran (ADR 0139) : les quatre ordres avec la maison des héros (ADR 0279)", () => {
     for (const type of ["openHeroChest", "assignHero", "starUpHero", "devourHero"] as const) {
       expect(UNOPENED_ORDERS).not.toContain(type);
     }
-    expect(tierOf("openHeroChest")).toBe(0);
-    expect(tierOf("assignHero")).toBe(0);
+    expect(tierOf("openHeroChest")).toBe(elementTier("heroes"));
+    expect(tierOf("assignHero")).toBe(elementTier("heroes"));
     expect(HEROES.growTier).toBe(4);
     expect(tierOf("starUpHero")).toBe(HEROES.growTier);
     expect(tierOf("devourHero")).toBe(HEROES.growTier);

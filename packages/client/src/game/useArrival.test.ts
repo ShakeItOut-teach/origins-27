@@ -15,38 +15,41 @@ vi.mock("react", async (original) => {
 });
 
 const born = createPlayer(1, 1_800_000_000_000, 1_800_000_000_000, { worldSeed: 10, slot: 4 });
-const opened = { ...born, heroes: { ...born.heroes, arrival: born.heroes.arrival - 1 } };
 const OPEN: readonly Tab[] = ["cell", "evolve", "map"];
 
 describe("la barre de l'arrivée (ADR 0147)", () => {
-  it("avant le premier coffre, la cellule seule ; après, l'onglet suivant se présente", () => {
-    expect(arrivalTabs(OPEN, ["cell"], born)).toEqual({ bar: ["cell"], fresh: null });
-    expect(arrivalTabs(OPEN, ["cell"], opened)).toEqual({
+  it("pendant le guide, seuls les onglets déjà vus et celui où il mène ; après, le suivant se présente (ADR 0279)", () => {
+    expect(arrivalTabs(OPEN, ["cell"], { guided: true })).toEqual({ bar: ["cell"], fresh: null });
+    expect(arrivalTabs(OPEN, ["cell"], { guided: true, need: ["map"] })).toEqual({
+      bar: ["cell", "map"],
+      fresh: null,
+    });
+    expect(arrivalTabs(OPEN, ["cell"])).toEqual({
       bar: ["cell", "evolve"],
       fresh: "evolve",
     });
   });
 
   it("les onglets vus pas encore lus : tous les onglets ouverts, aucun annoncé", () => {
-    expect(arrivalTabs(OPEN, null, born)).toEqual({ bar: OPEN, fresh: null });
+    expect(arrivalTabs(OPEN, null)).toEqual({ bar: OPEN, fresh: null });
   });
 
   it("le tuto en cours montre l'onglet où il mène", () => {
-    expect(arrivalTabs(OPEN, ["cell"], born, { need: ["map"] }).bar).toEqual(["cell", "map"]);
+    expect(arrivalTabs(OPEN, ["cell", "evolve"], { need: ["map"] }).bar).toEqual(OPEN);
   });
 
   it("un onglet annoncé et jamais ouvert reste seul nouveau quand un autre s'ouvre", () => {
     const met: readonly Tab[] = ["cell", "evolve", "map"];
     const all: readonly Tab[] = ["cell", "evolve", "map", "stories", "season"];
-    const view = arrivalTabs(all, met, opened, { told: ["season"] });
+    const view = arrivalTabs(all, met, { told: ["season"] });
     expect(view).toEqual({ bar: ["cell", "evolve", "map", "season"], fresh: "season" });
-    expect(arrivalTabs(OPEN, met, opened, { told: ["season"] }).bar).toEqual(OPEN);
+    expect(arrivalTabs(OPEN, met, { told: ["season"] }).bar).toEqual(OPEN);
   });
 
   it("sous l'arrivée, aucun onglet n'est annoncé, et la barre reste la même", () => {
-    const bare = arrivalTabs(OPEN, ["cell"], opened);
+    const bare = arrivalTabs(OPEN, ["cell"]);
     expect(bare).toEqual({ bar: ["cell", "evolve"], fresh: "evolve" });
-    expect(arrivalTabs(OPEN, ["cell"], opened, { covered: true })).toEqual({
+    expect(arrivalTabs(OPEN, ["cell"], { covered: true })).toEqual({
       ...bare,
       fresh: null,
     });
@@ -68,6 +71,7 @@ function renderArrival(): { view: ArrivalView; sent: Order[]; went: [Tab, Rubric
         },
         isReady: () => true,
       },
+      guide: { on: false, tabs: [] },
       open: OPEN,
       here: { tab: "cell", rubric: null },
       hue: 0,
@@ -86,11 +90,11 @@ describe("l'arrivée branchée sur l'écran", () => {
     expect(renderArrival().view.covered).toBe(true);
   });
 
-  it("« Naître » fait naître la cellule de son pigment et mène à ses coffres d'arrivée", () => {
+  it("« Naître » fait naître la cellule de son pigment et mène à sa cellule, où le guide l'attend", () => {
     const { view, sent, went } = renderArrival();
     view.screen.onBorn(view.screen.suggested);
     expect(sent).toEqual([{ type: "choosePigment", pigment: view.screen.suggested }]);
-    expect(went).toEqual([["cell", "chests"]]);
+    expect(went).toEqual([["cell", "slide"]]);
   });
 });
 
@@ -120,7 +124,12 @@ describe("la fenêtre d'accueil du guide après la naissance (ADR 0235)", () => 
             },
             isReady: () => true,
           },
-          ...{ open: OPEN, here: { tab: "cell", rubric: null }, hue: 0 },
+          ...{
+            guide: { on: false, tabs: [] },
+            open: OPEN,
+            here: { tab: "cell", rubric: null },
+            hue: 0,
+          },
           ...{ go: () => undefined, clock: () => 0 },
         }),
       null,

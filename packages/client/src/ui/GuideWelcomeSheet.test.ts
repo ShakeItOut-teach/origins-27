@@ -121,10 +121,10 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
   const html = (lang: Lang): string =>
     renderToStaticMarkup(asked({ lang, answer: nothing, refuse: nothing })());
 
-  it("les coffres d'abord, le guide ensuite, et deux réponses", () => {
+  it("la cellule dit ce qu'elle va faire et pourquoi, et deux réponses (ADR 0279)", () => {
     const fr = html("fr");
-    expect(fr.indexOf("Ouvrez vos coffres")).toBeGreaterThan(-1);
-    expect(fr.indexOf("je vous guide")).toBeGreaterThan(fr.indexOf("Ouvrez vos coffres"));
+    expect(fr.indexOf("bâtir votre ville")).toBeGreaterThan(-1);
+    expect(fr.indexOf("terriblement hostiles")).toBeGreaterThan(fr.indexOf("bâtir votre ville"));
     expect(fr).toMatch(/data-testid="guide-welcome-no"[^>]*>Non merci</);
     expect(fr).toMatch(/data-testid="guide-welcome-follow"[^>]*>Je te suis</);
     expect(fr.match(/class="button/g)).toHaveLength(2);

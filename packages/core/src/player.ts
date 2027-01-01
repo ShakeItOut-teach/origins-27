@@ -26,6 +26,7 @@ import { readOrganelles } from "./save-organelles";
 import { PLACE_ID, readReports, writeReports } from "./save-reports";
 import { writeDonations } from "./save-donations";
 import { noDuels } from "./duels";
+import { bornPurse } from "./start-boost";
 import { bornEnergy } from "./energy";
 import { withHalfPoints } from "./save-energy";
 import { readEnergy, writeEnergy } from "./save-first-hour";
@@ -69,8 +70,7 @@ export function createPlayer(
     paths: noChoices(),
     alliance: null,
     daily: { day: 0, wins: 0, losses: 0 },
-    boostMs: 0,
-    startBoostMs: 0,
+    ...bornPurse(),
     autoHarvest: false,
     autoNext: null,
     drills: fill(DRILL_IDS, 0),

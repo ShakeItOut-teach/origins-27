@@ -1,5 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { ComponentProps } from "react";
+import { guideDesk } from "../game/guideDesk";
 import type { GameStore } from "../game/store";
 import type { ArrivalView } from "../game/useArrival";
 import type { Lang } from "../game/text";
@@ -23,11 +24,15 @@ export function QueuedWindows(props: {
   const { news, announcing, state, store, lang, arrival, tutorial, onGo } = props;
   const { welcome } = arrival;
   const isHeld = news.pending || announcing || arrival.busy;
+  const refuse = (): void => {
+    guideDesk().stop();
+    tutorial.refuseAll();
+  };
   return (
     <>
       {announcing && <GenesOpen {...{ lang, onGo }} season={state.seasonStart} />}
       {welcome.due && !arrival.covered && (
-        <GuideWelcome {...{ lang }} answer={welcome.answer} refuse={tutorial.refuseAll} />
+        <GuideWelcome {...{ lang }} answer={welcome.answer} refuse={refuse} />
       )}
       <FriendLink {...{ lang, store, isHeld }} />
       <HeroFormed {...{ lang, store, state, isHeld }} />

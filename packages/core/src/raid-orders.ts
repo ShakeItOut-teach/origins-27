@@ -7,7 +7,7 @@ import { sortieTimes } from "./hunt-orders";
 import { partyOf } from "./hunt";
 import { missingTroops, troopsLeft } from "./party";
 import type { Party } from "./hunt";
-import { dropShield } from "./protection";
+import { dropShield, keepsShield } from "./protection";
 import { atDeparture, isAlly, raidOffer, reachableRivals, resolveRaid } from "./rivals";
 import type { RaidOffer, Rival } from "./rivals";
 import { leaderOf } from "./sortie-hero";
@@ -88,7 +88,7 @@ export function sendRaid(
   return {
     state: addSortie(
       {
-        ...dropShield(sent, sent.now),
+        ...(keepsShield(state, !rival.human) ? sent : dropShield(sent, sent.now)),
         energy: spentEnergy(state, offer.energy),
         troops: troopsLeft(state, party),
         firstRaidDone: true,

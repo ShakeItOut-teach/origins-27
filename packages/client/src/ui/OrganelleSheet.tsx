@@ -45,7 +45,7 @@ export function OrganelleSheet(props: Props) {
   return (
     <Dialog
       veilClassName="veil veil-bottom"
-      className={`sheet organelle-sheet${shape.full ? " is-full" : ""}`}
+      className={`sheet organelle-sheet of-${id}${shape.full ? " is-full" : ""}`}
       testId="sheet"
       close={{ label: translate(lang, "action.close"), onClose }}
     >

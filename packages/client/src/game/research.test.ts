@@ -9,9 +9,9 @@ describe("les rubriques d'évolution : une rubrique par façon de faire évoluer
     expect(researchParts(1)).toEqual([]);
   });
 
-  it("palier 2 : la grille des gènes, avec le premier choix (ADR 0112)", () => {
-    expect(researchParts(2)).toEqual(["genes"]);
-    expect(researchParts(3)).toEqual(["genes"]);
+  it("palier 4 : la grille des gènes, avec le premier choix (ADR 0112)", () => {
+    expect(researchParts(4)).toContain("genes");
+    expect(researchParts(3)).toEqual([]);
   });
 
   it("palier 4 : les niveaux des cellules filles, avant toute date (ADR 0200)", () => {

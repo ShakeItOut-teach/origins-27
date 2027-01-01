@@ -157,7 +157,7 @@ export const FOSSIL_AGES = {
 export type FossilId = keyof typeof FOSSIL_AGES;
 export const FOSSIL_IDS = Object.keys(FOSSIL_AGES) as readonly FossilId[];
 
-export const BOOST_TARGETS = ["construction", "research", "rankResearch"] as const;
+export const BOOST_TARGETS = ["construction", "research", "rankResearch", "training"] as const;
 export type BoostTarget = (typeof BOOST_TARGETS)[number];
 export const BOOST_GOALS = ["hour", "finish", "all"] as const;
 export type BoostGoal = (typeof BOOST_GOALS)[number];
@@ -224,6 +224,9 @@ export const COUNTER_IDS = [
   "duelPoints",
 ] as const;
 export type CounterId = (typeof COUNTER_IDS)[number];
+
+export const MILESTONE_IDS = ["nucleusLevel", "daughterCells"] as const;
+export type MilestoneId = (typeof MILESTONE_IDS)[number];
 
 /** Les ordres qu'un joueur peut envoyer. */
 export const ORDER_TYPES = [
@@ -401,6 +404,7 @@ export const UI_ELEMENT_IDS = [
   "heroes",
   "heroGrowth",
   "friends",
+  "reports",
 ] as const;
 export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
 
@@ -409,18 +413,18 @@ export type UiElementId = (typeof UI_ELEMENT_IDS)[number];
  * dans les noms de gestes (`tutoGoHarvest`).
  */
 export const TUTORIAL_IDS = [
-  "Heroes",
   "Harvest",
   "Build",
-  "BuildQueue",
-  "Mutate",
   "Bricks",
   "Nucleus",
-  "Expedition",
+  "BuildQueue",
   "Divide",
+  "Expedition",
+  "Heroes",
+  "HeroGrowth",
   "Hunt",
   "Chest",
-  "HeroGrowth",
+  "Mutate",
   "AutoHarvest",
   "Friends",
   "RankTwo",

@@ -232,7 +232,12 @@ describe("« Ma partie » en onglets (ADR 0191)", () => {
 describe("l'onglet Amis de « Ma partie » (ADR 0216)", () => {
   function stage(tier: number, chests: number, held = 0) {
     const born = createPlayer(1, 0, 0);
-    const state = { ...born, heroes: { ...born.heroes, chests: held, arrival: 0 } };
+    const state = {
+      ...born,
+      tier: 4,
+      organelles: { ...born.organelles, symbiosome: 1 },
+      heroes: { ...born.heroes, chests: held, arrival: 0 },
+    };
     const send = vi.fn((order: Order) => applyOrder(state, order, 0));
     const store = {
       send,

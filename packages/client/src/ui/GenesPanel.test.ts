@@ -81,7 +81,7 @@ const detail = (
     readonly families?: boolean;
   } = {},
 ): string => {
-  const state = over.state ?? player({ tier: 2 });
+  const state = over.state ?? player();
   const picks = livePicks(geneRowOffer(state), over.picks ?? []);
   const cell = geneGrid(state, picks)
     .flatMap((row) => row.cells)
@@ -202,10 +202,16 @@ describe("prendre une ligne", () => {
 
   it("rien de touché : le bouton éteint dit combien de gènes toucher", () => {
     const html = take(player(), []);
-    expect(html).toContain("Touchez encore 2 gènes.");
+    expect(html).toContain("Touchez un gène, ou jusqu’à 2.");
     expect(html).toMatch(/disabled=""[^>]*data-testid="mutation-take"/);
     expect(html).not.toContain('data-testid="genes-swap"');
-    expect(html).toContain("Prendre ces 2 gènes");
+    expect(html).toContain("Prendre ce gène");
+  });
+
+  it("un seul gène touché : le bouton s'allume, l'autre se prendra plus tard (ADR 0279)", () => {
+    const html = take(player(), ["swiftCilia"]);
+    expect(html).not.toMatch(/disabled=""[^>]*data-testid="mutation-take"/);
+    expect(html).toContain("Prendre ce gène");
   });
 
   it("deux gènes touchés : croiser les traits, le prix, et le bouton allumé", () => {
@@ -226,12 +232,12 @@ describe("prendre une ligne", () => {
 });
 
 describe("choisir dans la rubrique (ADR 0162)", () => {
-  it("avant tout toucher : deux gènes à choisir, la mutation future, et c'est définitif", () => {
-    const html = panel(player({ tier: 2 }));
+  it("avant tout toucher : un ou deux gènes à choisir, la mutation future, et c'est définitif", () => {
+    const html = panel(player());
     const intro = html.indexOf('data-testid="genes-intro"');
     expect(intro).toBeGreaterThan(-1);
     expect(intro).toBeLessThan(html.indexOf('data-testid="gene-grid"'));
-    expect(html).toContain(`Choisissez ${String(BALANCE.geneGrid.perRow)} gènes.`);
+    expect(html).toContain(`Choisissez un gène, ou jusqu’à ${String(BALANCE.geneGrid.perRow)}.`);
     expect(html).toMatch(/<p[^>]*data-rail-clear=""[^>]*data-testid="genes-intro"/);
     expect(html).toContain("mutation future, votre APEX");
     expect(html).toContain("définitif");
@@ -240,7 +246,7 @@ describe("choisir dans la rubrique (ADR 0162)", () => {
 
   it("l'APEX reste une surprise : aucune lignée nommée, aucune famille avant son palier", () => {
     choose("genes", "fastMetabolism");
-    const html = panel(player({ tier: 2 }));
+    const html = panel(player());
     expect(html).not.toMatch(/lineage|family/);
     for (const name of ["Ptérosaure", "Mégalodon", "Métabolisme</", "Prédation"]) {
       expect(html).not.toContain(name);
@@ -248,7 +254,7 @@ describe("choisir dans la rubrique (ADR 0162)", () => {
   });
 
   it("un seul gène à prendre (une ancienne partie) : la consigne est au singulier", () => {
-    const html = panel(player({ tier: 2, mutations: ["thickWall"] }));
+    const html = panel(player({ mutations: ["thickWall"] }));
     expect(html).toContain("Choisissez un gène.");
   });
 
@@ -258,7 +264,7 @@ describe("choisir dans la rubrique (ADR 0162)", () => {
   });
 
   it("l'effet de chaque gène à prendre se lit sous lui, en icône et en chiffre du jeu", () => {
-    const html = panel(player({ tier: 2 }));
+    const html = panel(player());
     for (const id of ["fastMetabolism", "digestivePouch", "swiftCilia", "thickWall"] as const) {
       const at = html.indexOf(`data-testid="gene-effect-${id}"`);
       expect(at, id).toBeGreaterThan(-1);
@@ -272,19 +278,19 @@ describe("choisir dans la rubrique (ADR 0162)", () => {
   });
 
   it("rien en avance : un gène d'une ligne fermée ne montre pas de chiffre dans la grille", () => {
-    const html = panel(player({ tier: 2 }));
+    const html = panel(player());
     expect(html.match(/data-testid="gene-effect-/g)).toHaveLength(4);
   });
 
   it("le « ? » ouvre la légende des icônes et la règle, sur un seul bouton", () => {
-    const html = panel(player({ tier: 2 }));
+    const html = panel(player());
     expect(html.match(/data-testid="legend-open"/g)).toHaveLength(1);
     expect(html).not.toContain('data-testid="legend"');
   });
 
   it("le gène touché dit son effet sous sa ligne, avant les lignes fermées", () => {
     choose("genes", "swiftCilia");
-    const html = panel(player({ tier: 2 }));
+    const html = panel(player());
     const at = html.indexOf('data-testid="gene-detail"');
     expect(at).toBeGreaterThan(html.indexOf('data-testid="gene-thickWall"'));
     expect(at).toBeLessThan(html.indexOf('data-testid="gene-row-2"'));
@@ -332,7 +338,7 @@ describe("le détail d'un gène", () => {
 
   it("rien en avance : le détail d'un gène d'une ligne fermée ne montre ni chiffre ni icône", () => {
     choose("genes", "harpoon");
-    const html = panel(player({ tier: 2 }));
+    const html = panel(player());
     const shown = html.slice(html.indexOf('data-testid="gene-detail"'));
     expect(shown).toContain("Vos cellules filles rapportent plus de butin.");
     expect(shown).toContain("S’ouvre au jour");

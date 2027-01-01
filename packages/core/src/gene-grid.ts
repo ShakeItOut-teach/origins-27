@@ -118,10 +118,15 @@ export function canChooseGenes(state: PlayerState): boolean {
 /** Les gènes donnés conviennent-ils à la ligne : le bon nombre, tous dedans, distincts, libres ? */
 function fits(state: PlayerState, offer: GeneRowOffer, genes: readonly MutationId[]): boolean {
   return (
-    genes.length === offer.take &&
+    genes.length >= 1 &&
+    genes.length <= offer.take &&
     new Set(genes).size === genes.length &&
     genes.every((id) => offer.genes.includes(id) && !state.mutations.includes(id))
   );
+}
+
+export function genesPrice(offer: Pick<GeneRowOffer, "price" | "take">, count: number): number {
+  return Math.ceil((offer.price[GRID.price.resource] * count) / GRID.perRow);
 }
 
 /** Prendre les gènes de la ligne ouverte, dans l'ordre du joueur, en payant la ligne. */
@@ -132,7 +137,7 @@ export function chooseGenes(state: PlayerState, genes: readonly MutationId[]): O
   if (offer.blocked !== null) return { error: offer.blocked };
   if (!fits(state, offer, genes)) return { error: "notInOffer" };
   const resource = GRID.price.resource;
-  const price = offer.price[resource];
+  const price = genesPrice(offer, genes.length);
   if (state.resources[resource] < price) return { error: "insufficient" };
   return {
     state: {

@@ -45,6 +45,8 @@ const notes = (state: PlayerState, upcoming: Notes["upcoming"] = null): Notes =>
     skipAll: null,
     refuseAll: () => undefined,
     gotIt: () => undefined,
+    learned: () => undefined,
+    left: () => undefined,
     start: () => undefined,
     helpOpened: () => undefined,
     reward: null,

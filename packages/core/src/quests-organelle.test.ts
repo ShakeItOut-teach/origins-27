@@ -26,7 +26,14 @@ function player(seed = 7, change: Partial<PlayerState> = {}): PlayerState {
   const ready: PlayerState = {
     ...base,
     tier: 9,
-    organelles: { ...base.organelles, mitochondrion: 3, vacuole: 5, nucleus: 6, ribosome: 3 },
+    organelles: {
+      ...base.organelles,
+      symbiosome: 1,
+      mitochondrion: 3,
+      vacuole: 5,
+      nucleus: 6,
+      ribosome: 3,
+    },
     resources: { sugar: 1e6 * MICRO, bricks: 1e6 * MICRO, proteins: 1e5 * MICRO },
     nextRaidAt: NOW + 30 * DAY_MS,
     ...change,

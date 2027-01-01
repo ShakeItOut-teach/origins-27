@@ -1,4 +1,4 @@
-import { BALANCE, PREY_KINDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
+import { BALANCE, PREY_KINDS, STRONG_AGAINST, TROOP_IDS, UNLOCKS } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -162,7 +162,7 @@ describe("force, issue et pertes", () => {
 });
 
 describe("la Pouponnière", () => {
-  it("s'ouvre au palier 4 ; chaque niveau accélère les naissances", () => {
+  it("s'ouvre avec les troupes ; chaque niveau accélère les naissances", () => {
     const state = atTier4();
     expect(canTrain(state)).toBe(true);
     expect(canTrain({ ...state, organelles: { ...state.organelles, nursery: 0 } })).toBe(false);
@@ -172,9 +172,9 @@ describe("la Pouponnière", () => {
     );
     const fast = trainMs({ ...state, organelles: { ...state.organelles, nursery: 5 } }, "hunter");
     expect(fast).toBe(Math.floor(base / 2));
-    const tier3 = { ...state, tier: 3, counters: { ...state.counters, mapHarvests: 0 } };
-    expect(refusal(tier3, { type: "build", organelle: "nursery" }, T0)).toBe("locked");
-    expect(refusal(tier3, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe("locked");
+    const closed = { ...createPlayer(7, T0, T0, WORLD), tier: 1 };
+    expect(refusal(closed, { type: "build", organelle: "nursery" }, T0)).toBe("locked");
+    expect(refusal(closed, { type: "trainTroop", troop: "hunter", count: 1 }, T0)).toBe("locked");
   });
 
   it("les cellules filles naissent l'une après l'autre, payées d'avance", () => {
@@ -366,7 +366,7 @@ describe("l'entretien des cellules filles", () => {
 
 describe("la chasse", () => {
   const target = prey(0);
-  const offer = preyOffer(target);
+  const offer = preyOffer(target, atTier4());
   const strong = strongType(target);
   const half = (offer.durationMs - WINDOW) / 2;
 
@@ -498,7 +498,7 @@ describe("la chasse", () => {
 
   it("rappel avant la proie : retour dix fois plus rapide, énergie rendue, tout le monde rentre", () => {
     const sent = ok(atTier4({ swift: 5 }), hunt(target, party({ swift: 5 })), T0);
-    const elapsed = 10_000;
+    const elapsed = 5_000;
     const called = ok(sent, { type: "cancelHunt" }, T0 + elapsed);
     expect(called.energy).toBe(BALANCE.energy.max);
     expect(firstSortie(called, "hunt")?.returnsAt).toBe(
@@ -515,7 +515,7 @@ describe("la chasse", () => {
     const start = { ...atTier4({ swift: 5 }), energy: BALANCE.energy.max + 5 };
     const sent = ok(start, hunt(target, party({ swift: 5 })), T0);
     expect(sent.energy).toBeGreaterThan(BALANCE.energy.max);
-    const called = ok(sent, { type: "cancelHunt" }, T0 + 10_000);
+    const called = ok(sent, { type: "cancelHunt" }, T0 + 5_000);
     expect(called.energy).toBeGreaterThanOrEqual(sent.energy);
   });
 
@@ -533,19 +533,22 @@ describe("la chasse", () => {
 });
 
 describe("la chasse gagnée ouvre le palier 5", () => {
-  it("une chasse gagnée ouvre le palier 5 au deuxième jour de la saison, à minuit pile", () => {
+  it("une chasse gagnée ouvre le palier 5 à son retour, et le 6 à sa date, à minuit pile (ADR 0279)", () => {
     const target = prey(0);
     const strong = strongType(target);
     const sent = ok(atTier4({ [strong]: 3 }), hunt(target, party({ [strong]: 3 })), T0);
     const struck = ok(sent, { type: "strikeHunt" }, firstSortie(sent, "hunt")?.arrivesAt ?? T0);
     const day = 86_400_000;
-    expect(advance(struck, T0 + day - 1).state.tier).toBe(4);
-    const opened = advance(struck, T0 + day);
-    expect(opened.state.tier).toBe(5);
-    expect(opened.events).toContainEqual({ type: "tierReached", at: T0 + day, tier: 5 });
+    const home = firstSortie(struck, "hunt")?.returnsAt ?? T0;
+    expect(advance(struck, home - 1).state.tier).toBe(4);
+    const back = advance(struck, home);
+    expect(back.state.tier).toBe(5);
+    expect(back.events).toContainEqual({ type: "tierReached", at: home, tier: 5 });
+    const opens = T0 + ((UNLOCKS[6]?.minDay ?? 0) - 1) * day;
+    expect(advance(struck, opens - 1).state.tier).toBe(5);
     // Revenir trois jours plus tard donne le même instant d'ouverture.
     const late = advance(struck, T0 + 4 * day);
-    expect(late.events).toContainEqual({ type: "tierReached", at: T0 + day, tier: 5 });
+    expect(late.events).toContainEqual({ type: "tierReached", at: opens, tier: 6 });
     // Les paliers suivants s'ouvrent ensuite à date fixe, sans rien demander de plus.
     expect(advance(struck, T0 + 30 * day).state.tier).toBeGreaterThan(5);
   });

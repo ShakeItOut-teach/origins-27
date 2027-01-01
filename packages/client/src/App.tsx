@@ -54,6 +54,8 @@ import { CellSlots } from "./ui/CellSlots";
 import { Arrival, HelpSheet, LexiconSheet, MapView } from "./ui/OnDemandViews";
 import { QuestTrip } from "./ui/QuestTrip";
 import { QueuedWindows } from "./ui/QueuedWindows";
+import { LazyGuide } from "./ui/LazyGuide";
+import { guideDesk } from "./game/guideDesk";
 import { useArrival } from "./game/useArrival";
 import { useContestNote } from "./game/useContestNote";
 import { CellLive } from "./ui/CellLive";
@@ -137,6 +139,7 @@ export function App({
   /** Contenu du dernier coffre ouvert. */
   const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
+  const guide = useSyncExternalStore(guideDesk().subscribe, guideDesk().get);
   const doneNote = stillDone(lastDone, state);
   const contest = useContestNote(store, state);
   /** Le coffre que le joueur est en train d'ouvrir, et sa scène. */
@@ -154,6 +157,7 @@ export function App({
   useEffect(
     () =>
       store.onEvents((events) => {
+        if (guideDesk().get().on) return;
         for (const event of events) {
           setLosses((notes) => withLoss(notes, event));
           setHunts((notes) => withHunt(notes, event));
@@ -211,13 +215,23 @@ export function App({
 
   const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
   const [here, go] = usePlace(tabsContext);
-  const announcing = useFirstRowOpen(state, here, show("mutationChoice")) && !news.shown;
+  const announcing =
+    useFirstRowOpen(state, here, show("mutationChoice") && !guide.on) && !news.shown;
   const toSlide = (): void => {
     go("cell", "slide");
   };
   const tabs = tabsOf(tabsContext);
   // L'arrivée, puis les onglets un à un, chaque pas mesuré ; les coffres d'abord (ADR 0147).
-  const arrival = useArrival({ state, store, open: tabs, here, hue: creature.hue, go, clock });
+  const arrival = useArrival({
+    state,
+    store,
+    open: tabs,
+    here,
+    hue: creature.hue,
+    go,
+    clock,
+    guide,
+  });
   // « Voir sur la carte » dans un rapport de combat ouvre l'onglet Carte (ADR 0063).
   useMapTabOnFocus(go);
   // Les fils d'alliance : lus quand on regarde l'alliance, ou les rivaux depuis l'océan.
@@ -252,13 +266,14 @@ export function App({
   });
   // Une carte ou le bilan attend la fin du tuto en cours, et que l'écran soit libre.
   const { running, know } = tutorial.session;
-  useReturnGate(news, arrival.busy || running !== null || know !== null, state.now);
+  const isHeld = guide.on ? !guide.reports : arrival.busy || running !== null || know !== null;
+  useReturnGate(news, isHeld, state.now);
   // Au bout du chemin ordinaire, « Aller plus loin » s'ouvre de lui-même, une fois, quand plus
   // rien d'autre n'est ouvert (G-18).
   useAdvancedOnce(setAdvancedOpen, {
     pathDone: show("upgradeButton") && ordinaryPathDone(state),
     news: news.pending,
-    sheet: sheetOpen || selected !== null,
+    sheet: sheetOpen || selected !== null || guide.on,
     announcing,
     tutorial: running !== null,
   });
@@ -383,6 +398,18 @@ export function App({
         {/* La vie de l'écran : un gain soudain envoie des grains jusqu'à son compteur. */}
         <GainFlights state={state} rateOf={(id) => netRate(state, id)} chestOpen={chest.covers} />
         <TutorialLayer t={t} lang={lang} view={tutorial} />
+        {guide.on && !arrival.covered && (
+          <LazyGuide
+            {...{ lang, state, clock }}
+            paused={arrival.welcome.due || accountOpen || lexiconOpen || helpOpen}
+            learned={tutorial.learned}
+            left={tutorial.left}
+            onWords={(real) => {
+              saveScience(window.localStorage, real);
+              setScienceChoice(real);
+            }}
+          />
+        )}
         <QuestTrip
           {...{ store, state, lang, here, news, arrival, tutorial, announcing }}
           onGo={go}
@@ -486,6 +513,7 @@ export function App({
           state={state}
           lang={lang}
           shown={onSlide(here)}
+          isGuided={guide.on}
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}
@@ -496,7 +524,9 @@ export function App({
           >
             {!onSlide(here) && <LensBack label={t("tabs.backToCell")} onBack={toSlide} />}
             <CellLive {...{ state, creature, lang }} label={t("label.cell")} onTap={tap} />
-            {!touched && state.counters.harvests === 0 && <p className="hint">{t("hint.tap")}</p>}
+            {!touched && !guide.on && state.counters.harvests === 0 && (
+              <p className="hint">{t("hint.tap")}</p>
+            )}
             <CellSlots state={state} lang={lang} onPick={arrived.touch} />
           </section>
         </CellStage>
@@ -585,7 +615,7 @@ export function App({
             />
           )}
         </div>
-        <LazyStrikes state={state} lang={lang} onOrder={store.send} />
+        {!guide.on && <LazyStrikes state={state} lang={lang} onOrder={store.send} />}
 
         {selected !== null && (
           <OrganelleSheet

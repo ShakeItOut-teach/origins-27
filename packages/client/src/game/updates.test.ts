@@ -188,15 +188,20 @@ describe("la page « Nouveautés »", () => {
     expect(updateText("en", "evolutionPrice", false)).toMatch(/sugar.*bricks/);
   });
 
-  it("une partie neuve ne lit de la grande mise à jour que les coffres, puis la file des chantiers (F-03)", () => {
-    expect(notesOf("2026-12-24", 0)).toEqual(["chestParty"]);
-    expect(notesOf("2026-12-24", 1)).toEqual(["chestParty", "earlyQueue"]);
+  it("une partie neuve ne lit de la grande mise à jour que la file des chantiers, à son palier (F-03)", () => {
+    expect(notesOf("2026-12-24", 0)).toEqual([]);
+    expect(notesOf("2026-12-24", 1)).toEqual(["earlyQueue"]);
   });
 
   it("la mise à jour du 26 décembre ne montre à une partie neuve que ce qu'elle a déjà (F-03)", () => {
-    const born = ["ownPortrait", "accountTabs", "wideWater", "chestList", "goldDot"];
+    const born = ["ownPortrait", "accountTabs", "wideWater"];
     expect(notesOf("2026-12-26", 0)).toEqual(born);
-    expect(notesOf("2026-12-26", 1).filter((id) => !born.includes(id))).toEqual(["queueRow"]);
+    expect(notesOf("2026-12-26", 1).filter((id) => !born.includes(id))).toEqual([
+      "levelButton",
+      "levelGains",
+      "freePlaces",
+      "queueRow",
+    ]);
   });
 
   it("la mise à jour du 26 décembre annonce aussi les héros, dès la première chasse (F-03)", () => {
@@ -294,9 +299,9 @@ describe("la page « Nouveautés »", () => {
     expect(tiersShowing("genesPage")).toEqual(open);
   });
 
-  it("le rapport de combat est annoncé quand l'onglet Récits existe (F-03)", () => {
+  it("le rapport de combat est annoncé quand les rivaux existent dans Récits (F-03)", () => {
     const open = TIERS.filter((tier) =>
-      rubricsOf("stories", { tier, inAlliance: false }).includes("reports"),
+      rubricsOf("stories", { tier, inAlliance: false }).includes("rivals"),
     );
     expect(tiersShowing("battleReport")).toEqual(open);
     expect(tiersShowing("huntHero")).toEqual(open);
@@ -311,7 +316,8 @@ describe("la page « Nouveautés »", () => {
       updateDays("fr", { tier, troopRank: 2 }).flatMap((day) => day.ids);
     const named = UPDATES.filter((note) => note.organelle !== undefined).map((note) => note.id);
     expect(shown(0).filter((id) => named.includes(id))).toEqual([]);
-    expect(shown(2)).toContain("heroHome");
+    expect(shown(3)).not.toContain("heroHome");
+    expect(shown(4)).toContain("heroHome");
   });
 
   it("au palier du Plasmide, aucune note ne nomme un organite plus haut (règle n° 1)", () => {
@@ -340,8 +346,8 @@ describe("la page « Nouveautés »", () => {
   it("lot 3 : la rotation du Noyau à qui peut le monter, les rangs à qui a leur palier, pas avant", () => {
     const ids = (tier: number) =>
       updateDays("fr", { tier, troopRank: 2 }).flatMap((day) => day.ids);
-    expect(ids(1)).not.toContain("nucleusRotation");
-    expect(ids(2)).toContain("nucleusRotation");
+    expect(ids(0)).not.toContain("nucleusRotation");
+    expect(ids(1)).toContain("nucleusRotation");
     expect(ids(3)).not.toContain("rankResearch");
     expect(ids(4)).toContain("rankResearch");
     expect(updateText("fr", "nucleusRotation", false)).toMatch(/^Noyau\u00A0: /);

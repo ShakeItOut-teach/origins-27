@@ -124,7 +124,7 @@ function viewOf(state: PlayerState, id: OrganelleId): LevelView {
     shown: state.organelles[id] > 0 && isVisible("upgradeButton", state.tier),
     running,
     step,
-    queueFull: held && more,
+    queueFull: held && more && isVisible("buildQueue", state.tier),
   };
 }
 

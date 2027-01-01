@@ -40,7 +40,7 @@ export function sendExpedition(state: PlayerState, placeId: string): Outcome {
   const place = visiblePlaces(state.worldSeed, state.slot).find((entry) => entry.id === placeId);
   if (place === undefined) return { error: "unknownPlace" };
   if (restingMs(state, placeId) > 0) return { error: "placeResting" };
-  const offer = placeOffer(place);
+  const offer = placeOffer(place, state);
   if (state.energy < offer.energy) return { error: "noEnergy" };
   const returnsAt = state.now + offer.durationMs;
   return {

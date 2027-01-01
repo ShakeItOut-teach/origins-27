@@ -1,6 +1,6 @@
 // Les rangs des cellules filles (lot 3, ADR 0104, décision 6B) : chaque rang demande des organites
 // au bon niveau, puis une recherche au Réticulum, une à la fois, dans l'ordre. Plus de date.
-import { BALANCE, ORGANELLE_IDS, UNLOCKS } from "@o27/data";
+import { BALANCE, ORGANELLE_IDS, UNLOCKS, elementTier } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
@@ -35,7 +35,12 @@ function player(level: number, tier = 8): PlayerState {
   return {
     ...base,
     tier,
-    counters: { ...base.counters, harvests: 10, organellesBuilt: 4, mutationsChosen: 1 },
+    counters: {
+      ...base.counters,
+      harvests: 10,
+      organellesBuilt: 4,
+      mutationsChosen: tier < RANKS_TIER ? 0 : 1,
+    },
     organelles: { ...levels, nucleus: 1 },
     resources: { sugar: 10 ** 6 * MICRO, bricks: 10 ** 6 * MICRO, proteins: 10 ** 5 * MICRO },
     shieldUntil: SEASON + 20 * DAY_MS,
@@ -192,7 +197,7 @@ describe("les rangs des cellules filles (lot 3)", () => {
     expect(done.troopRank).toBe(2);
     const order = { type: "trainTroop", troop: "toxic", count: 1 } as const;
     expect(applyOrder(done, order, done.now).ok).toBe(true);
-    expect(RANKS_TIER).toBe(orderTier("trainTroop"));
+    expect(RANKS_TIER).toBe(elementTier("rank2Troops"));
     for (const unlock of UNLOCKS.filter(({ tier }) => tier <= RANKS_TIER)) {
       expect(unlock.minDay).toBeNull();
     }

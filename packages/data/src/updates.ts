@@ -13,6 +13,8 @@ import { z } from "zod/mini";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
+  "oneGene",
+  "guidedStart",
   "threeDays",
   "boldSpecimens",
   "lightRaids",
@@ -149,6 +151,8 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
+  { id: "oneGene", date: "2027-01-01", shows: "mutationChoice" },
+  { id: "guidedStart", date: "2027-01-01", shows: "friends" },
   { id: "threeDays", date: "2026-12-30", shows: "contest" },
   { id: "boldSpecimens", date: "2026-12-30", shows: "ranking" },
   { id: "lightRaids", date: "2026-12-30", shows: "raid" },
@@ -221,7 +225,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "heroGiant", date: "2026-12-24", shows: "zoneEvents" },
   { id: "heroStars", date: "2026-12-24", shows: "heroGrowth" },
   { id: "heroMeal", date: "2026-12-24", shows: "heroGrowth" },
-  { id: "heroHome", date: "2026-12-24", shows: "upgradeButton", organelle: "symbiosome" },
+  { id: "heroHome", date: "2026-12-24", shows: "heroes", organelle: "symbiosome" },
   { id: "wildPredators", date: "2026-12-24", shows: "genome" },
   { id: "chestParty", date: "2026-12-24", shows: "heroes" },
   { id: "battleReport", date: "2026-12-24", shows: "rivals" },

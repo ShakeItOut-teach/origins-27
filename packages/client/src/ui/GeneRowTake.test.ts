@@ -35,7 +35,7 @@ interface Marked {
 
 const T0 = 1_800_000_000_000;
 const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
-const state = { ...base, tier: 2, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
+const state = { ...base, tier: 4, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
 const rich = { sugar: 10 ** 6 * MICRO, bricks: 0, proteins: 0 };
 const body = { name: "body" };
 let active: unknown = body;
@@ -126,13 +126,11 @@ describe("le point or des gènes se pose sur ce qu'il faut toucher (ADR 0177)", 
     return [...page.matchAll(/data-testid="([\w-]*-dot\b[\w-]*)"/g)].map(([, id]) => id ?? "");
   };
 
-  it("tant qu'il manque un gène, le point est sur chaque gène à toucher ; ensuite, sur « Prendre »", () => {
+  it("sans aucun gène touché, le point est sur chaque gène ; dès le premier, sur « Prendre » (ADR 0279)", () => {
     const row = takeProps().offer.genes.map((id) => `gene-dot-${id}`);
     expect(row).toHaveLength(4);
     expect([...dots(state, [])].sort()).toEqual([...row].sort());
-    expect([...dots(state, ["swiftCilia"])].sort()).toEqual(
-      row.filter((id) => id !== "gene-dot-swiftCilia").sort(),
-    );
+    expect(dots(state, ["swiftCilia"])).toEqual(["mutation-take-dot"]);
     expect(dots(state, pair)).toEqual(["mutation-take-dot"]);
   });
 

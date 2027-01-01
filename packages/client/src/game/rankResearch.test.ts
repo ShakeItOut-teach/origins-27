@@ -126,13 +126,13 @@ describe("un organite encore fermé, dit sans son nom (F-03, ADR 0200)", () => {
       [wait(wall, 5, 0, lang), wait(all, 10, 0, lang)],
     ];
     expect(said("fr")).toEqual([
-      ["Pas avant le jour 2 et une chasse gagnée.", "Pas avant le jour 9 et une chasse gagnée."],
-      ["Pas avant le jour 2.", "Pas avant le jour 9."],
+      ["Pas avant une chasse gagnée.", "Pas avant le jour 9 et une chasse gagnée."],
+      [null, "Pas avant le jour 9."],
       ["Pas avant une chasse gagnée.", "Pas avant une chasse gagnée."],
     ]);
     expect(said("en")).toEqual([
-      ["Not before day 2 and a hunt won.", "Not before day 9 and a hunt won."],
-      ["Not before day 2.", "Not before day 9."],
+      ["Not before a hunt is won.", "Not before day 9 and a hunt won."],
+      [null, "Not before day 9."],
       ["Not before a hunt is won.", "Not before a hunt is won."],
     ]);
   });

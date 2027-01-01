@@ -79,10 +79,18 @@ export function drawQuests(state: PlayerState, day: number): DailyQuests {
   return { day, items: [...choose(false, BALANCE.quests.perDay), ...choose(true, 1)] };
 }
 
+function welcomeQuests(state: PlayerState, day: number): DailyQuests {
+  const drawn = drawQuests(state, day);
+  const { id, target } = BALANCE.quests.first;
+  if (state.heroes.arrival === 0 || drawn.items.some((quest) => quest.id === id)) return drawn;
+  const welcome: Quest = { id, target, progress: 0, challenge: false, claimed: false };
+  return { day, items: [welcome, ...drawn.items.slice(1)] };
+}
+
 /** Donne ses premières quêtes à un joueur qui vient d'y avoir droit. */
 export function ensureQuests(state: PlayerState, at: number): PlayerState {
   if (state.quests !== null || state.tier < BALANCE.quests.tier) return state;
-  return { ...state, quests: drawQuests(state, seasonDay(state, at)) };
+  return { ...state, quests: welcomeQuests(state, seasonDay(state, at)) };
 }
 
 /** Instant où les quêtes en cours laissent la place à celles du lendemain. */

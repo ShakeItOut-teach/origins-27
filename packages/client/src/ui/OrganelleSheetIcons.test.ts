@@ -248,7 +248,7 @@ describe("le « ? » de la fiche", () => {
 
   it("rien à nommer, pas de « ? » ; au Centrosome bâti, un seul « ? », celui de son aide", () => {
     expect(head(player(), "vacuole")).toContain('data-testid="legend-open"');
-    expect(head(player({ tier: 1 }), "mitochondrion")).not.toContain('data-testid="legend-open"');
+    expect(head(player({ tier: 0 }), "mitochondrion")).not.toContain('data-testid="legend-open"');
     const nursery = built();
     const [others, army] = [head(player(), "mitochondrion"), head(nursery, "nursery")];
     const place =

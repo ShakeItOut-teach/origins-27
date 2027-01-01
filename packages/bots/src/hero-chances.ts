@@ -24,10 +24,19 @@ function openWaiting(
   return current;
 }
 
+function housed(born: PlayerState, chests: number): PlayerState {
+  return {
+    ...born,
+    tier: HEROES.growTier,
+    organelles: { ...born.organelles, symbiosome: 1 },
+    heroes: { ...born.heroes, chests },
+  };
+}
+
 /** Les raretés qu'un joueur possède après avoir ouvert ce nombre de coffres. */
 function raritiesAfter(seed: number, chests: number): Set<HeroRarity> {
   const born = createPlayer(seed, 0, 0, { worldSeed: 27, slot: 1 });
-  const state = openWaiting({ ...born, heroes: { ...born.heroes, chests } });
+  const state = openWaiting(housed(born, chests));
   const owned = Object.keys(state.heroes.owned) as HeroId[];
   return new Set(owned.map((hero) => HEROES.heroes[hero].rarity));
 }
@@ -153,7 +162,7 @@ export function playChestSeason(
   record: (events: readonly GameEvent[], day: number) => void,
 ): PlayerState {
   const born = createPlayer(seed, 0, 0, { worldSeed: 27, slot: 1 });
-  let state: PlayerState = { ...born, heroes: { ...born.heroes, chests: rhythm.chestsBy(0) } };
+  let state: PlayerState = housed(born, rhythm.chestsBy(0));
   for (let day = 1; day <= days; day++) {
     const earned = rhythm.chestsBy(day) - rhythm.chestsBy(day - 1);
     const bonus = Math.min(rhythm.bonusPerDay, earned);

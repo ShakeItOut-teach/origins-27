@@ -84,13 +84,13 @@ function busy(state: PlayerState): PlayerState {
 }
 
 describe("la file de chantiers", () => {
-  it("s'ouvre avec les premiers bâtiments : le deuxième attend derrière le premier", () => {
-    expect(RULES.tier).toBe(orderTier("build"));
+  it("s'ouvre une fois les deux premiers bâtiments finis : le deuxième attend derrière le premier", () => {
+    expect(RULES.tier).toBe(orderTier("unqueue"));
     const bare = { ...beginner(), tier: RULES.tier };
     const first = ok(bare, { type: "build", organelle: "mitochondrion" });
-    const second = ok(first, { type: "build", organelle: "vacuole" });
+    const second = ok(first, { type: "build", organelle: "ribosome" });
     expect(second.construction?.organelle).toBe("mitochondrion");
-    expect(second.buildQueue).toMatchObject([{ organelle: "vacuole", toLevel: 1 }]);
+    expect(second.buildQueue).toMatchObject([{ organelle: "ribosome", toLevel: 1 }]);
     const back = ok(second, { type: "unqueue" });
     expect(back.resources).toEqual(first.resources);
   });

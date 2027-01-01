@@ -3,7 +3,7 @@
  * Rien n'est stocké : tout se calcule à partir de la graine du monde et de la place du joueur.
  * Entiers uniquement (ni cosinus ni racine), pour un résultat identique sur tous les appareils.
  */
-import { BALANCE, PLACE_RESOURCE, PREY_KINDS } from "@o27/data";
+import { BALANCE, elementTier, PLACE_RESOURCE, PREY_KINDS } from "@o27/data";
 import type { PlaceKind, PreyKind, ResourceId } from "@o27/data";
 import { pathTravelMs } from "./paths";
 import { createRng } from "./rng";
@@ -156,7 +156,7 @@ export function visiblePlaces(worldSeed: number, slot: number): readonly Place[]
 }
 
 /** Ce qu'une expédition vers ce lieu rapporte et coûte. */
-export function placeOffer(place: Place): Offer {
+export function placeOffer(place: Place, state?: PlayerState): Offer {
   const band = BALANCE.expedition.bands[place.band];
   if (band === undefined) throw new RangeError("placeOffer : bande inconnue");
   const resource = PLACE_RESOURCE[place.kind];
@@ -164,9 +164,14 @@ export function placeOffer(place: Place): Offer {
     resource,
     loot: (resource === "bricks" ? band.bricks : band.sugar) * MICRO,
     energy: band.energy,
-    durationMs: band.seconds * 1000,
+    durationMs: tripSeconds(band.seconds, state) * 1000,
     restMs: band.restSeconds * 1000,
   };
+}
+
+function tripSeconds(seconds: number, state?: PlayerState): number {
+  const first = state?.counters.mapHarvests === 0 && state.tier <= elementTier("map");
+  return first ? Math.min(seconds, BALANCE.expedition.firstSeconds) : seconds;
 }
 
 /** Durée du retour si on annule maintenant : le chemin déjà parcouru, en accéléré. */
@@ -260,6 +265,13 @@ export function visiblePrey(worldSeed: number, slot: number): readonly Prey[] {
   return prey;
 }
 
+function preyTripMs(tripMs: number, band: number, state?: PlayerState): number {
+  const fightMs = BALANCE.hunt.strikeWindowSeconds * 1000;
+  const ordinary = (state === undefined ? tripMs : pathTravelMs(state, tripMs)) + fightMs;
+  const first = band === 0 && state?.counters.huntsWon === 0 && state.tier <= elementTier("hunt");
+  return first ? Math.min(ordinary, BALANCE.hunt.firstSeconds * 1000) : ordinary;
+}
+
 /**
  * Ce qu'une chasse contre cette proie demande et rapporte. Avec le joueur, l'aller et le retour
  * comptent sa branche de la Boussole ; la fenêtre du combat, jamais.
@@ -271,9 +283,7 @@ export function preyOffer(prey: Prey, state?: PlayerState): PreyOffer {
     power: band.power,
     proteins: band.proteins * MICRO,
     energy: band.energy,
-    durationMs:
-      (state === undefined ? band.seconds * 1000 : pathTravelMs(state, band.seconds * 1000)) +
-      BALANCE.hunt.strikeWindowSeconds * 1000,
+    durationMs: preyTripMs(band.seconds * 1000, prey.band, state),
     restMs: band.restSeconds * 1000,
   };
 }

@@ -2,6 +2,10 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.oneGene":
+    "Genes can now be taken separately, each at its own price: nothing forces you to choose them all at once.",
+  "update.guidedStart":
+    "The start of the game now goes step by step, and shows what to touch: a friend you invite knows right away what to do. Your game does not change.",
   "update.threeDays":
     "Contests now last {contestDays} days. The Daughter cells contest therefore ends on {contestEndDay} January at {contestEndHour}:{contestEndMinute}, Paris time, instead of {contestFormerDay} January, with the same rewards. Then come, in turn, the best raider and the biggest power gain: each gives fewer resources and boosters, but they come more often, and even the last of the season gives a reward.",
   "update.boldSpecimens":

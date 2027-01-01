@@ -1,4 +1,4 @@
-import { BALANCE, BIRTH_ORGANELLES, HEROES, SEASON_DAYS, UNLOCKS } from "@o27/data";
+import { BALANCE, BIRTH_ORGANELLES, HEROES, SEASON_DAYS, UNLOCKS, elementTier } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   SAVE_VERSION,
@@ -63,10 +63,11 @@ const LED_HUNT = {
 } as const;
 
 describe("le Symbiosome, maison des héros dès le début (ADR 0170)", () => {
-  it("une partie neuve l'a déjà, au niveau 1, comme son Noyau, et rien ne le compte comme bâti", () => {
+  it("une partie neuve la bâtit elle-même, après sa première récolte ; seul le Noyau est déjà là (ADR 0279)", () => {
     const born = createPlayer(1, SEASON, SEASON);
-    expect(BIRTH_ORGANELLES).toEqual(["nucleus", "symbiosome"]);
-    expect(born.organelles.symbiosome).toBe(1);
+    expect(BIRTH_ORGANELLES).toEqual(["nucleus"]);
+    expect(born.organelles.symbiosome).toBe(0);
+    expect(BALANCE.organelles.symbiosome.tier).toBe(elementTier("heroes"));
     expect(born.counters.organellesBuilt).toBe(0);
   });
 

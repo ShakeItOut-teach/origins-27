@@ -76,7 +76,8 @@ describe("le bilan du retour", () => {
   it("au début du jeu, rien d'une mécanique pas encore débloquée (règle F-03)", () => {
     const ids = testIds(render(1));
     expect(ids).toContain("return-resource-sugar");
-    expect(ids).not.toContain("return-resource-bricks");
+    expect(ids).toContain("return-resource-bricks");
+    expect(ids).not.toContain("return-resource-proteins");
     expect(ids.some((id) => id.startsWith("return-troop"))).toBe(false);
     expect(ids).not.toContain("return-starved");
     expect(ids).not.toContain("return-count-suffered");

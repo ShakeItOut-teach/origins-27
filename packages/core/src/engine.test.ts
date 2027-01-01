@@ -6,7 +6,7 @@ import {
   ORGANELLE_IDS,
   RESOURCE_IDS,
 } from "@o27/data";
-import type { Order } from "@o27/data";
+import type { Order, OrganelleId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
 import {
@@ -80,31 +80,36 @@ function sameData(one: unknown, other: unknown): boolean {
   return keys.every((key) => Object.hasOwn(right, key) && sameData(left[key], right[key]));
 }
 
-/** Un joueur au palier 1, sans rien de construit. */
+const FIRST_TWO = ["mitochondrion", "ribosome"] as const;
+
+function builtFirst(start: PlayerState, organelles: readonly OrganelleId[]): PlayerState {
+  return organelles.reduce((state, organelle) => {
+    const going = ok(give(state, 1000, 1000), { type: "build", organelle }, state.now);
+    return advance(going, state.now + levelDuration(state, organelle, 1)).state;
+  }, start);
+}
+
 function atTier1(seed = 7): PlayerState {
-  return {
-    ...ok(fresh(seed), { type: "harvest", taps: 10 }, T0),
-    resources: { sugar: 0, bricks: 0, proteins: 0 },
-  };
+  const harvested = ok(fresh(seed), { type: "harvest", taps: 10 }, T0);
+  return give(builtFirst(harvested, FIRST_TWO), 0);
 }
 
 /** Deux gènes de la première ligne de la grille (ADR 0112). */
 const FIRST_GENES: Order = { type: "chooseGenes", genes: ["swiftCilia", "thickWall"] };
 
-/** Un joueur qui vient d'atteindre le palier 2, avec ses trois organites du palier 1. */
-function atTier2(seed = 7): PlayerState {
-  let state = atTier1(seed);
-  let now = T0;
-  for (const organelle of ["mitochondrion", "vacuole", "cilia"] as const) {
-    state = ok(give(state, 1000), { type: "build", organelle }, now);
-    now += levelDuration(state, organelle, 1);
-    state = advance(state, now).state;
-  }
-  return state;
+function atTier4(seed = 7): PlayerState {
+  const first = atTier1(seed);
+  const grown = {
+    ...first,
+    organelles: { ...first.organelles, nucleus: 2, nursery: 1 },
+    troops: { ...first.troops, hunter: 10 },
+    counters: { ...first.counters, organellesBuilt: 4, mapHarvests: 1 },
+  };
+  return advance(grown, grown.now).state;
 }
 
 describe("palier 0 : une cellule, un geste", () => {
-  it("un nouveau joueur n'a rien d'autre qu'une cellule vide, son Noyau et la maison des héros", () => {
+  it("un nouveau joueur n'a rien d'autre qu'une cellule vide et son Noyau", () => {
     const state = fresh();
     expect(state.tier).toBe(0);
     expect(state.resources).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
@@ -112,15 +117,18 @@ describe("palier 0 : une cellule, un geste", () => {
     expect(BIRTH_ORGANELLES.every((id) => state.organelles[id] === 1)).toBe(true);
   });
 
-  it("seul l'ordre de récolte est accepté", () => {
+  it("on récolte et on bâtit les deux premiers bâtiments, rien d'autre (ADR 0279)", () => {
     const state = give(fresh(), 1000, 1000);
-    expect(refusal(state, { type: "build", organelle: "mitochondrion" }, T0)).toBe("locked");
-    expect(refusal(state, { type: "upgrade", organelle: "mitochondrion" }, T0)).toBe("locked");
+    for (const organelle of FIRST_TWO) {
+      expect(refusal(state, { type: "build", organelle }, T0)).toBeNull();
+    }
+    expect(refusal(state, { type: "build", organelle: "nursery" }, T0)).toBe("locked");
+    expect(refusal(state, { type: "upgrade", organelle: "nucleus" }, T0)).toBe("locked");
     expect(refusal(state, FIRST_GENES, T0)).toBe("locked");
     expect(refusal(fresh(), { type: "harvest", taps: 1 }, T0)).toBeNull();
   });
 
-  it("le premier toucher rapporte du sucre, le dixième ouvre le palier 1", () => {
+  it("le premier toucher rapporte du sucre, le deuxième bâtiment fini ouvre le palier 1", () => {
     const result = applyOrder(fresh(), { type: "harvest", taps: 1 }, T0);
     expect(result.ok).toBe(true);
     if (!result.ok) return;
@@ -128,11 +136,12 @@ describe("palier 0 : une cellule, un geste", () => {
     expect(result.state.tier).toBe(0);
     expect(result.events.map((e) => e.type)).toEqual(["harvested"]);
 
-    const tenth = applyOrder(result.state, { type: "harvest", taps: 9 }, T0);
-    expect(tenth.ok).toBe(true);
-    if (!tenth.ok) return;
-    expect(tenth.state.tier).toBe(1);
-    expect(tenth.events.map((e) => e.type)).toEqual(["harvested", "tierReached"]);
+    const one = builtFirst(result.state, ["mitochondrion"]);
+    expect(one.tier).toBe(0);
+    const second = ok(give(one, 1000), { type: "build", organelle: "ribosome" }, one.now);
+    const done = advance(second, second.construction?.endsAt ?? 0);
+    expect(done.state.tier).toBe(1);
+    expect(done.events.map((e) => e.type)).toEqual(["constructionDone", "tierReached"]);
   });
 });
 
@@ -159,20 +168,20 @@ describe("récolte", () => {
   });
 });
 
-describe("palier 1 : construire", () => {
-  it("accepte la construction, refuse l'amélioration et les organites du palier 2", () => {
+describe("paliers 0 et 1 : construire", () => {
+  it("au palier 1, accepte l'amélioration du Noyau, refuse les organites du palier 2", () => {
     const state = give(atTier1(), 1000, 1000);
-    expect(refusal(state, { type: "build", organelle: "mitochondrion" }, T0)).toBeNull();
-    expect(refusal(state, { type: "build", organelle: "ribosome" }, T0)).toBe("locked");
-    expect(refusal(state, { type: "upgrade", organelle: "mitochondrion" }, T0)).toBe("locked");
-    expect(refusal(state, FIRST_GENES, T0)).toBe("locked");
+    const { now } = state;
+    expect(refusal(state, { type: "upgrade", organelle: "nucleus" }, now)).toBeNull();
+    expect(refusal(state, { type: "build", organelle: "nursery" }, now)).toBe("locked");
+    expect(refusal(state, FIRST_GENES, now)).toBe("locked");
   });
 
   it("la construction coûte, dure, puis produit", () => {
-    const start = give(atTier1(), 1);
+    const start = give(fresh(), 1);
     const building = ok(start, { type: "build", organelle: "mitochondrion" }, T0);
     expect(building.resources.sugar).toBe(0);
-    const built = T0 + BALANCE.organelles.mitochondrion.buildSeconds * 1000;
+    const built = T0 + (BALANCE.organelles.mitochondrion.firstBuild?.seconds ?? 0) * 1000;
     expect(building.construction?.endsAt).toBe(built);
     expect(productionRate(building, "sugar")).toBe(0);
 
@@ -186,21 +195,22 @@ describe("palier 1 : construire", () => {
   });
 
   it("refuse : pas assez, déjà construit ; un deuxième bâtiment attend derrière le premier", () => {
-    const poor = atTier1();
-    expect(refusal(poor, { type: "build", organelle: "vacuole" }, T0)).toBe("insufficient");
+    const poor = { ...fresh(), tier: 1 };
+    expect(refusal(poor, { type: "build", organelle: "ribosome" }, T0)).toBe("insufficient");
     const building = ok(give(poor, 1000), { type: "build", organelle: "mitochondrion" }, T0);
-    const queued = ok(building, { type: "build", organelle: "vacuole" }, T0);
+    const queued = ok(building, { type: "build", organelle: "ribosome" }, T0);
     expect(queued.construction).toEqual(building.construction);
-    expect(queued.buildQueue).toMatchObject([{ organelle: "vacuole", toLevel: 1 }]);
-    const built = advance(building, T0 + 5000).state;
-    expect(refusal(built, { type: "build", organelle: "mitochondrion" }, T0 + 5000)).toBe(
+    expect(queued.buildQueue).toMatchObject([{ organelle: "ribosome", toLevel: 1 }]);
+    const built = advance(building, building.construction?.endsAt ?? 0).state;
+    expect(refusal(built, { type: "build", organelle: "mitochondrion" }, built.now)).toBe(
       "alreadyBuilt",
     );
   });
 
   it("la réserve agrandit le stockage ; rien n'augmente le toucher, qui vaut un dixième", () => {
     // Passé la réserve de départ (ADR 0141), il ne reste que la réserve ordinaire.
-    const built = atTier2();
+    const young = atTier4();
+    const built = { ...young, organelles: { ...young.organelles, nucleus: 1, vacuole: 1 } };
     const state = { ...built, now: built.seasonStart + BALANCE.startReserve.lastDay * DAY_MS };
     const vacuole = BALANCE.organelles.vacuole.effect;
     if (vacuole.kind !== "storage") throw new Error("la Vacuole agrandit la réserve");
@@ -212,17 +222,17 @@ describe("palier 1 : construire", () => {
   });
 });
 
-describe("palier 2 : muter", () => {
-  it("le troisième organite ouvre le palier 2 et la première ligne des gènes, sans tirage", () => {
-    const state = atTier2();
-    expect(state.tier).toBe(2);
-    expect(state.counters.organellesBuilt).toBe(3);
+describe("paliers 2 à 4 : muter", () => {
+  it("la première récolte sur la carte ouvre le palier 4 et la première ligne des gènes, sans tirage", () => {
+    const state = atTier4();
+    expect(state.tier).toBe(4);
+    expect(state.counters.organellesBuilt).toBe(4);
     expect(state.mutationOffer).toBeNull();
     expect(geneRowOffer(state)).toMatchObject({ row: 1, take: 2, blocked: null });
   });
 
-  it("le choix de deux gènes change la créature, une seule fois", () => {
-    const state = give(atTier2(), 50);
+  it("le choix des gènes change la créature, une seule fois ; un seul suffit, le second reste à prendre (ADR 0279)", () => {
+    const state = give(atTier4(), 50);
     const now = state.now;
     expect(refusal(state, { type: "chooseGenes", genes: ["thrift", "thickWall"] }, now)).toBe(
       "notInOffer",
@@ -234,33 +244,37 @@ describe("palier 2 : muter", () => {
       BALANCE.mutations.thickWall.trait,
     ]);
     expect(refusal(mutated, FIRST_GENES, now)).toBe("locked");
+    const single = ok(state, { type: "chooseGenes", genes: ["thickWall"] }, now);
+    expect(single.mutations).toEqual(["thickWall"]);
   });
 
   it("ne dépasse pas le dernier palier livré", () => {
-    const state = give(atTier2(), 50);
+    const state = give(atTier4(), 50);
     const mutated = ok(state, FIRST_GENES, state.now);
     expect(mutated.counters.mutationsChosen).toBe(2);
-    expect(mutated.tier).toBe(3);
+    expect(mutated.tier).toBe(4);
+    expect(advance(mutated, mutated.now + 60 * DAY_MS).state.tier).toBeLessThanOrEqual(
+      MAX_RELEASED_TIER,
+    );
   });
 
-  it("ouvre la fabrique et l'amélioration", () => {
-    const tier2 = atTier2();
-    const state = give({ ...tier2, organelles: { ...tier2.organelles, nucleus: 2 } }, 1000, 1000);
+  it("ouvre la réserve et l'amélioration", () => {
+    const state = give(atTier4(), 1000, 1000);
     const now = state.now;
-    expect(refusal(state, { type: "build", organelle: "ribosome" }, now)).toBeNull();
-    expect(refusal(state, { type: "upgrade", organelle: "ribosome" }, now)).toBe("notBuilt");
+    expect(refusal(state, { type: "build", organelle: "vacuole" }, now)).toBeNull();
+    expect(refusal(state, { type: "upgrade", organelle: "vacuole" }, now)).toBe("notBuilt");
     const upgrading = ok(state, { type: "upgrade", organelle: "mitochondrion" }, now);
     const cost = levelCost(state, "mitochondrion", 2);
     expect(cost.bricks).toBeGreaterThan(0);
     expect(upgrading.resources.bricks).toBe(state.resources.bricks - cost.bricks);
     const done = advance(upgrading, now + levelDuration(state, "mitochondrion", 2)).state;
     expect(done.organelles.mitochondrion).toBe(2);
-    expect(done.counters.organellesBuilt).toBe(3);
+    expect(done.counters.organellesBuilt).toBe(4);
   });
 
   // Au plus haut rang de la mer, le refus dit le chemin : sortir des eaux (ADR 0115, décision 6).
   it("refuse d'améliorer au-delà du niveau maximal", () => {
-    const base = atTier2();
+    const base = atTier4();
     const maxed: PlayerState = {
       ...give(base, 100_000, 100_000),
       organelles: { ...base.organelles, mitochondrion: BALANCE.higherRanks.maxLevel },
@@ -271,7 +285,7 @@ describe("palier 2 : muter", () => {
   });
 
   it("une même graine donne la même créature, deux graines des créatures différentes", () => {
-    expect(describeCreature(atTier2(11))).toEqual(describeCreature(atTier2(11)));
+    expect(describeCreature(atTier4(11))).toEqual(describeCreature(atTier4(11)));
     const hues = new Set([1, 2, 3, 4, 5, 6].map((seed) => describeCreature(fresh(seed)).hue));
     expect(hues.size).toBeGreaterThan(1);
   });
@@ -291,7 +305,7 @@ describe("temps", () => {
   });
 
   it("résume une absence", () => {
-    const before = ok(give(atTier1(), 1), { type: "build", organelle: "mitochondrion" }, T0);
+    const before = ok(give(fresh(), 1), { type: "build", organelle: "mitochondrion" }, T0);
     const step = advance(before, T0 + 8 * 3_600_000);
     const summary = summarizeAbsence(step.state, before);
     expect(summary.elapsedMs).toBe(8 * 3_600_000);
@@ -302,17 +316,17 @@ describe("temps", () => {
 
 describe("garanties du moteur", () => {
   it("ne modifie jamais l'état reçu", () => {
-    const state = deepFreeze(give(atTier2(), 1000, 1000));
+    const state = deepFreeze(give(atTier4(), 1000, 1000));
     const copy = serializeState(state);
     applyOrder(state, { type: "harvest", taps: 5 }, state.now + 1000);
-    applyOrder(state, { type: "build", organelle: "ribosome" }, state.now + 1000);
+    applyOrder(state, { type: "build", organelle: "vacuole" }, state.now + 1000);
     advance(state, state.now + 100_000);
     expect(serializeState(state)).toBe(copy);
   });
 
   it("un ordre refusé ne change rien", () => {
-    const state = atTier1();
-    const result = applyOrder(state, { type: "build", organelle: "cilia" }, T0 + 60_000);
+    const state = fresh();
+    const result = applyOrder(state, { type: "build", organelle: "mitochondrion" }, T0);
     expect(result).toEqual({ ok: false, error: "insufficient" });
   });
 
@@ -431,7 +445,7 @@ describe("garanties du moteur", () => {
   });
 
   it("refuse une sauvegarde abîmée", () => {
-    const good = serializeState(atTier2());
+    const good = serializeState(atTier4());
     expect(() =>
       deserializeState(good.replace(`"version":${String(SAVE_VERSION)}`, '"version":99')),
     ).toThrow(TypeError);

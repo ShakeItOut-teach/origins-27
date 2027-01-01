@@ -1,7 +1,16 @@
 /** Déblocage progressif : quel palier le joueur a atteint, et ce que cela ouvre. */
-import { MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS } from "@o27/data";
+import {
+  BALANCE,
+  HEROES,
+  MAX_RELEASED_TIER,
+  ORGANELLE_IDS,
+  SEASON_DAYS,
+  UNLOCKS,
+  elementTier,
+} from "@o27/data";
 import type { OrderType, Unlock } from "@o27/data";
 import { filledEnergy } from "./energy";
+import { daughterCells } from "./sorties";
 import { DAY_MS } from "./types";
 import type { GameEvent, PlayerState, Step } from "./types";
 
@@ -42,11 +51,26 @@ function dayReached(state: PlayerState, minDay: number, at: number): boolean {
   return seasonDay(state, at) >= minDay;
 }
 
+function reached(state: PlayerState, counter: Condition["counter"]): number {
+  if (counter === "nucleusLevel") return state.organelles.nucleus;
+  if (counter === "daughterCells") return daughterCells(state);
+  return state.counters[counter];
+}
+
 function counterReached(state: PlayerState, { counter, atLeast }: Condition): boolean {
-  return state.counters[counter] >= atLeast;
+  return reached(state, counter) >= atLeast;
+}
+
+export function heldTier(state: PlayerState): number {
+  const start = elementTier("heroes");
+  if (state.heroes.arrival < HEROES.arrivalChests) return start;
+  if (state.counters.mutationsChosen > 0) return start;
+  const built = ORGANELLE_IDS.filter((id) => id !== "symbiosome" && state.organelles[id] > 0);
+  return Math.min(start, Math.max(...built.map((id) => BALANCE.organelles[id].tier)));
 }
 
 function conditionMet(state: PlayerState, unlock: Unlock, at: number): boolean {
+  if (unlock.tier <= heldTier(state)) return true;
   if (unlock.minDay !== null && !dayReached(state, unlock.minDay, at)) return false;
   return unlock.condition === null || counterReached(state, unlock.condition);
 }

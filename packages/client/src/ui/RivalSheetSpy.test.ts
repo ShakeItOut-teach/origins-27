@@ -70,7 +70,7 @@ describe("toucher « Espionner »", () => {
   const state: PlayerState = {
     ...base,
     energy: 100,
-    organelles: { ...base.organelles, receptor: 3 },
+    organelles: { ...base.organelles, symbiosome: 1, receptor: 3 },
     spies: 2,
     spiesAt: base.now,
   };

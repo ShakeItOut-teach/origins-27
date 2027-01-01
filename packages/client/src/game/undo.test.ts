@@ -11,9 +11,8 @@ function launched(): PlayerState {
   const state: PlayerState = {
     ...base,
     tier: 2,
-    counters: { ...base.counters, harvests: 10, organellesBuilt: 3, mutationsChosen: 1 },
-    // Ce que le Noyau 2 demande, au rang 1 (rotation du lot 3).
-    organelles: { ...base.organelles, nucleus: 1, mitochondrion: 1, vacuole: 1, cilia: 1 },
+    counters: { ...base.counters, harvests: 10, organellesBuilt: 3, mutationsChosen: 0 },
+    organelles: { ...base.organelles, nucleus: 1, mitochondrion: 1, ribosome: 1 },
     resources: { sugar: 1000 * MICRO, bricks: 1000 * MICRO, proteins: 0 },
   };
   const result = applyOrder(state, { type: "upgrade", organelle: "nucleus" }, state.now);

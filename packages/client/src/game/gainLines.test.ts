@@ -183,7 +183,6 @@ describe("rien de ce qui n'est pas débloqué (F-03)", () => {
       "genePrice",
     ]);
     const stores = (tier: number): string[] => ids(player(tier, { vacuole: 0 }), "vacuole");
-    expect(stores(1)).toEqual(["storage-sugar"]);
     expect(stores(elementTier("bricksCounter"))).toEqual(["storage-sugar", "storage-bricks"]);
     expect(stores(elementTier("hunt"))).toHaveLength(3);
   });

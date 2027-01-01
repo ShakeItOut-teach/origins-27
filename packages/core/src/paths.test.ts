@@ -102,7 +102,8 @@ describe("choisir sa branche (fourche du souffle)", () => {
   });
 
   it("l'aperçu n'ouvre aucun autre ordre fermé", () => {
-    const early = atFork(0);
+    const held = atFork(0);
+    const early = { ...held, organelles: { ...held.organelles, vacuole: 0, nursery: 0 } };
     expect(refusal(early, { type: "trainTroop", troop: "hunter", count: 1 })).toBe("locked");
   });
 

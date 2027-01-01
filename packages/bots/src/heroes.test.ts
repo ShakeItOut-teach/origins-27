@@ -10,7 +10,8 @@ const OWN = { level: 1, stars: 0, experience: 0 };
 
 /** Une partie au palier voulu, ses coffres déjà ouverts, avec ces héros. */
 function at(tier: number, patch: Partial<Heroes>): PlayerState {
-  const state = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
+  const born = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
+  const state = { ...born, organelles: { ...born.organelles, symbiosome: 1 } };
   return { ...state, tier, heroes: { ...newHeroes(), chests: 0, arrival: 0, ...patch } };
 }
 

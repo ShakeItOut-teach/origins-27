@@ -114,6 +114,7 @@ const BalanceFields = z.strictObject({
     ),
   expedition: z.strictObject({
     autoAwayHours: positiveInt,
+    firstSeconds: positiveInt,
     /** Une expédition annulée revient ce nombre de fois plus vite qu'à l'aller. */
     cancelSpeedup: positiveInt,
     /** Nombre de lieux visibles dans chaque bande de distance. */
@@ -177,6 +178,7 @@ const BalanceFields = z.strictObject({
     strikeAttackPercent: z.int().check(z.gte(0), z.lte(400)),
     /** Part des pertes ordinaires subie à la chasse aux proies (les prédateurs gardent les leurs). */
     preyLossPercent: z.int().check(z.gte(0), z.lte(100)),
+    firstSeconds: positiveInt,
     /** Du plus proche au plus loin. */
     bands: z
       .array(
@@ -198,6 +200,7 @@ const BalanceFields = z.strictObject({
     perDay: positiveInt,
     longTripMinutes: z.strictObject({ harvest: positiveInt, hunt: positiveInt }),
     approachHours: positiveInt,
+    first: z.strictObject({ id: z.enum(QUEST_IDS), target: positiveInt }),
     pool: z.record(
       z.enum(QUEST_IDS),
       z.strictObject({

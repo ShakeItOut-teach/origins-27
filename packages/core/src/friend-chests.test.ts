@@ -51,7 +51,8 @@ describe("prendre les coffres gagnés avec ses amis", () => {
   );
 
   it("avant le palier des amis : refusé, même avec des coffres à prendre", () => {
-    const refused = applyOrder(player(FRIENDS_TIER - 1), TAKE, T0, { friendChests: 1 });
+    const young = { ...player(FRIENDS_TIER - 1), heroes: createPlayer(7, T0, T0).heroes };
+    const refused = applyOrder(young, TAKE, T0, { friendChests: 1 });
     expect(refused).toEqual({ ok: false, error: "locked" });
   });
 

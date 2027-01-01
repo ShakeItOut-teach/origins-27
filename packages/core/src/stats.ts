@@ -515,6 +515,12 @@ function ordinaryPrice(organelle: OrganelleId, toLevel: number): SugarBricks {
   };
 }
 
+function firstPrice(organelle: OrganelleId, toLevel: number): SugarBricks | null {
+  const first = BALANCE.organelles[organelle].firstBuild;
+  if (first === undefined || toLevel > 1) return null;
+  return { sugar: first.cost.sugar * MICRO, bricks: first.cost.bricks * MICRO };
+}
+
 /** Coût pour amener un organite au niveau `toLevel` (1 = construction), en millionièmes. */
 export function levelCost(
   state: PlayerState,
@@ -525,7 +531,7 @@ export function levelCost(
   const { sugar, bricks } =
     organelle === "nucleus" && isEarlyNucleusRank(toLevel)
       ? earlyNucleusPrice(toLevel, ordinaryPrice(organelle, BALANCE.nucleusRule.regularFromRank))
-      : ordinaryPrice(organelle, toLevel);
+      : (firstPrice(organelle, toLevel) ?? ordinaryPrice(organelle, toLevel));
   const percent = modifierPercent(state, "buildCost");
   return {
     sugar: applyPercent(sugar, percent),
@@ -549,7 +555,9 @@ export function levelDuration(state: PlayerState, organelle: OrganelleId, toLeve
   const grown =
     organelle === "nucleus" && isEarlyNucleusRank(toLevel)
       ? earlyNucleusDuration(toLevel, ordinary(BALANCE.nucleusRule.regularFromRank))
-      : ordinary(toLevel);
+      : toLevel <= 1 && data.firstBuild !== undefined
+        ? data.firstBuild.seconds * 1000
+        : ordinary(toLevel);
   // Un niveau supérieur est un vrai chantier : il dure au moins tant de minutes par rang.
   const ranks = levelsIn(0, toLevel, data.maxLevel);
   const minutes =

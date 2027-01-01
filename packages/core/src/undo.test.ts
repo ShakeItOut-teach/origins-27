@@ -86,7 +86,7 @@ describe("annuler pendant une minute (QV-12)", () => {
     expect(later.construction).not.toBeNull();
   });
 
-  it("on n'annule que ce qui a été lancé, et rien avant d'avoir bâti", () => {
+  it("on n'annule que ce qui a été lancé, même dans une partie neuve", () => {
     const started = ok(player(2), { type: "upgrade", organelle: "mitochondrion" });
     for (const target of ["research", "training"] as const) {
       expect(applyOrder(started, { type: "undoStart", target }, started.now)).toEqual({
@@ -97,7 +97,7 @@ describe("annuler pendant une minute (QV-12)", () => {
     const fresh = createPlayer(7, SEASON, SEASON + 1000, { worldSeed: 27, slot: 4 });
     expect(applyOrder(fresh, { type: "undoStart", target: "construction" }, fresh.now)).toEqual({
       ok: false,
-      error: "locked",
+      error: "nothingToUndo",
     });
   });
 

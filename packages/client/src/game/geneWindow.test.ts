@@ -9,7 +9,7 @@ const T0 = 1_800_000_000_000;
 
 function player(): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
-  return { ...base, tier: 2, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
+  return { ...base, tier: 4, resources: { sugar: 1_000 * MICRO, bricks: 0, proteins: 0 } };
 }
 
 const onCell = { tab: "cell", rubric: null } as const;

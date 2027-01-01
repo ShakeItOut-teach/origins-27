@@ -54,7 +54,7 @@ function page(tier: number, done: readonly TutorialId[]): string {
 
 describe("la page « Aide »", () => {
   it("les questions du palier, fermées : la réponse ne s'affiche qu'au toucher", () => {
-    const html = page(1, []);
+    const html = page(0, []);
     expect(html).toContain('data-testid="faq-Offline"');
     expect(html).toContain('data-testid="faq-Off"');
     expect(html).not.toContain('data-testid="faq-Full"');
@@ -226,9 +226,9 @@ describe("le « ? » de l'en-tête", () => {
 
   it("nomme le jour et chaque compteur que l'en-tête montre, rien de plus (G-60, F-03)", () => {
     const first = legend(0);
-    expect(first).toHaveLength(2);
-    const bricks = legend(tierOf("bricksCounter"));
-    expect(bricks.length).toBeGreaterThan(first.length);
+    expect(first).toHaveLength(3);
+    const energy = legend(tierOf("energy"));
+    expect(energy.length).toBeGreaterThan(first.length);
     const top = Math.max(
       ...(["bricksCounter", "hunt", "energy", "ranking", "heroGrowth"] as const).map(tierOf),
     );

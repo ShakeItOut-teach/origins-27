@@ -3,7 +3,7 @@
  * Ce sont des organismes simulés. Rien n'est stocké : leur nom, leur tempérament, leur force
  * et leur butin se calculent à partir de la graine du monde, de leur place et du jour de saison.
  */
-import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
+import { BALANCE, elementTier, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
 import type { BannerId, Portrait, PreyKind, RivalCharacter, TroopId } from "@o27/data";
 import { updateSortie } from "./sorties";
 import { departing, ledBy } from "./sortie-hero";
@@ -337,6 +337,15 @@ export interface RaidOffer extends RivalStats {
   readonly restMs: number;
 }
 
+function raidTripMs(state: PlayerState, rival: Rival): number {
+  const { stepSeconds, firstSeconds } = BALANCE.rivals.raid;
+  const ordinary =
+    travelMs(departing(state), stepSeconds * rival.steps * 1000) +
+    BALANCE.hunt.strikeWindowSeconds * 1000;
+  const first = !rival.human && !state.firstRaidDone && state.tier <= elementTier("rivals");
+  return first ? Math.min(ordinary, firstSeconds * 1000) : ordinary;
+}
+
 /** Ce qu'une attaque contre ce rival demande et peut rapporter, à cet instant. */
 export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOffer {
   const raid = BALANCE.rivals.raid;
@@ -352,9 +361,7 @@ export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOff
     // On ne peut jamais prendre qu'une part des protéines d'un organisme.
     proteins: Math.floor((stats.proteins * raid.proteinSharePercent) / 100),
     energy: raidEnergy(state),
-    durationMs:
-      travelMs(departing(state), raid.stepSeconds * rival.steps * 1000) +
-      BALANCE.hunt.strikeWindowSeconds * 1000,
+    durationMs: raidTripMs(state, rival),
     restMs: raid.restHours * HOUR_MS,
   };
 }

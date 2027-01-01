@@ -47,25 +47,27 @@ function play(state: PlayerState, order: Order, at: number): OrderResult {
 }
 
 describe("les coffres d'arrivée (ADR 0135)", () => {
-  it("ouverts avec leur écran (ADR 0139) : ouvrir et placer dès le palier 0, étoiler et dévorer au palier 4", () => {
+  it("ouverts avec leur écran (ADR 0139) : les quatre ordres au palier des héros (ADR 0279)", () => {
     const owned = { "heros-limule": { ...OWN, level: 9 }, "heros-megalodon": OWN };
     const cells = { ...newHeroes().cells, "heros-limule": 10 };
-    const young = { ...withHeroes({ owned, cells, amber: 10 ** 6, chests: 1 }), tier: 0 };
-    expect(applyOrder(young, { type: "openHeroChest", count: 1 }, T0 + 1).ok).toBe(true);
+    const young = { ...withHeroes({ owned, cells, amber: 10 ** 6, chests: 1 }), tier: 3 };
     const place = { type: "assignHero", slot: "offense", hero: "heros-limule" } as const;
-    expect(applyOrder(young, place, T0 + 1).ok).toBe(true);
     const grow: Order[] = [
+      { type: "openHeroChest", count: 1 },
+      place,
       { type: "starUpHero", hero: "heros-limule" },
       { type: "devourHero", eater: "heros-megalodon", eaten: "heros-limule" },
     ];
     for (const order of grow) {
       expect(applyOrder(young, order, T0 + 1)).toMatchObject({ ok: false, error: "locked" });
-      expect(applyOrder({ ...young, tier: 4 }, order, T0 + 1).ok).toBe(true);
+      const housed = { ...young, tier: 4, organelles: { ...young.organelles, symbiosome: 1 } };
+      expect(applyOrder(housed, order, T0 + 1).ok).toBe(true);
     }
   });
 
-  it("un nouveau joueur a dix coffres, et peut les ouvrir dès le palier 0, par le moteur", () => {
-    const state = born();
+  it("un nouveau joueur a dix coffres, et peut les ouvrir dès sa maison des héros bâtie, par le moteur", () => {
+    const fresh = born();
+    const state = { ...fresh, tier: 4, organelles: { ...fresh.organelles, symbiosome: 1 } };
     expect(state.heroes.chests).toBe(10);
     expect(state.heroes.arrival).toBe(10);
     const result = play(state, { type: "openHeroChest", count: 10 }, T0 + 1000);
@@ -451,14 +453,18 @@ describe("les places, le bonus connu (ADR 0018)", () => {
   const guard = { ...newHeroes(), owned: { "heros-bothriolepis": OWN, "heros-megalodon": OWN } };
 
   it("un héros de défense ne mène pas l'attaque ; un héros quitte l'autre place s'il y était", () => {
-    const state = withHeroes(guard);
+    const housed = { tier: 4, organelles: { ...born().organelles, symbiosome: 1 } };
+    const state = { ...withHeroes(guard), ...housed };
     const order = (slot: "offense" | "defense", hero: HeroId | null) =>
       play(state, { type: "assignHero", slot, hero }, T0 + 1);
     expect(order("offense", "heros-bothriolepis")).toMatchObject({ ok: false, error: "wrongSlot" });
     expect(order("offense", "heros-mosasaure")).toMatchObject({ ok: false, error: "noHero" });
     const placed = order("defense", "heros-bothriolepis");
     expect(placed.ok && placed.state.heroes.defense).toBe("heros-bothriolepis");
-    const mixed = withHeroes({ owned: { "heros-tiktaalik": OWN }, offense: "heros-tiktaalik" });
+    const mixed = {
+      ...withHeroes({ owned: { "heros-tiktaalik": OWN }, offense: "heros-tiktaalik" }),
+      ...housed,
+    };
     const moved = play(
       mixed,
       { type: "assignHero", slot: "defense", hero: "heros-tiktaalik" },

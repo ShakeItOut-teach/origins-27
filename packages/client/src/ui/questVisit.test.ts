@@ -26,7 +26,12 @@ vi.mock("../game/questTrip", async (original) => ({
 }));
 
 const born = createPlayer(7, 0, 1000);
-const base = { ...born, tier: 8, heroes: { ...born.heroes, chests: 0, arrival: 0 } };
+const base = {
+  ...born,
+  tier: 8,
+  organelles: { ...born.organelles, symbiosome: 1 },
+  heroes: { ...born.heroes, chests: 0, arrival: 0 },
+};
 const daily = drawQuests(base, 0);
 const challenge = daily.items.findIndex((quest) => quest.challenge);
 const tasks = daily.items.flatMap((quest, index) => (quest.challenge ? [] : [index]));

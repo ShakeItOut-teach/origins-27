@@ -18,7 +18,7 @@ import { NUCLEUS_ROTATION, TROOP_RANKS } from "./progression";
 
 export const BALANCE: Balance = BalanceSchema.parse({
   tap: { yieldMilli: 100, minIntervalMs: 100, burst: 30 },
-  baseStorage: { sugar: 80, bricks: 100, proteins: 100 },
+  baseStorage: { sugar: 160, bricks: 100, proteins: 100 },
   // Une nuit de production gardée pendant les dix premiers jours (ADR 0141).
   startReserve: { lastDay: 10, hours: 7 },
   modifierFloorPercent: -75,
@@ -59,7 +59,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
    * La grille des gènes (ADR 0112) : les paliers où s'ouvrent ses lignes, les gènes pris par
    * ligne, et le prix d'une ligne, le carré de celui de la ligne d'avant (base, base², base⁴).
    */
-  geneGrid: { rowTiers: [2, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
+  geneGrid: { rowTiers: [4, 8, 11], perRow: 2, price: { resource: "sugar", base: 20 } },
   research: {
     tier: 7,
     // Il faut un Plasmide du même niveau que celui qu’on exprime. Vingt niveaux, chacun 50 % plus
@@ -108,6 +108,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     strikeWindowSeconds: 8,
     strikeAttackPercent: 100,
     preyLossPercent: 10,
+    firstSeconds: 24,
     bands: [
       { energy: 1, seconds: 60, power: 6, proteins: 5, restSeconds: 180 },
       { energy: 1, seconds: 180, power: 25, proteins: 25, restSeconds: 600 },
@@ -119,6 +120,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     perDay: 5,
     longTripMinutes: { harvest: 10, hunt: 8 },
     approachHours: 1,
+    first: { id: "openHeroChests", target: 3 },
     pool: {
       tapSugar: { tier: 4, challenge: false, min: 5, max: 12 },
       build: { tier: 4, challenge: false, min: 1, max: 2 },
@@ -366,6 +368,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
   expedition: {
     cancelSpeedup: 10,
     autoAwayHours: 24,
+    firstSeconds: 20,
     placesPerBand: 2,
     bands: [
       { energy: 2, seconds: 30, sugar: 60, bricks: 20, restSeconds: 60 },

@@ -6,7 +6,7 @@ import type { ReactNode } from "react";
 import { armyLines, openTroopLike, openingPick, pickedTroop } from "../game/army";
 import { readLastBirth, saveLastBirth } from "../game/birthMemory";
 import {
-  AS_OFFERED,
+  asOffered,
   birthCount,
   hungerMore,
   notePick,
@@ -32,7 +32,7 @@ interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
   readonly legend: ReturnType<typeof useLegend>;
-  readonly onOrder: (order: Order) => void;
+  readonly onOrder: (order: Order) => boolean | undefined;
   readonly onResearch: () => void;
   readonly onOpen: (id: OrganelleId) => void;
   readonly onGo: (place: Place) => void;
@@ -45,7 +45,7 @@ export function CentrosomePanel(props: Props) {
   const [last] = useState(() => readLastBirth(deviceShelf()));
   const [chosen, setChosen] = useState(() => openingPick(state, last));
   const [touched, setTouched] = useState(false);
-  const [asked, setAsked] = useState<Asked>(AS_OFFERED);
+  const [asked, setAsked] = useState<Asked>(() => asOffered(state));
   const [queueOpen, setQueueOpen] = useState(false);
   if (queueOpen && state.training === null) setQueueOpen(false);
   const fieldRef = useRef<HTMLInputElement>(null);
@@ -67,7 +67,7 @@ export function CentrosomePanel(props: Props) {
     if (!touched && troop === last) noteGesture("birthLast");
     sendAsked(state, troop, sent, onOrder);
     saveLastBirth(deviceShelf(), troop);
-    if (sent.by !== "one") setAsked(AS_OFFERED);
+    if (sent.by !== "one") setAsked(asOffered(state));
     if (legend.open) legend.toggle();
   };
   const onSplice = (troop: TroopId): void => {
@@ -76,6 +76,7 @@ export function CentrosomePanel(props: Props) {
     onOpen("spliceosome");
   };
   const defends = showsDefense(state);
+  const first = asOffered(state);
   const picker = useMemo(() => {
     if (picked === null) return null;
     const onPick = (troop: TroopId): void => {
@@ -83,7 +84,7 @@ export function CentrosomePanel(props: Props) {
       setChosen(troop);
       setTouched(true);
       setQueueOpen(false);
-      if (troop !== picked) setAsked(AS_OFFERED);
+      if (troop !== picked) setAsked(first);
     };
     const known = lines
       .filter((line) => line.open && line.lead !== picked)
@@ -94,7 +95,7 @@ export function CentrosomePanel(props: Props) {
         living={livingTroops(level?.open === true ? [picked, ...known] : known, picked)}
       />
     );
-  }, [lang, lines, picked, defends, level]);
+  }, [lang, lines, picked, defends, level, first]);
   const queue = useMemo(
     () => <BirthQueue {...{ state, lang, onOrder }} open={queueOpen} onOpen={setQueueOpen} />,
     [state, lang, onOrder, queueOpen],

@@ -1,4 +1,4 @@
-import { withCrowd, orderTier } from "@o27/core";
+import { createPlayer, orderTier, serializeState, withCrowd } from "@o27/core";
 import type { HumanCard, PlayerState } from "@o27/core";
 import { FRIENDS, elementTier, zoneNameKey } from "@o27/data";
 import type { FriendsRequest } from "@o27/data";
@@ -12,6 +12,7 @@ import { PAGE_FRESH_MS, createFriendsBook } from "../game/friendsBook";
 import { harvestsToCount } from "../game/friendsText";
 import { humanCard } from "../game/human.fixture";
 import { answersIn, mountLive } from "../game/liveHooks.fixture";
+import { SAVE_KEY } from "../game/keptGame";
 import { takeFreshFocus } from "../game/mapFocus";
 import { forgetHiddenNames, hideName } from "../game/nameVeil";
 import { allied } from "../game/neighbours.fixture";
@@ -74,15 +75,22 @@ function stage(first: unknown, chests = 0) {
     },
     () => now,
   );
+  const housed = createPlayer(7, 1_000, 1_000);
+  const save = serializeState({
+    ...housed,
+    tier: 4,
+    organelles: { ...housed.organelles, symbiosome: 1 },
+  });
   const held = createStore({
     clock: () => 1_000,
     newSeed: () => 7,
-    storage: { getItem: () => null, setItem: () => undefined },
+    storage: { getItem: (key) => (key === SAVE_KEY ? save : null), setItem: () => undefined },
   });
   const born = held.getState();
   const state: PlayerState = {
     ...born,
     tier: elementTier("friends"),
+    organelles: { ...born.organelles, symbiosome: 1 },
     heroes: { ...born.heroes, chests, arrival: 0 },
   };
   const taken = {

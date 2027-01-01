@@ -1,6 +1,6 @@
 import { SAVE_VERSION, DAY_MS, createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
+import { FIRST_TROOP_COUNT, GESTURE_KEEP_DAYS, GESTURE_MAX } from "@o27/data";
 import type { BoostGoal } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { START, setup } from "./router-setup";
@@ -63,7 +63,7 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
     expect(kept().boostMs).toBe(133 * HOUR);
   });
 
-  it("l'heure du premier coffre sert avant le palier des accélérateurs, elle seule (ADR 0236)", async () => {
+  it("l'heure offerte sert dès le premier chantier, avant le palier des accélérateurs, elle seule (ADR 0236, ADR 0279)", async () => {
     const { send, kept, store } = served(0);
     store({
       ...JSON.parse(serializeState(createPlayer(7, AT, AT, { worldSeed: 27, slot: 3 }))),
@@ -77,12 +77,34 @@ describe("useBoost, par le serveur (ADR 0219)", () => {
       },
     });
     const finish = { ...HOUR_ORDER, through: { goal: "finish", what: "nucleus", level: 2 } };
-    expect(await send(1, finish)).toMatchObject(refusal("noBoost"));
-    expect(await send(2, { type: "openHeroChest", count: 10 })).toMatchObject(DONE);
-    expect(kept()).toMatchObject({ boostMs: 10 * HOUR, startBoostMs: HOUR });
-    expect(await send(3, finish)).toMatchObject(DONE);
+    expect(await send(1, finish)).toMatchObject(DONE);
     expect(kept().organelles.nucleus).toBe(2);
     expect(kept().startBoostMs).toBe(50 * 60_000);
+  });
+
+  it("« Finir » fait naître d'un coup les dix premières cellules filles, puis se ferme avec la carte (ADR 0279)", async () => {
+    const { send, kept, store } = served(0);
+    const born = createPlayer(7, AT, AT, { worldSeed: 27, slot: 3 });
+    store({
+      ...JSON.parse(serializeState(born)),
+      ...{ tier: 2, organelles: { ...born.organelles, nucleus: 2, nursery: 1 } },
+      resources: { sugar: 5e9, bricks: 5e9, proteins: 0 },
+    });
+    const train = { type: "trainTroop", troop: "hunter", count: FIRST_TROOP_COUNT };
+    const finish = {
+      ...{ type: "useBoost", target: "training" },
+      through: { goal: "finish", what: "hunter", level: 1 },
+    };
+    expect(await send(1, finish)).toMatchObject(refusal("nothingToBoost"));
+    expect(await send(2, train)).toMatchObject(DONE);
+    const { startBoostMs } = kept();
+    expect(await send(3, finish)).toMatchObject(DONE);
+    expect(await send(3, finish)).toMatchObject({ replayed: true });
+    expect(kept()).toMatchObject({ tier: 3, training: null });
+    expect(kept().troops.hunter).toBe(FIRST_TROOP_COUNT);
+    expect(kept().startBoostMs).toBeLessThan(startBoostMs);
+    expect(await send(4, { ...train, count: 1 })).toMatchObject(DONE);
+    expect(await send(5, finish)).toMatchObject(refusal("locked"));
   });
 
   it("rejoué, ou touché deux fois, il n'entame pas le chantier suivant", async () => {

@@ -109,7 +109,7 @@ describe("ordre", () => {
     const { deps } = setup();
     const reply = await handleOrder(deps, ALICE, {
       orderId: id(1),
-      order: { type: "build", organelle: "mitochondrion" },
+      order: { type: "build", organelle: "nursery" },
     });
     expect(reply).toMatchObject({ status: "done", outcome: { ok: false, error: "locked" } });
   });
@@ -366,6 +366,8 @@ describe("océan et alliances", () => {
         mapHarvests: 5,
         huntsWon: 1,
       },
+      boostMs: 0,
+      startBoostMs: 0,
       mutations: ["thrift"],
       // Les Cils au rang 1 : le Noyau 2 les demande (rotation du lot 3).
       organelles: {

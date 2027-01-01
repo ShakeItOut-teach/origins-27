@@ -85,9 +85,13 @@ describe("une étoile se paie en essences et en ambre (ADR 0173)", () => {
     expect(starUpRefusal(player(having(NEW, cells, amber)).heroes, "heros-limule")).toBeNull();
   });
 
-  it("refusée avant le palier des troupes", () => {
+  it("refusée avant le palier des héros", () => {
     const rich = having(NEW, 10 ** 4, 10 ** 6);
-    expect(applyOrder(player(rich, 3), ORDER, T0 + 1)).toMatchObject({ error: "locked" });
+    expect(
+      applyOrder(player({ ...rich, arrival: HEROES.arrivalChests }, 3), ORDER, T0 + 1),
+    ).toMatchObject({
+      error: "locked",
+    });
   });
 
   it("les étoiles multiplient ce que donnent la rareté et le niveau", () => {

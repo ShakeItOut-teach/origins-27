@@ -56,6 +56,7 @@ function member(seed = 7, slot = 4, change: Partial<PlayerState> = {}): PlayerSt
       tier: 9,
       organelles: {
         ...base.organelles,
+        symbiosome: 1,
         mitochondrion: 8,
         vacuole: 8,
         nucleus: 9,
@@ -115,7 +116,7 @@ describe("dix quêtes de plus (ADR 0247)", () => {
       for (let slot = 1; slot <= 60; slot += 1) {
         const state = talking(member(slot * 31, slot, { boostMs: HOUR }));
         const party = { ...state.troops, hunter: 500, armored: 500 };
-        const ready = { ...state, troops: party, tier };
+        const ready = { ...state, troops: party, tier, quests: null };
         const player = tier < 9 ? { ...ready, alliance: null } : ready;
         for (const { id } of drawQuests(player, slot).items) seen.add(id);
       }

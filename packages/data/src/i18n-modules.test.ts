@@ -3,6 +3,7 @@ import { enGuard, frGuard } from "./guard";
 import { en, fr } from "./index";
 import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
+import { enGuidePage, frGuidePage } from "./guide-page";
 import { enFriendsPage, frFriendsPage } from "./friends-page";
 import { enNameReports, frNameReports } from "./name-reports";
 import { enProfileName, frProfileName } from "./profile-name";
@@ -50,6 +51,7 @@ describe("une clé de texte, un seul module", () => {
         ...frUpdates,
         ...frGuard,
         ...frCentrosomePage,
+        ...frGuidePage,
         ...frArrivalFilm,
         ...frFriendsPage,
         ...frProfileName,
@@ -63,6 +65,7 @@ describe("une clé de texte, un seul module", () => {
         ...enUpdates,
         ...enGuard,
         ...enCentrosomePage,
+        ...enGuidePage,
         ...enArrivalFilm,
         ...enFriendsPage,
         ...enProfileName,

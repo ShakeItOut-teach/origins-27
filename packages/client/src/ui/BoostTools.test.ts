@@ -23,13 +23,14 @@ vi.mock("react", async (original) => {
 const NOW = 1_800_000_000_000;
 const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
-const TARGETS: readonly BoostTarget[] = ["construction", "research", "rankResearch"];
+type Target = Exclude<BoostTarget, "training">;
+const TARGETS: readonly Target[] = ["construction", "research", "rankResearch"];
 
 const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {}): PlayerState => {
   const base = createPlayer(7, NOW - 9 * 24 * HOUR, NOW, { worldSeed: 27, slot: 4 });
   return {
     ...base,
-    ...{ tier: 8, boostMs, nextRaidAt: null },
+    ...{ tier: 8, boostMs, startBoostMs: 0, nextRaidAt: null },
     construction: {
       organelle: "wall",
       toLevel: 4,
@@ -53,7 +54,7 @@ const IDLE = working(HOUR, HOUR, {
 
 type Tools = typeof BoostTools | typeof StockBoost;
 
-function shown(tools: Tools, state: PlayerState, target: BoostTarget, lang: "fr" | "en" = "fr") {
+function shown(tools: Tools, state: PlayerState, target: Target, lang: "fr" | "en" = "fr") {
   const html = renderToStaticMarkup(
     createElement(tools, { state, target, lang, onOrder: () => undefined }),
   );
@@ -195,7 +196,7 @@ describe("dans le stock", () => {
   });
 
   it("rien en cours : un seul bouton, éteint, qui dit pourquoi (F-03)", () => {
-    const html = (state: PlayerState, target: BoostTarget): string =>
+    const html = (state: PlayerState, target: Target): string =>
       renderToStaticMarkup(
         createElement(StockBoost, {
           ...{ state, target, lang: "fr" },
@@ -222,7 +223,7 @@ describe("un second toucher (ADR 0219)", () => {
     readonly onClick: (event: { readonly timeStamp: number }) => void;
   }>;
 
-  function player(tools: Tools, first: PlayerState, target: BoostTarget) {
+  function player(tools: Tools, first: PlayerState, target: Target) {
     let state = first;
     const sent: Order[] = [];
     const onOrder = (order: Order): boolean => {

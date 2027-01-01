@@ -34,6 +34,7 @@ import {
   TRAIT_IDS,
   UI_ELEMENT_IDS,
   UNLOCKS,
+  elementTier,
   UNOPENED_ORDERS,
   ZONE_NAME_KEYS,
   ZONE_SCIENCE_KEYS,
@@ -53,6 +54,7 @@ import {
 import { gridIsFull } from "./gene-grid";
 import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
+import { enGuidePage, frGuidePage } from "./guide-page";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enUpdates, enUpdatesScience, frUpdates, frUpdatesScience } from "./updates";
 import { enGuard, frGuard } from "./guard";
@@ -89,8 +91,8 @@ describe("table de déblocage", () => {
     expect([...released, ...UNOPENED_ORDERS].sort()).toEqual([...ORDER_TYPES].sort());
   });
 
-  it("la file des chantiers s'ouvre avec les premiers bâtiments, réglage et table d'accord", () => {
-    const opens = UNLOCKS.find((unlock) => unlock.orders.includes("build"));
+  it("la file des chantiers s'ouvre une fois les deux premiers bâtiments finis, réglage et table d'accord (ADR 0279)", () => {
+    const opens = UNLOCKS.find((unlock) => unlock.orders.includes("unqueue"));
     expect(opens?.ui).toContain("buildQueue");
     expect(opens?.orders).toContain("unqueue");
     expect(BALANCE.buildQueue).toEqual({ tier: opens?.tier, size: 5 });
@@ -229,9 +231,8 @@ describe("équilibrage", () => {
     expect(firstToBuild.length).toBeGreaterThanOrEqual(needed);
   });
 
-  it("on n'atteint pas le palier 2 sans la Vacuole, seul chemin du stock (ADR 0172)", () => {
-    const needed = UNLOCKS[2]?.condition?.atLeast ?? 0;
-    expect(firstToBuild.filter((id) => id !== "vacuole").length).toBeLessThan(needed);
+  it("la Vacuole s'ouvre avant la page du stock, dont elle est le seul chemin (ADR 0172)", () => {
+    expect(BALANCE.organelles.vacuole.tier).toBeLessThan(elementTier("stock"));
   });
 
   it("chaque mutation a un trait visible différent", () => {
@@ -400,6 +401,7 @@ const APART: readonly (readonly [
   ["des règles et de la confidentialité", frLegal, enLegal],
   ["des notes de mise à jour", frUpdates, enUpdates],
   ["de la page du Centrosome", frCentrosomePage, enCentrosomePage],
+  ["du guide de départ", frGuidePage, enGuidePage],
   ["du film de l'arrivée (ADR 0184)", frArrivalFilm, enArrivalFilm],
   ["des écrans du gardien (ADR 0202)", frGuard, enGuard],
 ];

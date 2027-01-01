@@ -16,7 +16,7 @@ import { SplicePanel } from "./SplicePanel";
 import { heldLegend } from "./legend.fixture";
 
 type State = ComponentProps<typeof SplicePanel>["state"];
-const nothing = (): void => undefined;
+const nothing = (): undefined => undefined;
 
 const centrosome = (state: State, help = false): string => {
   vi.stubGlobal("window", {

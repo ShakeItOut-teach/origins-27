@@ -47,6 +47,27 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
     ]);
   });
 
+  it("un seul gène : la moitié du prix, et l'autre se prend plus tard (ADR 0279)", async () => {
+    const player = "10000000-0000-4000-8000-000000000001";
+    const t = setup();
+    t.states.set(player, { etat: atGrid(), version: 1 });
+    const one = (n: number, gene: MutationId) => ({
+      orderId: `00000000-0000-4000-8000-00000000000${String(n)}`,
+      order: { type: "chooseGenes", genes: [gene] },
+    });
+    const kept = () => deserializeState(JSON.stringify(t.states.get(player)?.etat));
+    const half = BALANCE.geneGrid.price.base / 2;
+    expect((await t.post("ordre", one(1, "thickWall"))).body).toMatchObject({
+      outcome: { ok: true },
+    });
+    expect(kept().resources.sugar).toBe((1_000 - half) * MICRO);
+    expect((await t.post("ordre", one(2, "swiftCilia"))).body).toMatchObject({
+      outcome: { ok: true },
+    });
+    expect(kept().mutations).toEqual(["thickWall", "swiftCilia"]);
+    expect(kept().resources.sugar).toBe((1_000 - 2 * half) * MICRO);
+  });
+
   it("un gène hors de la ligne ouverte : refusé, rien n'est compté", async () => {
     const t = setup();
     t.states.set("10000000-0000-4000-8000-000000000001", { etat: atGrid(), version: 1 });

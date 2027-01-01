@@ -194,14 +194,18 @@ describe("arriver au palier des rivaux", () => {
     expect(opened.nextRaidAt).not.toBeNull();
   });
 
-  it("le nouveau joueur qui attaque perd sa protection : les rivaux viendront", () => {
+  it("le nouveau joueur qui attaque perd sa protection : les rivaux viendront ; sa toute première attaque contre un Spécimen la lui laisse (ADR 0279)", () => {
     const state = newcomer({ hunter: 6 });
     // Espionner, régler sa nuit ou passer en mode absent ne lui coûte rien.
     const spied = ok(state, { type: "spyRival", rival: rival().id }, T0);
     const night = ok(spied, { type: "setNight", minute: 0 }, T0);
     const away = ok(night, { type: "goAway" }, T0);
     expect(isNewcomer(away)).toBe(true);
-    const sent = ok(state, raid(rival(), party({ hunter: 6 })), T0);
+    const first = ok(state, raid(rival(), party({ hunter: 6 })), T0);
+    expect(isNewcomer(first)).toBe(true);
+    expect(first.nextRaidAt).toBe(state.nextRaidAt);
+    const again = { ...state, firstRaidDone: true };
+    const sent = ok(again, raid(rival(), party({ hunter: 6 })), T0);
     expect(isNewcomer(sent)).toBe(false);
     expect(sent.nextRaidAt).toBeGreaterThanOrEqual(T0 + INCOMING.minHours * HOUR);
     expect(sent.nextRaidAt).toBeLessThanOrEqual(T0 + INCOMING.maxHours * HOUR);

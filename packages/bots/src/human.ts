@@ -54,6 +54,7 @@ import {
 } from "./habits";
 import { bornAt, closingAt, sessionsOn, visitMinutes } from "./profiles";
 import { questOrders } from "./quest-orders";
+import { guidedOrder } from "./first-steps";
 import { genesToChoose, planFor } from "./genes";
 import { dayReport, toppedEvolutions } from "./day-report";
 import type { DayReport } from "./day-report";
@@ -178,6 +179,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
     researchRank(now);
     // Un chantier en cours : on remplit la file, s'il y a de la place.
     if (state.construction !== null && !queueHasRoom(state)) return "busy";
+    const guided = guidedOrder(state);
+    if (guided?.type === "trainTroop") return waiting();
+    if (guided !== null) {
+      return send(guided, now) ? "started" : waiting();
+    }
     const { first, open } = buildPriority(state, lacking);
     let wanted = false;
     for (const id of open) {
@@ -235,6 +241,11 @@ export function simulateHuman(options: HumanOptions): HumanReport {
 
   /** Fait naître des cellules filles tant que la production les nourrit. */
   const train = (now: number): void => {
+    const guided = guidedOrder(state);
+    if (guided?.type === "trainTroop") {
+      send(guided, now);
+      return;
+    }
     const choice = pathOrder(state, options.seed, options.paths);
     if (choice !== null) send(choice, now);
     const budget = upkeepBudget(state);

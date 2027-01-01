@@ -1,4 +1,5 @@
 import { SAVE_VERSION, DAY_MS, MICRO } from "@o27/core";
+import type { OrganelleId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
 import { handleOrder, handleState } from "./service";
@@ -12,7 +13,7 @@ function id(n: number): string {
 }
 
 /** Une partie du dixième jour, au palier 9, riche, posée en base sans rejouer toute la saison. */
-async function ready(built: Partial<Record<"golgi" | "lysosome" | "junctions", number>> = {}) {
+async function ready(built: Partial<Record<OrganelleId, number>> = {}) {
   const repo = createMemoryRepository();
   const deps: ServerDeps = {
     repo,
@@ -61,8 +62,12 @@ describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
     expect(unknown.status).toBe("invalid");
   });
 
-  it("le Symbiosome, là dès la naissance, s'améliore par un ordre du serveur sans avoir été bâti (ADR 0170)", async () => {
-    const { deps } = await ready();
+  it("le Symbiosome se bâtit puis s'améliore par un ordre du serveur (ADR 0170, ADR 0279)", async () => {
+    const bare = await ready();
+    const build = { type: "build", organelle: "symbiosome" };
+    const built = await handleOrder(bare.deps, ALICE, { orderId: id(7), order: build });
+    expect(built).toMatchObject({ status: "done", outcome: { ok: true } });
+    const { deps } = await ready({ symbiosome: 1 });
     const reply = await handleOrder(deps, ALICE, {
       orderId: id(6),
       order: { type: "upgrade", organelle: "symbiosome" },
@@ -100,7 +105,7 @@ describe("les bâtiments de l'ADR 0104 passent par le serveur", () => {
     if (saved === null) throw new Error("partie attendue");
     expect(JSON.parse(saved.state)).toMatchObject({
       version: SAVE_VERSION,
-      organelles: { plasmid: 0, reticulum: 0, symbiosome: 1, junctions: 0 },
+      organelles: { plasmid: 0, reticulum: 0, symbiosome: 0, junctions: 0 },
       construction: { organelle: "plasmid", toLevel: 1 },
     });
   });

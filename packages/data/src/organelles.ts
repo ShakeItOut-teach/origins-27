@@ -1,15 +1,15 @@
 export const ORGANELLES = {
   mitochondrion: {
-    tier: 1,
+    tier: 0,
     buildCost: { sugar: 1, bricks: 0 },
-    // Le début est rapide : les trois premiers organites mènent à la goutte (palier 3).
     buildSeconds: 3,
+    firstBuild: { cost: { sugar: 1, bricks: 0 }, seconds: 30 },
     upgradeBricks: 20,
     maxLevel: 5,
     effect: { kind: "production", resource: "sugar", milliPerSecondPerLevel: 500 },
   },
   vacuole: {
-    tier: 1,
+    tier: 3,
     buildCost: { sugar: 30, bricks: 0 },
     buildSeconds: 23,
     upgradeBricks: 30,
@@ -19,7 +19,7 @@ export const ORGANELLES = {
     effect: { kind: "storage", addPerLevel: 520 },
   },
   cilia: {
-    tier: 1,
+    tier: 3,
     buildCost: { sugar: 35, bricks: 0 },
     buildSeconds: 30,
     upgradeBricks: 40,
@@ -27,7 +27,7 @@ export const ORGANELLES = {
     effect: { kind: "bonus", stat: "travelTime", percentPerLevel: -4 },
   },
   ribosome: {
-    tier: 2,
+    tier: 0,
     buildCost: { sugar: 120, bricks: 0 },
     buildSeconds: 60,
     upgradeBricks: 40,
@@ -35,7 +35,7 @@ export const ORGANELLES = {
     effect: { kind: "production", resource: "bricks", milliPerSecondPerLevel: 200 },
   },
   nursery: {
-    tier: 4,
+    tier: 2,
     buildCost: { sugar: 150, bricks: 40 },
     buildSeconds: 90,
     upgradeBricks: 320,
@@ -105,7 +105,8 @@ export const ORGANELLES = {
     effect: { kind: "research", percentPerLevel: 20 },
   },
   symbiosome: {
-    tier: 0,
+    tier: 4,
+    firstBuild: { cost: { sugar: 60, bricks: 20 }, seconds: 30 },
     buildCost: { sugar: 160, bricks: 480 },
     buildSeconds: 150,
     upgradeBricks: 480,

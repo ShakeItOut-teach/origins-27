@@ -3,7 +3,6 @@ import {
   TUTORIALS,
   TUTORIAL_REWARD,
   TUTORIAL_REWARD_FULL_AT,
-  TUTORIAL_REWARD_STEP,
   UNLOCKS,
   tutorialChapter,
 } from "@o27/data";
@@ -30,11 +29,12 @@ function player(tier = 0): PlayerState {
   return { ...createPlayer(7, T0, T0, WORLD), tier };
 }
 
+const gifted = TUTORIALS.filter((entry) => entry.gift !== undefined);
+
 describe("la récompense des tutos (ADR 0070)", () => {
-  it("le premier tuto donne quelques ATP, et seulement de l'ATP : les autres compteurs sont cachés", () => {
-    const sugar = Math.floor(REWARD.sugar / TUTORIAL_REWARD_STEP ** (FULL - chapter("Harvest")));
-    expect(sugar).toBeGreaterThan(0);
-    expect(tutorialLoot("Harvest")).toEqual({ sugar, bricks: 0, proteins: 0 });
+  it("les premiers pas donnent de quoi faire le pas suivant, et c'est la table qui le dit (ADR 0279)", () => {
+    expect(gifted.length).toBeGreaterThan(0);
+    for (const { id, gift } of gifted) expect(tutorialLoot(id)).toEqual({ ...gift, proteins: 0 });
   });
 
   it("au chapitre des quêtes du jour, elle est entière, avec les trois ressources", () => {
@@ -43,8 +43,10 @@ describe("la récompense des tutos (ADR 0070)", () => {
     expect(tutorialLoot("Museum")).toEqual(REWARD);
   });
 
-  it("elle grandit avec le chapitre, sans jamais baisser", () => {
-    const byChapter = [...TUTORIAL_IDS].sort((a, b) => chapter(a) - chapter(b));
+  it("hors cadeau des premiers pas, elle grandit avec le chapitre, sans jamais baisser", () => {
+    const byChapter = TUTORIAL_IDS.filter((id) => !gifted.some((entry) => entry.id === id)).sort(
+      (a, b) => chapter(a) - chapter(b),
+    );
     for (const [index, id] of byChapter.entries()) {
       const previous = byChapter[index - 1];
       if (previous === undefined) continue;
@@ -59,7 +61,7 @@ describe("la récompense des tutos (ADR 0070)", () => {
     if (!result.ok) throw new Error(result.error);
     const loot = tutorialLoot("Harvest");
     expect(result.state.resources.sugar).toBe(state.resources.sugar + loot.sugar * MICRO);
-    expect(result.state.resources.bricks).toBe(state.resources.bricks);
+    expect(result.state.resources.bricks).toBe(state.resources.bricks + loot.bricks * MICRO);
     expect(result.state.tutorialRewards).toEqual(["Harvest"]);
     expect(result.events).toContainEqual({
       type: "tutorialRewarded",
@@ -90,11 +92,12 @@ describe("la récompense des tutos (ADR 0070)", () => {
         const result = claimTutorial(state, id);
         if ("error" in result) return false;
         const loot = tutorialLoot(id);
+        const gift = gifted.find((entry) => entry.id === id)?.gift;
         return (
-          loot.sugar > 0 &&
-          loot.sugar <= REWARD.sugar &&
+          loot.sugar + loot.bricks > 0 &&
+          loot.sugar <= Math.max(REWARD.sugar, gift?.sugar ?? 0) &&
           loot.bricks >= 0 &&
-          loot.bricks <= REWARD.bricks &&
+          loot.bricks <= Math.max(REWARD.bricks, gift?.bricks ?? 0) &&
           loot.proteins >= 0 &&
           loot.proteins <= REWARD.proteins &&
           result.state.resources.bricks === state.resources.bricks + loot.bricks * MICRO

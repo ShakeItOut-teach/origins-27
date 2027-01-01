@@ -49,7 +49,7 @@ const ODD: Demand[] = [
  */
 export const NUCLEUS_ROTATION = {
   ranks: [
-    ["mitochondrion", "vacuole", "cilia"],
+    ["mitochondrion", "ribosome"],
     ["mitochondrion", "vacuole", "ribosome"],
     ["mitochondrion", "cilia", "ribosome"],
     ["vacuole", "cilia", "ribosome"],

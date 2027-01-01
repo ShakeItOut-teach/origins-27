@@ -2,7 +2,7 @@
  * Les protections du joueur contre les attaques des organismes simulés : nouveau joueur, nuit,
  * mode absent, bouclier, et l'heure de la prochaine attaque.
  */
-import { BALANCE } from "@o27/data";
+import { BALANCE, elementTier } from "@o27/data";
 import { warningMinutes } from "./paths";
 import { createRng } from "./rng";
 import type { PlayerState } from "./types";
@@ -55,6 +55,11 @@ export function isNewcomer(state: PlayerState): boolean {
 export function attackEndsShield(state: PlayerState, at: number): boolean {
   return protectedUntil(state, at) > at || isNewcomer(state);
 }
+
+export const keepsShield = (
+  state: Pick<PlayerState, "firstRaidDone" | "tier">,
+  isAgainstRobot: boolean,
+): boolean => isAgainstRobot && !state.firstRaidDone && state.tier <= elementTier("rivals");
 
 /** Attaquer fait tomber toute protection : les rivaux peuvent revenir plus tôt. */
 export function dropShield(state: PlayerState, at: number): PlayerState {

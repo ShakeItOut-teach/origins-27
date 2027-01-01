@@ -7,7 +7,12 @@ import { revealsOf } from "./heroReveal";
 import { takeQuest } from "./questChest";
 
 const born = createPlayer(7, 0, 1000);
-const base = { ...born, tier: 8, heroes: { ...born.heroes, chests: 0, arrival: 0 } };
+const base = {
+  ...born,
+  tier: 8,
+  organelles: { ...born.organelles, symbiosome: 1 },
+  heroes: { ...born.heroes, chests: 0, arrival: 0 },
+};
 const drawn = drawQuests(base, 0);
 
 function finished(which: (challenge: boolean, index: number) => boolean): PlayerState {
