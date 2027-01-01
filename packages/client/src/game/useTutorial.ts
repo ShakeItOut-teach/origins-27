@@ -9,6 +9,8 @@ import { tutorialGoal, tutorialTimely } from "./tutorialGoals";
 import { MARK_SELECTORS, SHOWN_TOGETHER, isAtPlace, placeSelector } from "./tutorialMarks";
 import { revealTarget, roomOnScreen } from "./tutorialReveal";
 import { moveAlso, moveFrame } from "./tutorialFrame";
+import { OFF_LOOKS, isAside, isOff, setAside } from "./tutorialAside";
+import type { Asides } from "./tutorialAside";
 import {
   advance,
   bandOf,
@@ -88,7 +90,7 @@ const revealed = new WeakSet();
 
 const veilOpen = (): boolean => document.querySelector(".veil") !== null;
 
-function sceneOf(input: TutorialInput): Scene {
+function sceneOf(input: TutorialInput, asides: Asides): Scene {
   return {
     tier: input.state.tier,
     now: input.state.now,
@@ -99,6 +101,7 @@ function sceneOf(input: TutorialInput): Scene {
       veilOpen: panelOpen(document),
     }),
     canStart: (tutorial) =>
+      !isAside(asides, tutorial.id, input.state.now) &&
       tutorialTimely(tutorial.id, input.state) &&
       startable(tutorial, { tabs: input.tabs, shown: markShown }),
     achieved: (id) => tutorialGoal(id, input.state),
@@ -138,6 +141,7 @@ function useTaps(
   apply: (move: Move) => void,
   current: { readonly current: TutorialSession },
   latest: { readonly current: TutorialInput },
+  asides: Asides,
 ): void {
   useEffect(() => {
     let covered = false;
@@ -154,7 +158,7 @@ function useTaps(
         veilOpen: held,
         hits: (mark: TutorialMark) => target.closest(MARK_SELECTORS[mark]) !== null,
       };
-      apply(tapped(current.current, tap, sceneOf(latest.current)));
+      apply(tapped(current.current, tap, sceneOf(latest.current, asides)));
     };
     document.addEventListener("pointerdown", onPress, true);
     document.addEventListener("click", onClick, true);
@@ -162,7 +166,7 @@ function useTaps(
       document.removeEventListener("pointerdown", onPress, true);
       document.removeEventListener("click", onClick, true);
     };
-  }, [apply, current, latest]);
+  }, [apply, current, latest, asides]);
 }
 
 /**
@@ -174,13 +178,17 @@ function useRing(
   running: TutorialSession["running"],
   current: { readonly current: TutorialSession },
   latest: { readonly current: TutorialInput },
+  blocked: () => void,
 ): Ring | null {
   const [ring, setRing] = useState<Ring | null>(null);
   useEffect(() => {
     let framed: Element | null = null;
     let also: ReadonlySet<Element> = new Set();
+    let off = 0;
     const follow = (): void => {
       const target = targetOf(current.current, latest.current);
+      off = target !== null && isOff(target.element) ? off + 1 : 0;
+      if (off === OFF_LOOKS) blocked();
       moveFrame(
         framed,
         target === null
@@ -199,7 +207,7 @@ function useRing(
       moveFrame(framed, null);
       moveAlso(also, []);
     };
-  }, [running, current, latest]);
+  }, [running, current, latest, blocked]);
   return ring;
 }
 
@@ -224,6 +232,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
   const current = useRef(session);
   const latest = useRef(input);
   latest.current = input;
+  const [asides] = useState<Asides>(() => new Map());
 
   const apply = useCallback((move: Move) => {
     if (move.session === current.current) return;
@@ -244,7 +253,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
         state: latest.current.state,
       }),
     );
-    const scene = sceneOf(latest.current);
+    const scene = sceneOf(latest.current, asides);
     const free = scene.free && latest.current.store.isReady();
     const quiet = quietMove(current.current, { free, state: latest.current.state });
     if (quiet.claim === undefined) current.current = quiet.session;
@@ -272,15 +281,18 @@ export function useTutorial(input: TutorialInput): TutorialView {
     [apply, onEvents],
   );
 
-  useTaps(apply, current, latest);
-  const ring = useRing(session.running, current, latest);
+  useTaps(apply, current, latest, asides);
+  const blocked = useCallback(() => {
+    apply(setAside(current.current, asides, latest.current.state.now));
+  }, [apply, asides]);
+  const ring = useRing(session.running, current, latest, blocked);
 
   return {
     session,
     band: bandOf(session, (place) => isAtPlace(input.here, place)),
     ring,
     skip: () => {
-      apply(skip(current.current, sceneOf(latest.current)));
+      apply(skip(current.current, sceneOf(latest.current, asides)));
     },
     skipAll: canSkipAll(session)
       ? () => {

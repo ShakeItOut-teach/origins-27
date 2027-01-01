@@ -4,6 +4,9 @@ Date : 2026-12-06 · État : acceptée (réponse du propriétaire du 06/12/2026)
 des nouveautés (fiches « Nouveau », annonces de palier, page « Le guide ») et l'ouverture
 d'office de « Les mots du jeu » au premier palier.
 
+Changé en partie par l'ADR 0286 (02/01/2027) : un tuto se retire quand le bouton qu'il montre reste
+éteint, et « Espionner » attend une sonde.
+
 Changé en partie par l'ADR 0085 (09/12/2026) : le bandeau d'objectif est dans l'icône « Tuto en
 cours ».
 

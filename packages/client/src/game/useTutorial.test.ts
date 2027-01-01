@@ -13,6 +13,7 @@ import type { Place } from "./tabs";
 import type { Lang } from "./text";
 import { openSession } from "./tutorialRun";
 import type { Band } from "./tutorialRun";
+import { OFF_LOOKS } from "./tutorialAside";
 import { ALSO, FRAME } from "./tutorialFrame";
 import { MARK_SELECTORS } from "./tutorialMarks";
 import { useTutorial } from "./useTutorial";
@@ -139,6 +140,25 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     menu.open = false;
     live.set({ ...input });
     expect(running()).not.toBeNull();
+    live.unmount();
+  });
+
+  it("un bouton éteint : le tuto lâche prise au lieu de ramener dessus en boucle", () => {
+    class Off extends Spot {
+      readonly disabled = true;
+    }
+    screen({ open: false });
+    const looks: (() => void)[] = [];
+    Object.assign(window, { setInterval: (run: () => void) => looks.push(run) });
+    Object.assign(document, { querySelectorAll: () => [new Off()] });
+    const live = mountLive(useTutorial, input);
+    const running = () => (live.tree() as TutorialView).session.running;
+    const before = running()?.id;
+    expect(before).toBeDefined();
+    const look = looks.at(-1);
+    for (let n = 0; n < OFF_LOOKS; n += 1) look?.();
+    live.set({ ...input });
+    expect(running()?.id).not.toBe(before);
     live.unmount();
   });
 
