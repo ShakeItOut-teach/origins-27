@@ -44,6 +44,9 @@
 }
 
 .guide.is-wait .guide-figure {
+  position: absolute;
+  top: -20px;
+  right: var(--space-3);
   width: 36px;
   height: 36px;
 }
@@ -54,7 +57,14 @@
 }
 
 .guide.is-wait .guide-acts .button {
-  flex: 0 1 auto;
+  flex: 1 1 0;
+  min-width: 0;
+  padding-inline: var(--space-2);
+  white-space: nowrap;
+}
+
+.guide.is-wait .guide-acts [data-testid="guide-leave"] {
+  flex-basis: 100%;
 }
 
 .guide-time {

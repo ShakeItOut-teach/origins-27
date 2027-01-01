@@ -37,7 +37,7 @@ describe("la phrase d'un coffre suit l'état du héros (ADR 0279)", () => {
 
   it("pas encore obtenu : le nombre exact qui manque, puis le singulier", () => {
     expect(says(cells({ gathered: need - 3 }))).toBe(
-      "Des essences de *Ammonite*. Plus que 3, et ce héros est à vous.",
+      "Des essences pour *Ammonite*. Plus que 3, et ce héros est à vous.",
     );
     expect(says(cells({ gathered: need - 1 }))).toContain("Plus qu’une");
   });

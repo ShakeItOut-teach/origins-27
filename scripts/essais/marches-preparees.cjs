@@ -114,10 +114,12 @@ const choose = (mode) => `(() => {
   list.dispatchEvent(new Event("change", { bubbles: true }));
 })()`;
 
-async function lead(page, slot, hero) {
+async function lead(page, size, slot, hero) {
   await touch(page, byId(`strip-${slot}-${hero}`));
   await sleep(300);
-  if (await page.evaluate(has("hero-swap"))) await touch(page, byId("hero-swap-go"));
+  if (!(await page.evaluate(has("hero-swap")))) return;
+  await photo(page, size, `heros-pris-${slot}`);
+  await touch(page, byId("hero-swap-go"));
 }
 
 async function symbiosome(page, size) {
@@ -129,7 +131,7 @@ async function symbiosome(page, size) {
   await touch(page, byId("march-2"));
   await sleep(400);
   await see(page, size, "reglage-marche", found);
-  await lead(page, "offense", "heros-plesiosaure");
+  await lead(page, size, "offense", "heros-plesiosaure");
   await touch(page, byId("party-third"));
   await touch(page, byId("march-save"));
   await sleep(500);
@@ -188,7 +190,7 @@ async function wall(page, size) {
   await openBuilding(page, "wall");
   await sleep(900);
   await see(page, size, "paroi-vide", found);
-  await lead(page, "defense", "heros-tiktaalik");
+  await lead(page, size, "defense", "heros-tiktaalik");
   await touch(page, byId("guard-change"));
   await sleep(400);
   await touch(page, byId("guard-best"));
@@ -233,6 +235,23 @@ async function toChests(page, size) {
   await touch(page, `${byId("guard-hero")} button`);
   await sleep(900);
   if (!(await page.evaluate(has("hero-team")))) found.push("le chemin des coffres ne mène à rien");
+  return found;
+}
+
+async function swap(page, size) {
+  const found = [];
+  await openBuilding(page, "wall");
+  await sleep(900);
+  await touch(page, byId("strip-defense-heros-tiktaalik"));
+  await sleep(300);
+  if (!(await page.evaluate(has("hero-swap"))))
+    return ["le défenseur pris à une marche ne le dit pas"];
+  await see(page, size, "paroi-heros-pris", found);
+  await touch(page, byId("hero-swap-go"));
+  await sleep(500);
+  const { heroes, marches } = await page.evaluate(GAME);
+  if (heroes.defense !== "heros-tiktaalik" || marches.plans[1]?.hero !== null)
+    found.push(`héros déplacé : ${JSON.stringify([heroes.defense, marches.plans[1]])}`);
   return found;
 }
 
@@ -281,6 +300,7 @@ const ONE_HERO = `
 const SCENES = [
   { name: "symbiosome", act: symbiosome },
   { name: "incomplete", more: CUSTOM, act: short },
+  { name: "heros-pris", more: CUSTOM.replace("plesiosaure", "tiktaalik"), act: swap },
   { name: "partage", more: TEN, act: shared },
   { name: "envoi", act: send },
   { name: "attaque", act: raid },

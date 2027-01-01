@@ -19,6 +19,7 @@ import { watchTouches } from "./guideTouch";
 import { moveFrame } from "./tutorialFrame";
 
 const LOOK_MS = 200;
+const SUMMARY = ".chest-summary";
 
 export interface GuideShown {
   readonly step: string;
@@ -38,6 +39,7 @@ export interface GuideInput {
 
 function sideOf(element: Element | null): GuideShown["side"] {
   if (element === null) return "middle";
+  if (element.closest(SUMMARY) !== null) return "top";
   const box = element.getBoundingClientRect();
   return box.top + box.height / 2 > window.innerHeight / 2 ? "top" : "bottom";
 }

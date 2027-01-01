@@ -40,8 +40,8 @@ export const frGuidePage = {
   "guide.heroesVisit": "La maison des héros est prête. Entrez.",
   "guide.chests": "Vos coffres de héros vous attendent\u00a0: il en reste {n}. Ouvrez-les.",
   "guide.chest": "Touchez le coffre.",
-  "guide.essences": "Des essences de *{hero}*. Plus que {n}, et ce héros est à vous.",
-  "guide.essencesOne": "Des essences de *{hero}*. Plus qu’une, et ce héros est à vous.",
+  "guide.essences": "Des essences pour *{hero}*. Plus que {n}, et ce héros est à vous.",
+  "guide.essencesOne": "Des essences pour *{hero}*. Plus qu’une, et ce héros est à vous.",
   "guide.heroNew": "*{hero}* est débloqué. Félicitations.",
   "guide.heroTwice": "Encore *{hero}*. Ce double devient des essences, et renforce le premier.",
   "guide.heroMine":
