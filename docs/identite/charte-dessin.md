@@ -87,39 +87,16 @@ rendu transparent et l'image est écrite en WebP, réduite à 192 points (de 9 �
 dans `packages/client/public/organites/organite-<id>.webp` (chemin dans
 `src/game/slideGravure.ts`). Les originaux sont hors du dépôt, dans `refonte-ux\gravures\`, avec
 l'outil de nettoyage (`refonte-ux\gravures\nettoyer-lot.cjs`). Ce sont, avec l'APEX en unité, les
-seules icônes qui ne sont pas gravées par `engrave.ts`, et seulement sur la lame et dans la rangée sous
-elle, la file et le prochain pas (ADR 0179 ; écart voulu à G-01, G-04 et G-05).
+seules icônes qui ne sont pas gravées par `engrave.ts` (écart voulu à G-01 et G-05).
+
+**La même image partout** (propriétaire, 30/12/2026, ADR 0278) : sur la lame, dans la rangée dessous, en
+tête de sa fiche, dans la fiche de la file, le tableau, les arbres, le refus « Il vous manque », les
+rapports et la saison finie. Un seul composant la montre hors de la lame, `ui/OrganelleGlyph.tsx`. Les
+pictogrammes de rôle des organites (ADR 0104) n'existent plus. Le Noyau reste dessiné par le code au cœur
+de la cellule (ADR 0074) ; partout ailleurs, sa gravure.
 
 **Un pictogramme dit ce que fait la chose**, pour qu'on le retienne (demande du propriétaire,
-26/11/2026). Il ne montre pas l'organite tel qu'il est, mais son rôle. Les douze organites du jeu et trois anciens
-(ADR 0104 et 0197), avec leur nom en mots simples ; le mode science change certains noms (Centrosome,
-Réticulum lisse, Réticulum rugueux…), jamais le dessin. L'Emballeur, l'Estomac et les Jonctions ne sont plus dans le
-jeu (ADR 0135 et 0201) ; leur dessin reste ici, personne d'autre ne le prend (G-04) :
-
-| Organite    | Ce qu'il fait                                                       | Son pictogramme                                             |
-| ----------- | ------------------------------------------------------------------- | ----------------------------------------------------------- |
-| Noyau       | commande la cellule, aucun ne le dépasse                            | le noyau et son nucléole, couronnés                         |
-| Centrale    | fabrique du sucre                                                   | une mitochondrie, ses crêtes, l'hexagone du sucre au milieu |
-| Réserve     | garde le sucre et les briques                                       | un bocal, son niveau, deux briques au fond                  |
-| Cils        | font nager plus vite                                                | une cellule lancée, ses cils en arrière, son sillage        |
-| Fabrique    | fabrique des briques                                                | un atelier au toit en dents de scie, ses briques            |
-| Pouponnière | fait naître des cellules filles                                     | une cellule, et sa fille qui s'en détache                   |
-| Paroi       | défend                                                              | un bouclier écartelé                                        |
-| Emballeur   | rapporte plus des récoltes                                          | un colis ficelé                                             |
-| Estomac     | digère les proies en protéines                                      | une cellule qui avale une proie, trois grains dedans        |
-| Récepteurs  | donnent des espions                                                 | une antenne plantée dans la membrane, qui capte             |
-| Plasmide    | vend les mutations, exprime les évolutions                          | un anneau d'ADN, ses barreaux, et le gène qui mute          |
-| Réticulum   | accède aux cellules filles plus puissantes, accélère les évolutions | la loupe sur ses replis                                     |
-| Symbiosome  | loge les héros                                                      | la poche où ils logent, et l'hôte qui y nage                |
-| Jonctions   | changent de bannière, renforcent les dons                           | deux cellules voisines, les canaux où passent leurs dons    |
-| Spliceosome | transforme les cellules filles en plus puissantes                   | une petite cellule, la grande qui en sort, deux chevrons    |
-
-Règles : ces pictogrammes sont gravés comme les icônes des boutons (« Les icônes »), sur la même
-grille de 48 points (`packages/client/src/game/glyphsOrganelles.ts`) ; l’hexagone du sucre y est
-**le même** signe que celui du compteur (G-09) ; jamais plus de deux idées dans un
-pictogramme. Un organite a sa gravure sur la lame et dans la rangée sous elle (la file
-et le prochain pas), et son pictogramme, toujours le même, partout ailleurs : tête de sa fiche, fiche
-de la file, arbre, refus « Il vous manque » (G-04, ADR 0134 et 0179). Les signes des ressources sont
+26/11/2026) ; les organites ont leur gravure à la place. Les signes des ressources sont
 au trait (`ui/LineIcon.tsx`, par `ui/icons.tsx`), ceux des proies aussi (`ui/icons.tsx`). Les cellules filles sont gravées (ADR 0107).
 
 ## Les icônes

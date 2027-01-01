@@ -6,6 +6,7 @@ import { coreSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
 import { slotSpoken, spokenLeft } from "../game/cellFacts";
 import type { Lang } from "../game/text";
+import { gravureUrl } from "../game/slideGravure";
 import { NucleusMenuContext, NucleusMenuShown, menuTrigger } from "../game/nucleusMenu";
 import { isVisible } from "../game/unlock";
 import { useHold } from "../game/useHold";
@@ -41,6 +42,7 @@ export function CellSlots({ state, lang, onPick }: Props) {
         onPick(slot.id);
       }}
     >
+      <img src={gravureUrl(slot.id)} alt="" hidden />
       <SlotLevel level={slot.level} prefix="cell-core" testId="nucleus-level" />
     </button>
   ));

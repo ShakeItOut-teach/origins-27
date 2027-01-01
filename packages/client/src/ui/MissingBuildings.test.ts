@@ -1,6 +1,7 @@
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it } from "vitest";
+import { gravureUrl } from "../game/slideGravure";
 import { setScience } from "../game/text";
 import { MissingBuildings } from "./MissingBuildings";
 
@@ -22,8 +23,7 @@ describe("le refus qui dit le chemin, avant de toucher (ADR 0104, G-38)", () => 
     expect(html).toMatch(
       /<button type="button" class="link-button[^"]*" data-testid="need-plasmid"/,
     );
-    // Le pictogramme du bâtiment, gravé : le même que sur la cellule (G-04).
-    expect(html).toContain('data-glyph="organelle-plasmid"');
+    expect(html).toContain(`src="${gravureUrl("plasmid")}"`);
   });
 
   it("dit une liste de plusieurs bâtiments, chacun son lien", () => {

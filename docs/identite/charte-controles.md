@@ -12,8 +12,8 @@ général.
 - **G-01** — Machine, à construire.
 - **G-02** — Machine, à construire.
 - **G-03** — Machine, à construire.
-- **G-04** — Machine (`ui/LineIcon.test.ts` : les icônes au trait) ; à construire : deux noms ne partagent pas le même dessin ; Gardien (le dessin dit le rôle).
-- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur, le classement et l'onglet Amis ; `ui/OrganelleGlyph.test.ts` : le pictogramme d'un organite ; `ui/TroopPanel.test.ts` : la silhouette d'une cellule fille) ; à construire : le reste.
+- **G-04** — Machine (`ui/LineIcon.test.ts` : les icônes au trait ; `ui/OrganelleGlyph.test.ts` : l'image d'un organite) ; à construire : deux noms ne partagent pas le même dessin ; Gardien (le dessin dit le rôle).
+- **G-05** — Machine (`theme/charte.test.ts` : les tailles d'une fiche d'envoi, de la marque de la rangée des héros, d'un portrait dans la fiche d'un joueur, le classement et l'onglet Amis ; `ui/OrganelleGlyph.test.ts` : la gravure d'un organite ; `ui/TroopPanel.test.ts` : la silhouette d'une cellule fille) ; à construire : le reste.
 - **G-06** — Machine (`game/heroView.test.ts`, `game/battleReport.test.ts`, `ui/TroopGlyph.test.ts`, `ui/Slide.test.ts`) ; Gardien.
 - **G-07** — Gardien.
 - **G-08** — Machine, à construire.
@@ -86,7 +86,6 @@ général.
 | Dessin de la cellule dans le jeu       | `packages/client/src/cell/draw.ts`, sur la lame par `ui/CellLive.tsx` (ADR 0151)                                                                                                                       |
 | Dessin des cartes dans le jeu          | `packages/client/src/ui/MapView.tsx`, `ui/DropView.tsx`, `ui/OceanView.tsx`, `game/oceanPaint.ts` (ADR 0169)                                                                                           |
 | Teintes de la planche noire (PixiJS)   | `packages/client/src/cell/plate.ts`                                                                                                                                                                    |
-| Pictogrammes des organites             | `packages/client/src/game/glyphsOrganelles.ts` (gravés par `game/engrave.ts`)                                                                                                                          |
 | Signes des ressources et des proies    | `packages/client/src/ui/icons.tsx`                                                                                                                                                                     |
 | Silhouettes des cellules filles        | `packages/client/src/game/glyphsTroops*.ts`, montrées par `ui/TroopGlyph.tsx` (ADR 0107)                                                                                                               |
 | Signes du Centrosome                   | `packages/client/src/game/glyphsTroopStats.ts`, montrés par `ui/TroopFigure.tsx` (ADR 0131)                                                                                                            |
@@ -101,7 +100,7 @@ général.
 | Signaler un nom, et le juger           | `packages/client/src/ui/ReportName.tsx` et `ui/NamesPanel.tsx`, le nom caché par `game/nameVeil.ts` (ADR 0230)                                                                                         |
 | Têtes de la photo de profil            | `packages/client/public/portrait/` (taillées dans les images du jeu par `scripts/make-portrait-heads.cjs`)                                                                                             |
 | Figures des lignées d'APEX (jeu)       | `packages/client/public/apex/` (gravées, ADR 0065 ; chemin dans `src/game/apexFigure.ts`)                                                                                                              |
-| Gravures des organites (la lame)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                                                                  |
+| Gravures des organites (partout)       | `packages/client/public/organites/` (ADR 0134 ; originaux dans `refonte-ux\gravures\`, hors du dépôt)                                                                                                  |
 | Gravures des lignées (film)            | `packages/client/public/planches/` (faites par `scripts/make-plates.cjs`)                                                                                                                              |
 | Icônes de l'application                | `packages/client/public/icons/` (faites par `scripts/make-icons.cjs`, ADR 0155)                                                                                                                        |
 | Page de présentation                   | `packages/client/public/decouvrir/` et `/discover/` (faites par `scripts/make-presentation.cjs`)                                                                                                       |

@@ -212,3 +212,11 @@ export const stroke = (
 /** Un point d'encre plein : un noyau, un œil. */
 export const dot = (cx: number, cy: number, r: number): Stroke =>
   stroke(circle(cx, cy, r), 0, { fill: "ink" });
+
+export function hexagon(cx: number, cy: number, r: number): string {
+  const corners = [0, 1, 2, 3, 4, 5].map((i) => {
+    const a = (Math.PI / 3) * i - Math.PI / 2;
+    return `${(cx + r * Math.cos(a)).toFixed(2)} ${(cy + r * Math.sin(a)).toFixed(2)}`;
+  });
+  return `M${corners.join("L")}z`;
+}

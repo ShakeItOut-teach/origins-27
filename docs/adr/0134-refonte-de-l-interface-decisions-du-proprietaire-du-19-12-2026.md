@@ -13,6 +13,7 @@ Tableau remplacés par l'appui long (organite, noyau), le tableau en grille d'ic
 chantier sans trait de plume, les gravures détourées, l'échelle sous la lame. Modifiée par
 l'ADR 0151 : la cellule du milieu de la lame est la gravure de son stade, plus dessinée en direct
 (§ 7 ci-dessous).
+Remplacé en partie par l'ADR 0278 (01/01/2027) : un organite a partout la même image, sa gravure, plus de pictogramme.
 
 Remplacé en partie par l'ADR 0170 (23/12/2026) : la rubrique Compagnon n'existe plus.
 
