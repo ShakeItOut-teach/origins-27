@@ -1,6 +1,6 @@
 import { enGuidePage, enGuideTerms, frGuidePage, frGuideTerms } from "@o27/data/guide";
 import type { GuideTextKey } from "@o27/data/guide";
-import type { GuideHole } from "./guideSteps";
+import type { GuideHole } from "./guideAim";
 import { heroName } from "./heroView";
 import { fillText, formatCount, formatDuration, isScience, pickText, translate } from "./text";
 import type { Lang, WordSets } from "./text";

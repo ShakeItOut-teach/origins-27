@@ -3,7 +3,7 @@ import { enGuidePage, enGuideTerms, frGuidePage, frGuideTerms } from "@o27/data/
 import type { GuideTextKey } from "@o27/data/guide";
 import { afterEach, describe, expect, it } from "vitest";
 import { guidePicture } from "../ui/GuideLine";
-import type { GuideHole } from "./guideSteps";
+import type { GuideHole } from "./guideAim";
 import { guideParts, guideText } from "./guideText";
 import { guideLines } from "./guideWidth.fixture";
 import { heroName } from "./heroView";

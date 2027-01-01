@@ -1,7 +1,7 @@
 import { starPlan } from "@o27/core/hero-page";
 import type { PlayerState } from "@o27/core";
 import type { HeroId } from "@o27/data";
-import type { GuideAim, GuideLook } from "./guideSteps";
+import type { GuideAim, GuideLook } from "./guideAim";
 import { summaryOf } from "./heroReveal";
 import type { Reveal, SummaryHero } from "./heroReveal";
 import { isUnlocked } from "./revealKind";

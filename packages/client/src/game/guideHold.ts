@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import type { TutorialId } from "@o27/data";
 import { CLOSE_MS, LATE_MS, NEW_LOCK, OWN, isHeldUp, nextLock, pickAim } from "./guideLock";
 import type { Aimed, Lock } from "./guideLock";
-import type { GuideAim, GuideLook, GuideStep } from "./guideSteps";
+import type { GuideAim, GuideLook, GuideStep } from "./guideAim";
 import { openingShown } from "./openingDesk";
 import { moveFrame } from "./tutorialFrame";
 import { revealTarget, roomOnScreen } from "./tutorialReveal";

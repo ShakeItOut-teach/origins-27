@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { revealFor } from "../ui/reveals.fixture";
 import { openingAims, revealSays, summarySays } from "./guideChests";
 import { guideText } from "./guideText";
-import type { GuideAim } from "./guideSteps";
+import type { GuideAim } from "./guideAim";
 import { revealsOf, summaryOf } from "./heroReveal";
 import type { Reveal } from "./heroReveal";
 import { heroName } from "./heroView";

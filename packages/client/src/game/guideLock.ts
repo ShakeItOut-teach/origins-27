@@ -1,4 +1,4 @@
-import type { GuideAim } from "./guideSteps";
+import type { GuideAim } from "./guideAim";
 
 export const STUCK_MS = 10_000;
 export const STUCK_TAPS = 3;

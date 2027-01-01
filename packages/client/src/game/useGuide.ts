@@ -14,7 +14,7 @@ import {
 } from "./guideHold";
 import type { Hold } from "./guideHold";
 import { dueChapter, guideStep } from "./guideSteps";
-import type { GuideAim, GuideStep } from "./guideSteps";
+import type { GuideAim, GuideStep } from "./guideAim";
 import { watchTouches } from "./guideTouch";
 import { moveFrame } from "./tutorialFrame";
 import type { Box } from "./tutorialReveal";

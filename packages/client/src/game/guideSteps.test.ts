@@ -19,7 +19,7 @@ import {
   guideRival,
   guideStep,
 } from "./guideSteps";
-import type { GuideLook } from "./guideSteps";
+import type { GuideLook } from "./guideAim";
 
 const WORLDS = [3, 10, 27, 38, 59];
 const SLOTS = Array.from({ length: 60 }, (_, index) => 1 + index * 8);

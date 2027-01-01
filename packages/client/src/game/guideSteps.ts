@@ -10,42 +10,12 @@ import {
 } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import { BALANCE, FIRST_TROOP_COUNT, SEASON_DAYS, TUTORIALS, tutorialChapter } from "@o27/data";
-import type { HeroId, OrganelleId, PreyKind, TutorialId } from "@o27/data";
+import type { OrganelleId, PreyKind, TutorialId } from "@o27/data";
 import type { GuideTextKey, GuideWait } from "@o27/data/guide";
+import type { GuideAim, GuideLook, GuideStep } from "./guideAim";
 import { openingAims } from "./guideChests";
 import { TEAM, firstMarch } from "./guideMarch";
-import type { OpeningShown } from "./openingDesk";
 import type { Tab } from "./tabs";
-
-export interface GuideLook {
-  readonly state: PlayerState;
-  readonly seen: ReadonlySet<string>;
-  readonly scene: boolean;
-  readonly late: boolean;
-  readonly opening?: OpeningShown | null;
-}
-
-export type GuideHole = string | number | { readonly ms: number } | { readonly hero: HeroId };
-
-export interface GuideAim {
-  readonly at: string | null;
-  readonly lit?: string;
-  readonly say: GuideTextKey;
-  readonly fill?: Readonly<Record<string, GuideHole>> | undefined;
-  readonly ok?: GuideTextKey;
-  readonly marks?: boolean;
-  readonly waits?: GuideWait;
-  readonly words?: boolean;
-}
-
-export interface GuideStep {
-  readonly id: string;
-  readonly chapter: TutorialId;
-  readonly done: (look: GuideLook) => boolean;
-  readonly aims: (look: GuideLook) => readonly GuideAim[];
-  readonly tabs?: readonly Tab[];
-  readonly reports?: boolean;
-}
 
 const named = (id: string): string => `[data-testid="${id}"]`;
 const onTab = (tab: Tab): string => `${named(`tab-${tab}`)}[aria-selected="false"]`;
