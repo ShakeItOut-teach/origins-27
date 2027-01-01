@@ -13,7 +13,7 @@ Tout ce qui sert à montrer le jeu est fabriqué par des scripts, jamais retouch
 | La page de présentation  | `node scripts/make-presentation.cjs`            | Les textes en tête du script                             |
 
 L'ordre compte : les planches, puis la vidéo (elle montre les planches et capture le vrai jeu), puis
-la page (elle montre la vidéo, les captures et les figures d'APEX du jeu, `public/apex/`).
+la page (elle montre les captures et les figures d'APEX du jeu, `public/apex/`).
 Un test relance le script de la page et refuse une page qui n'est pas exactement celle qu'il
 fabrique (ADR 0118) : un texte changé dans le jeu demande de relancer le script.
 
@@ -34,6 +34,8 @@ réécrite au lieu d'ajoutée ne se voit qu'à la relecture du changement. Une i
 l'écran d'accueil ne change pas pour autant : sur iPhone, elle reste l'ancienne jusqu'à ce que le
 joueur réinstalle le jeu ; sur Android, le navigateur la remet à jour à son rythme.
 
+- **La page ne montre plus de film** depuis le 01/01/2027 (ADR 0278), jusqu'au nouveau ; le script en
+  fabrique toujours un, à ne pas remettre en ligne sans la page qui le montre.
 - **La vidéo est tournée dans le vrai jeu** : un navigateur sans fenêtre ouvre le jeu construit, à
   la taille d'un téléphone, et joue le scénario. Aucune image n'est truquée. Elle dure moins de
   quarante secondes, sans son, au format d'un téléphone (720 × 1280).

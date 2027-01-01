@@ -23,7 +23,8 @@ pictogrammes de rôle dessinés avant elles (ADR 0104). La charte l'écrivait ai
    le prochain pas, est sur sa fiche ; elle se charge avec la lame pour être prête au toucher.
 6. La couleur choisie pour un organite reste sur la lame seule, comme avant.
 7. Les pages de présentation (`/decouvrir/`, `/discover/`) montrent le jeu d'aujourd'hui : leurs quatre
-   captures sont refaites. Leur film date d'avant les gravures ; il attend sa refonte (G-39).
+   captures sont refaites. Leur film datait d'avant les gravures : il est retiré (« Oui retire le vieux
+   film », 01/01/2027), jusqu'au nouveau (G-39). L'image de partage, `affiche.jpg`, reste.
 
 ## Conséquences
 
