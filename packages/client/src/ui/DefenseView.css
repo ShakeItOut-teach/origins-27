@@ -33,3 +33,18 @@
 .guard-list b {
   font: 500 var(--font-size-4) var(--font-number);
 }
+
+.guard-lead {
+  display: flex;
+  gap: var(--space-4);
+  align-items: center;
+}
+
+.guard-lead .lead-figure {
+  width: 160px;
+  height: 160px;
+}
+
+.defense .guard-lead strong {
+  font: 600 var(--font-size-5)/1.2 var(--font-title);
+}

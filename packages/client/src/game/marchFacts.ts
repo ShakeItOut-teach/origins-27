@@ -1,10 +1,11 @@
-import { MICRO, marchViews } from "@o27/core";
+import { MICRO, isHeroAway, marchViews } from "@o27/core";
 import type { MarchView, PlayerState } from "@o27/core";
 import { plannedLead } from "@o27/core/marches-page";
 import type { MarchForce } from "@o27/core/marches-page";
 import type { HeroId, TextKey } from "@o27/data";
 import { line } from "./facts";
 import type { Fact, FactLine } from "./facts";
+import { heroMovingImage } from "./heroView";
 import { marchText } from "./marchText";
 import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
@@ -72,3 +73,8 @@ export function servesFact(lang: Lang, state: PlayerState, hero: HeroId): Fact |
 
 export const marchSigns = (lang: Lang): readonly Fact[] =>
   marchFacts(lang, { size: 0, force: 0, carry: 0 });
+
+export function servingImage(lang: Lang, state: PlayerState, hero: HeroId): string | null {
+  const serves = servesFact(lang, state, hero) !== null || isHeroAway(state, hero);
+  return serves ? heroMovingImage(hero) : null;
+}

@@ -171,6 +171,16 @@ originaux sont hors du dépôt, dans `media\charte-gemini\`, avec l'outil de net
 (`identite-directions\gravures-apex.html`). Le médaillon d'un héros charge une vignette de 120 points
 (`public/heros/medaillon/`, `scripts/make-small-gravures.cjs`), sa planche la grande gravure.
 
+Un héros obtenu qui sert (il mène une des trois marches, une sortie, ou garde la Paroi) bouge en grand : sur sa
+fiche, dans le réglage de la marche qu'il mène et à la Paroi, jamais dans une ligne de marche (propriétaire,
+01/01/2027) : l'Ammonite et la Limule avec
+ses GIF, les douze autres avec leur gravure découpée : chaque nageoire tourne autour de son attache, la queue ondule, et le
+reste du corps ne se déforme jamais. L'image animée est
+calée sur la gravure fixe, et sa première image a la même pose ; fond retiré, boucle sans saut, 600 Ko au
+plus, dans `public/heros/anime/`. Elle se charge quand on la voit, prend la place de la gravure une fois
+prête, et s'arrête sous une fiche ou hors de l'écran. Un héros qui ne sert pas ou pas obtenu reste fixe, comme
+avec « réduire les animations ». Les outils et les GIF sont hors du dépôt, dans `capture/heros-animes/`.
+
 ## Produire un dessin
 
 **Comment produire un dessin :**

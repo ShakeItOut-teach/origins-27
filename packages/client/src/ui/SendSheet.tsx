@@ -17,6 +17,7 @@ export function SendSheet(props: {
   readonly testId: string;
   readonly gesture: Gesture;
   readonly title: ReactNode;
+  readonly figure?: ReactNode;
   readonly facts: ReactNode;
   readonly entries: () => readonly LegendEntry[];
   readonly quick: ReactNode;
@@ -55,7 +56,7 @@ export function SendSheet(props: {
         style={{ "--keyboard": `${String(keyboard)}px` } as CSSProperties}
       >
         <header className="send-head">
-          {lead}
+          {props.figure ?? lead}
           <div className="send-who">
             <h2 id={titleId}>{props.title}</h2>
             <p className="send-facts">{props.facts}</p>

@@ -9,6 +9,7 @@ import { cellsBlocked } from "../game/sortieText";
 import { line, legendOf } from "../game/facts";
 import type { LegendEntry } from "../game/facts";
 import { joinLegend, stripLegend } from "../game/heroStrip";
+import { heroName } from "../game/heroView";
 import { marchText } from "../game/marchText";
 import { useArrived } from "../game/pageFrame";
 import { arrivalLegend } from "../game/sheetLegend";
@@ -20,6 +21,7 @@ import { DefensePanel } from "./DefensePanel";
 import { GuardSheet } from "./GuardSheet";
 import { HeroStrip } from "./HeroStrip";
 import { IconLegend, LegendButton } from "./IconLegend";
+import { LeadFigure } from "./LeadFigure";
 import { PageHead } from "./PageHead";
 import { TroopIcon } from "./TroopGlyph";
 import "./DefenseView.css";
@@ -34,11 +36,18 @@ interface Props {
 
 function Defender({ state, lang, onOrder, onChests }: Props) {
   const id = useId();
+  const hero = state.heroes.defense;
   return (
     <section className="guard-part" aria-labelledby={id} data-testid="guard-hero">
       <h3 id={id}>{marchText(lang, "guard.hero")}</h3>
       {contenders(state, "defense").length > 0 ? (
-        <HeroStrip {...{ state, lang, onOrder }} slot="defense" gesture="heroPlaced" />
+        <>
+          <div className="guard-lead">
+            <LeadFigure hero={hero} stage="place" />
+            {hero !== null && <strong>{heroName(lang, hero)}</strong>}
+          </div>
+          <HeroStrip {...{ state, lang, onOrder }} slot="defense" gesture="heroPlaced" />
+        </>
       ) : (
         <button type="button" className="button button-quiet" onClick={onChests}>
           {translate(lang, "hero.toChests")}

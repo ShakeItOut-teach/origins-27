@@ -1,0 +1,30 @@
+.lead-figure {
+  flex: none;
+  width: 112px;
+  height: 112px;
+}
+
+.lead-figure .hero-paper {
+  height: 100%;
+}
+
+.lead-figure.is-empty {
+  display: grid;
+  place-items: center;
+  border: var(--line);
+  border-radius: var(--radius);
+  color: var(--text-soft);
+}
+
+@container send (max-width: 360px) {
+  .lead-figure {
+    width: 80px;
+    height: 80px;
+  }
+}
+
+@media (max-height: 640px) {
+  .send.is-lifted .lead-figure {
+    display: none;
+  }
+}

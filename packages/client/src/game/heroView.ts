@@ -23,6 +23,8 @@ export function heroMedalImage(hero: HeroId): string {
   return `/heros/medaillon/${hero}.webp`;
 }
 
+export const heroMovingImage = (hero: HeroId): string => `/heros/anime/${hero}.webp`;
+
 /** La capsule d'œufs, fermée ou ouverte : le coffre des héros. */
 export function capsuleImage(open: boolean): string {
   return open ? "/heros/capsule-oeufs-ouverte.webp" : "/heros/capsule-oeufs.webp";

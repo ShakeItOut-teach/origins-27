@@ -2,6 +2,7 @@ import { marchLeads, partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { marchForce, marchPlans, marchPool, plannedLead } from "@o27/core/marches-page";
 import { contenders } from "@o27/core/hero-page";
+import { TROOP_IDS } from "@o27/data";
 import type { HeroId, Order } from "@o27/data";
 import { useState } from "react";
 import { factIcons, legendOf } from "../game/facts";
@@ -13,6 +14,7 @@ import type { Lang } from "../game/text";
 import { useParty } from "../game/useParty";
 import { FactView } from "./FactView";
 import { HeroStrip } from "./HeroStrip";
+import { LeadFigure } from "./LeadFigure";
 import { LineIcon } from "./LineIcon";
 import { PartyRows, PartyShortcuts } from "./PartyPicker";
 import { SaveDock } from "./SaveDock";
@@ -32,8 +34,13 @@ export function MarchSheet(props: {
 }) {
   const { state, lang, march, onOrder, onClose } = props;
   const pool = { ...state, troops: marchPool(state), guards: partyOf() };
-  const pick = useParty(pool, { start: marchPlans(state)[march]?.party ?? partyOf() });
-  const [hero, setHero] = useState(() => firstLead(state, march));
+  const [first] = useState(() => ({
+    hero: firstLead(state, march),
+    party: marchPlans(state)[march]?.party ?? partyOf(),
+  }));
+  const pick = useParty(pool, { start: first.party });
+  const [hero, setHero] = useState(first.hero);
+  const same = hero === first.hero && TROOP_IDS.every((id) => pick.party[id] === first.party[id]);
   const facts = marchFacts(lang, marchForce(state, hero, pick.party));
   const led = contenders(state, "offense").length > 0;
   return (
@@ -42,6 +49,7 @@ export function MarchSheet(props: {
       testId="march-sheet"
       gesture="legendForecast"
       title={marchName(lang, march)}
+      figure={led && <LeadFigure hero={hero} stage="sheet" />}
       facts={facts.map((fact) => (
         <FactView key={fact.label} fact={fact} className="send-fact" />
       ))}
@@ -60,8 +68,8 @@ export function MarchSheet(props: {
           testId="march-save"
           label={marchText(lang, "march.save")}
           onSave={() => {
-            if (!onOrder({ type: "setMarch", march, hero, party: pick.party })) return;
-            if (hero !== null) noteGesture("heroPicked");
+            if (!same && !onOrder({ type: "setMarch", march, hero, party: pick.party })) return;
+            if (!same && hero !== null) noteGesture("heroPicked");
             onClose();
           }}
         />
