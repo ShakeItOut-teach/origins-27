@@ -126,7 +126,7 @@
       "packages/client/src/game/browserBar.test.ts": 4,
       "packages/client/src/game/browserBar.ts": 18,
       "packages/client/src/game/buildingHomes.test.ts": 2,
-      "packages/client/src/game/buildingHomes.ts": 13,
+      "packages/client/src/game/buildingHomes.ts": 9,
       "packages/client/src/game/buildQueue.test.ts": 8,
       "packages/client/src/game/buildQueue.ts": 12,
       "packages/client/src/game/buttonKind.ts": 11,
