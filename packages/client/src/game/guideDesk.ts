@@ -1,3 +1,4 @@
+import type { OrganelleId } from "@o27/data";
 import { isRecord } from "./read";
 import { deviceShelf, readJson, writeJson } from "./shelf";
 import type { Shelf } from "./shelf";
@@ -10,6 +11,7 @@ export interface GuideDeskView {
   readonly seen: ReadonlySet<string>;
   readonly tabs: readonly Tab[];
   readonly reports: boolean;
+  readonly builds: OrganelleId | null;
 }
 
 export interface GuideDesk {
@@ -18,13 +20,24 @@ export interface GuideDesk {
   readonly begin: () => void;
   readonly stop: () => void;
   readonly see: (step: string) => void;
-  readonly show: (tabs: readonly Tab[], reports: boolean) => void;
+  readonly show: (tabs: readonly Tab[], reports: boolean, builds: OrganelleId | null) => void;
 }
+
+export const isSuggested = (
+  { on, builds }: Pick<GuideDeskView, "on" | "builds">,
+  id: OrganelleId | undefined,
+): boolean => !on || builds === id;
 
 export const holdsNews = (view: GuideDeskView, busy: readonly boolean[]): boolean =>
   view.on ? !view.reports : busy.includes(true);
 
-const OFF: GuideDeskView = { on: false, seen: new Set(), tabs: [], reports: false };
+const OFF: GuideDeskView = {
+  on: false,
+  seen: new Set(),
+  tabs: [],
+  reports: false,
+  builds: null,
+};
 
 function recalled(saved: unknown): GuideDeskView {
   if (!isRecord(saved) || saved.on !== true) return OFF;
@@ -60,9 +73,9 @@ export function createGuideDesk(shelf: Shelf | null): GuideDesk {
     see(step) {
       if (view.on && !view.seen.has(step)) keep({ ...view, seen: new Set([...view.seen, step]) });
     },
-    show(tabs, reports) {
-      if (view.tabs === tabs && view.reports === reports) return;
-      hold({ ...view, tabs, reports });
+    show(tabs, reports, builds) {
+      if (view.tabs === tabs && view.reports === reports && view.builds === builds) return;
+      hold({ ...view, tabs, reports, builds });
     },
   };
 }

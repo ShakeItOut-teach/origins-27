@@ -1,6 +1,7 @@
 import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { createElement } from "react";
+import type { OrganelleId } from "@o27/data";
+import { createElement, useContext } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
@@ -9,7 +10,9 @@ import {
   SLIDE_LOOK_KEY,
   SLIDE_TIP_KEY,
 } from "../game/slideLook";
+import { AimedSlot } from "../game/aimedSlot";
 import { declared } from "../game/sheetRules";
+import { nextStep } from "../game/slideSteps";
 import { translate } from "../game/text";
 import { CellStage } from "./CellStage";
 import { MomentNotes } from "./MomentNotes";
@@ -52,6 +55,37 @@ function rule(text: string, selector: string): string {
   const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   return new RegExp(`(?:^|[}\\s])${escaped}\\s*\\{([^}]*)\\}`).exec(text)?.[1] ?? "";
 }
+
+describe("le prochain chantier, pendant le guide (ADR 0283)", () => {
+  const rich = (): PlayerState => {
+    const one = player(4);
+    return { ...one, resources: { sugar: 9e11, bricks: 9e11, proteins: 0 } };
+  };
+  const Hint = () => useContext(AimedSlot);
+  const hinted = (guide?: { on: boolean; builds: OrganelleId | null }): string => {
+    const html = renderToStaticMarkup(
+      createElement(CellStage, {
+        state: rich(),
+        lang: "fr",
+        shown: true,
+        ...(guide === undefined ? {} : { guide }),
+        onPick: noop,
+        onOpen: noop,
+        onOrder: () => true,
+        children: createElement("b", null, createElement(Hint)),
+      }),
+    );
+    return /<b>([a-z]*)<\/b>/.exec(html)?.[1] ?? "?";
+  };
+
+  it("aucun organite ne porte le contour orange, sauf celui que l'étape demande", () => {
+    const aimed = nextStep(rich())?.id ?? null;
+    expect(aimed).not.toBeNull();
+    expect(hinted()).toBe(aimed);
+    expect(hinted({ on: true, builds: null })).toBe("");
+    expect(hinted({ on: true, builds: aimed })).toBe(aimed);
+  });
+});
 
 describe("la page de la Cellule tient dans l'écran, à tout palier (ADR 0149)", () => {
   it("la page de la Cellule a la hauteur de l'écran, sans couper ce qui dépasse", () => {

@@ -26,6 +26,8 @@ import {
 } from "../game/slideLook";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
+import { isSuggested } from "../game/guideDesk";
+import type { GuideDeskView } from "../game/guideDesk";
 import { canStep, nextStep } from "../game/slideSteps";
 import { useHold } from "../game/useHold";
 import { useCellView, useSlideLook, useSlideTip } from "../game/useSlideLook";
@@ -39,7 +41,7 @@ interface Props {
   readonly lang: Lang;
   /** La Cellule est-elle l'onglet ouvert, sur sa lame ? Sinon, seule la cellule reste, à part. */
   readonly shown: boolean;
-  readonly isGuided?: boolean;
+  readonly guide?: Pick<GuideDeskView, "on" | "builds">;
   /** Un organite touché, sur la lame ou dans le tableau : sa page, ou sa fiche (ADR 0125). */
   readonly onPick: (id: OrganelleId) => void;
   /** Ouvre la fiche d'un organite. */
@@ -64,8 +66,11 @@ function Caption({ text, scale }: { readonly text: string; readonly scale: strin
   );
 }
 
+const NO_GUIDE = { on: false, builds: null };
+
 export function CellStage(props: Props) {
   const { state, lang, shown, onPick, onOpen, onOrder, waiting, children } = props;
+  const { guide = NO_GUIDE } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const [view, setView] = useCellView();
   const [look, saveLook] = useSlideLook();
@@ -88,6 +93,8 @@ export function CellStage(props: Props) {
   // Le prochain pas, une fois par rendu et seulement à l'écran ; le tableau, ce qui est possible
   // maintenant, seulement ouvert (F-16).
   const step = useMemo(() => (shown ? nextStep(state) : null), [shown, state]);
+  const suggested = isSuggested(guide, step?.id);
+  const aimed = suggested ? (step?.id ?? null) : null;
   const ready = useMemo(
     () =>
       new Set(
@@ -109,7 +116,7 @@ export function CellStage(props: Props) {
   return (
     <NucleusMenuContext value={openMenu}>
       <NucleusMenuShown value={menu !== null}>
-        <AimedSlot value={step?.id ?? null}>
+        <AimedSlot value={aimed}>
           <div
             className={`cell-stage ${away.className}`.trim()}
             style={stainOf(look.stain)}
@@ -121,7 +128,7 @@ export function CellStage(props: Props) {
               lang={lang}
               shown={parts.slide}
               onPick={onPick}
-              aimed={step?.id ?? null}
+              aimed={aimed}
               waiting={waiting}
               look={look}
               onLook={saveLook}
@@ -130,7 +137,7 @@ export function CellStage(props: Props) {
               onLift={() => {
                 markTip("lift");
               }}
-              tip={tipShown && !props.isGuided ? t("slide.tip") : null}
+              tip={tipShown && !guide.on ? t("slide.tip") : null}
             >
               {children}
             </Slide>
@@ -173,7 +180,7 @@ export function CellStage(props: Props) {
                 </div>
                 <div className="cell-more" data-testid="cell-more">
                   <BuildQueue state={state} lang={lang} onOrder={onOrder} />
-                  <NextStep step={step} lang={lang} onOpen={onOpen} />
+                  <NextStep step={step} lang={lang} onOpen={onOpen} isHidden={!suggested} />
                 </div>
               </>
             )}

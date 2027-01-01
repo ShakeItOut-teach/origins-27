@@ -1,0 +1,107 @@
+import type { Span } from "./tutorialReveal";
+
+export const GUIDE_SIZE = 52;
+const UNIT = GUIDE_SIZE / 32;
+const TIP_UNITS = 15.9;
+const LEAN = -35;
+const BODY: readonly (readonly [along: number, radius: number])[] = [
+  [-9.5, 8],
+  [-3, 8],
+  [3.5, 5],
+  [8, 4],
+  [12.5, 4],
+  [17.5, 4],
+];
+const INSET = 5;
+const STEPS = [0, 0.25, 0.5, 0.75, 1];
+const ANGLES = Array.from({ length: 24 }, (_, rank) => rank * 15);
+const OUTSIDE = 10_000;
+const FAR = 0.02;
+const KEPT = 3;
+
+export const WEIGHT = { part: 1_000, text: 60, ownText: 20, ownImage: 8 } as const;
+const BESIDE = 3;
+
+export interface Block {
+  readonly box: Span;
+  readonly weight: number;
+}
+
+export interface Place {
+  readonly x: number;
+  readonly y: number;
+  readonly turn: number;
+}
+
+export interface Ground {
+  readonly target: Span;
+  readonly blocks: readonly Block[];
+  readonly room: Span;
+}
+
+interface Disc {
+  readonly x: number;
+  readonly y: number;
+  readonly r: number;
+}
+
+function heading(turn: number): { readonly x: number; readonly y: number } {
+  const angle = ((turn + LEAN) * Math.PI) / 180;
+  return { x: Math.sin(angle), y: -Math.cos(angle) };
+}
+
+export function bodyAt({ x, y, turn }: Place): readonly Disc[] {
+  const way = heading(turn);
+  return BODY.map(([along, radius]) => ({
+    x: x - way.x * along * UNIT,
+    y: y - way.y * along * UNIT,
+    r: radius * UNIT,
+  }));
+}
+
+const meets = ({ x, y, r }: Disc, box: Span): boolean =>
+  Math.hypot(
+    x - Math.min(Math.max(x, box.left), box.right),
+    y - Math.min(Math.max(y, box.top), box.bottom),
+  ) < r;
+
+const isInside = ({ x, y, r }: Disc, room: Span): boolean =>
+  x - r >= room.left && x + r <= room.right && y - r >= room.top && y + r <= room.bottom;
+
+export function costOf(place: Place, { target, blocks, room }: Ground): number {
+  const body = bodyAt(place);
+  const count = (span: Span): number => body.filter((disc) => !isInside(disc, span)).length;
+  const around = count(room) * OUTSIDE + count(target) * BESIDE;
+  return blocks.reduce(
+    (sum, { box, weight }) => sum + weight * body.filter((disc) => meets(disc, box)).length,
+    around,
+  );
+}
+
+function* placesOn(target: Span): Generator<Place> {
+  const wide = target.right - target.left - 2 * INSET;
+  const high = target.bottom - target.top - 2 * INSET;
+  for (const across of STEPS)
+    for (const down of STEPS)
+      for (const angle of ANGLES) {
+        const turn = angle - LEAN;
+        const way = heading(turn);
+        yield {
+          x: target.left + INSET + wide * across - way.x * TIP_UNITS * UNIT,
+          y: target.top + INSET + high * down - way.y * TIP_UNITS * UNIT,
+          turn,
+        };
+      }
+}
+
+export function placeGuide(now: Place, ground: Ground): Place {
+  const kept = costOf(now, ground);
+  if (kept < WEIGHT.text) return now;
+  let best = { place: now, cost: kept - KEPT };
+  for (const place of placesOn(ground.target)) {
+    const far = Math.hypot(place.x - now.x, place.y - now.y) * FAR;
+    const cost = costOf(place, ground) + far;
+    if (cost < best.cost) best = { place, cost };
+  }
+  return best.place;
+}

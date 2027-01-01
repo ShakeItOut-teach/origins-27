@@ -2,6 +2,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
 const { jusqua, parNom, toucherUn } = require("./joueur.cjs");
+const { defautsDe, lirePetiteCellule } = require("./petite-cellule.cjs");
 const { gardee } = require("./sauvegardes.cjs");
 
 const ETAPES = path.join(__dirname, "../../packages/client/src/game/guideSteps.ts");
@@ -11,6 +12,7 @@ const REPIT_MS = 400;
 const TOUCHERS_MAX = 12;
 const DERNIERS = 20;
 const MARGE_PX = 2;
+const REGARDS_MAX = 15;
 const MONTRE = ["[data-tuto-ring] .guide-word", ".guide-word[data-tuto-ring]", "[data-tuto-ring]"];
 const SUIVANTE = parNom("guide-tip-next");
 const PASSER = parNom("guide-tip-skip");
@@ -137,6 +139,7 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
   const limite = Date.now() + PATIENCE_MS;
   let meme = { cle: "", touchers: 0 };
   let caches = 0;
+  let genes = 0;
   while (Date.now() < limite) {
     if ((await page.evaluate(atteint).catch(() => false)) === true) return;
     const vu = await regarder(page);
@@ -160,7 +163,11 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
     if (caches > 10) throw new Error(`« ${vu.texte} » cache ${recouverts(vu).join(", ")}`);
     const cle = `${vu.etape}|${vu.texte}|${vu.cadre}`;
     if (cle !== meme.cle) meme = { cle, touchers: 0 };
-    if (caches === 0 && (await toucherUn(page, MONTRE, false)) !== null) {
+    const defauts = defautsDe(await lirePetiteCellule(page));
+    genes = defauts.length === 0 ? 0 : genes + 1;
+    if (genes > REGARDS_MAX)
+      throw new Error(`à ${vu.etape}, la petite cellule ${defauts.join(", ")}`);
+    if (caches === 0 && genes === 0 && (await toucherUn(page, MONTRE, false)) !== null) {
       if (vu.heros !== null && !suivi.bilans.includes(vu.texte)) {
         await controlerBilan(page, vu);
         suivi.bilans.push(vu.texte);

@@ -2,7 +2,6 @@ import {
   applyOrder,
   createPlayer,
   firstSortie,
-  marchViews,
   partyOf,
   partyPower,
   preyOffer,
@@ -132,21 +131,6 @@ describe("le guide trouve toujours où mener (ADR 0279)", () => {
     }
   });
 
-  it("la marche 1 seule perdrait bien des premières chasses : « Tout » reste (ADR 0284)", () => {
-    const lost = WORLDS.flatMap((worldSeed) =>
-      SLOTS.filter((slot) => {
-        const base = createPlayer(slot, 0, 1_000, { worldSeed, slot });
-        const troops = { ...base.troops, hunter: FIRST_TROOP_COUNT };
-        const state = { ...base, tier: 5, troops };
-        const prey = visiblePrey(worldSeed, slot).find((one) => one.id === guidePrey(state));
-        const party = marchViews(state)[0]?.party;
-        if (prey === undefined || party === undefined) throw new Error("proie et marche attendues");
-        return partyPower(party, prey.kind) <= preyOffer(prey).power;
-      }),
-    );
-    expect(lost.length).toBeGreaterThan(0);
-  });
-
   it("« moins de 30 secondes de trajet » est vrai partout", () => {
     for (const worldSeed of WORLDS) {
       for (const slot of SLOTS) {
@@ -178,12 +162,15 @@ describe("une phrase par but (ADR 0283)", () => {
     }
   });
 
-  it("à la première attaque, la fiche déjà sur « Tout » mène droit à « Attaquer » (ADR 0284)", () => {
-    const aims = GUIDE_STEPS.find((step) => step.id === "raid")?.aims(look(ready)) ?? [];
+  it.each([
+    ["hunt", "prey-send"],
+    ["raid", "rival-raid"],
+  ])("la fiche déjà sur « Tout » mène droit à l'envoi : %s (ADR 0284)", (id, send) => {
+    const aims = GUIDE_STEPS.find((step) => step.id === id)?.aims(look(ready)) ?? [];
     const places = aims.map((aim) => aim.at ?? "");
     expect(places.some((at) => at.includes("march-pick"))).toBe(false);
     expect(places[0]).toContain('"party-all"][aria-pressed="false"]');
-    expect(places[1]).toContain("rival-raid");
+    expect(places[1]).toContain(send);
   });
 
   it("la proie de l'image est celle qu'on montre", () => {

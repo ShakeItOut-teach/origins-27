@@ -14,7 +14,7 @@ import type { OrganelleId, PreyKind, TutorialId } from "@o27/data";
 import type { GuideTextKey, GuideWait } from "@o27/data/guide";
 import type { GuideAim, GuideLook, GuideStep } from "./guideAim";
 import { openingAims } from "./guideChests";
-import { EVERYONE, TEAM, firstMarch } from "./guideMarch";
+import { EVERYONE, firstMarch } from "./guideMarch";
 import type { Tab } from "./tabs";
 
 const named = (id: string): string => `[data-testid="${id}"]`;
@@ -49,8 +49,13 @@ function works(
     {
       id: `${id}-start`,
       chapter,
+      builds: id,
       done: ({ state }) => reaches(state, id, level),
-      aims: () => through([inSheet(id, "sheet-action"), onCell(id), CELL], { say }),
+      aims: () => [
+        { at: inSheet(id, "sheet-action"), say },
+        { at: onCell(id), lit: named("next-step"), say },
+        { at: CELL, say },
+      ],
     },
     {
       id: `${id}-finish`,
@@ -242,7 +247,7 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     aims: ({ state }) => {
       const prey = easyPrey(state);
       const places = [
-        ...TEAM.map((one) => `${named("prey-sheet")} ${one}`),
+        `${named("prey-sheet")} ${EVERYONE}`,
         `${named("prey-send")}:not(:disabled)`,
         ...onMap("prey", prey?.id),
         onTab("map"),

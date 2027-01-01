@@ -63,7 +63,7 @@ function enter(held: Hold, step: GuideStep, desk: GuideDesk, now: number): void 
   held.step = step;
   held.stepAt = now;
   held.missingAt = null;
-  desk.show(step.tabs ?? [], step.reports === true);
+  desk.show(step.tabs ?? [], step.reports === true, step.builds ?? null);
 }
 
 function guideNow(held: Hold, { state, desk, learned }: GuideInput): GuideStep | null {

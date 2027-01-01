@@ -17,6 +17,11 @@ Le propriétaire, le 01/01/2027, mot pour mot :
 >
 > « Produisez l'ATP en construisant la mitocondrie »
 
+Et sur la page d'essai, devant la petite cellule posée sur le bouton du prochain chantier, alors que le cadre montrait
+l'onglet « Carte » :
+
+> « Mal placé ici »
+
 ## Décision
 
 1. **Une bande fixe en haut**, du premier au dernier pas, sur tous les écrans. Elle a la place et la hauteur
@@ -36,6 +41,12 @@ Le propriétaire, le 01/01/2027, mot pour mot :
    temps de la lecture : plus bas, ils cachaient la troupe en route une fois sur vingt-cinq. Repliée, la
    bande dit le temps de retour, et les ressources reviennent.
 7. L'accueil et l'écran de fin gardent leur fenêtre.
+8. **Pendant le guide, le prochain chantier ne se propose que si l'étape demande ce bâtiment.** Sinon son bouton ne se
+   voit ni ne se touche, et l'organite perd son contour orange ; sa place reste, rien ne se décale. Quand il se
+   voit, le toucher ouvre la fiche, comme toucher le bâtiment.
+9. **La petite cellule touche sa cible et ne couvre rien d'autre** : ni bouton, ni image, ni jauge, ni chiffre, même
+   celui de la cible. Elle garde la place de sa feuille si elle est libre ; sinon `guidePlace.ts` cherche autour de
+   la cible et dedans la place la moins gênante, dans l'écran.
 
 ## Conséquences
 
@@ -43,5 +54,8 @@ Le propriétaire, le 01/01/2027, mot pour mot :
   façon de s'en passer.
 - Plus de placement haut ou bas calculé, ni de carte qui remonte (`guideShift.ts` retiré).
 - Le verrou compte les touchers par élément montré, et non par phrase : la même phrase sert à plusieurs touchers.
-- Le robot de `pnpm parties` refuse une bande qui bouge, une phrase de plus de deux lignes, et un bouton du guide
-  posé sur ce qu'on montre.
+- Le robot de `pnpm parties` refuse une bande qui bouge, une phrase de plus de deux lignes, un bouton du guide
+  posé sur ce qu'on montre, et une petite cellule qui couvre autre chose, sort de l'écran ou quitte sa cible.
+- Le placement à part, près du bord de la carte (`data-tuto-aside`), disparaît : la règle 9 le remplace.
+- Dernier recours : si tout est pris autour d'un petit bouton, la petite cellule couvre le mot de ce bouton plutôt
+  qu'un voisin. C'est le cas de « Finir » au Centrosome sur un téléphone peu haut.

@@ -470,7 +470,7 @@ export function App({
           state={state}
           lang={lang}
           shown={onSlide(here)}
-          isGuided={guide.on}
+          guide={guide}
           onPick={arrived.touch}
           onOpen={openOrganelle}
           waiting={rubricWaiting}

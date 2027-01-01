@@ -1,0 +1,86 @@
+import { describe, expect, it } from "vitest";
+import { WEIGHT, bodyAt, costOf, placeGuide } from "./guidePlace";
+import type { Block, Place } from "./guidePlace";
+import type { Span } from "./tutorialReveal";
+
+const box = (left: number, top: number, width: number, height: number): Span => ({
+  left,
+  top,
+  right: left + width,
+  bottom: top + height,
+});
+const part = (span: Span): Block => ({ box: span, weight: WEIGHT.part });
+
+const PHONE = box(0, 0, 412, 830);
+const MAP_TAB = box(137, 752, 137, 66);
+const ABOVE_TAB: Place = { x: 212, y: 724, turn: -110 };
+const NEXT_STEP = box(178, 684, 56, 56);
+
+const gap = (place: Place, target: Span): number =>
+  Math.min(
+    ...bodyAt(place).map(
+      ({ x, y, r }) =>
+        Math.hypot(
+          x - Math.min(Math.max(x, target.left), target.right),
+          y - Math.min(Math.max(y, target.top), target.bottom),
+        ) - r,
+    ),
+  );
+
+describe("la petite cellule touche sa cible et ne couvre rien d'autre (ADR 0283)", () => {
+  it("garde la place de sa feuille tant que rien n'est dessous", () => {
+    const ground = { target: MAP_TAB, blocks: [], room: PHONE };
+    expect(placeGuide(ABOVE_TAB, ground)).toBe(ABOVE_TAB);
+  });
+
+  it("le bouton du prochain chantier au-dessus de l'onglet « Carte » : elle se pose ailleurs", () => {
+    const blocks = [
+      part(NEXT_STEP),
+      part(box(0, 752, 137, 66)),
+      part(box(274, 752, 138, 66)),
+      { box: box(188, 792, 36, 16), weight: WEIGHT.ownText },
+    ];
+    expect(costOf(ABOVE_TAB, { target: MAP_TAB, blocks, room: PHONE })).toBeGreaterThan(
+      WEIGHT.part,
+    );
+    const place = placeGuide(ABOVE_TAB, { target: MAP_TAB, blocks, room: PHONE });
+    expect(costOf(place, { target: MAP_TAB, blocks, room: PHONE })).toBeLessThan(WEIGHT.text);
+    expect(gap(place, MAP_TAB)).toBeLessThanOrEqual(0);
+  });
+
+  it.each([
+    ["en haut à gauche", box(12, 100, 60, 60)],
+    ["en haut à droite", box(340, 100, 60, 60)],
+    ["au milieu", box(176, 400, 60, 60)],
+    ["contre le bas", box(176, 764, 60, 60)],
+  ])("une case entourée de voisines, %s : dans l'écran, sans toucher une voisine", (_, target) => {
+    const blocks = [-1, 1].flatMap((side) => [
+      part(box(target.left + side * 84, target.top, 60, 60)),
+      part(box(target.left, target.top + side * 84, 60, 60)),
+    ]);
+    const under = { x: target.left + 40, y: target.top + 78, turn: 0 };
+    const place = placeGuide(under, { target, blocks, room: PHONE });
+    expect(costOf(place, { target, blocks, room: PHONE })).toBeLessThan(WEIGHT.ownText);
+    expect(gap(place, target)).toBeLessThanOrEqual(0);
+  });
+
+  it("sur un large bouton, elle tient dedans, entre le libellé et le chiffre", () => {
+    const target = box(20, 600, 372, 50);
+    const gauge = part(box(20, 582, 372, 12));
+    const label = { box: box(150, 616, 60, 18), weight: WEIGHT.ownText };
+    const ground = { target, blocks: [gauge, label, part(box(216, 616, 24, 18))], room: PHONE };
+    const place = placeGuide({ x: 380, y: 588, turn: -70 }, ground);
+    expect(costOf(place, ground)).toBe(0);
+  });
+
+  it("sans aucune place libre, elle couvre le moins possible et reste dans l'écran", () => {
+    const target = box(180, 400, 44, 44);
+    const blocks = [part(box(0, 0, 412, 398)), part(box(0, 446, 412, 384))];
+    const under = { x: 220, y: 462, turn: 0 };
+    const place = placeGuide(under, { target, blocks, room: PHONE });
+    expect(costOf(place, { target, blocks, room: PHONE })).toBeLessThan(
+      costOf(under, { target, blocks, room: PHONE }),
+    );
+    expect(gap(place, target)).toBeLessThanOrEqual(0);
+  });
+});

@@ -8,6 +8,18 @@ import { IconLegend } from "./IconLegend";
 import { nextStep } from "../game/slideSteps";
 import { NextStep } from "./NextStep";
 
+const sheet = (
+  globalThis as unknown as {
+    process: {
+      getBuiltinModule: (name: "node:fs") => {
+        readFileSync: (path: URL, encoding: "utf8") => string;
+      };
+    };
+  }
+).process
+  .getBuiltinModule("node:fs")
+  .readFileSync(new URL("./NextStep.css", import.meta.url), "utf8");
+
 const NOW = Date.UTC(2026, 11, 7, 9, 0);
 
 function rich(): PlayerState {
@@ -35,6 +47,19 @@ describe("le prochain pas", () => {
     expect(html).toMatch(/<button[^>]*aria-label="Prochain pas\u00A0: (Construire|Améliorer)/);
     expect(html).toMatch(/data-icon="(build|levelUp)"/);
     expect(seen(html)).not.toMatch(/[A-Za-zÀ-ÿ]{2,}/);
+  });
+
+  it("pendant une autre étape du guide : sa place reste, lui ne se voit ni ne se touche", () => {
+    const html = renderToStaticMarkup(
+      createElement(NextStep, {
+        step: nextStep(rich()),
+        lang: "fr",
+        onOpen: () => undefined,
+        isHidden: true,
+      }),
+    );
+    expect(html).toMatch(/<button[^>]*class="[^"]* is-out"/);
+    expect(sheet).toMatch(/\.button\.next-step\.is-out \{\s*visibility: hidden;\s*\}/);
   });
 
   it("rien de possible : pas de carte", () => {

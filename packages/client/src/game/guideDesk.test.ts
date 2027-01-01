@@ -1,6 +1,6 @@
 import { createPlayer } from "@o27/core";
 import { describe, expect, it, vi } from "vitest";
-import { GUIDE_KEY, createGuideDesk } from "./guideDesk";
+import { GUIDE_KEY, createGuideDesk, isSuggested } from "./guideDesk";
 import { GUIDE_STEPS, guideStep } from "./guideSteps";
 
 function shelf(first?: string) {
@@ -70,5 +70,28 @@ describe("le guide fini ou refusé ne revient pas (ADR 0279)", () => {
   it("chaque étape a son nom à elle", () => {
     const ids = GUIDE_STEPS.map((step) => step.id);
     expect(new Set(ids).size).toBe(ids.length);
+  });
+});
+
+describe("le prochain chantier, pendant le guide (ADR 0283)", () => {
+  it("ne se propose que si l'étape demande ce bâtiment ; hors du guide, toujours", () => {
+    const desk = createGuideDesk(shelf());
+    expect(isSuggested(desk.get(), "vacuole")).toBe(true);
+    desk.begin();
+    expect(isSuggested(desk.get(), "vacuole")).toBe(false);
+    desk.show([], false, "ribosome");
+    expect(isSuggested(desk.get(), "ribosome")).toBe(true);
+    expect(isSuggested(desk.get(), "vacuole")).toBe(false);
+    desk.show([], false, null);
+    expect(isSuggested(desk.get(), "ribosome")).toBe(false);
+    desk.stop();
+    expect(isSuggested(desk.get(), "vacuole")).toBe(true);
+  });
+
+  it("seules les étapes qui lancent un chantier nomment un bâtiment", () => {
+    const named = GUIDE_STEPS.flatMap((step) => (step.builds === undefined ? [] : [step.id]));
+    expect(named).toEqual(
+      ["mitochondrion", "ribosome", "nucleus", "nursery", "symbiosome"].map((id) => `${id}-start`),
+    );
   });
 });

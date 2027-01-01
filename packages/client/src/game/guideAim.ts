@@ -1,5 +1,5 @@
 import type { PlayerState } from "@o27/core";
-import type { HeroId, TutorialId } from "@o27/data";
+import type { HeroId, OrganelleId, TutorialId } from "@o27/data";
 import type { GuideTextKey, GuideWait } from "@o27/data/guide";
 import type { OpeningShown } from "./openingDesk";
 import type { Tab } from "./tabs";
@@ -32,4 +32,5 @@ export interface GuideStep {
   readonly aims: (look: GuideLook) => readonly GuideAim[];
   readonly tabs?: readonly Tab[];
   readonly reports?: boolean;
+  readonly builds?: OrganelleId;
 }

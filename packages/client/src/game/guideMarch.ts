@@ -6,8 +6,4 @@ export function firstMarch(state: PlayerState): { readonly size: number } {
   return march === undefined || march.status === "out" ? { size: 0 } : march;
 }
 
-const unpressed = (name: string): string =>
-  `[data-testid="${name}"][aria-pressed="false"]:not(:disabled)`;
-
-export const EVERYONE = unpressed("party-all");
-export const TEAM: readonly string[] = [unpressed("march-pick-1"), EVERYONE];
+export const EVERYONE = '[data-testid="party-all"][aria-pressed="false"]:not(:disabled)';

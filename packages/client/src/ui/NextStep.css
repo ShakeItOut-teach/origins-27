@@ -11,6 +11,10 @@
   border: 0;
 }
 
+.button.next-step.is-out {
+  visibility: hidden;
+}
+
 @media (hover: hover) {
   .button.next-step:hover {
     background: var(--raised);
