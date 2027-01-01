@@ -588,18 +588,19 @@ async function main() {
   );
   const novice = "10000000-0000-4000-8000-000000000001";
   const atTierZero = states.get(novice);
-  states.set(novice, { ...atTierZero, etat: { ...atTierZero.etat, tier: 4 } });
+  const organelles = { ...atTierZero.etat.organelles, symbiosome: 1 };
+  states.set(novice, { ...atTierZero, etat: { ...atTierZero.etat, tier: 4, organelles } });
   const chest = await openChest("00000000-0000-4000-8000-000000000009");
   states.set(novice, atTierZero);
   const heroNotes = calls.filter(([n]) => n === "noter_heros_lot").map(([, a]) => a);
   check(
-    "ordre des héros au palier 4 : accepté, et le coffre ouvert est compté en un seul appel",
+    "ordre des héros au palier 4, Symbiosome bâti : accepté, et le coffre ouvert est compté en un seul appel",
     chest.status === 200 &&
       chest.body.outcome?.ok === true &&
       heroNotes.length === 1 &&
       heroNotes[0]?.p_mesures?.["chests:opened"] === 1 &&
       heroNotes.every((a) => !("p_joueur" in a)),
-    { chest: chest.body.outcome?.ok, heroNotes },
+    { chest: chest.body.outcome, heroNotes },
   );
   const grow = await post("ordre", {
     orderId: "00000000-0000-4000-8000-00000000000a",
