@@ -4,6 +4,7 @@ import { onKeyFocus } from "../game/keyFocus";
 import { TIME_HIGH } from "../game/mapLabels";
 import type { LabelSide } from "../game/mapLabels";
 import { spotAt } from "../game/spotStyle";
+import { Shelter } from "./Shelter";
 import { CutArt } from "./CutArt";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
@@ -43,6 +44,7 @@ export function MapSpot(props: {
   readonly away?: boolean;
   readonly fit?: "free" | "near" | "visit";
   readonly trip: IconLine | null;
+  readonly isProtected?: boolean | undefined;
   readonly onOpen: () => void;
   readonly onSeen?: () => void;
 }) {
@@ -65,6 +67,7 @@ export function MapSpot(props: {
     >
       <span className="map-ring" aria-hidden="true">
         <CutArt art={props.art} size="icon" />
+        {props.isProtected === true && <Shelter />}
         <span className="map-ring-side">
           <SideShape side={side} />
         </span>

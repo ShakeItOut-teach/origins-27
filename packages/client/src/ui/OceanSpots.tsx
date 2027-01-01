@@ -88,6 +88,7 @@ function OceanSpot(props: Props & { readonly stander: Stander }) {
       resting={facts.resting}
       timed={false}
       trip={facts.trip}
+      isProtected={target.isProtected}
       onOpen={() => {
         onOpen({ type: "target", id: item.id });
       }}

@@ -2,7 +2,7 @@ import type { PlayerState } from "@o27/core";
 import { noteGesture } from "../game/gestures";
 import { cutTargets, targetName } from "../game/cutTargets";
 import type { CutShow } from "../game/cutTargets";
-import { TABLE_ICONS, targetLine } from "../game/cutText";
+import { TABLE_ICONS, sideVoice, targetLine } from "../game/cutText";
 import { cutTrips } from "../game/cutTrips";
 import { byGuard, tableVerdict } from "../game/targetForecast";
 import { translate, fillText } from "../game/text";
@@ -88,7 +88,7 @@ export function CutTable(props: {
                 className={`cut-row is-${target.side}`}
                 aria-label={fillText(t("cut.row"), {
                   n: targetName(target, lang),
-                  s: t(`cut.side.${target.side}`),
+                  s: sideVoice(target, lang),
                   l: line.voice,
                   v: t(`cut.v.${verdict}`),
                 })}
@@ -99,7 +99,7 @@ export function CutTable(props: {
                   props.onOpen({ type: "target", id: target.id });
                 }}
               >
-                <CutArt art={target.art} size="case" />
+                <CutArt art={target.art} size="case" isProtected={target.isProtected} />
                 <span className="cut-row-name" aria-hidden="true">
                   {targetName(target, lang)}
                   <small>

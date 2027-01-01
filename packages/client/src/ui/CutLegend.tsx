@@ -15,6 +15,8 @@ import { axisLabel } from "../game/coords";
 import { translate, fillText } from "../game/text";
 import { useLegend } from "../game/useLegend";
 import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
+import { Shelter } from "./Shelter";
 import { LegendButton } from "./IconLegend";
 import { LineIcon } from "./LineIcon";
 import { SideShape } from "./SideShape";
@@ -91,6 +93,14 @@ export function CutLegend(props: Props) {
                 {t(entry.name)}
               </li>
             ))}
+            {isVisible("protections", props.tier) && (
+              <li className="cut-legend-shelter">
+                <i>
+                  <Shelter />
+                </i>
+                {t("cut.legend.protected")}
+              </li>
+            )}
             {icons.map((entry) => (
               <Named key={entry.icon} {...entry} lang={lang} />
             ))}

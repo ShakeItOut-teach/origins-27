@@ -41,6 +41,15 @@ describe("le « ? » de la carte", () => {
     }),
   ];
 
+  it("la bulle blanche s'y explique, une fois les protections ouvertes (ADR 0282)", () => {
+    const told = (tier: number): string =>
+      renderToStaticMarkup(createElement(CutLegend, { view: "table", lang: "fr", tier }));
+    for (const view of views)
+      expect(renderToStaticMarkup(view)).toContain("Une bulle blanche\u00A0: cellule protégée");
+    expect(told(5)).toContain("bulle blanche");
+    expect(told(4)).not.toContain("bulle blanche");
+  });
+
   it("chaque camp n'y a que sa forme, jamais une icône au trait (G-01, G-57)", () => {
     for (const view of views) {
       const all = lines(renderToStaticMarkup(view));

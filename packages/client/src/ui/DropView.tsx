@@ -106,6 +106,7 @@ export function DropView(props: {
           <MapHome
             {...home}
             state={state}
+            lang={lang}
             size="case"
             label={translate(lang, "label.backToCell")}
             testId="map-home"

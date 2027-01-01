@@ -8,6 +8,7 @@ describe("sa cellule sur la carte (ADR 0281)", () => {
   it("montre sa vraie cellule, celle de l'onglet Cellule, et non sa photo de profil", () => {
     const home = MapHome({
       state,
+      lang: "fr",
       x: 0,
       y: 0,
       size: "case",

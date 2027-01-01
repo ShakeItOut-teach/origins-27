@@ -4,6 +4,7 @@ import type { CutTarget } from "./cutTargets";
 import type { CutTrip, MarchPhase } from "./cutTrips";
 import type { Guard, Shortfall, Verdict } from "./targetForecast";
 import { signed } from "./facts";
+import { saidProtected } from "./shelter";
 import { fillText, formatCount, formatDuration, formatTimer, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -81,12 +82,14 @@ export function marchStatus(lang: Lang, phase: MarchPhase, leftMs: number): stri
   return statusTime(lang, MARCH_STATUS[phase], leftMs);
 }
 
+export const sideVoice = (
+  { side, isProtected }: Pick<CutTarget, "side" | "isProtected">,
+  lang: Lang,
+): string => saidProtected(lang, translate(lang, `cut.side.${side}`), isProtected);
+
 /** Ce que dit la cible à voix haute : son nom, puis qui elle est. */
 export function targetVoice(name: string, target: CutTarget, lang: Lang): string {
-  return fillText(translate(lang, "cut.target"), {
-    n: name,
-    s: translate(lang, `cut.side.${target.side}`),
-  });
+  return fillText(translate(lang, "cut.target"), { n: name, s: sideVoice(target, lang) });
 }
 
 const FORECAST_TITLES: Readonly<Record<Verdict | "empty", TextKey>> = {
