@@ -33,10 +33,15 @@ contentait de lire le code 200 de la page.
    panne.
 3. **Un site qui ne répond plus revient seul à la version d'avant.** Après l'envoi, la CI lit la page,
    ses scripts et ses styles aux deux adresses. S'ils manquent encore après trois minutes, elle
-   demande à Cloudflare de resservir la version notée juste avant l'envoi, puis échoue en le disant.
+   demande à Cloudflare de resservir la version d'avant, puis échoue en le disant. La version
+   d'avant est l'envoi qui porte le dernier commit mis en ligne avec succès, celui auquel on compare :
+   chaque envoi donne son commit à Cloudflare (`--commit-hash`). Ni un envoi dont la CI a été annulée,
+   ni une version remise à la main ne peut donc prendre sa place.
 4. **Pas de retour si `SAVE_VERSION` ou `supabase/migrations` a changé** depuis le dernier commit en
    ligne : l'ancien jeu refuserait les parties récentes. La CI échoue alors avec « SITE CASSÉ, pas de
-   retour automatique », et on répare vers l'avant. Même chose si l'un des deux n'a pas pu être lu.
+   retour automatique », et on répare vers l'avant. Si aucun envoi ne porte ce commit, elle dit
+   « retour impossible » : ce sera le cas à la toute première mise en ligne, car les envois d'avant
+   n'ont pas de commit.
 5. **Un site qui montre encore l'ancienne version n'est pas cassé** : la CI échoue, sans rien changer.
 
 ## Ce qu'on risque

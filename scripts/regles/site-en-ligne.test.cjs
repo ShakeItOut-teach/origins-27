@@ -18,7 +18,7 @@ const page = (nom) => `<script type="module" src="/assets/index-${nom}.js"></scr
 
 async function monde(t, { enLigne, casse = () => false }) {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "site-"));
-  const etat = { enLigne, retours: [] };
+  const etat = { enLigne, retours: [], envois: [] };
   const serveur = http.createServer((demande, reponse) => {
     const dire = (code, genre, corps) => {
       reponse.writeHead(code, { "Content-Type": genre }).end(corps);
@@ -29,7 +29,8 @@ async function monde(t, { enLigne, casse = () => false }) {
         etat.retours.push(retour);
         etat.enLigne = "ancien";
       }
-      const result = { canonical_deployment: { id: "deploiement-ancien" } };
+      const demandee = new URL(demande.url, "http://local").searchParams.get("page");
+      const result = etat.envois[Number(demandee) - 1] ?? [];
       dire(200, "application/json", JSON.stringify({ success: true, result }));
     } else if (casse(etat.enLigne)) dire(200, "text/html", "<p>panne</p>");
     else if (demande.url === "/") dire(200, "text/html", page(etat.enLigne));
@@ -113,16 +114,66 @@ test("B-27 : le site est bon, ancien ou cassé", async (t) => {
   assert.deepEqual(await voir("neuf", () => true), [1, "etat=casse"]);
 });
 
-test("B-27 : un site cassé revient à la version d'avant, et la CI échoue en le disant", async (t) => {
+const envoi = (id, commit, { created_on = "2027-01-01T10:00:00Z", status = "success" } = {}) => ({
+  id,
+  created_on,
+  environment: "production",
+  latest_stage: { name: "deploy", status },
+  deployment_trigger: { metadata: commit === null ? {} : { commit_hash: commit } },
+});
+
+async function envoyerUnSiteCasse(t, { change, envois }) {
   const casse = (enLigne) => enLigne === "neuf";
   const { adresse, dossier, etat, lancer, sortie } = await monde(t, { enLigne: "neuf", casse });
-  await lancer("retour.cjs", "noter");
-  assert.equal(fs.readFileSync(sortie, "utf8"), "version=deploiement-ancien\n");
-  const avant = depot(dossier, { sauvegarde: 54, migration: false });
-  const fin = await lancer("retour.cjs", "revenir", "deploiement-ancien", avant, dossier, adresse);
-  assert.deepEqual(etat.retours, ["deploiement-ancien"]);
+  const avant = depot(dossier, change);
+  etat.envois = envois(avant);
+  const note = await lancer("retour.cjs", "noter", avant);
+  const dit = fs.existsSync(sortie) ? fs.readFileSync(sortie, "utf8") : "";
+  const lu = (nom) => new RegExp(`^${nom}=(.*)$`, "m").exec(dit)?.[1] ?? "";
+  const fin = await lancer(
+    ...["retour.cjs", "revenir", lu("version"), lu("commit"), dossier, adresse],
+  );
   assert.equal(fin.code, 1);
-  assert.match(fin.texte, /::error.*revenu à celle d'avant/);
+  return { retours: etat.retours, note, texte: fin.texte };
+}
+
+const MEME = { sauvegarde: 54, migration: false };
+const AUTRE = "a".repeat(40);
+
+test("B-27 : un site cassé revient à la version d'avant, et la CI échoue en le disant", async (t) => {
+  const { retours, texte } = await envoyerUnSiteCasse(t, {
+    change: MEME,
+    envois: (avant) => [[envoi("bon", avant)]],
+  });
+  assert.deepEqual(retours, ["bon"]);
+  assert.match(texte, /::error.*revenu à celle d'avant/);
+});
+
+test("B-27 : un envoi cassé dont la CI a été annulée n'est jamais la version d'avant", async (t) => {
+  const { retours } = await envoyerUnSiteCasse(t, {
+    change: MEME,
+    envois: (avant) => [
+      [envoi("annule", AUTRE), envoi("rate", avant, { status: "failure" })],
+      [envoi("vieux", avant, { created_on: "2026-12-30T10:00:00Z" }), envoi("bon", avant)],
+    ],
+  });
+  assert.deepEqual(retours, ["bon"]);
+});
+
+test("B-27 : une version remise à la main ne fait pas revenir à une vieille sauvegarde", async (t) => {
+  const remise = envoi("remise-a-la-main", AUTRE);
+  const avecLeCommit = await envoyerUnSiteCasse(t, {
+    change: MEME,
+    envois: (avant) => [[remise, envoi("bon", avant)]],
+  });
+  assert.deepEqual(avecLeCommit.retours, ["bon"]);
+  const sansLeCommit = await envoyerUnSiteCasse(t, {
+    change: MEME,
+    envois: () => [[remise, envoi("sans-commit", null)]],
+  });
+  assert.deepEqual(sansLeCommit.retours, []);
+  assert.match(sansLeCommit.note.texte, /::warning.*aucun envoi ne porte le commit/);
+  assert.match(sansLeCommit.texte, /::error.*retour impossible/);
 });
 
 test("B-27 : sauvegarde ou base changée, version inconnue : aucun retour automatique", async (t) => {

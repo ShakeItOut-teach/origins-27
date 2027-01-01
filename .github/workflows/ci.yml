@@ -211,22 +211,18 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         with:
           node-version-file: depot/.nvmrc
-      # De quoi revenir en arrière (B-27, ADR 0277) : la version que Cloudflare sert en ce moment, et
-      # son commit. Si l'un manque, la mise en ligne continue, sans retour automatique.
+      # De quoi revenir en arrière (B-27, ADR 0277) : le dernier commit mis en ligne avec succès, et
+      # l'envoi qui porte ce commit chez Cloudflare. Sans eux, la mise en ligne continue, sans retour
+      # automatique.
       - name: Noter la version en ligne
         id: avant
-        if: steps.secrets.outputs.ready == 'true'
-        continue-on-error: true
-        run: node depot/scripts/mise-en-ligne/retour.cjs noter
-      - name: Noter le commit en ligne
-        id: commit
         if: steps.secrets.outputs.ready == 'true'
         continue-on-error: true
         env:
           GITHUB_TOKEN: ${{ github.token }}
         run: |
-          sha="$(node depot/scripts/regles/derniere-en-ligne.cjs)"
-          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          commit="$(node depot/scripts/regles/derniere-en-ligne.cjs)"
+          node depot/scripts/mise-en-ligne/retour.cjs noter "$commit"
       - name: Créer le projet Cloudflare Pages s'il n'existe pas
         if: steps.secrets.outputs.ready == 'true'
         run: npx --yes wrangler@4 pages project create origins-27 --production-branch=main || true
@@ -235,7 +231,7 @@ jobs:
         # Cloudflare limite parfois les appels : on réessaie après une pause.
         run: |
           for essai in 1 2 3 4; do
-            if npx --yes wrangler@4 pages deploy dist --project-name=origins-27 --branch=main --commit-dirty=true; then exit 0; fi
+            if npx --yes wrangler@4 pages deploy dist --project-name=origins-27 --branch=main --commit-hash="$GITHUB_SHA" --commit-dirty=true; then exit 0; fi
             echo "Essai $essai échoué, nouvelle tentative dans 90 secondes."
             sleep 90
           done
@@ -252,7 +248,7 @@ jobs:
         if: failure() && steps.repond.outputs.etat == 'casse'
         env:
           VERSION: ${{ steps.avant.outputs.version }}
-          COMMIT: ${{ steps.commit.outputs.sha }}
+          COMMIT: ${{ steps.avant.outputs.commit }}
         run: node depot/scripts/mise-en-ligne/retour.cjs revenir "$VERSION" "$COMMIT" depot https://origins27.com https://origins-27.pages.dev
 
   deploy-server:

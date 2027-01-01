@@ -4,6 +4,7 @@ const { PAUSE_MS, etatDuSite } = require("./site-repond.cjs");
 
 const CLOUDFLARE = "https://api.cloudflare.com/client/v4";
 const PROJET = "origins-27";
+const PAGES = 10;
 const SAUVEGARDE = "packages/core/src/save-version.ts";
 const MIGRATIONS = "supabase/migrations/";
 
@@ -52,15 +53,38 @@ const erreurDite = (texte) => {
   process.exitCode = 1;
 };
 
-async function noter() {
-  const { canonical_deployment: enLigne } = await cloudflare("");
-  if (typeof enLigne?.id !== "string") throw new Error("aucune version en ligne connue");
-  fs.appendFileSync(process.env.GITHUB_OUTPUT, `version=${enLigne.id}\n`);
+const porte = (envoi, commit) =>
+  envoi.environment === "production" &&
+  envoi.latest_stage?.name === "deploy" &&
+  envoi.latest_stage.status === "success" &&
+  envoi.deployment_trigger?.metadata?.commit_hash === commit;
+
+async function envoiDuCommit(commit) {
+  for (let page = 1; page <= PAGES; page += 1) {
+    const envois = await cloudflare(`/deployments?env=production&page=${String(page)}`);
+    if (envois.length === 0) return null;
+    const trouves = envois.filter((envoi) => porte(envoi, commit));
+    trouves.sort((a, b) => Date.parse(b.created_on) - Date.parse(a.created_on));
+    if (trouves.length > 0) return trouves[0].id;
+  }
+  return null;
+}
+
+async function noter([commit]) {
+  if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error("le commit en ligne n'est pas connu");
+  const version = await envoiDuCommit(commit);
+  if (version === null) {
+    console.log(
+      `::warning title=Retour du site::Pas de retour automatique cette fois : aucun envoi ne porte le commit ${commit}.`,
+    );
+    return;
+  }
+  fs.appendFileSync(process.env.GITHUB_OUTPUT, `commit=${commit}\nversion=${version}\n`);
 }
 
 async function revenir([version, enLigne, dossier, ...sites]) {
   if (version === "" || enLigne === "") {
-    erreurDite("SITE CASSÉ, retour impossible : la version d'avant n'a pas pu être notée.");
+    erreurDite("SITE CASSÉ, retour impossible : aucun envoi connu ne porte le commit d'avant.");
     return;
   }
   const raisons = comparer(enLigne, dossier);
@@ -82,7 +106,7 @@ async function revenir([version, enLigne, dossier, ...sites]) {
 async function principal() {
   const [commande, ...reste] = process.argv.slice(2);
   try {
-    await (commande === "noter" ? noter() : revenir(reste));
+    await (commande === "noter" ? noter(reste) : revenir(reste));
   } catch (erreur) {
     erreurDite(`SITE À REGARDER, « ${commande} » a échoué : ${erreur.message}`);
   }
