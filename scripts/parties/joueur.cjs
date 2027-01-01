@@ -34,11 +34,11 @@ async function jusqua(page, quoi, expression) {
   throw new Error(`jamais vu : ${quoi}${detail}\nÀ l'écran :\n${ecran}`);
 }
 
-const centreTouchable = (selecteurs) => `(() => {
+const centreTouchable = (selecteurs, defile) => `(() => {
   for (const selecteur of ${JSON.stringify(selecteurs)}) {
     for (const element of document.querySelectorAll(selecteur)) {
       if (!element.checkVisibility({ visibilityProperty: true }) || element.disabled) continue;
-      element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
+      if (${String(defile)}) element.scrollIntoView({ block: "center", inline: "center", behavior: "instant" });
       const boite = element.getBoundingClientRect();
       for (const [dx, dy] of ${JSON.stringify(ENDROITS)}) {
         const [x, y] = [boite.x + boite.width * dx, boite.y + boite.height * dy];
@@ -50,23 +50,23 @@ const centreTouchable = (selecteurs) => `(() => {
   return null;
 })()`;
 
-async function toucherUn(page, selecteurs) {
-  const point = await page.evaluate(centreTouchable(selecteurs)).catch(() => null);
+async function toucherUn(page, selecteurs, defile) {
+  const point = await page.evaluate(centreTouchable(selecteurs, defile)).catch(() => null);
   if (point === null) return null;
   await sleep(PAS_MS);
-  const encore = await page.evaluate(centreTouchable([point.selecteur])).catch(() => null);
+  const encore = await page.evaluate(centreTouchable([point.selecteur], defile)).catch(() => null);
   if (encore === null) return null;
   if (Math.hypot(encore.x - point.x, encore.y - point.y) > IMMOBILE_PX) return null;
   await page.tapAt(encore.x, encore.y);
   return point.selecteur;
 }
 
-async function toucherJusqua(page, { quoi, selecteurs, atteint, repit = REPIT_MS }) {
+async function toucherJusqua(page, { quoi, selecteurs, atteint, repit = REPIT_MS, defile = true }) {
   const limite = Date.now() + PATIENCE_MS;
   let reprise = 0;
   while (Date.now() < limite) {
     if ((await page.evaluate(atteint).catch(() => false)) === true) return;
-    if (Date.now() >= reprise && (await toucherUn(page, selecteurs)) !== null) {
+    if (Date.now() >= reprise && (await toucherUn(page, selecteurs, defile)) !== null) {
       reprise = Date.now() + repit;
     }
     await sleep(PAS_MS);

@@ -18,6 +18,9 @@ place de l'APEX, du titre et des icônes de l'objectif.
 
 Remplacé en partie par l'ADR 0161 (23/12/2026) : au point 4, la file n'attend plus le palier 4.
 
+Remplacé en partie par l'ADR 0279 (01/01/2027) : l'arrivée
+ne commence plus par les coffres, mais par deux bâtiments, et un guide mène jusqu'au premier coffre de quête.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

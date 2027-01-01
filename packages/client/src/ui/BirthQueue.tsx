@@ -1,3 +1,4 @@
+import { boostChoices } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { Order } from "@o27/data";
 import { birthLines } from "../game/centrosome";
@@ -5,6 +6,7 @@ import { centrosomeText } from "../game/centrosomeText";
 import { noteGesture } from "../game/gestures";
 import type { Lang } from "../game/text";
 import { undoOrder } from "../game/undo";
+import { BoostTools } from "./BoostTools";
 import { LotList, LotQueue } from "./LotQueue";
 import { UndoButton } from "./UndoButton";
 
@@ -17,7 +19,7 @@ export function BirthQueue(
   props: Props & {
     readonly open: boolean;
     readonly onOpen: (open: boolean) => void;
-    readonly onOrder: (order: Order) => void;
+    readonly onOrder: (order: Order) => boolean | undefined;
   },
 ) {
   const { state, lang, open, onOpen, onOrder } = props;
@@ -34,7 +36,11 @@ export function BirthQueue(
         onOpen(next);
       }}
     >
-      <UndoButton {...{ state, lang, onOrder }} target="training" />
+      {boostChoices(state, "training").length > 0 ? (
+        <BoostTools {...{ state, lang, onOrder }} target="training" />
+      ) : (
+        <UndoButton {...{ state, lang, onOrder }} target="training" />
+      )}
     </LotQueue>
   );
 }

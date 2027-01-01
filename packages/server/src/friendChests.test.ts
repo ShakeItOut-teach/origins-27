@@ -16,7 +16,11 @@ const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, "0")
 
 function player(tier: number): PlayerState {
   const born = createPlayer(7, START, NOW, { worldSeed: 27, slot: 3 });
-  return { ...born, tier, heroes: { ...born.heroes, arrival: 0, chests: OWNED } };
+  return {
+    ...born,
+    tier,
+    heroes: tier < FRIENDS_TIER ? born.heroes : { ...born.heroes, arrival: 0, chests: OWNED },
+  };
 }
 
 function served(earned: number, tier: number = FRIENDS_TIER, more: Partial<PlayerState> = {}) {
@@ -131,8 +135,9 @@ describe("prendre les coffres d'ami, par le serveur", () => {
     ["sans rien à prendre", 0, FRIENDS_TIER, "noChest"],
   ])("refusé %s, sans toucher aux coffres", async (_, earned, tier, error) => {
     const t = served(earned, tier);
+    const held = player(tier).heroes.chests;
     expect(await t.take(1)).toMatchObject(refused(error));
-    expect({ chests: t.chests(), taken: t.code.taken }).toEqual({ chests: OWNED, taken: 0 });
+    expect({ chests: t.chests(), taken: t.code.taken }).toEqual({ chests: held, taken: 0 });
     expect(t.names()).not.toContain("enregistrer_coffres_ami");
     expect(await t.gestures()).toEqual([]);
   });

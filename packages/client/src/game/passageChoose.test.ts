@@ -73,8 +73,8 @@ describe("ce que dit et compte la fin (C-17)", () => {
   });
 
   it.each([
-    ["au palier 0", { state: { tier: 0 } }, true, false],
-    ["une sorte ouverte", { state: { tier: 1 } }, true, true],
+    ["palier absent", { state: {} }, true, false],
+    ["une sorte ouverte", { state: { tier: 0 } }, true, true],
     ["l'appareil n'en reçoit pas", { state: { tier: 1 } }, false, false],
     ["palier inconnu", { error: "saison close" }, true, false],
   ])("les notifications ne se disent qu'ouvertes : %s", async (_, body, canPush, notify) => {

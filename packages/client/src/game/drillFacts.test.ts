@@ -24,6 +24,8 @@ function player(drills: Partial<PlayerState["drills"]> = {}): PlayerState {
   const base = createPlayer(7, NOW - 86_400_000, NOW);
   return {
     ...base,
+    boostMs: 0,
+    startBoostMs: 0,
     tier: 12,
     organelles: { ...base.organelles, nucleus: 6, reticulum: 4, nursery: 4 },
     resources: { sugar: 90_000 * MICRO, bricks: 90_000 * MICRO, proteins: 900 * MICRO },

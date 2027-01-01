@@ -14,8 +14,8 @@ function player(day: number, huntsWon: number, tier = 4): PlayerState {
 
 describe("ce qui manque encore pour atteindre un palier (ADR 0200)", () => {
   it.each([
-    ["jour 1 sans chasse", player(1, 0), 5, 2, [HUNT]],
-    ["jour 1, la chasse déjà gagnée", player(1, 1), 5, 2, []],
+    ["jour 1 sans chasse", player(1, 0), 5, null, [HUNT]],
+    ["jour 1, la chasse déjà gagnée", player(1, 1), 5, null, []],
     ["jour 5 sans chasse", player(5, 0), 5, null, [HUNT]],
     ["jour 5 sans chasse, vers le palier 9", player(5, 0), 9, 9, [HUNT]],
   ])("%s", (_, state, tier, minDay, conditions) => {

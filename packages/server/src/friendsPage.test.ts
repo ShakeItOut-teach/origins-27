@@ -89,7 +89,7 @@ function visiting(state: PlayerState, where: unknown) {
 
 function exploring() {
   const start = saved(FRIENDS_TIER - 1);
-  const ready = { ...start, counters: { ...start.counters, mapHarvests: 4 } };
+  const ready = { ...start, counters: { ...start.counters, mapHarvests: 0 } };
   const [place] = visiblePlaces(27, 0);
   if (place === undefined) throw new Error("lieu attendu");
   const sent = applyOrder(ready, { type: "sendExpedition", place: place.id }, NOW);

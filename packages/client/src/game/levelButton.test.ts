@@ -67,7 +67,7 @@ describe("le bouton de niveau quand rien ne l'empêche", () => {
   });
 
   it("n'existe pas avant le palier qui débloque l'amélioration (F-03)", () => {
-    const view = levelView(player({ tier: 1 }), "mitochondrion");
+    const view = levelView(player({ tier: 0 }), "mitochondrion");
     expect(view.step).toBeNull();
     expect(view.shown).toBe(false);
   });
@@ -203,9 +203,9 @@ describe("la légende du « ? »", () => {
   it("se montre dès qu'il y a une icône à nommer, jamais avant", () => {
     const asked = (state: PlayerState, id: OrganelleId): boolean =>
       hasLevelLegend(state, id, levelView(state, id));
-    expect(asked(player({ tier: 1 }), "mitochondrion")).toBe(false);
+    expect(asked(player({ tier: 0 }), "mitochondrion")).toBe(false);
     expect(asked(player(), "mitochondrion")).toBe(true);
     expect(asked(player(), "cilia")).toBe(true);
-    expect(asked(player({ tier: 1, ...site("mitochondrion", 5) }), "mitochondrion")).toBe(true);
+    expect(asked(player({ tier: 0, ...site("mitochondrion", 5) }), "mitochondrion")).toBe(true);
   });
 });

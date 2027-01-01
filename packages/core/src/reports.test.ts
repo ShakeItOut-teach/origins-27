@@ -67,6 +67,8 @@ function player(patch: Partial<PlayerState> = {}, now = NOW, slot = 4): PlayerSt
         mapHarvests: 5,
         huntsWon: 1,
       },
+      boostMs: 0,
+      startBoostMs: 0,
       mutations: ["thrift"],
       organelles: {
         ...base.organelles,

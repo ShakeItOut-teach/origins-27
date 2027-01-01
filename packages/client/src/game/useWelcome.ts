@@ -1,5 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { useEffect, useState } from "react";
+import { guideDesk } from "./guideDesk";
 import { deviceShelf } from "./shelf";
 import { readTutorialMemory } from "./tutorial";
 import { arrivalChestOpened } from "./tutorialGoals";
@@ -27,6 +28,7 @@ export function useWelcome(state: PlayerState): WelcomeView {
       if (!greetsAtBirth(readWelcome(shelf), readTutorialMemory(shelf, state.tier))) return;
       saveWelcome(shelf, "due");
       setDue(true);
+      guideDesk().begin();
     },
     answer: () => {
       saveWelcome(deviceShelf(), "answered");

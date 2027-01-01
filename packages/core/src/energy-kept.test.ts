@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, UNLOCKS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { applyOrder, createPlayer, visiblePlaces } from "./index";
@@ -33,10 +33,16 @@ function atTier3(overrides: Partial<PlayerState> = {}): PlayerState {
 
 describe("l'énergie au-delà du plein", () => {
   it("un nouveau palier remplit la jauge, mais ne la vide jamais", () => {
-    const start = { ...createPlayer(7, T0, T0), energy: ABOVE };
-    const tenth = ok(start, { type: "harvest", taps: 10 }, T0);
-    expect(tenth.tier).toBe(1);
-    expect(tenth.energy).toBe(ABOVE);
+    const base = createPlayer(7, T0, T0);
+    const counters = { ...base.counters, organellesBuilt: UNLOCKS[1]?.condition?.atLeast ?? 0 };
+    for (const [energy, kept] of [
+      [ABOVE, ABOVE],
+      [0, BALANCE.energy.max],
+    ] as const) {
+      const opened = ok({ ...base, counters, energy }, { type: "harvest", taps: 1 }, T0);
+      expect(opened.tier).toBe(1);
+      expect(opened.energy).toBe(kept);
+    }
   });
 
   it("un nouveau palier remplit toujours une jauge pas pleine", () => {

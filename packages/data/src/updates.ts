@@ -13,8 +13,7 @@ import { z } from "zod/mini";
 import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
-  "readyMarches",
-  "wallGuards",
+  "guideAndMarches",
   "samePicture",
   "threeDays",
   "boldSpecimens",
@@ -152,8 +151,7 @@ export const UpdatesSchema = z
 export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
-  { id: "readyMarches", date: "2027-01-01", shows: "troops" },
-  { id: "wallGuards", date: "2027-01-01", shows: "defense" },
+  { id: "guideAndMarches", date: "2027-01-02", shows: "defense" },
   { id: "samePicture", date: "2027-01-01", shows: "buildSlots" },
   { id: "threeDays", date: "2026-12-30", shows: "contest" },
   { id: "boldSpecimens", date: "2026-12-30", shows: "ranking" },
@@ -227,7 +225,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "heroGiant", date: "2026-12-24", shows: "zoneEvents" },
   { id: "heroStars", date: "2026-12-24", shows: "heroGrowth" },
   { id: "heroMeal", date: "2026-12-24", shows: "heroGrowth" },
-  { id: "heroHome", date: "2026-12-24", shows: "upgradeButton", organelle: "symbiosome" },
+  { id: "heroHome", date: "2026-12-24", shows: "heroes", organelle: "symbiosome" },
   { id: "wildPredators", date: "2026-12-24", shows: "genome" },
   { id: "chestParty", date: "2026-12-24", shows: "heroes" },
   { id: "battleReport", date: "2026-12-24", shows: "rivals" },

@@ -8,7 +8,7 @@ import { z } from "zod/mini";
 import { BALANCE } from "./balance";
 import { energyShown } from "./energy";
 import { SEASON_DAYS, TUTORIAL_IDS, UI_ELEMENT_IDS } from "./ids";
-import type { ResourceId, TutorialId, UiElementId } from "./ids";
+import type { OrganelleId, ResourceId, TutorialId, UiElementId } from "./ids";
 import { UNLOCKS, elementTier } from "./unlocks";
 
 /** Les endroits où une étape demande d'être : un onglet et sa rubrique. */
@@ -107,13 +107,40 @@ export interface Tutorial {
   readonly ui: readonly UiElementId[];
   /** Son chapitre, s'il n'apprend aucun élément de la table. */
   readonly chapter?: number | undefined;
+  readonly gift?: Gift | undefined;
   readonly steps: readonly TutorialStep[];
 }
 
 const at = (place: TutorialPlace): TutorialStep => ({ at: place });
 const touch = (mark: TutorialMark, ...via: TutorialMark[]): TutorialStep =>
   via.length > 0 ? { touch: mark, via } : { touch: mark };
-const firstHarvests = UNLOCKS[1]?.condition?.atLeast ?? 1;
+const firstHarvests = 10;
+const { firstRank } = BALANCE.nucleusRule;
+
+interface Gift {
+  readonly sugar: number;
+  readonly bricks: number;
+}
+
+export const FIRST_TROOP_COUNT =
+  UNLOCKS.find(({ condition }) => condition?.counter === "daughterCells")?.condition?.atLeast ?? 1;
+
+const FIRST_TROOP_MARGIN = 1.2;
+
+const FIRST_TROOP: Gift = {
+  sugar: BALANCE.troops.hunter.cost.sugar * FIRST_TROOP_COUNT * FIRST_TROOP_MARGIN,
+  bricks: BALANCE.troops.hunter.cost.bricks * FIRST_TROOP_COUNT * FIRST_TROOP_MARGIN,
+};
+
+function cost(organelle: OrganelleId): Gift {
+  const { firstBuild, buildCost } = BALANCE.organelles[organelle];
+  return firstBuild?.cost ?? buildCost;
+}
+
+const together = (one: Gift, other: Gift): Gift => ({
+  sugar: one.sugar + other.sugar,
+  bricks: one.bricks + other.bricks,
+});
 const TO_GENES: readonly TutorialMark[] = ["genesRubric", "evolveTab"];
 const organelle = (slot: TutorialMark): TutorialStep[] => [
   at("cell"),
@@ -125,6 +152,9 @@ const TutorialSchema = z.object({
   id: z.enum(TUTORIAL_IDS),
   ui: z.array(z.enum(UI_ELEMENT_IDS)),
   chapter: z.optional(z.int().check(z.gte(0))),
+  gift: z.optional(
+    z.strictObject({ sugar: z.int().check(z.gte(0)), bricks: z.int().check(z.gte(0)) }),
+  ),
   steps: z
     .array(
       z.union([
@@ -140,7 +170,6 @@ const TutorialSchema = z.object({
 });
 
 export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
-  { id: "Heroes", ui: ["heroes"], steps: [at("quests"), touch("heroOpen")] },
   {
     id: "Harvest",
     ui: ["cell", "sugarCounter"],
@@ -149,38 +178,50 @@ export const TUTORIALS: readonly Tutorial[] = z.array(TutorialSchema).parse([
   {
     id: "Build",
     ui: ["buildSlots", "productionRate", "constructionTimer"],
+    gift: cost("ribosome"),
     steps: [at("cell"), touch("slotFree"), touch("sheetAction", "slotFree")],
+  },
+  {
+    id: "Bricks",
+    ui: ["bricksCounter"],
+    gift: { sugar: firstRank.sugar, bricks: firstRank.bricks },
+    steps: organelle("slotRibosome"),
+  },
+  {
+    id: "Nucleus",
+    ui: ["upgradeButton"],
+    gift: together(cost("nursery"), FIRST_TROOP),
+    steps: organelle("slotNucleus"),
   },
   {
     id: "BuildQueue",
     ui: ["buildQueue"],
     steps: [at("cell"), { touch: "sheetAction", times: 2, via: ["slotFree", "slotNucleus"] }],
   },
+  { id: "Divide", ui: ["troops"], steps: [at("cell"), touch("train", "slotNursery")] },
+  {
+    id: "Expedition",
+    ui: ["map", "energy"],
+    gift: cost("symbiosome"),
+    steps: [at("map"), touch("place", "mapHome"), touch("placeSend", "place")],
+  },
+  { id: "Heroes", ui: ["heroes"], steps: [at("quests"), touch("heroOpen")] },
+  { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
+  {
+    id: "Hunt",
+    ui: ["hunt", "reports"],
+    steps: [at("map"), touch("prey", "mapHome"), touch("preySend", "prey")],
+  },
+  { id: "Chest", ui: ["dailyQuests", "stock"], steps: [at("quests"), touch("questClaim")] },
   {
     id: "Mutate",
     ui: ["mutationChoice", "creatureTraits"],
     steps: [
-      { touch: "mutation", times: BALANCE.geneGrid.perRow, via: [...TO_GENES] },
+      touch("mutation", ...TO_GENES),
       touch("mutationTake", ...TO_GENES),
       touch("mutationConfirm", ...TO_GENES),
     ],
   },
-  { id: "Bricks", ui: ["bricksCounter"], steps: organelle("slotRibosome") },
-  { id: "Nucleus", ui: ["upgradeButton"], steps: organelle("slotNucleus") },
-  {
-    id: "Expedition",
-    ui: ["map", "energy"],
-    steps: [at("map"), touch("place", "mapHome"), touch("placeSend", "place")],
-  },
-  { id: "Divide", ui: ["troops"], steps: [at("cell"), touch("train", "slotNursery")] },
-  {
-    id: "Hunt",
-    ui: ["hunt"],
-    steps: [at("map"), touch("prey", "mapHome"), touch("preySend", "prey")],
-  },
-  { id: "Chest", ui: ["dailyQuests", "stock"], steps: [at("quests"), touch("questClaim")] },
-  // Monter un héros et dévorer s'ouvrent avec les troupes (ADR 0135, 0139) : la fiche d'un héros.
-  { id: "HeroGrowth", ui: ["heroGrowth"], steps: [at("heroTeam")] },
   { id: "AutoHarvest", ui: ["autoHarvest"], steps: [at("map"), touch("autoHarvest", "cutBack")] },
   { id: "Friends", ui: ["friends"], steps: [touch("friendsTab", "accountOpen")] },
   {

@@ -42,16 +42,14 @@ const ALL: readonly Tab[] = ["cell", "evolve", "map", "stories", "season", "alli
 describe("les onglets qui apparaissent un à un (ADR 0147, ADR 0172)", () => {
   it("à la naissance, la cellule seule : ses coffres d'arrivée d'abord", () => {
     expect(shownTabs(["cell"], [])).toEqual(["cell"]);
-    expect(shownTabs(["cell", "evolve"], ["cell"], true)).toEqual(["cell"]);
-    expect(newTab(["cell", "evolve"], ["cell"], true)).toBeNull();
     expect(newTab(["cell", "evolve"], ["cell"])).toBe("evolve");
   });
 
   it("le tuto en cours montre l'onglet où il mène, même jamais visité", () => {
     const met: Tab[] = ["cell", "evolve", "map"];
     expect(shownTabs(ALL, met)).toEqual(["cell", "evolve", "map", "stories"]);
-    expect(shownTabs(ALL, met, false, ["season"])).toEqual([...met, "stories", "season"]);
-    expect(shownTabs(["cell", "map"], ["cell"], false, ["season"])).toEqual(["cell", "map"]);
+    expect(shownTabs(ALL, met, ["season"])).toEqual([...met, "stories", "season"]);
+    expect(shownTabs(["cell", "map"], ["cell"], ["season"])).toEqual(["cell", "map"]);
   });
 
   it("un seul nouveau à la fois, dans l'ordre de la barre", () => {
@@ -67,18 +65,18 @@ describe("les onglets qui apparaissent un à un (ADR 0147, ADR 0172)", () => {
       ["season", ["cell", "evolve", "map"], ["cell", "evolve", "map", "season"]],
       ["stories", ["cell", "evolve"], ["cell", "evolve", "stories"]],
     ] as const) {
-      expect(newTab(ALL, met, false, [told])).toBe(told);
-      expect(shownTabs(ALL, met, false, [], [told])).toEqual(bar);
+      expect(newTab(ALL, met, [told])).toBe(told);
+      expect(shownTabs(ALL, met, [], [told])).toEqual(bar);
     }
   });
 
   it("l'onglet annoncé ne retient plus rien une fois ouvert, ni quand la table ne l'ouvre pas", () => {
-    expect(newTab(ALL, ["cell", "season"], false, ["season"])).toBe("evolve");
-    expect(newTab(["cell", "evolve", "map"], ["cell"], false, ["season"])).toBe("evolve");
+    expect(newTab(ALL, ["cell", "season"], ["season"])).toBe("evolve");
+    expect(newTab(["cell", "evolve", "map"], ["cell"], ["season"])).toBe("evolve");
   });
 
   it("un onglet retenu se montre quand un tuto y mène", () => {
-    expect(shownTabs(ALL, ["cell"], false, ["map"], ["season"])).toEqual(["cell", "map", "season"]);
+    expect(shownTabs(ALL, ["cell"], ["map"], ["season"])).toEqual(["cell", "map", "season"]);
   });
 
   it("personne ne reste coincé : toucher les onglets de la barre finit par tous les ouvrir", () => {
@@ -88,11 +86,11 @@ describe("les onglets qui apparaissent un à un (ADR 0147, ADR 0172)", () => {
         const told = some(known);
         let met: readonly Tab[] = some(start);
         for (let touch = 0; touch < ALL.length; touch++) {
-          const bar = shownTabs(ALL, met, false, [], told);
+          const bar = shownTabs(ALL, met, [], told);
           expect(bar.filter((tab) => met.includes(tab))).toEqual([...met]);
           met = meet(met, bar.find((tab) => !met.includes(tab)) ?? "cell");
         }
-        expect(shownTabs(ALL, met, false, [], told)).toEqual([...ALL]);
+        expect(shownTabs(ALL, met, [], told)).toEqual([...ALL]);
       }
     }
   });

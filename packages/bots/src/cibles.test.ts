@@ -41,19 +41,20 @@ function played(...args: Parameters<typeof simulate>): Report {
 }
 
 describe("cibles d'équilibrage", () => {
-  it("tout le monde atteint le palier 1 en moins de 15 secondes", () => {
+  it("tout le monde lance son premier chantier en moins de 15 secondes (ADR 0279)", () => {
     for (const profile of Object.values(PROFILES)) {
       for (const seed of SEEDS) {
-        expect(played(profile, seed, HOUR).tierSeconds[1]).toBeLessThanOrEqual(15);
+        expect(played(profile, seed, HOUR).firstBuildSeconds).toBeLessThanOrEqual(15);
       }
     }
   });
 
   // Le propriétaire a voulu un début deux fois plus rapide (journal, 2026-12-08) : 1 à 3 minutes.
-  it("un joueur appliqué choisit sa première mutation en 1 à 3 minutes", () => {
+  it("un joueur appliqué choisit son premier gène après sa première récolte, en moins de 3 minutes (ADR 0279)", () => {
     for (const seed of SEEDS) {
       const report = played(PROFILES.applique, seed, HOUR);
-      expect(report.mutationSeconds).toBeGreaterThanOrEqual(60);
+      const back = (report.firstExpeditionSeconds ?? Infinity) + BALANCE.expedition.firstSeconds;
+      expect(report.mutationSeconds).toBeGreaterThanOrEqual(back);
       expect(report.mutationSeconds).toBeLessThanOrEqual(180);
     }
   });
@@ -221,17 +222,23 @@ describe("cibles des quêtes du jour", () => {
 });
 
 describe("cibles du palier 5 (les rivaux)", () => {
-  const DAY = 24 * HOUR;
   // Une seule partie par graine, rejouée par tous les tests : trente heures de jeu.
   const games = [1, 2, 3, 4].map((seed) => played(PROFILES.applique, seed, 30 * HOUR, "time"));
 
-  it("le palier s'ouvre à la première seconde du deuxième jour pour qui a gagné une chasse", () => {
-    for (const report of games) expect(report.tierSeconds[5]).toBe(DAY);
+  const opened = (report: Report): number => report.tierSeconds[5] ?? Number.POSITIVE_INFINITY;
+
+  it("le palier s'ouvre à la première chasse gagnée, sans attendre un autre jour (ADR 0279)", () => {
+    for (const report of games) {
+      expect(opened(report)).toBe(report.firstHuntWonSeconds);
+      expect(opened(report)).toBeLessThan(HOUR);
+    }
   });
 
   it("la première attaque part dans les dix minutes", () => {
     for (const report of games) {
-      expect((report.firstRaidSeconds ?? Number.POSITIVE_INFINITY) - DAY).toBeLessThanOrEqual(600);
+      expect(
+        (report.firstRaidSeconds ?? Number.POSITIVE_INFINITY) - opened(report),
+      ).toBeLessThanOrEqual(600);
     }
   });
 
@@ -243,11 +250,8 @@ describe("cibles du palier 5 (les rivaux)", () => {
   it("le robot qui attaque dès l'ouverture n'est pas attaqué dans les heures qui suivent", () => {
     // Attaquer fait perdre la protection du nouveau joueur, mais les rivaux mettent au moins
     // cinq heures à venir : en quatre heures de rivaux, il ne se passe rien.
-    // La partie de trente heures de la graine 1 suffit : la simulation ne dépend pas de sa
-    // durée, ses 28 premières heures sont celles d'une partie de 28 heures, seconde par seconde.
-    // La rejouer à part coûtait plus que la limite de temps quand la machine était chargée.
     const [report] = games;
-    const window = 28 * HOUR;
+    const window = (report === undefined ? 0 : opened(report)) + 4 * HOUR;
     expect(report?.firstRaidResultSeconds ?? Number.POSITIVE_INFINITY).toBeLessThanOrEqual(window);
     expect(report?.firstAttackSeconds ?? Number.POSITIVE_INFINITY).toBeGreaterThan(window);
   });

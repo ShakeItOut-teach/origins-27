@@ -8,7 +8,7 @@ import { geneGrid } from "./geneGrid";
 import { STAT_ICONS } from "./statFacts";
 import { signedPercent } from "./researchTree";
 
-const state = { ...createPlayer(7, 0, 0, { worldSeed: 27, slot: 4 }), tier: 2 };
+const state = { ...createPlayer(7, 0, 0, { worldSeed: 27, slot: 4 }), tier: 4 };
 
 describe("l'effet d'un gène en icône et en chiffre", () => {
   it("chaque gène dit le chiffre que lit le moteur, et la phrase le redit à voix haute", () => {

@@ -35,7 +35,13 @@ async function storedIn(shape: (state: PlayerState) => object) {
   await repo.commit({
     playerId: ALICE,
     expectedVersion: saved.version,
-    state: JSON.stringify(shape(start.state)),
+    state: JSON.stringify(
+      shape({
+        ...start.state,
+        tier: HEROES.growTier,
+        organelles: { ...start.state.organelles, symbiosome: 1 },
+      }),
+    ),
     order: null,
   });
   return { deps, repo };
@@ -60,9 +66,12 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
     { type: "devourHero", eater: "heros-megalodon", eaten: "heros-limule" },
   ];
 
-  it("ouvrir et placer sont acceptés dès le palier 0, et une ouverture rejouée n'ouvre rien de plus", async () => {
-    const { deps } = setup();
+  it("ouvrir et placer attendent la maison des héros (ADR 0279), et une ouverture rejouée n'ouvre rien de plus", async () => {
     const body = { orderId: id(1), order: orders[0] };
+    expect(await handleOrder(setup().deps, ALICE, body)).toMatchObject({
+      outcome: { ok: false, error: "locked" },
+    });
+    const deps = await stored((state) => state);
     const opened = await handleOrder(deps, ALICE, body);
     expect(opened).toMatchObject({ status: "done", outcome: { ok: true } });
     const after = await heroes(deps);
@@ -187,6 +196,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
   it("le coffre de plus des tâches se garde en base (version 32) et s'ouvre plus généreux", async () => {
     const deps = await stored((state) => ({
       ...state,
+      ...{ boostMs: 0, startBoostMs: 0 },
       heroes: { ...state.heroes, chests: 1, arrival: 0, bonus: 1, opened: 20 },
     }));
     expect(await heroes(deps)).toMatchObject({ chests: 1, bonus: 1 });
@@ -274,7 +284,7 @@ describe("les ordres des héros passent par le serveur (ADR 0135)", () => {
   });
 
   it("deux ouvertures simultanées n'ouvrent jamais plus de coffres que d'ordres acceptés", async () => {
-    const { deps } = setup();
+    const deps = await stored((state) => state);
     const open = (n: number) =>
       handleOrder(deps, ALICE, { orderId: id(n), order: { type: "openHeroChest", count: 1 } });
     const replies = await Promise.all([open(1), open(2)]);

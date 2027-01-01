@@ -39,7 +39,8 @@ export function withHuman(
   more: Partial<PlayerState> = {},
 ): { readonly state: PlayerState; readonly rival: Rival } {
   const slot = Number(place.id.slice(2));
-  const born = createPlayer(8, SEASON, NOW, { worldSeed: 27, slot });
+  const fresh = createPlayer(8, SEASON, NOW, { worldSeed: 27, slot });
+  const born = { ...fresh, organelles: { ...fresh.organelles, symbiosome: 1 } };
   const troops = partyOf({ hunter: 20 });
   const card = humanCard({ ...born, tier: 6, troops, shieldUntil: 0, ...more });
   const beside = withCrowd(state, { cards: [card] });

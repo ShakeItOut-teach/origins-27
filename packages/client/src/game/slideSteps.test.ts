@@ -86,8 +86,9 @@ describe("le prochain pas : une seule carte, l'amélioration utile", () => {
     expect(nextStep(player(4, false))).toBeNull();
   });
 
-  it("au palier 0, aucun organite n'est ouvert : rien à proposer", () => {
-    expect(nextStep(player(0))).toBeNull();
+  it("au palier 0, la Mitochondrie d'abord ; sans de quoi payer, rien à proposer", () => {
+    expect(nextStep(player(0))?.id).toBe("mitochondrion");
+    expect(nextStep(player(0, false))).toBeNull();
   });
 });
 
@@ -103,7 +104,10 @@ describe("canStep : ce que le moteur accepterait maintenant", () => {
       }
     }
     expect(ORGANELLE_IDS.some((id) => canStep(player(4), id))).toBe(true);
-    expect(ORGANELLE_IDS.some((id) => canStep(player(0), id))).toBe(false);
+    expect(ORGANELLE_IDS.filter((id) => canStep(player(0), id))).toEqual([
+      "mitochondrion",
+      "ribosome",
+    ]);
   });
 
   it("un organite pas encore bâti dont le premier chantier est en cours : « Améliorer » reste possible", () => {

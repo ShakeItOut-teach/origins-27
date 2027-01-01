@@ -5,6 +5,7 @@
 import {
   ZONE_COUNT,
   allBoostsOpen,
+  boostedWork,
   boostsReady,
   capacity,
   orderTier,
@@ -94,7 +95,10 @@ export function boostTarget(state: PlayerState, now: number): BoostTarget | null
   if (boostsReady(state) === 0) return null;
   const research = (state.research?.endsAt ?? now) - now;
   const construction = (state.construction?.endsAt ?? now) - now;
-  if (!allBoostsOpen(state.tier)) return construction > 0 ? "construction" : null;
+  if (!allBoostsOpen(state.tier)) {
+    if (construction > 0) return "construction";
+    return boostedWork(state, "training") === null ? null : "training";
+  }
   if (research > LONG_RESEARCH_MS) return "research";
   if (construction > WORTH_BOOSTING_MS) return "construction";
   return research > WORTH_BOOSTING_MS ? "research" : null;

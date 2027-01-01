@@ -49,7 +49,7 @@ function player(tier: number, rich = false): PlayerState {
   return {
     ...base,
     tier,
-    organelles: { ...base.organelles, mitochondrion: 4, nucleus: 2 },
+    organelles: { ...base.organelles, symbiosome: 1, mitochondrion: 4, nucleus: 2 },
     resources: rich ? { ...base.resources, ...RICH } : base.resources,
   };
 }
@@ -117,7 +117,7 @@ afterEach(() => {
 });
 
 /** Le premier palier où les organites se montrent. */
-const SLOTS_TIER = elementTier("buildSlots");
+const SLOTS_TIER = elementTier("heroes");
 
 describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
   const badge = (id: string) => `data-testid="slot-badge-${id}"`;
@@ -134,12 +134,7 @@ describe("la pastille d'un organite sur la lame (ADR 0172)", () => {
     expect(html).toMatch(/aria-label="Symbiosome, niveau 1"/);
   });
 
-  it("avant les organites, le Symbiosome tait son niveau", () => {
-    const chests = { count: 3, tone: "reward" } as const;
-    const html = layer(player(SLOTS_TIER - 1), null, {}, { chests });
-    expect(html).toContain(badge("symbiosome"));
-    expect(html).toContain('aria-label="Symbiosome, 3 à prendre"');
-    expect(html).not.toContain("slot-level-symbiosome");
+  it("le Symbiosome bâti dit son niveau", () => {
     expect(layer(player(SLOTS_TIER))).toContain("slot-level-symbiosome");
   });
 
@@ -192,8 +187,9 @@ describe("la lame de la cellule (ADR 0134)", () => {
   });
 
   it("l'appui long s'explique sous la lame, dès son palier, tant qu'il n'a pas servi", () => {
-    expect(SLOTS_TIER).toBeLessThan(tierOf(ARRANGE_OPENS_WITH));
-    const before = stage(player(SLOTS_TIER));
+    const first = elementTier("buildSlots");
+    expect(first).toBeLessThan(tierOf(ARRANGE_OPENS_WITH));
+    const before = stage(player(first));
     expect(before).not.toContain("Gardez le doigt");
     expect(before).toContain('data-testid="cell-caption"');
     expect(stage(player(tierOf(ARRANGE_OPENS_WITH)))).toContain("Gardez le doigt sur un organite");
@@ -258,20 +254,11 @@ describe("la lame de la cellule (ADR 0134)", () => {
     expect(markup.match(/data-testid="slot-timer"/g)).toHaveLength(1);
   });
 
-  it("avant les organites, le Noyau n'a aucune pastille", () => {
-    const early = player(SLOTS_TIER - 1);
-    expect(
-      layer({
-        ...early,
-        construction: {
-          organelle: "nucleus",
-          toLevel: 3,
-          endsAt: NOW + 90_000,
-          durationMs: 90_000,
-          helped: false,
-        },
-      }),
-    ).not.toContain('data-testid="slide-core"');
+  it("avant son palier, la maison des héros n'a ni place ni pastille (F-03)", () => {
+    const base = player(SLOTS_TIER - 1);
+    const early = { ...base, organelles: { ...base.organelles, symbiosome: 0 } };
+    expect(layer(early)).not.toContain("symbiosome");
+    expect(layer(player(SLOTS_TIER))).toContain("symbiosome");
   });
 
   it("pendant le réglage des couleurs, l'organite choisi le dit, à voix haute et d'un anneau", () => {

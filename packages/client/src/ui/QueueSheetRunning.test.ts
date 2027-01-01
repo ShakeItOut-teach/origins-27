@@ -325,7 +325,7 @@ describe("le chantier en cours, en tête de la fiche de la file", () => {
   });
 
   it("aucun bouton ni légende des accélérateurs avant leur palier (F-03)", () => {
-    const before = working({ tier: OPENS - 1 });
+    const before = working({ tier: OPENS - 1, startBoostMs: 0 });
     expect(runningOf(shown(before))).not.toBe("");
     expect(runningOf(shown(before))).not.toContain("<button");
     expect(queueLegend(before, "fr").map(({ id }) => id)).not.toContain("boost");

@@ -28,7 +28,7 @@ import { TroopStage } from "./TroopStage";
 import { TroopTray } from "./TroopTray";
 
 const T0 = 1_800_000_000_000;
-const nothing = (): void => undefined;
+const nothing = (): undefined => undefined;
 
 function player(rich: boolean, tier = 8): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
@@ -375,7 +375,7 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
         new RegExp(`<div[^>]* id="${path}"[^>]*>(?:(?!</div>)[^])*rank-path-3`),
       );
       expect(html, id).toMatch(
-        new RegExp(`<div[^>]* id="${wait}"[^>]*><p[^>]*>Pas avant le jour 2 et une chasse gagnée`),
+        new RegExp(`<div[^>]* id="${wait}"[^>]*><p[^>]*>Pas avant une chasse gagnée`),
       );
     }
   });
@@ -383,7 +383,7 @@ describe("un niveau fermé (F-03, G-13, G-22)", () => {
   it("un organite encore fermé : sa phrase dans le panneau, jamais son nom (F-03)", () => {
     const early = level(player(true, 4), "chaetognath", 4);
     expect(early.slice(early.indexOf('data-testid="troop-tray"'))).toContain(
-      ">Pas avant le jour 2 et une chasse gagnée.<",
+      ">Pas avant une chasse gagnée.<",
     );
     expect(early).not.toMatch(/Paroi|Récepteurs|need-(?:wall|receptor)/);
     for (const tier of [5, 8]) {

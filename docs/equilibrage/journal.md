@@ -7208,3 +7208,42 @@ sur 17 au lieu de 0, trop peu pour conclure. Un humain peut être pillé plus vi
 Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre humains, un robot qui chasse d'abord pendant le premier jour, une armée géante dont le joueur s'arrête.
 
 **Pour rejouer :** `C:/Users/thier/Desktop/origins-27/reports/energie-moins-chere/mesures` et `…/concours-trois-jours/mesures/energie`, hors du dépôt.
+
+## 2027-01-01 — Un départ guidé pas à pas (ADR 0279)
+
+**Intention :** qu'un nouveau joueur comprenne quoi faire, et voie bâtiments, troupes, récolte, héros, chasse et attaque dans sa première visite.
+
+**Changement :**
+
+| Chiffre                                                  | avant                      | maintenant                                   |
+| -------------------------------------------------------- | -------------------------- | -------------------------------------------- |
+| palier des héros, des coffres et du Symbiosome           | 0, bâti à la naissance     | 4, à bâtir (60 ATP, 20 lipides, 30 s)        |
+| palier du Centrosome et des troupes                      | 4                          | 2                                            |
+| palier des lipides                                       | 2                          | 0                                            |
+| palier de la Vacuole et des Cils                         | 1                          | 3                                            |
+| palier des premiers gènes                                | 2                          | 4                                            |
+| prix d'un gène pris seul                                 | impossible, deux d'un coup | la moitié de la ligne                        |
+| ouverture des rivaux (palier 5)                          | une chasse et le jour 2    | une chasse                                   |
+| première récolte, chasse et attaque                      | 30 s, 68 s, trajet entier  | 20, 24 et 24 s, une fois                     |
+| réserve d'ATP sans Vacuole                               | 80                         | 160                                          |
+| première heure d'accélérateur                            | avec les premiers coffres  | à la naissance, déduite des premiers coffres |
+| récompenses des tutos Build, Bricks, Nucleus, Expedition | selon le chapitre          | le prix de l’étape suivante                  |
+| quête de bienvenue                                       | aucune                     | ouvrir 3 coffres de héros                    |
+
+**Mesure avant et après,** robot de la première session (`playFirstSession`, huit mondes, il récolte et finit ses chantiers), puis robot appliqué (`simulate`), en secondes depuis la naissance. Un robot ne lit pas : il va bien plus vite qu'un
+humain, seuls l'ordre et l'écart se comparent.
+
+| Étape                             | avant           | maintenant |
+| --------------------------------- | --------------- | ---------- |
+| première récolte rentrée          | 143             | 24         |
+| chasse ouverte                    | 323 à 521       | 24         |
+| coffres d'arrivée ouverts         | 0               | 25         |
+| plus longue attente, 20 minutes   | 49 à 164        | 0 à 30     |
+| premier gène (appliqué)           | 117             | 25         |
+| première chasse gagnée (appliqué) | 458 à 551       | 49         |
+| première attaque (appliqué)       | 86 400 (jour 2) | 49         |
+
+Le guide entier, joué dans Edge en temps réel par un robot qui touche dès qu'il peut : 3 min 32 s.
+
+**À surveiller.** Le Noyau passe au niveau 3 entre 35 et 1 005 secondes selon le monde, pour 633 à 1 467 avant ; au niveau 4, entre 1 422 et 3 535, à peu près comme avant. Attaquer dès la première visite expose aussi plus tôt : le
+premier assaut d'un rival est mesuré plus de quatre heures après l'ouverture.

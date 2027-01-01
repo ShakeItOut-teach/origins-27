@@ -26,7 +26,7 @@ function player(tier: number, mutations: readonly MutationId[], sugar = 1_000_00
 
 describe("le robot choisit ses gènes dans la grille", () => {
   it("à la première ligne, les premiers gènes libres", () => {
-    expect(genesToChoose(player(2, []))).toEqual({
+    expect(genesToChoose(player(4, []))).toEqual({
       type: "chooseGenes",
       genes: ["fastMetabolism", "digestivePouch"],
     });
@@ -48,7 +48,7 @@ describe("le robot choisit ses gènes dans la grille", () => {
 
   it("une paire entamée se complète par le premier gène libre", () => {
     // Une ancienne partie : la Paroi épaisse déjà prise, il ne reste qu'un gène à prendre.
-    expect(genesToChoose(player(2, ["thickWall"]))).toEqual({
+    expect(genesToChoose(player(4, ["thickWall"]))).toEqual({
       type: "chooseGenes",
       genes: ["fastMetabolism"],
     });

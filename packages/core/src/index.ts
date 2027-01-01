@@ -56,6 +56,7 @@ export { advance } from "./advance";
 export { BOOST_MS, boostChoices, boostedWork, boostsKept, boostsReady } from "./boost";
 export type { BoostChoice } from "./boost";
 export { allBoostsOpen } from "./start-boost";
+export { daughterCells } from "./sorties";
 export { undoWindow } from "./undo-window";
 export {
   CROWD_MAX_TAKEN,
@@ -82,6 +83,7 @@ export {
   rowGenes,
   rowPrice,
   rowTier,
+  genesPrice,
 } from "./gene-grid";
 export type { GeneRowOffer } from "./gene-grid";
 export {

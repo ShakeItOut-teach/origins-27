@@ -9,6 +9,7 @@ import type { PigmentId } from "@o27/data";
 import { useEffect, useRef, useState } from "react";
 import { PLAY_STEPS, needsArrival, newSteps, readArrivalSteps, saveArrivalSteps } from "./arrival";
 import { deviceShelf } from "./shelf";
+import type { GuideDeskView } from "./guideDesk";
 import { noteGesture } from "./gestures";
 import { nearestPigment, takePigment } from "./pigment";
 import type { GameStore } from "./store";
@@ -16,7 +17,6 @@ import { meet, newTab, readTabsMet, readTabsTold, saveTabsMet, shownTabs } from 
 import type { Place, Rubric, Tab } from "./tabs";
 import { tutorialOf } from "./tutorial";
 import type { Running } from "./tutorial";
-import { arrivalChestOpened } from "./tutorialGoals";
 import { tutorialTabs } from "./tutorialMarks";
 import { useWelcome } from "./useWelcome";
 import type { WelcomeView } from "./useWelcome";
@@ -30,6 +30,7 @@ export interface ArrivalInput {
   /** La teinte que la cellule a déjà : le pigment proposé d'office en est le plus proche. */
   readonly hue: number;
   readonly go: (tab: Tab, rubric: Rubric) => void;
+  readonly guide: Pick<GuideDeskView, "on" | "tabs">;
   /** L'horloge injectée (F-18) : le temps passé sur chaque écran de l'arrivée (C-17). */
   readonly clock: () => number;
 }
@@ -59,24 +60,26 @@ interface TabsAsk {
   readonly need?: readonly Tab[];
   readonly told?: readonly Tab[];
   readonly covered?: boolean;
+  readonly guided?: boolean;
 }
 
 export function arrivalTabs(
   open: readonly Tab[],
   met: readonly Tab[] | null,
-  state: Pick<PlayerState, "heroes">,
-  { need = [], told = [], covered = false }: TabsAsk = {},
+  { need = [], told = [], covered = false, guided = false }: TabsAsk = {},
 ): { readonly bar: readonly Tab[]; readonly fresh: Tab | null } {
   if (met === null) return { bar: open, fresh: null };
-  const hold = !arrivalChestOpened(state);
   return {
-    bar: shownTabs(open, met, hold, need, told),
-    fresh: covered ? null : newTab(open, met, hold, told),
+    bar: guided
+      ? open.filter((tab) => met.includes(tab) || need.includes(tab))
+      : shownTabs(open, met, need, told),
+    fresh: covered || guided ? null : newTab(open, met, told),
   };
 }
 
 export function useArrival(input: ArrivalInput): ArrivalView {
-  const { state, store, open } = input;
+  const { state, store, open, guide } = input;
+  const guided = guide.on;
   const ready = store.isReady();
   // Une partie neuve s'ouvre sur l'arrivée ; « Naître » la lève et fait naître la cellule.
   const [cover, setCover] = useState(() => needsArrival(state));
@@ -115,22 +118,26 @@ export function useArrival(input: ArrivalInput): ArrivalView {
     for (const gesture of step.gestures) noteGesture(gesture);
   }, [state]);
 
-  const next = arrivalTabs(open, met, state, { covered }).fresh;
+  const next = arrivalTabs(open, met, { covered, guided }).fresh;
   const [told, setTold] = useState(() => ({ at: next, tabs: readTabsTold(deviceShelf()) }));
   if (told.at !== next) setTold({ at: next, tabs: readTabsTold(deviceShelf()) });
-  const { fresh } = arrivalTabs(open, met, state, { covered, told: told.tabs });
+  const { fresh } = arrivalTabs(open, met, { covered, guided, told: told.tabs });
 
-  // Les coffres d'arrivée d'abord : les autres onglets se montrent une fois le premier ouvert.
   const suggested = nearestPigment(input.hue);
   return {
     covered,
-    busy: covered || welcome.due,
+    busy: covered || welcome.due || guided,
     welcome,
     newborn,
     bar: (running) =>
-      arrivalTabs(open, met, state, {
-        need: running === null ? [] : tutorialTabs(tutorialOf(running.id).steps),
+      arrivalTabs(open, met, {
+        need: guided
+          ? guide.tabs
+          : running === null
+            ? []
+            : tutorialTabs(tutorialOf(running.id).steps),
         told: told.tabs,
+        guided,
       }).bar,
     fresh,
     screen: {
@@ -142,7 +149,7 @@ export function useArrival(input: ArrivalInput): ArrivalView {
         setCover(false);
         setNewborn(true);
         welcome.born();
-        input.go("cell", "chests");
+        input.go("cell", "slide");
       },
       clock: input.clock,
     },

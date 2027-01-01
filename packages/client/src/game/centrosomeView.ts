@@ -10,7 +10,7 @@ import {
   troopShown,
 } from "@o27/core";
 import type { BirthUpkeep, PlayerState } from "@o27/core";
-import { RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
+import { FIRST_TROOP_COUNT, RESOURCE_IDS, TRAIN_COUNT_MAX, TROOP_ROLE_KEYS } from "@o27/data";
 import type { Gesture, Order, OrganelleId, ResourceId, TroopId } from "@o27/data";
 import { roleOf } from "./army";
 import type { ArmyLine } from "./army";
@@ -31,6 +31,10 @@ export interface Asked {
 }
 
 export const AS_OFFERED: Asked = { count: Infinity, by: "offered" };
+const FIRST_OFFERED: Asked = { count: FIRST_TROOP_COUNT, by: "offered" };
+
+export const asOffered = (state: Pick<PlayerState, "tier">): Asked =>
+  isVisible("map", state.tier) ? AS_OFFERED : FIRST_OFFERED;
 export const ONE_BIRTH: Asked = { count: 1, by: "one" };
 
 const ASKED_GESTURES: Readonly<Record<Asked["by"], Gesture>> = {

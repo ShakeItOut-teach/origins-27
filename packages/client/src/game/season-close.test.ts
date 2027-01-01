@@ -112,23 +112,23 @@ describe("les lignes d'une espèce du podium", () => {
 });
 
 describe("les niveaux de la cellule figée", () => {
-  it("au palier 0, aucune étiquette, même avec le Noyau au niveau 1 : le jeu n'en montrait pas", () => {
+  it("au palier 0, le Noyau seul, comme à l'écran", () => {
     const fresh = at(END);
     expect(fresh.tier).toBe(0);
     expect(fresh.organelles.nucleus).toBe(1);
-    expect(frozenLevels(fresh)).toEqual([]);
+    expect(frozenLevels(fresh)).toEqual(["nucleus"]);
   });
 
   it("dès le palier 1, les organites construits", () => {
     const built = { ...at(END), tier: 1 };
     const state = { ...built, organelles: { ...built.organelles, mitochondrion: 2 } };
-    expect(frozenLevels(state)).toEqual(["mitochondrion", "nucleus", "symbiosome"]);
+    expect(frozenLevels(state)).toEqual(["mitochondrion", "nucleus"]);
   });
 
   it("ni l'Emballeur ni l'Estomac, retirés, même déjà bâtis (ADR 0135)", () => {
     const built = { ...at(END), tier: 9 };
     const state = { ...built, organelles: { ...built.organelles, golgi: 4, lysosome: 3 } };
-    expect(frozenLevels(state)).toEqual(["nucleus", "symbiosome"]);
+    expect(frozenLevels(state)).toEqual(["nucleus"]);
   });
 
   it("le chiffre seul sur un organite, « Niv. » sur le Noyau, comme en jeu", () => {

@@ -39,6 +39,7 @@ interface Props {
   readonly lang: Lang;
   /** La Cellule est-elle l'onglet ouvert, sur sa lame ? Sinon, seule la cellule reste, à part. */
   readonly shown: boolean;
+  readonly isGuided?: boolean;
   /** Un organite touché, sur la lame ou dans le tableau : sa page, ou sa fiche (ADR 0125). */
   readonly onPick: (id: OrganelleId) => void;
   /** Ouvre la fiche d'un organite. */
@@ -129,7 +130,7 @@ export function CellStage(props: Props) {
               onLift={() => {
                 markTip("lift");
               }}
-              tip={tipShown ? t("slide.tip") : null}
+              tip={tipShown && !props.isGuided ? t("slide.tip") : null}
             >
               {children}
             </Slide>

@@ -2,6 +2,7 @@ import { enArrivalFilm, frArrivalFilm } from "./arrival-film";
 import { enCentrosomePage, frCentrosomePage } from "./centrosome-page";
 import { enFriendsPage, frFriendsPage } from "./friends-page";
 import { enGuard, frGuard } from "./guard";
+import { enGuidePage, frGuidePage } from "./guide-page";
 import { enLegal, frLegal } from "./i18n/legal";
 import { enScience, frScience } from "./i18n/science";
 import { en, enAddress, enLink, fr, frAddress, frLink } from "./index";
@@ -24,6 +25,8 @@ export const TEXT_SETS: readonly (readonly [
   ["enLegal", enLegal],
   ["frCentrosomePage", frCentrosomePage],
   ["enCentrosomePage", enCentrosomePage],
+  ["frGuidePage", frGuidePage],
+  ["enGuidePage", enGuidePage],
   ["frArrivalFilm", frArrivalFilm],
   ["enArrivalFilm", enArrivalFilm],
   ["frFriendsPage", frFriendsPage],

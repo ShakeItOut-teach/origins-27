@@ -1,7 +1,7 @@
 import { nextSpyAt, raidEnergy } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { formatEnergy } from "./energyText";
-import type { Guard } from "./targetForecast";
+import type { Fight, Guard } from "./targetForecast";
 import { fillText, formatDuration, translate } from "./text";
 import type { Lang } from "./text";
 import { tutorialText } from "./tutorial";
@@ -16,6 +16,12 @@ export function notEnoughText(guard: Guard, lang: Lang, canSpy = false): string 
   const key =
     guard.known === "range" || guard.known === "none" ? WAYS[guard.known][spied] : "cut.fore.short";
   return tutorialText(translate(lang, key), (name) => translate(lang, name));
+}
+
+export function firstOdds(state: PlayerState, { guard, wins, force }: Fight, lang: Lang) {
+  if (state.firstRaidDone || guard.known !== "range") return undefined;
+  const middle = (guard.low + guard.high) / 2;
+  return wins(force(state.troops), middle) ? translate(lang, "cut.fore.likely") : undefined;
 }
 
 export interface SendOffer {

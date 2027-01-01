@@ -186,22 +186,21 @@ describe("les rubriques d'évolution, leurs aides repliées", () => {
     }
     const early = page("troops", ranked(4, 3));
     expect(early).not.toMatch(/need-receptor|Récepteurs/);
-    expect(early).toContain(">Pas avant le jour 2 et une chasse gagnée.<");
+    expect(early).toContain(">Pas avant une chasse gagnée.<");
   });
 
-  it("avant les rivaux, l'organite que le niveau 3 attend dit son jour et la chasse qui l'ouvre", () => {
+  it("avant les rivaux, l'organite que le niveau 3 attend dit la chasse qui l'ouvre", () => {
     const html = page("troops", ranked(4, 2));
     expect(html).not.toMatch(/need-wall|Paroi/);
-    expect(html).toContain(">Pas avant le jour 2 et une chasse gagnée.<");
+    expect(html).toContain(">Pas avant une chasse gagnée.<");
     const later = page("troops", ranked(5, 2));
     expect(later).toContain('data-testid="need-wall"');
     expect(later).not.toContain('data-testid="need-day"');
     expect(page("troops", ranked(4, 1))).not.toContain('data-testid="need-day"');
   });
 
-  it("la chasse déjà gagnée n'est plus demandée, un jour passé n'est plus annoncé", () => {
+  it("la chasse déjà gagnée n'est plus demandée, et aucun jour n'est annoncé (ADR 0279)", () => {
     const won = page("troops", ranked(4, 2, { hunts: 1 }));
-    expect(won).toContain(">Pas avant le jour 2.<");
     expect(won).not.toContain("chasse");
     const late = page("troops", ranked(4, 2, { day: 5 }));
     expect(late).toContain(">Pas avant une chasse gagnée.<");

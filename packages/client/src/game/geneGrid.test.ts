@@ -39,7 +39,7 @@ function player(change: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
   return {
     ...base,
-    tier: 2,
+    tier: 4,
     resources: { sugar: 1_000_000 * MICRO, bricks: 0, proteins: 0 },
     ...change,
   };
@@ -229,9 +229,9 @@ describe("ce qu'attend une ligne fermée (G-38)", () => {
 
 describe("les mots de la grille", () => {
   it("ce qui reste à toucher, et le bouton, écrits pour le nombre (G-35)", () => {
-    expect(pickMoreText(0, "fr")).toBeNull();
-    expect(pickMoreText(1, "fr")).toBe("Touchez encore un gène.");
-    expect(pickMoreText(2, "fr")).toBe("Touchez encore 2 gènes.");
+    expect(pickMoreText(2, 2, "fr")).toBeNull();
+    expect(pickMoreText(2, 1, "fr")).toBeNull();
+    expect(pickMoreText(2, 0, "fr")).toBe("Touchez un gène, ou jusqu’à 2.");
     expect(takeLabel(1, "fr")).toBe("Prendre ce gène");
     expect(takeLabel(2, "fr")).toBe("Prendre ces 2 gènes");
     expect(takeLabel(2, "en")).toBe("Take these 2 genes");
@@ -262,8 +262,8 @@ describe("les mots de la grille", () => {
 
   it("la consigne, écrite pour le nombre", () => {
     expect(pickText(1, "fr")).toBe("Choisissez un gène.");
-    expect(pickText(2, "fr")).toBe("Choisissez 2 gènes.");
-    expect(pickText(2, "en")).toBe("Choose 2 genes.");
+    expect(pickText(2, "fr")).toBe("Choisissez un gène, ou jusqu’à 2.");
+    expect(pickText(2, "en")).toBe("Choose one gene, or up to 2.");
   });
 
   it("la dernière ligne prise annonce l'APEX, pas les autres", () => {

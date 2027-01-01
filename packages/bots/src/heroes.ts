@@ -84,7 +84,7 @@ export function followOrder(state: PlayerState): Order | null {
 /** Le prochain ordre des héros, ou `null` quand il n'y a plus rien d'utile à faire. */
 export function nextHeroOrder(state: PlayerState): Order | null {
   const heroes = state.heroes;
-  if (heroes.chests > 0) {
+  if (heroes.chests > 0 && state.organelles.symbiosome > 0) {
     return { type: "openHeroChest", count: Math.min(heroes.chests, HEROES.openAtOnce) };
   }
   for (const slot of HERO_SLOTS) {

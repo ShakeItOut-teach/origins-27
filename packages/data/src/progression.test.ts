@@ -39,10 +39,10 @@ describe("la rotation des prérequis du Noyau (lot 3, ADR 0104)", () => {
     ]);
   });
 
-  it("3 à 5 organites aux rangs 2 à 8, 4 à 7 dès le rang 9 ; l'ensemble change à chaque rang", () => {
+  it("2 organites au rang 2, 3 à 5 aux rangs 3 à 8, 4 à 7 dès le rang 9 ; l'ensemble change à chaque rang", () => {
     for (let rank = 2; rank <= BALANCE.higherRanks.maxLevel; rank++) {
       const count = row(rank).length;
-      if (rank <= 8) expect(count).toBeGreaterThanOrEqual(3);
+      if (rank <= 8) expect(count).toBeGreaterThanOrEqual(rank === 2 ? 2 : 3);
       if (rank <= 8) expect(count).toBeLessThanOrEqual(5);
       else expect([4, 5, 6, 7]).toContain(count);
       if (rank > 2) expect(row(rank)).not.toEqual(row(rank - 1));

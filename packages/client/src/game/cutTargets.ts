@@ -95,7 +95,7 @@ export const placeTarget = (state: PlayerState, place: Place): CutTarget => ({
   id: place.id,
   side: "pve",
   art: placeArt(place.kind),
-  durationMs: placeOffer(place).durationMs,
+  durationMs: placeOffer(place, state).durationMs,
   restingMs: restingMs(state, place.id),
 });
 

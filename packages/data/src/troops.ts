@@ -72,7 +72,7 @@ export const TroopsSchema = z.strictObject({
 
 export const TROOPS = {
   hunter: {
-    tier: 4,
+    tier: 2,
     rank: 1,
     family: null,
     cost: { sugar: 30, bricks: 0 },
@@ -84,7 +84,7 @@ export const TROOPS = {
     upkeep: 1,
   },
   armored: {
-    tier: 4,
+    tier: 2,
     rank: 1,
     family: null,
     cost: { sugar: 20, bricks: 10 },
@@ -96,7 +96,7 @@ export const TROOPS = {
     upkeep: 1,
   },
   swift: {
-    tier: 4,
+    tier: 2,
     rank: 1,
     family: null,
     cost: { sugar: 25, bricks: 5 },

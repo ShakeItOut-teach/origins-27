@@ -32,6 +32,7 @@ const SLIDE: Place = { tab: "cell", rubric: "slide" };
 const input = (open: readonly Tab[], state: PlayerState, here: Place): ArrivalInput => ({
   state,
   store: { send: () => ({ ok: true, state: opened, events: [] }), isReady: () => true },
+  guide: { on: false, tabs: [] },
   open,
   here,
   hue: 0,

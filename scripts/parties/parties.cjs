@@ -11,6 +11,7 @@ const SEULE = process.argv[3] ?? null;
 const IMAGES = path.resolve("test-results/parties");
 const PORT = 9561;
 const TELEPHONE = { width: 390, height: 844, mobile: true };
+const PETIT_TELEPHONE = { width: 375, height: 768, mobile: true };
 const RESEAU_COUPE = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
 const SUR_LINUX = ["--no-sandbox", "--disable-dev-shm-usage"];
 
@@ -22,8 +23,12 @@ const FERMER = [
   "[role=dialog] .button",
 ];
 const NAITRE = ["arrival-descend", "arrival-skip", "opening-start", "guide-welcome-follow"];
-const COFFRES = ["capsule-egg", "capsule-anywhere"];
-const PREMIERS_PAS = ["Heroes", "Harvest", "Build"];
+const GUIDE = [
+  `[data-guide] ${parNom("guide-ok")}`,
+  parNom("guide-words-simple"),
+  "[data-tuto-ring]",
+];
+const REPERES = ["ribosome-start", "send", "chests"];
 const jeuOuvert = `document.querySelector('main.page:not([data-tier="loading"])') !== null`;
 const ecranSain = `!${estLa("crash-reload")} && !${estLa("empty-page")} && !${estLa("on-demand-failed")}
   && document.querySelector(".on-demand-failed") === null`;
@@ -35,32 +40,60 @@ const egal = (quoi, vu, voulu) => {
   throw new Error(`${quoi} : ${JSON.stringify(vu)} au lieu de ${JSON.stringify(voulu)}`);
 };
 
-const tutosFaits = `(${JSON.stringify(PREMIERS_PAS)}).every((id) =>
-  JSON.parse(localStorage.getItem("o27.tutos.v1") ?? "{}").done?.includes(id))`;
+const etape = `document.querySelector("[data-guide]")?.dataset.step`;
+const guideFini = `JSON.parse(localStorage.getItem("o27.guide.v1") ?? "{}").on === false`;
+
+async function suivreJusqua(page, quoi, atteint) {
+  await toucherJusqua(page, { quoi, selecteurs: GUIDE, atteint, repit: 400, defile: false });
+}
+
+async function toucherAilleurs(page) {
+  const ailleurs = [parNom("slot-nucleus"), parNom("table-nucleus")];
+  await toucherJusqua(page, {
+    quoi: "la petite cellule qui remue, touchée ailleurs",
+    selecteurs: ailleurs,
+    atteint: `document.querySelector("[data-guide][data-tuto-shake]") !== null`,
+  });
+  egal("la fiche du Noyau", await page.evaluate(estLa("sheet-action")), false);
+}
 
 async function naitreEtRevenir({ page, site }) {
   await ouvre(page, site, "/?vitesse=60");
   await jusqua(page, "le jeu", jeuOuvert);
-  const gestes = [...NAITRE, ...COFFRES].map(parNom);
   await toucherJusqua(page, {
-    quoi: "les premiers pas du guide, finis",
-    selecteurs: [...gestes, "[data-tuto-ring]", ...FERMER],
-    atteint: tutosFaits,
+    quoi: "la première étape du guide",
+    selecteurs: NAITRE.map(parNom),
+    atteint: `${etape} === "mitochondrion-start"`,
     repit: 200,
   });
-  await jusqua(page, "la mitochondrie construite", `${gardee}?.organelles.mitochondrion >= 1`);
+  await toucherAilleurs(page);
+  for (const repere of REPERES) {
+    await suivreJusqua(page, `le guide à l'étape ${repere}`, `${etape} === "${repere}"`);
+    await ouvre(page, site, "/?vitesse=60");
+    await jusqua(page, `${repere} retrouvée`, `${jeuOuvert} && ${etape} === "${repere}"`);
+  }
+  await suivreJusqua(page, "la première chasse du guide", `${etape} === "hunt"`);
+  await suivreJusqua(page, "le guide fini", guideFini);
   const avant = await page.evaluate(gardee);
+  const { organelles, counters, mutations, firstRaidDone } = avant;
+  egal("aucun gène choisi par le guide", mutations.length, 0);
+  egal(
+    "les premiers pas joués",
+    [organelles.symbiosome, counters.huntsWon, firstRaidDone],
+    [1, 1, true],
+  );
   await ouvre(page, site, "/");
   await jusqua(page, "le jeu rouvert", `${jeuOuvert} && ${gardee}?.now > ${String(avant.now)}`);
   const apres = await page.evaluate(gardee);
-  const reste = ({ seed, organelles, tier, heroes }) => [
+  const reste = ({ seed, organelles: batis, tier, heroes }) => [
     seed,
-    organelles.mitochondrion,
+    batis.mitochondrion,
     tier,
     Object.keys(heroes.owned).length,
   ];
   egal("la partie retrouvée", reste(apres), reste(avant));
   egal("la naissance rejouée", await page.evaluate(estLa("arrival-descend")), false);
+  egal("le guide rejoué", await page.evaluate(estLa("guide")), false);
 }
 
 async function ameliorer({ page, site }) {
@@ -136,7 +169,11 @@ const courante = () => sauvegardes.exempleFige(sauvegardes.versionDuMoteur());
 const precedente = () => sauvegardes.exempleAvant(sauvegardes.versionDuMoteur());
 
 const PARTIES = {
-  "naître, suivre le guide, recharger": { avant: () => appareilNeuf, jouer: naitreEtRevenir },
+  "naître, suivre tout le guide, recharger": {
+    avant: () => appareilNeuf,
+    jouer: naitreEtRevenir,
+    taille: PETIT_TELEPHONE,
+  },
   "améliorer un organite": { avant: () => appareilAvec(courante(), 600), jouer: ameliorer },
   "ouvrir tous les onglets": { avant: () => appareilAvec(courante(), 60), jouer: toutOuvrir },
   "rouvrir une partie de la version d'avant": {
@@ -146,9 +183,9 @@ const PARTIES = {
   "serveur muet : le jeu le dit": { avant: () => appareilNeuf, jouer: serveurMuet },
 };
 
-async function jouer(nom, { avant, jouer: partie }, { navigateur, site }) {
+async function jouer(nom, { avant, jouer: partie, taille = TELEPHONE }, { navigateur, site }) {
   const debut = Date.now();
-  const joueur = await ouvrirJoueur(navigateur, site, { taille: TELEPHONE, avant: avant() });
+  const joueur = await ouvrirJoueur(navigateur, site, { taille, avant: avant() });
   let echec = null;
   try {
     await partie({ ...joueur, site });

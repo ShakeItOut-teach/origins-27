@@ -47,6 +47,7 @@ export const frCut = {
     "Même toutes vos cellules filles ne rendent pas la victoire sûre\u00A0: espionnez d’abord, ou faites-en naître dans l’organite {o:nursery}.",
   "cut.fore.unsureSeen":
     "Même toutes vos cellules filles ne rendent pas la victoire sûre\u00A0: des {o:receptor} assez hauts diraient sa garde, ou faites-en naître dans l’organite {o:nursery}.",
+  "cut.fore.likely": "Vos cellules filles sont plus fortes que sa garde la plus probable.",
   "cut.fore.unseen": "Espionnez d’abord pour connaître sa garde.",
   "cut.fore.unseenSent": "Votre sonde est partie\u00A0: sa réponse arrive.",
   "cut.fore.unseenHigher": "Des {o:receptor} plus hauts diraient sa garde.",

@@ -29,9 +29,10 @@ function atTier3(overrides: Partial<PlayerState> = {}): PlayerState {
   const base = createPlayer(7, T0, T0, WORLD);
   return {
     ...base,
-    tier: 3,
-    counters: { ...base.counters, harvests: 10, organellesBuilt: 3, mutationsChosen: 1 },
-    mutations: ["thrift"],
+    tier: 4,
+    counters: { ...base.counters, harvests: 10, organellesBuilt: 3, mapHarvests: 1 },
+    organelles: { ...base.organelles, nucleus: 2, nursery: 1 },
+    troops: { ...base.troops, hunter: 10 },
     ...overrides,
   };
 }
@@ -133,27 +134,30 @@ describe("palier 3 : expéditions", () => {
     const state: PlayerState = {
       ...base,
       tier: 2,
-      mutations: [],
-      counters: { ...base.counters, mutationsChosen: 0 },
+      troops: { ...base.troops, hunter: 0 },
+      counters: { ...base.counters, mapHarvests: 0 },
     };
     expect(refusal(state, send(place(0)), T0)).toBe("locked");
     expect(refusal(state, { type: "cancelExpedition" }, T0)).toBe("locked");
   });
 
-  it("le palier 3 s'ouvre au choix de la première ligne de gènes", () => {
+  it("le palier 3 s'ouvre à la dixième cellule fille née (ADR 0279)", () => {
     const base = createPlayer(7, T0, T0, WORLD);
     const state: PlayerState = {
       ...base,
       tier: 2,
+      organelles: { ...base.organelles, nucleus: 2, nursery: 1 },
       counters: { ...base.counters, harvests: 10, organellesBuilt: 3 },
-      resources: { ...base.resources, sugar: 100 * MICRO },
+      resources: { sugar: 1e5 * MICRO, bricks: 1e5 * MICRO, proteins: 0 },
     };
-    const genes: Order = { type: "chooseGenes", genes: ["thickWall", "swiftCilia"] };
-    const result = applyOrder(state, genes, T0);
-    if (!result.ok) throw new Error("ordre attendu");
-    expect(result.state.tier).toBe(3);
-    expect(result.state.energy).toBe(BALANCE.energy.max);
-    expect(result.events.some((event) => event.type === "tierReached" && event.tier === 3)).toBe(
+    const order: Order = { type: "trainTroop", troop: "hunter", count: 10 };
+    const result = applyOrder(state, order, T0);
+    if (!result.ok) throw new Error(result.error);
+    expect(result.state.tier).toBe(2);
+    const born = advance(result.state, T0 + 60 * 60_000);
+    expect(born.state.tier).toBe(3);
+    expect(born.state.energy).toBe(BALANCE.energy.max);
+    expect(born.events.some((event) => event.type === "tierReached" && event.tier === 3)).toBe(
       true,
     );
   });
@@ -173,7 +177,7 @@ describe("palier 3 : expéditions", () => {
     const back = advance(sent, T0 + offer.durationMs);
     expect(firstSortie(back.state, "expedition")).toBeNull();
     expect(back.state.resources[offer.resource]).toBe(offer.loot);
-    expect(back.state.counters.mapHarvests).toBe(1);
+    expect(back.state.counters.mapHarvests).toBe(2);
     expect(back.events).toContainEqual({
       type: "expeditionReturned",
       at: T0 + offer.durationMs,
@@ -246,11 +250,16 @@ describe("palier 3 : expéditions", () => {
     expect(back.state.resources[offer.resource]).toBe(capacity(start, offer.resource));
     const event = back.events.find((entry) => entry.type === "expeditionReturned");
     expect(event).toMatchObject({ gained: room, lost: offer.loot - room });
-    expect(back.state.counters.mapHarvests).toBe(1);
+    expect(back.state.counters.mapHarvests).toBe(2);
   });
 
-  it("cinq expéditions revenues ouvrent le palier 4, et pas davantage", () => {
-    let state = atTier3({ energy: BALANCE.energy.max });
+  it("la première expédition revenue ouvre le palier 4, et les autres pas davantage", () => {
+    const ready = atTier3({ energy: BALANCE.energy.max });
+    let state: PlayerState = {
+      ...ready,
+      tier: 3,
+      counters: { ...ready.counters, mapHarvests: 0 },
+    };
     let now = T0;
     for (let trip = 0; trip < 6; trip++) {
       const target = places().find((entry) => (state.placeReadyAt[entry.id] ?? 0) <= now);
@@ -290,12 +299,13 @@ describe("annuler une expédition", () => {
   });
 
   it("elle rentre à vide : ni butin, ni récolte comptée, lieu intact", () => {
-    const sent = ok(atTier3(), send(target), T0);
+    const start = atTier3();
+    const sent = ok(start, send(target), T0);
     const cancelled = ok(sent, { type: "cancelExpedition" }, T0 + 50_000);
     const home = advance(cancelled, T0 + 50_000 + 5000);
     expect(firstSortie(home.state, "expedition")).toBeNull();
     expect(home.state.resources).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
-    expect(home.state.counters.mapHarvests).toBe(0);
+    expect(home.state.counters.mapHarvests).toBe(start.counters.mapHarvests);
     expect(home.state.placeReadyAt).toEqual({});
     expect(refusal(home.state, send(target), T0 + 55_000)).toBeNull();
   });

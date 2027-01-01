@@ -346,7 +346,11 @@ describe("le plafond : le héros ne pèse jamais plus de 25 % de l'armée, hors 
   it("chaque niveau de Courant porteur raccourcit une récolte et un pillage, même avec les Cils au rang 20 (T1-64)", () => {
     const grown: OwnedHero = { level: HEROES.maxLevel, stars: HEROES.maxStars, experience: 0 };
     const base = placed({ defense: ["heros-ichtyosaure", grown] }, { pursuit: 12 });
-    const top = { ...base, organelles: { ...base.organelles, nucleus: TOP, cilia: TOP } };
+    const top = {
+      ...base,
+      firstRaidDone: true,
+      organelles: { ...base.organelles, nucleus: TOP, cilia: TOP },
+    };
     const at = (current: number): PlayerState => ({
       ...top,
       evolutions: { ...top.evolutions, current },

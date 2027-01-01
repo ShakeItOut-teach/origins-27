@@ -47,7 +47,7 @@ export const DONATION_COUNT_MAX = 100;
 
 const BoostThroughSchema = z.strictObject({
   goal: z.enum(BOOST_GOALS),
-  what: z.enum([...ORGANELLE_IDS, ...EVOLUTION_IDS, "troopRank"]),
+  what: z.enum([...ORGANELLE_IDS, ...EVOLUTION_IDS, ...TROOP_IDS, "troopRank"]),
   level: z.int().check(z.gte(1), z.lte(99)),
 });
 

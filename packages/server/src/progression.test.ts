@@ -1,6 +1,13 @@
 // Le lot 3 (ADR 0104, 0106) passe par le serveur : la rotation du Noyau et la recherche des rangs
 // de cellules filles, rejouées par le moteur partagé, et leurs refus qui disent le chemin.
-import { DAY_MS, MICRO, deserializeState, rankResearchOffer, rotationRow } from "@o27/core";
+import {
+  DAY_MS,
+  MICRO,
+  createPlayer,
+  deserializeState,
+  rankResearchOffer,
+  rotationRow,
+} from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import { describe, expect, it } from "vitest";
@@ -14,6 +21,13 @@ const START = 1_000_000;
 function id(n: number): string {
   return `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
 }
+
+const beginner = (state: PlayerState): PlayerState => ({
+  ...state,
+  tier: 1,
+  organelles: createPlayer(7, START, START).organelles,
+  counters: createPlayer(7, START, START).counters,
+});
 
 async function ready(shape: (state: PlayerState) => PlayerState, daysIn = 9) {
   const repo = createMemoryRepository();
@@ -151,12 +165,12 @@ describe("la recherche des rangs passe par le serveur (lot 3)", () => {
   });
 
   it("avant les cellules filles, le Réticulum et sa recherche restent fermés", async () => {
-    const bare = await ready((state) => ({ ...state, tier: 3 }), 0);
+    const bare = await ready(beginner, 0);
     const build = { orderId: id(11), order: { type: "build", organelle: "reticulum" } };
     expect(await handleOrder(bare.deps, ALICE, build)).toMatchObject({
       outcome: { error: "locked" },
     });
-    const { deps } = await ready((state) => ({ ...armed(state), tier: 3 }), 0);
+    const { deps } = await ready(beginner, 0);
     const body = { orderId: id(10), order: { type: "researchRank" } };
     expect(await handleOrder(deps, ALICE, body)).toMatchObject({ outcome: { error: "locked" } });
   });

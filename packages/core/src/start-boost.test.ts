@@ -1,4 +1,4 @@
-import { BALANCE, HEROES } from "@o27/data";
+import { BALANCE, HEROES, elementTier } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { boostChoices, boostsReady } from "./boost";
@@ -10,10 +10,12 @@ const MINUTE = 60_000;
 const HOUR = 60 * MINUTE;
 const OFFERED = BALANCE.boost.startMinutes * MINUTE;
 const WORLD = { worldSeed: 27, slot: 4 };
+const HOUSE = elementTier("heroes");
 
 const born = (more: Partial<PlayerState> = {}): PlayerState => ({
   ...createPlayer(7, NOW, NOW, WORLD),
-  ...{ tier: 1, counters: { ...createPlayer(7, NOW, NOW).counters, harvests: 10 } },
+  organelles: { ...createPlayer(7, NOW, NOW).organelles, symbiosome: 1 },
+  ...{ tier: HOUSE, counters: { ...createPlayer(7, NOW, NOW).counters, harvests: 10 } },
   ...more,
 });
 
@@ -37,11 +39,9 @@ const building = (state: PlayerState, leftMs: number): PlayerState => ({
 const HOUR_ORDER: Order = { type: "useBoost", target: "construction" };
 const boost = (state: PlayerState) => applyOrder(state, HOUR_ORDER, state.now);
 
-describe("l'heure offerte par le premier coffre (ADR 0236)", () => {
-  it("rien avant le premier coffre ; après, une heure sert dès qu'on peut bâtir", () => {
-    const poor = boost(building(born(), 5 * MINUTE));
-    expect(poor.ok ? "accepté" : poor.error).toBe("noBoost");
-    const state = building(opened(1), 5 * MINUTE);
+describe("l'heure offerte au début (ADR 0236, ADR 0279)", () => {
+  it("offerte dès la naissance, elle sert dès qu'on peut bâtir (ADR 0279)", () => {
+    const state = building(born(), 5 * MINUTE);
     expect(boostChoices(state, "construction").map(({ goal }) => goal)).toEqual(["finish"]);
     const step = boost(state);
     if (!step.ok) throw new Error(step.error);
@@ -51,10 +51,11 @@ describe("l'heure offerte par le premier coffre (ADR 0236)", () => {
   });
 
   it("les autres coffres d'arrivée n'ajoutent rien avant le palier des accélérateurs", () => {
+    const none = born();
     const one = opened(1);
     const all = opened(HEROES.arrivalChests - 1, one);
     const together = opened(HEROES.arrivalChests);
-    for (const state of [one, all, together]) {
+    for (const state of [none, one, all, together]) {
       expect(state.startBoostMs).toBe(OFFERED);
       expect(boostsReady(state)).toBe(1);
     }
@@ -105,7 +106,7 @@ describe("la sauvegarde 50 (B-20)", () => {
     const state = opened(3);
     expect(deserializeState(serializeState(state))).toEqual(state);
     expect(serializeState(state)).toContain(`"startBoostMs":${String(OFFERED)}`);
-    expect(serializeState(born())).not.toContain("startBoostMs");
+    expect(serializeState({ ...state, startBoostMs: 0 })).not.toContain("startBoostMs");
   });
 
   it("une partie 49 d'avant le palier : une heure de sa réserve s'ouvre, jamais plus", () => {
@@ -118,7 +119,7 @@ describe("la sauvegarde 50 (B-20)", () => {
   });
 
   it("une partie 49 aux coffres fermés trouve l'heure en ouvrant le premier", () => {
-    const former = deserializeState(raw(born(), { version: 49 }));
+    const former = deserializeState(raw(born({ boostMs: 0, startBoostMs: 0 }), { version: 49 }));
     expect(opened(1, former).startBoostMs).toBe(OFFERED);
   });
 

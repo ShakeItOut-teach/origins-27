@@ -36,7 +36,12 @@ const drawn = (tree: unknown): unknown => {
 };
 
 const born = createPlayer(7, 0, 1000);
-const base = { ...born, tier: 8, heroes: { ...born.heroes, chests: 0, arrival: 0 } };
+const base = {
+  ...born,
+  tier: 8,
+  organelles: { ...born.organelles, symbiosome: 1 },
+  heroes: { ...born.heroes, chests: 0, arrival: 0 },
+};
 const daily = drawQuests(base, 0);
 const last = Math.max(...daily.items.map((quest, index) => (quest.challenge ? -1 : index)));
 const challenge = daily.items.findIndex((quest) => quest.challenge);

@@ -74,7 +74,7 @@ describe("la rotation du Noyau (lot 3)", () => {
     const young = at(2, 0);
     const lined = {
       ...young,
-      organelles: { ...young.organelles, mitochondrion: 1, vacuole: 1, cilia: 1 },
+      organelles: { ...young.organelles, mitochondrion: 1, ribosome: 1 },
     };
     const ready = applyOrder(lined, { type: "upgrade", organelle: "nucleus" }, START);
     expect(ready).toMatchObject({ ok: false, error: "insufficient" });

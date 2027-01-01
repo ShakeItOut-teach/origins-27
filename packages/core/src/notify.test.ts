@@ -45,8 +45,7 @@ const building = {
 
 describe("les instants où prévenir le joueur (QV-20)", () => {
   it("rien avant que la table de déblocage n'ouvre la sorte", () => {
-    expect(notifyKindOpen("build", 0)).toBe(false);
-    expect(notifyKindOpen("build", 1)).toBe(true);
+    expect(notifyKindOpen("build", 0)).toBe(true);
     expect(notifyKindOpen("attack", 4)).toBe(false);
     expect(notifyKindOpen("shield", 4)).toBe(false);
     expect(notifyKindOpen("attack", 5)).toBe(true);

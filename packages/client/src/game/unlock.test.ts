@@ -18,44 +18,19 @@ describe("les ordres permis à chaque palier", () => {
 });
 
 describe("ce que l'écran montre à chaque palier", () => {
-  it("palier 0 : la cellule, le sucre et les héros des coffres d'arrivée (ADR 0139)", () => {
-    expect(visibleElements(0).sort()).toEqual(["cell", "heroes", "sugarCounter"]);
-  });
+  const START = ["bricksCounter", "buildSlots", "cell", "constructionTimer"];
 
-  it("palier 1 : s'ajoutent les emplacements, la production, le chantier et sa file", () => {
-    expect(visibleElements(1).sort()).toEqual(
-      [
-        "buildQueue",
-        "buildSlots",
-        "cell",
-        "constructionTimer",
-        "heroes",
-        "productionRate",
-        "sugarCounter",
-      ].sort(),
-    );
-  });
-
-  it("palier 2 : s'ajoutent les briques, l'amélioration et la mutation", () => {
-    expect(visibleElements(2).sort()).toEqual(
-      [
-        "bricksCounter",
-        "buildQueue",
-        "buildSlots",
-        "cell",
-        "constructionTimer",
-        "creatureTraits",
-        "heroes",
-        "mutationChoice",
-        "productionRate",
-        "sugarCounter",
-        "upgradeButton",
-      ].sort(),
-    );
+  it("du palier 0 au palier 3, une chose à la fois, dans l'ordre du guide (ADR 0279)", () => {
+    const first = [...START, "productionRate", "sugarCounter"];
+    expect(visibleElements(0).sort()).toEqual(first);
+    const second = [...first, "buildQueue", "upgradeButton"];
+    expect(visibleElements(1).sort()).toEqual([...second].sort());
+    expect(visibleElements(2).sort()).toEqual([...second, "troops"].sort());
+    expect(visibleElements(3).sort()).toEqual([...second, "troops", "map", "energy"].sort());
   });
 
   it("rien des paliers suivants n'est visible au palier 2", () => {
-    for (const element of ["map", "troops", "rivals", "ranking", "alliances"] as const) {
+    for (const element of ["map", "heroes", "mutationChoice", "rivals", "alliances"] as const) {
       expect(isVisible(element, 2)).toBe(false);
     }
   });
@@ -101,8 +76,7 @@ describe("un palier ouvert", () => {
 describe("les ressources montrées", () => {
   it("une ressource se montre à partir du palier où son compteur s'ouvre", () => {
     expect(isResourceShown("sugar", 0)).toBe(true);
-    expect(isResourceShown("bricks", 1)).toBe(false);
-    expect(isResourceShown("bricks", 2)).toBe(true);
+    expect(isResourceShown("bricks", 0)).toBe(true);
     expect(isResourceShown("proteins", 3)).toBe(false);
     expect(isResourceShown("proteins", 4)).toBe(true);
   });

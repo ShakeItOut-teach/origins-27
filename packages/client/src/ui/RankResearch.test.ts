@@ -28,6 +28,8 @@ function player(level: number, rich = true): PlayerState {
   const amount = rich ? 10 ** 6 * MICRO : 0;
   return {
     ...base,
+    boostMs: 0,
+    startBoostMs: 0,
     tier: 8,
     organelles: { ...levels, nucleus: Math.max(1, level) },
     resources: { sugar: amount, bricks: amount, proteins: amount },

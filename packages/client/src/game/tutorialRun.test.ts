@@ -103,7 +103,7 @@ describe("passer, et « À savoir »", () => {
 
   it("le suivant attend une minute de jeu après « À savoir »", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes", "Build", "BuildQueue", "Mutate"]),
+      done: new Set(["Harvest", "Build", "Bricks", "Nucleus"]),
       skipped: new Set(),
     };
     const knowing = { ...openSession(memory, 0), know: { id: "Mutate" as const, shownAt: 0 } };
@@ -113,7 +113,7 @@ describe("passer, et « À savoir »", () => {
     const tier = { tier: 2, now: 4000 + TUTORIAL_GAP_MS - 1 };
     expect(advance(closed.session, scene(tier)).session.running).toBeNull();
     const later = scene({ tier: 2, now: 4000 + TUTORIAL_GAP_MS });
-    expect(advance(closed.session, later).session.running?.id).toBe("Bricks");
+    expect(advance(closed.session, later).session.running?.id).toBe("BuildQueue");
     expect(closeKnow(openSession(none, 0), 9).gestures).toEqual([]);
   });
 
@@ -122,7 +122,7 @@ describe("passer, et « À savoir »", () => {
     const build = { ...openSession(none, 0), running: startTutorial("Build", 0) };
     expect(bandOf(build, (place) => place === "cell")).toEqual({
       id: "Build",
-      chapter: 1,
+      chapter: 0,
       done: 1,
       total: 3,
       taps: null,

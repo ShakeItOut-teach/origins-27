@@ -382,3 +382,19 @@ export function tapped(
     save: closed.save || moved.save,
   };
 }
+
+export function learn(session: TutorialSession, id: TutorialId): Move {
+  const { memory } = session;
+  const isNew = !memory.done.has(id);
+  return {
+    session: { ...session, memory: { ...memory, done: new Set([...memory.done, id]) } },
+    gestures: isNew ? [`tutoGo${id}`, `tutoOk${id}`] : [],
+    save: true,
+    claim: id,
+  };
+}
+
+export const leaveGestures = (id: TutorialId): readonly Gesture[] => [
+  `tutoNo${id}`,
+  skipStepGesture(0),
+];

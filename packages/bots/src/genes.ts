@@ -5,7 +5,7 @@
  * 15/12/2026). Une paire déjà entamée (une ancienne partie) se complète par les premiers gènes
  * libres. Il ne choisit que si la ligne est ouverte et payable.
  */
-import { geneRowOffer } from "@o27/core";
+import { geneRowOffer, genesPrice } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE } from "@o27/data";
 import type { MutationId, Order } from "@o27/data";
@@ -40,7 +40,7 @@ export function genesToChoose(state: PlayerState, plan: GenePlan = ECONOMY_PLAN)
   const offer = geneRowOffer(state);
   if (offer?.blocked !== null) return null;
   const resource = BALANCE.geneGrid.price.resource;
-  if (state.resources[resource] < offer.price[resource]) return null;
+  if (state.resources[resource] < genesPrice(offer, offer.take)) return null;
   const free = offer.genes.filter((id) => !state.mutations.includes(id));
   const wanted = (plan[offer.row - 1] ?? []).filter((id) => free.includes(id));
   const picked = [...wanted, ...free.filter((id) => !wanted.includes(id))].slice(0, offer.take);

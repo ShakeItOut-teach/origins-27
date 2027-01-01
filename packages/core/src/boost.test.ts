@@ -14,7 +14,7 @@ const working = (leftMs: number, boostMs: number, more: Partial<PlayerState> = {
   const base = createPlayer(7, NOW - 9 * 24 * HOUR, NOW, { worldSeed: 27, slot: 4 });
   return {
     ...base,
-    ...{ tier: 8, boostMs, nextRaidAt: null },
+    ...{ tier: 8, boostMs, startBoostMs: 0, nextRaidAt: null },
     construction: {
       organelle: "wall",
       toLevel: 4,
@@ -246,16 +246,17 @@ describe("finir d'un coup", () => {
   it("sans l'heure offerte, rien n'est proposé avant le palier des accélérateurs", () => {
     const opens = BALANCE.boost.tier;
     for (const target of BOOST_TARGETS) {
+      if (target === "training") continue;
       const at = (tier: number) => boostChoices(working(3 * HOUR, 4 * HOUR, { tier }), target);
       expect(at(opens - 1)).toEqual([]);
       expect(at(opens).map(({ goal }) => goal)).toEqual(["hour", "finish"]);
     }
   });
 
-  it("une réserve encore fermée ne sert à rien, et l'ordre n'existe pas avant de bâtir", () => {
+  it("une réserve encore fermée ne sert à rien, ni avant de bâtir", () => {
     const at = (tier: number, seasonStart: number) =>
       refused(working(HOUR, HOUR, { tier, seasonStart }), wall("finish"));
     expect(at(BALANCE.boost.tier - 1, NOW - 48 * HOUR)).toBe("noBoost");
-    expect(at(0, NOW)).toBe("locked");
+    expect(at(0, NOW)).toBe("noBoost");
   });
 });

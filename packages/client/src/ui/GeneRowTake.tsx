@@ -1,10 +1,18 @@
 import type { GeneRowOffer, PlayerState } from "@o27/core";
 import type { MutationId, TextKey } from "@o27/data";
 import { useId, useState } from "react";
-import { discardedCount, geneRowReady, pickMoreText, swapPicks, takeLabel } from "../game/geneGrid";
+import {
+  confirmText,
+  geneRowReady,
+  pickMoreText,
+  priceFor,
+  rowAffordable,
+  swapPicks,
+  takeLabel,
+} from "../game/geneGrid";
 import { useTakeFocus } from "../game/geneTakeFocus";
 import { noteGesture } from "../game/gestures";
-import { fillText, formatCount, translate } from "../game/text";
+import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useBackKey } from "../game/useBackKey";
 import { CostLine } from "./CostLine";
@@ -36,8 +44,9 @@ export function GeneRowTake(props: Props) {
   const t = (key: TextKey): string => translate(lang, key);
   const [sureFor, setSureFor] = useState<string | null>(null);
   const titleId = useId();
-  const left = offer.take - picks.length;
-  const ready = left <= 0 && geneRowReady(state);
+  const count = picks.length;
+  const cost = priceFor(offer, count);
+  const ready = count > 0 && geneRowReady(state) && rowAffordable(state, offer, count);
   const sure = ready && sureFor === picks.join();
   if (sureFor !== null && !sure) setSureFor(null);
   const back = (): void => {
@@ -45,9 +54,7 @@ export function GeneRowTake(props: Props) {
   };
   useBackKey(back, Number(sure));
   const buttons = useTakeFocus(sure ? "sure" : "take");
-  const price = (
-    <CostLine state={state} cost={offer.price} lang={lang} paidOnly testId="genes-price" />
-  );
+  const price = <CostLine state={state} cost={cost} lang={lang} paidOnly testId="genes-price" />;
 
   if (sure) {
     return (
@@ -61,9 +68,7 @@ export function GeneRowTake(props: Props) {
         <p className="gene-take-title" id={titleId}>
           {t("genes.confirm.title")}
         </p>
-        <p id={`${titleId}-text`}>
-          {fillText(t("genes.confirm.text"), { n: formatCount(discardedCount(offer), lang) })}
-        </p>
+        <p id={`${titleId}-text`}>{confirmText(offer, count, lang)}</p>
         {price}
         <div className="gene-take-buttons">
           <button
@@ -91,13 +96,13 @@ export function GeneRowTake(props: Props) {
     );
   }
 
-  const more = pickMoreText(left, lang);
+  const more = pickMoreText(offer.take, count, lang);
   return (
     <div className="gene-take" data-testid="genes-take">
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
       )}
-      <MissingHint state={state} cost={offer.price} lang={lang} brief />
+      <MissingHint state={state} cost={cost} lang={lang} brief />
       <div className="gene-take-line">
         {picks.length > 1 && (
           <button
@@ -130,7 +135,7 @@ export function GeneRowTake(props: Props) {
           setSureFor(picks.join());
         }}
       >
-        {takeLabel(offer.take, lang)}
+        {takeLabel(Math.max(1, count), lang)}
         {ready && (
           <WaitBadge
             waiting={{ count: 1, tone: "reward" }}

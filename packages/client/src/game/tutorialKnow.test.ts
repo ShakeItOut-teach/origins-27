@@ -28,12 +28,12 @@ describe("ce qu'il faut savoir, à l'arrivée", () => {
     const icons = TUTORIAL_IDS.flatMap((id) => factIcons(knowFacts(id, "fr")));
     const entries = legendOf("fr", icons, undefined, KNOW_WORDS);
     expect(entries.map((entry) => entry.id)).toEqual([
-      "heroes",
-      "attack",
-      "defense",
       "tap",
       "sugar",
       "build",
+      "heroes",
+      "attack",
+      "defense",
     ]);
     for (const entry of entries) expect(entry.text).not.toMatch(/^[a-z]+\./u);
     expect(entries.find((entry) => entry.id === "attack")?.text).toBe(

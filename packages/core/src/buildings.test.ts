@@ -93,10 +93,11 @@ describe("ce que chaque bâtiment abrite (ADR 0104, décision 3A)", () => {
   });
 
   it("le palier passe d'abord : avant lui, l'ordre est fermé, bâtiment ou non", () => {
-    const counters = { ...player().counters, mapHarvests: 0 };
-    const early = player({ plasmid: 1 }, { counters }, 3);
-    expect(early.tier).toBe(3);
-    expect(refusal(early, { type: "buyMutation" })).toEqual({ error: "locked" });
+    const base = createPlayer(7, SEASON, SEASON, { worldSeed: 27, slot: 4 });
+    for (const plasmid of [0, 1]) {
+      const early = { ...base, organelles: { ...base.organelles, plasmid } };
+      expect(refusal(early, { type: "research", evolution: "venom" })).toEqual({ error: "locked" });
+    }
   });
 
   it("un bâtiment en chantier ne suffit pas : il faut qu'il soit bâti", () => {

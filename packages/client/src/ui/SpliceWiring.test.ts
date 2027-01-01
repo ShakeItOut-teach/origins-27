@@ -29,7 +29,7 @@ vi.mock("../game/refocus", async (original) => ({
   refocus: vi.fn(),
 }));
 
-const nothing = (): void => undefined;
+const nothing = (): undefined => undefined;
 
 function memory(kept?: string) {
   const items = new Map(kept === undefined ? [] : [[LAST_SPLICE_KEY, JSON.stringify(kept)]]);
@@ -45,7 +45,7 @@ function memory(kept?: string) {
 function screen(opened: PlayerState, legend = heldLegend(false)) {
   const sent: Order[] = [];
   const field = { focus: vi.fn(), select: vi.fn() };
-  const onOrder = (order: Order): void => void sent.push(order);
+  const onOrder = (order: Order): undefined => void sent.push(order);
   const render = (state: PlayerState = opened) => {
     const props = {
       ...{ state, legend, onOrder, notes: null, children: null, lang: "fr" as const },

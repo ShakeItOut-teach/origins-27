@@ -14,10 +14,16 @@ const none: TutorialMemory = { done: new Set(), skipped: new Set() };
 
 describe("les questions du « ? »", () => {
   it("une question s'ouvre à son palier, pas avant", () => {
-    expect(helpFaqs(0).map((faq) => faq.id)).toEqual(["Words", "Season"]);
+    expect(helpFaqs(0).map((faq) => faq.id)).toEqual([
+      "Words",
+      "Season",
+      "Offline",
+      "Off",
+      "Boosts",
+    ]);
     expect(helpFaqs(0).every((faq) => faqTier(faq) === 0)).toBe(true);
-    expect(helpFaqs(1).map((faq) => faq.id)).not.toContain("Full");
-    expect(helpFaqs(2).map((faq) => faq.id)).toContain("Full");
+    expect(helpFaqs(0).map((faq) => faq.id)).not.toContain("Full");
+    expect(helpFaqs(1).map((faq) => faq.id)).toContain("Full");
     expect(helpFaqs(MAX_RELEASED_TIER)).toEqual(FAQS);
   });
 
@@ -45,21 +51,22 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
 
   it("un chapitre ouvert dit ses tutos, faits ou non, et combien il en reste", () => {
     const memory: TutorialMemory = {
-      done: new Set(["Harvest", "Heroes"]),
-      skipped: new Set(["Build"]),
+      done: new Set(["Harvest", "Build"]),
+      skipped: new Set(["Bricks"]),
     };
     const [first, second] = helpChapters(1, memory);
     expect(first).toEqual({
       chapter: 0,
       open: true,
       tutorials: [
-        { id: "Heroes", done: true },
         { id: "Harvest", done: true },
+        { id: "Build", done: true },
+        { id: "Bricks", done: false },
       ],
-      left: 0,
+      left: 1,
     });
-    expect(second?.open && second.tutorials.find((entry) => entry.id === "Build")).toEqual({
-      id: "Build",
+    expect(second?.open && second.tutorials.find((entry) => entry.id === "Nucleus")).toEqual({
+      id: "Nucleus",
       done: false,
     });
     expect(second?.open && second.left).toBe(second?.open ? second.tutorials.length : -1);

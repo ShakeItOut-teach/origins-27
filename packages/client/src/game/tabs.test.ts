@@ -1,6 +1,13 @@
 import { MICRO, ZONE_COUNT, apexOffer, createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE, EVOLUTION_IDS, GESTURES, MAX_RELEASED_TIER, ORGANELLE_IDS } from "@o27/data";
+import {
+  BALANCE,
+  EVOLUTION_IDS,
+  GESTURES,
+  MAX_RELEASED_TIER,
+  ORGANELLE_IDS,
+  elementTier,
+} from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   ALLIANCE_PARTS,
@@ -32,24 +39,24 @@ import type { Rubric, Tab } from "./tabs";
 const at = (tier: number, inAlliance = true) => ({ tier, inAlliance });
 
 describe("le jeu par six onglets (ADR 0172) : chaque onglet arrive avec sa première page", () => {
-  it("au tout début, la cellule seule, avec les coffres et la collection de ses héros", () => {
-    for (const tier of [0, 1]) {
+  it("au tout début, la cellule seule, sans autre rubrique", () => {
+    for (const tier of [0, 1, 2]) {
       expect(tabsOf(at(tier))).toEqual(["cell"]);
-      expect(rubricsOf("cell", at(tier))).toEqual(["slide", "chests", "collection"]);
+      expect(rubricsOf("cell", at(tier))).toEqual(["slide"]);
     }
   });
 
-  it("le premier choix de gènes ouvre Évoluer, sur les gènes", () => {
-    expect(tabsOf(at(2))).toEqual(["cell", "evolve"]);
-    expect(rubricsOf("evolve", at(2))).toEqual(["genes"]);
-    expect(settlePlace({ tab: "evolve", rubric: HOMES.evolve }, at(2)).rubric).toBe("genes");
+  it("les gènes ouvrent Évoluer, après la première récolte", () => {
+    expect(tabsOf(at(3))).not.toContain("evolve");
+    expect(tabsOf(at(4))).toContain("evolve");
+    expect(rubricsOf("evolve", at(4))).toContain("genes");
   });
 
-  it("la carte arrive au palier 3, le stock rejoint la cellule au palier 4, les récits au 5", () => {
-    expect(tabsOf(at(3))).toEqual(["cell", "evolve", "map"]);
+  it("la carte arrive au palier 3, le stock, les héros et les rapports au palier 4, les rivaux au 5", () => {
+    expect(tabsOf(at(3))).toEqual(["cell", "map"]);
     expect(rubricsOf("map", at(3))).toEqual(["chart"]);
     expect(rubricsOf("cell", at(4))).toEqual(["slide", "chests", "collection", "stock"]);
-    expect(rubricsOf("stories", at(4))).toEqual([]);
+    expect(rubricsOf("stories", at(4))).toEqual(["reports"]);
     expect(rubricsOf("stories", at(5))).toEqual(["reports", "defense", "rivals"]);
   });
 
@@ -199,7 +206,11 @@ describe("la pastille d'un onglet", () => {
         },
         at(4),
       ),
-    ).toEqual({ cell: { count: 1, tone: "alert" }, evolve: { count: 1, tone: "reward" } });
+    ).toEqual({
+      cell: { count: 1, tone: "alert" },
+      evolve: { count: 1, tone: "reward" },
+      stories: { count: 3, tone: "alert" },
+    });
   });
 
   it("ce qui attend dans une alliance quittée ne compte plus", () => {
@@ -325,8 +336,8 @@ describe("d'où viennent les pastilles", () => {
     expect(rubricsWaiting(calm)).toEqual({});
   });
 
-  it("les coffres de héros à ouvrir s'ajoutent aux tâches finies, dès l'arrivée (ADR 0139)", () => {
-    const arrived = createPlayer(1, 0, 1000);
+  it("les coffres de héros à ouvrir s'ajoutent aux tâches finies, dès leur palier (ADR 0139)", () => {
+    const arrived = { ...createPlayer(1, 0, 1000), tier: elementTier("heroes") };
     expect(rubricsWaiting({ ...calm, state: arrived }).chests).toEqual({
       count: arrived.heroes.chests,
       tone: "reward",

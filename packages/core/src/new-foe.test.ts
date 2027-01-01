@@ -50,7 +50,14 @@ function player(troops: Partial<Record<TroopId, number>>, tier = BOOST_TIER): Pl
     troops: party(troops),
   };
   const state = advance(ready, T0).state;
-  return { ...state, tier, shieldUntil: T0, nextRaidAt: T0 + 7 * DAY_MS };
+  return {
+    ...state,
+    tier,
+    boostMs: 0,
+    startBoostMs: 0,
+    shieldUntil: T0,
+    nextRaidAt: T0 + 7 * DAY_MS,
+  };
 }
 
 /** Le rival à ce rang parmi ceux que le joueur peut atteindre (la mer, à partir du palier 6). */

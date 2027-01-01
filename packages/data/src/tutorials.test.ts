@@ -34,12 +34,12 @@ describe("les tutos", () => {
     }
   });
 
-  it("la file des chantiers s'apprend juste après le premier bâtiment, à son palier", () => {
+  it("la file des chantiers s'apprend juste après le Noyau, au même palier", () => {
     const queue = TUTORIALS.find((tutorial) => tutorial.id === "BuildQueue");
-    const build = TUTORIALS.find((tutorial) => tutorial.id === "Build");
+    const build = TUTORIALS.find((tutorial) => tutorial.id === "Nucleus");
     if (queue === undefined || build === undefined) throw new Error("tuto absent");
     expect(tutorialChapter(queue)).toBe(tutorialChapter(build));
-    expect(TUTORIAL_IDS.indexOf("BuildQueue")).toBe(TUTORIAL_IDS.indexOf("Build") + 1);
+    expect(TUTORIAL_IDS.indexOf("BuildQueue")).toBe(TUTORIAL_IDS.indexOf("Nucleus") + 1);
     expect(queue.steps).toContainEqual({
       touch: "sheetAction",
       times: 2,
@@ -66,15 +66,15 @@ describe("les tutos", () => {
     expect(chapters).toEqual([...chapters].sort((a, b) => a - b));
   });
 
-  it("le premier tuto d'un chapitre : les coffres d'arrivée (ADR 0147), construire, muter, la goutte, se diviser", () => {
+  it("le premier tuto d'un chapitre : récolter, le Noyau, les troupes, la carte, les héros (ADR 0279)", () => {
     const first = (chapter: number): string | undefined =>
       TUTORIALS.find((tutorial) => tutorialChapter(tutorial) === chapter)?.id;
     expect([0, 1, 2, 3, 4].map(first)).toEqual([
-      "Heroes",
-      "Build",
-      "Mutate",
-      "Expedition",
+      "Harvest",
+      "Nucleus",
       "Divide",
+      "Expedition",
+      "Heroes",
     ]);
   });
 

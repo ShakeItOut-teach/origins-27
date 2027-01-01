@@ -355,7 +355,8 @@ describe("la mesure des héros passe par le serveur", () => {
   it("dix coffres ouverts notent leurs rangs et leurs accélérateurs en un seul appel, une seule fois", async () => {
     const t = setup();
     t.time.now = AT;
-    const base = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
+    const born = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
+    const base = { ...born, tier: 4, organelles: { ...born.organelles, symbiosome: 1 } };
     t.states.set("10000000-0000-4000-8000-000000000001", {
       etat: JSON.parse(serializeState(base)) as unknown,
       version: 1,

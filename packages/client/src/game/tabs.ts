@@ -73,7 +73,11 @@ export function rubricsOf(tab: Tab, { tier, inAlliance }: TabsContext): Rubric[]
         ["calendar", map && isVisible("calendar", tier)],
       ]);
     case "stories":
-      return isVisible("rivals", tier) ? ["reports", "defense", "rivals"] : [];
+      return open([
+        ["reports", isVisible("reports", tier)],
+        ["defense", isVisible("rivals", tier)],
+        ["rivals", isVisible("rivals", tier)],
+      ]);
     case "season":
       return open([
         ["power", isVisible("ranking", tier)],

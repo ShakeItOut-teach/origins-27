@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, TROOP_IDS } from "@o27/data";
 import type { HeroId, Order, OrderType, TroopId } from "@o27/data";
 import type { OrderErrorCode, PlayerState, Sortie } from "./types";
 
@@ -208,4 +208,9 @@ export function recallOrder(state: Aiming, sortie: Sortie): Order {
 
 export function strikeOrder(state: Aiming, sortie: GroupSortie): Order {
   return { type: STRIKE[sortie.type], ...aimAt(state, sortie) };
+}
+
+export function daughterCells(state: Pick<PlayerState, "troops" | "sorties">): number {
+  const count = (party: Counts): number => TROOP_IDS.reduce((sum, id) => sum + party[id], 0);
+  return groupsOut(state).reduce((sum, group) => sum + count(group.party), count(state.troops));
 }

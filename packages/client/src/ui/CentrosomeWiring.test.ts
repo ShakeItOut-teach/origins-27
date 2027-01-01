@@ -71,7 +71,7 @@ vi.mock("react", async (original) => ({
 }));
 
 const T0 = 1_800_000_000_000;
-const nothing = (): void => undefined;
+const nothing = (): undefined => undefined;
 
 function player(troops: Partial<Party>, amount = 100_000): PlayerState {
   const base = createPlayer(7, T0, T0, { worldSeed: 27, slot: 4 });
@@ -123,7 +123,7 @@ type Way = (id: OrganelleId) => void;
 function screen(opened: PlayerState, legend = heldLegend(false), onOpen: Way = nothing) {
   const sent: Order[] = [];
   const field = { focus: vi.fn(), select: vi.fn() };
-  const onOrder = (order: Order): void => void sent.push(order);
+  const onOrder = (order: Order): undefined => void sent.push(order);
   const render = (state: PlayerState = opened) => {
     at = 0;
     const tree = walk(

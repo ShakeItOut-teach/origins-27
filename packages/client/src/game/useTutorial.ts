@@ -14,6 +14,8 @@ import {
   bandOf,
   closeKnow,
   happened,
+  leaveGestures,
+  learn,
   helpGestures,
   openSession,
   placeChanged,
@@ -65,6 +67,8 @@ export interface TutorialView {
   /** L'aide s'ouvre : compté. */
   readonly helpOpened: () => void;
   readonly reward: TutorialReward | null;
+  readonly learned: (id: TutorialId) => void;
+  readonly left: (id: TutorialId) => void;
 }
 
 const onScreen = (element: Element): boolean => element.getClientRects().length > 0;
@@ -199,6 +203,19 @@ function useRing(
   return ring;
 }
 
+const noteLeft = (id: TutorialId): void => {
+  for (const gesture of leaveGestures(id)) noteGesture(gesture);
+};
+
+function useLearned(apply: (move: Move) => void, current: { readonly current: TutorialSession }) {
+  return useCallback(
+    (id: TutorialId): void => {
+      apply(learn(current.current, id));
+    },
+    [apply, current],
+  );
+}
+
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
     openSession(readTutorialMemory(window.localStorage, input.state.tier), input.state.now),
@@ -283,5 +300,7 @@ export function useTutorial(input: TutorialInput): TutorialView {
       for (const gesture of helpGestures(current.current)) noteGesture(gesture);
     },
     reward: shownReward(reward, session),
+    learned: useLearned(apply, current),
+    left: noteLeft,
   };
 }

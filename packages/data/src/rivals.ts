@@ -56,6 +56,7 @@ export const RivalsSchema = z.strictObject({
     firstEnergy: z.int().check(z.nonnegative()),
     /** Durée de l'aller-retour par pas de distance (un voisin direct est à un pas). */
     stepSeconds: positiveInt,
+    firstSeconds: positiveInt,
     /** Pourcentage de force ajoutée au groupe si le joueur touche pendant le combat. */
     strikeAttackPercent: z.int().check(z.gte(0), z.lte(100)),
     /** Charge que chaque survivante rapporte, en unités de sucre (une brique en vaut deux). */
@@ -217,6 +218,7 @@ export const RIVALS: Rivals = RivalsSchema.parse({
     energy: 2,
     firstEnergy: 0,
     stepSeconds: 240,
+    firstSeconds: 24,
     /** Attraper la bulle pendant le combat : l'attaque frappe d'autant plus fort. */
     strikeAttackPercent: 25,
     /**

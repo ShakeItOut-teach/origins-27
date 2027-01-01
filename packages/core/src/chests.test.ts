@@ -76,7 +76,7 @@ describe("les coffres de récompense", () => {
     expect(step.state.resources.sugar).toBe(state.resources.sugar + 80 * MICRO);
     expect(step.state.resources.proteins).toBe(state.resources.proteins + 400 * MICRO);
     expect(step.state.energy).toBe(state.energy + 5);
-    expect(boostsKept(step.state)).toBe(1);
+    expect(boostsKept(step.state)).toBe(boostsKept(state) + 1);
     expect(step.events).toContainEqual({
       type: "rewardOpened",
       at: NOW,

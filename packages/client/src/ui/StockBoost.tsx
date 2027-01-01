@@ -9,10 +9,12 @@ import { formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import "./SheetFacts.css";
 
+type StockTarget = Exclude<BoostTarget, "training">;
+
 interface Props {
   readonly state: PlayerState;
   readonly lang: Lang;
-  readonly target: BoostTarget;
+  readonly target: StockTarget;
   readonly onOrder: (order: Order) => boolean | undefined;
 }
 
@@ -20,7 +22,7 @@ const WORDS = {
   construction: ["action.boostConstruction", "action.finishConstruction", "stock.constructionIdle"],
   research: ["action.boostResearch", "action.finishResearch", "stock.researchIdle"],
   rankResearch: ["action.boostRank", "action.finishRank", "stock.rankIdle"],
-} as const satisfies Record<BoostTarget, readonly TextKey[]>;
+} as const satisfies Record<StockTarget, readonly TextKey[]>;
 
 export function StockBoost({ state, lang, target, onOrder }: Props) {
   const [refused, answered] = useBoostRefused(target, boostWork(state, target));

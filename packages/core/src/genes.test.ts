@@ -173,7 +173,12 @@ describe("les cellules filles de rang 2", () => {
   const two: MutationId[] = ["voracity", "harpoon"];
   const unscouted = (mutations: readonly MutationId[]): PlayerState => {
     const state = player(4, mutations);
-    return { ...state, tier: 3, counters: { ...state.counters, mapHarvests: 0 } };
+    return {
+      ...state,
+      tier: 1,
+      organelles: createPlayer(7, SEASON, NOW).organelles,
+      counters: { ...state.counters, mutationsChosen: 0, mapHarvests: 0, huntsWon: 0 },
+    };
   };
 
   it("il faut le palier des rangs et le rang 2 recherché, aucun gène (ADR 0112, ADR 0200)", () => {

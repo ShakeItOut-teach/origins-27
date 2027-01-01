@@ -1,6 +1,6 @@
 import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { ORGANELLE_IDS } from "@o27/data";
+import { elementTier, ORGANELLE_IDS } from "@o27/data";
 import type { OrganelleId } from "@o27/data";
 import { afterEach, describe, expect, it } from "vitest";
 import { arrivalHere, buildingPage, organelleWaiting, touchBuilding } from "./buildingHomes";
@@ -76,8 +76,8 @@ describe("toucher un bâtiment mène à sa page (ADR 0125)", () => {
     }
   });
 
-  it("le Symbiosome, maison des héros, mène à eux dès le premier palier, à son niveau de naissance", () => {
-    const first = { tier: 0, inAlliance: false };
+  it("le Symbiosome, maison des héros, mène à eux dès qu'il est bâti", () => {
+    const first = { tier: elementTier("heroes"), inAlliance: false };
     expect(page("symbiosome", first, 1)).toEqual({ tab: "cell", rubric: "chests" });
   });
 

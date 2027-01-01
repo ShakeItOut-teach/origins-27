@@ -5,6 +5,7 @@
  */
 import { BALANCE, ORGANELLE_IDS, PLAIN_PORTRAIT, TROOP_IDS } from "@o27/data";
 import type { BannerId, Portrait, PreyKind, RivalCharacter, TroopId } from "@o27/data";
+import { raidTripMs } from "./first-trip";
 import { updateSortie } from "./sorties";
 import { departing, ledBy } from "./sortie-hero";
 import { allianceTechLevel, bannerOf, techBonus } from "./banners";
@@ -20,13 +21,7 @@ import { WORLD_PLACES, hasOrganism, isGuestPlace, slotOf } from "./places";
 import { anoxiaAt } from "./events";
 import { raidEnergy } from "./first-raid";
 import { combatLossPercent, spared, takeLosses } from "./hunt";
-import {
-  applyHundredths,
-  armyHundredths,
-  modifierPercent,
-  travelMs,
-  withAttackBonus,
-} from "./stats";
+import { applyHundredths, armyHundredths, modifierPercent, withAttackBonus } from "./stats";
 import { cellRng, drawKind, drawTemper, organismDraw, skipRetiredName } from "./rival-draws";
 import type { Battle, HumanCard, PlayerState, Raid, Step } from "./types";
 import { seasonDay } from "./unlock";
@@ -352,9 +347,7 @@ export function raidOffer(state: PlayerState, rival: Rival, at: number): RaidOff
     // On ne peut jamais prendre qu'une part des protéines d'un organisme.
     proteins: Math.floor((stats.proteins * raid.proteinSharePercent) / 100),
     energy: raidEnergy(state),
-    durationMs:
-      travelMs(departing(state), raid.stepSeconds * rival.steps * 1000) +
-      BALANCE.hunt.strikeWindowSeconds * 1000,
+    durationMs: raidTripMs(state, rival),
     restMs: raid.restHours * HOUR_MS,
   };
 }

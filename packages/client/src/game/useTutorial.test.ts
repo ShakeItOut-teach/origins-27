@@ -148,7 +148,7 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
     const props = { ...input, store: { ...input.store, send } };
     const live = mountLive(useTutorial, props);
     const view = () => live.tree() as TutorialView;
-    expect(view().session.running?.id).toBe("Heroes");
+    expect(view().session.running?.id).toBe("Harvest");
     view().refuseAll();
     const later = { ...input.state, tier: 12, now: 600_000 };
     live.set({ ...props, state: later });
@@ -228,9 +228,16 @@ describe("une fenêtre à la fois : les tutos et le petit menu du noyau (G-18)",
 
   it("le toucher qui ferme le menu, ou qui y choisit une entrée, laisse « À savoir » ; le suivant le ferme", () => {
     const menu = { open: false };
-    const touch = screen(menu);
+    const before = {
+      done: ["Harvest", "Build", "Bricks", "Nucleus", "BuildQueue", "Divide", "Expedition"],
+    };
+    const touch = screen(menu, JSON.stringify({ ...before, skipped: [] }));
     const heroes = { ...input.state.heroes, arrival: 0 };
-    const live = mountLive(useTutorial, { ...input, state: { ...input.state, heroes } });
+    const live = mountLive(useTutorial, {
+      ...input,
+      state: { ...input.state, tier: 4, heroes },
+      tabs: { tier: 4, inAlliance: false },
+    });
     const know = () => (live.tree() as TutorialView).session.know?.id;
     expect(know()).toBe("Heroes");
     menu.open = true;
@@ -478,6 +485,8 @@ describe("la couche des tutos", () => {
     skipAll: null,
     refuseAll: () => undefined,
     gotIt: () => undefined,
+    learned: () => undefined,
+    left: () => undefined,
     start: () => undefined,
     helpOpened: () => undefined,
     reward: null,

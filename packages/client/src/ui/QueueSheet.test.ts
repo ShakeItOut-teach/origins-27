@@ -17,6 +17,8 @@ function queued(): PlayerState {
   const base = createPlayer(7, NOW - 86_400_000, NOW);
   return {
     ...base,
+    boostMs: 0,
+    startBoostMs: 0,
     tier: 4,
     organelles: { ...base.organelles, mitochondrion: 3, vacuole: 6, nucleus: 4 },
     construction: {

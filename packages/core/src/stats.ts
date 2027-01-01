@@ -11,6 +11,7 @@ import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
 import { heroHundredths, heroPercent, heroSlotForce } from "./heroes";
 import type { SlotForce } from "./heroes";
+import { firstDuration, firstPrice } from "./first-build";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
 import type { SugarBricks } from "./nucleus-price";
 import { anoxiaProof, pathPercent } from "./paths";
@@ -525,7 +526,7 @@ export function levelCost(
   const { sugar, bricks } =
     organelle === "nucleus" && isEarlyNucleusRank(toLevel)
       ? earlyNucleusPrice(toLevel, ordinaryPrice(organelle, BALANCE.nucleusRule.regularFromRank))
-      : ordinaryPrice(organelle, toLevel);
+      : (firstPrice(organelle, toLevel) ?? ordinaryPrice(organelle, toLevel));
   const percent = modifierPercent(state, "buildCost");
   return {
     sugar: applyPercent(sugar, percent),
@@ -549,7 +550,7 @@ export function levelDuration(state: PlayerState, organelle: OrganelleId, toLeve
   const grown =
     organelle === "nucleus" && isEarlyNucleusRank(toLevel)
       ? earlyNucleusDuration(toLevel, ordinary(BALANCE.nucleusRule.regularFromRank))
-      : ordinary(toLevel);
+      : (firstDuration(organelle, toLevel) ?? ordinary(toLevel));
   // Un niveau supérieur est un vrai chantier : il dure au moins tant de minutes par rang.
   const ranks = levelsIn(0, toLevel, data.maxLevel);
   const minutes =

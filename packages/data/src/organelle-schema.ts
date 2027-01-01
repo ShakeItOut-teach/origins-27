@@ -58,6 +58,7 @@ export const OrganelleSchema = z.strictObject({
   troopRank: z.optional(z.int().check(z.gte(2))),
   buildCost: CostSchema,
   buildSeconds: positiveInt,
+  firstBuild: z.optional(z.strictObject({ cost: CostSchema, seconds: positiveInt })),
   /** Briques demandées pour passer au niveau 2 ; grandit ensuite comme le reste. */
   upgradeBricks: nonNegativeInt,
   maxLevel: positiveInt,

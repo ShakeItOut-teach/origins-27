@@ -1,17 +1,30 @@
+import { createPlayer, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { HEROES } from "@o27/data";
 import { describe, expect, it, vi } from "vitest";
 import { openFriendChests } from "./friendTake";
+import { SAVE_KEY } from "./keptGame";
 import { createStore } from "./store";
 
 function table(chests: number, arrival = 0) {
+  const housed = createPlayer(7, 1_000, 1_000);
+  const kept = serializeState({
+    ...housed,
+    tier: 4,
+    organelles: { ...housed.organelles, symbiosome: 1 },
+  });
   const store = createStore({
     clock: () => 1_000,
     newSeed: () => 7,
-    storage: { getItem: () => null, setItem: () => undefined },
+    storage: { getItem: (key) => (key === SAVE_KEY ? kept : null), setItem: () => undefined },
   });
   const born = store.getState();
-  const state: PlayerState = { ...born, heroes: { ...born.heroes, chests, arrival } };
+  const state: PlayerState = {
+    ...born,
+    tier: 4,
+    organelles: { ...born.organelles, symbiosome: 1 },
+    heroes: { ...born.heroes, chests, arrival },
+  };
   const send = vi.fn(store.send);
   return { opener: { getState: () => state, send }, send };
 }

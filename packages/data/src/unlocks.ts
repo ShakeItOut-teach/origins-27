@@ -4,7 +4,7 @@
  * Une mécanique dont le palier n'est pas atteint n'existe pas pour le joueur.
  */
 import { z } from "zod/mini";
-import { COUNTER_IDS, ORDER_TYPES, UI_ELEMENT_IDS } from "./ids";
+import { COUNTER_IDS, MILESTONE_IDS, ORDER_TYPES, UI_ELEMENT_IDS } from "./ids";
 import type { OrderType, OrganelleId, UiElementId } from "./ids";
 
 const positiveInt = z.int().check(z.positive());
@@ -13,7 +13,12 @@ const positiveInt = z.int().check(z.positive());
 export const UnlockSchema = z.strictObject({
   tier: z.int().check(z.nonnegative()),
   /** Ce que le joueur doit avoir accompli. `null` : rien à accomplir. */
-  condition: z.nullable(z.strictObject({ counter: z.enum(COUNTER_IDS), atLeast: positiveInt })),
+  condition: z.nullable(
+    z.strictObject({
+      counter: z.enum([...COUNTER_IDS, ...MILESTONE_IDS]),
+      atLeast: positiveInt,
+    }),
+  ),
   /** Jour de saison minimal (1 = premier jour). `null` : pas de date. */
   minDay: z.nullable(positiveInt),
   /** Éléments d'interface qui apparaissent à ce palier. */
@@ -28,59 +33,72 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 0,
     condition: null,
     minDay: null,
-    ui: ["cell", "sugarCounter", "heroes"],
-    // Ouvrir les coffres d'arrivée et placer ses héros n'attendent rien (ADR 0135, 0139).
+    ui: [
+      "cell",
+      "sugarCounter",
+      "bricksCounter",
+      "buildSlots",
+      "productionRate",
+      "constructionTimer",
+    ],
     orders: [
       "harvest",
       "claimTutorial",
       "choosePigment",
       "choosePortrait",
-      "openHeroChest",
-      "assignHero",
+      "build",
+      "undoStart",
+      "useBoost",
     ],
   },
   {
     tier: 1,
-    condition: { counter: "harvests", atLeast: 10 },
+    condition: { counter: "organellesBuilt", atLeast: 2 },
     minDay: null,
-    ui: ["buildSlots", "productionRate", "constructionTimer", "buildQueue"],
-    orders: ["build", "undoStart", "unqueue", "useBoost"],
+    ui: ["upgradeButton", "buildQueue"],
+    orders: ["upgrade", "unqueue"],
   },
   {
     tier: 2,
-    condition: { counter: "organellesBuilt", atLeast: 3 },
+    condition: { counter: "nucleusLevel", atLeast: 2 },
     minDay: null,
-    ui: ["bricksCounter", "upgradeButton", "mutationChoice", "creatureTraits"],
-    orders: ["upgrade", "chooseMutation", "chooseGenes"],
+    ui: ["troops"],
+    orders: ["trainTroop"],
   },
   {
     tier: 3,
-    condition: { counter: "mutationsChosen", atLeast: 1 },
+    condition: { counter: "daughterCells", atLeast: 10 },
     minDay: null,
     ui: ["map", "energy"],
     orders: ["sendExpedition", "cancelExpedition"],
   },
   {
     tier: 4,
-    condition: { counter: "mapHarvests", atLeast: 5 },
+    condition: { counter: "mapHarvests", atLeast: 1 },
     minDay: null,
     ui: [
-      "troops",
+      "heroes",
       "hunt",
       "stock",
       "dailyQuests",
+      "mutationChoice",
+      "creatureTraits",
       "autoHarvest",
       "heroGrowth",
       "friends",
+      "reports",
       "rank2Troops",
     ],
     orders: [
-      "trainTroop",
+      "openHeroChest",
+      "assignHero",
       "sendHunt",
       "setMarchMode",
       "setMarch",
       "strikeHunt",
       "cancelHunt",
+      "chooseMutation",
+      "chooseGenes",
       "buyMutation",
       "claimQuest",
       "openReward",
@@ -95,7 +113,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
   {
     tier: 5,
     condition: { counter: "huntsWon", atLeast: 1 },
-    minDay: 2,
+    minDay: null,
     ui: ["rivals", "spy", "raid", "defense", "protections"],
     orders: [
       "spyRival",
@@ -203,11 +221,12 @@ export const ORDER_HOMES: Readonly<Partial<Record<OrderType, OrganelleId>>> = {
   drill: "reticulum",
   researchRank: "reticulum",
   transformTroop: "spliceosome",
+  openHeroChest: "symbiosome",
 };
 
 export const RETIRED_ORGANELLES: readonly OrganelleId[] = ["golgi", "lysosome", "junctions"];
 
-export const BIRTH_ORGANELLES: readonly OrganelleId[] = ["nucleus", "symbiosome"];
+export const BIRTH_ORGANELLES: readonly OrganelleId[] = ["nucleus"];
 
 /** Premier palier où un joueur peut être attaqué. */
 export const FIRST_ATTACKABLE_TIER = 5;

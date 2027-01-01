@@ -5,7 +5,15 @@
  * ses choix d'une ligne à l'autre, et ce qu'une ligne fermée attend. Aucune règle de jeu ici :
  * la ligne ouverte, son prix et ce qui la bloque viennent de `@o27/core` (règle F-01).
  */
-import { geneRowOffer, ownedInRow, rowDone, rowGenes, rowTier, seasonDay } from "@o27/core";
+import {
+  geneRowOffer,
+  genesPrice,
+  ownedInRow,
+  rowDone,
+  rowGenes,
+  rowTier,
+  seasonDay,
+} from "@o27/core";
 import type { GameEvent, GeneRowOffer, PlayerState } from "@o27/core";
 import {
   BALANCE,
@@ -166,9 +174,17 @@ export function livePicks(
   return offer === null ? [] : picks.filter((id) => offer.genes.includes(id)).slice(0, offer.take);
 }
 
+export function priceFor(offer: GeneRowOffer, count: number): GeneRowOffer["price"] {
+  return {
+    ...offer.price,
+    [BALANCE.geneGrid.price.resource]: genesPrice(offer, Math.max(1, count)),
+  };
+}
+
 /** Le prix de la ligne se paie-t-il avec la réserve ? */
-export function rowAffordable(state: PlayerState, offer: GeneRowOffer): boolean {
-  return RESOURCE_IDS.every((id) => state.resources[id] >= offer.price[id]);
+export function rowAffordable(state: PlayerState, offer: GeneRowOffer, count = 1): boolean {
+  const price = priceFor(offer, count);
+  return RESOURCE_IDS.every((id) => state.resources[id] >= price[id]);
 }
 
 /** Une ligne à prendre maintenant : ouverte, rien ne la bloque, et son prix se paie. */
@@ -191,11 +207,17 @@ export function discardedCount(offer: GeneRowOffer): number {
   return offer.genes.length - BALANCE.geneGrid.perRow;
 }
 
-/** Ce qu'il reste à toucher avant de prendre : rien, ou la phrase qui le dit (G-13). */
-export function pickMoreText(left: number, lang: Lang): string | null {
-  if (left <= 0) return null;
-  if (left === 1) return translate(lang, "genes.pickMoreOne");
-  return fillText(translate(lang, "genes.pickMore"), { n: formatCount(left, lang) });
+export function confirmText(offer: GeneRowOffer, count: number, lang: Lang): string {
+  if (count < offer.take) return translate(lang, "genes.confirm.later");
+  return fillText(translate(lang, "genes.confirm.text"), {
+    n: formatCount(discardedCount(offer), lang),
+  });
+}
+
+export function pickMoreText(take: number, count: number, lang: Lang): string | null {
+  if (count > 0) return null;
+  if (take === 1) return translate(lang, "genes.pickMoreOne");
+  return fillText(translate(lang, "genes.pickMore"), { n: formatCount(take, lang) });
 }
 
 export function pickText(take: number, lang: Lang): string {

@@ -93,7 +93,7 @@ export function GenesPanel(props: Props) {
         families={families}
         opens={rowNotes(grid, opens)}
         shown={shownId}
-        waits={geneRowReady(state) && offer !== null && picks.length < offer.take}
+        waits={geneRowReady(state) && offer !== null && picks.length === 0}
         under={inGrid ? { row: shown.row, detail } : null}
         lang={lang}
         onTouch={(cell) => {
