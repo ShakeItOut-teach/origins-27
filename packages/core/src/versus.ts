@@ -95,6 +95,11 @@ export function humanTarget(
   return { slot, tier: card.tier, power: card.scores.power, shield: card.shield };
 }
 
+export const isSheltered = (
+  { tier, shield }: Pick<HumanTarget, "tier" | "shield">,
+  when: number,
+): boolean => tier < RULES.tier || shield > when;
+
 /**
  * Pourquoi on ne peut pas attaquer cette espèce humaine maintenant ; `null` si rien ne
  * l'empêche. Les garde-fous du bilan des jeux comparables (partie 4.1).

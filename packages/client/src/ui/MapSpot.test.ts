@@ -102,6 +102,7 @@ describe("le focus au bord de la carte", () => {
     const mark = { x: 60, y: -90 };
     const home = MapHome({
       state,
+      lang: "fr",
       size: "icon",
       x: -98,
       y: 79,

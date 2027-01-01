@@ -20,7 +20,7 @@ let lastMap: ReadonlyMap<number, HumanCard> = NONE;
 let lastStamp = "";
 
 function whereMark({ zone, x, y }: HumanCard): string {
-  return x === undefined ? `/${String(zone)}` : `/${String(zone)}:${String(x)}:${String(y)}`;
+  return `/${String(zone)}:${String(x)}:${String(y)}`;
 }
 
 function portraitMark({ portrait }: HumanCard): string {
@@ -47,7 +47,7 @@ function refresh(state: PlayerState): void {
   lastStamp = [...map.values()]
     .map(
       (card) =>
-        `${String(card.slot)}@${String(card.seenAt)}${card.name}/${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}${endedMark(card)}`,
+        `${String(card.slot)}@${String(card.seenAt)}!${String(card.shield)}${card.name}/${card.banner ?? ""}${whereMark(card)}${portraitMark(card)}${endedMark(card)}`,
     )
     .join();
 }

@@ -4,6 +4,8 @@ export const frCut = {
   "cut.legend.pve": "Le monde",
   "cut.legend.pvp": "Les espèces humaines",
   "cut.legend.ally": "Vos alliés",
+  "cut.legend.protected": "Une bulle blanche\u00A0: cellule protégée, on ne peut pas l’attaquer.",
+  "cut.protected": "Protégée",
   "cut.toYou": "Revenir à votre cellule",
   "cut.icon.alert": "Coordonnées à revoir",
   "cut.side.pve": "Le monde",

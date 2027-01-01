@@ -1,0 +1,41 @@
+.shelter {
+  --reach: 6%;
+
+  position: absolute;
+  top: calc(-1 * var(--reach));
+  left: calc(-1 * var(--reach));
+  width: calc(100% + 2 * var(--reach));
+  height: calc(100% + 2 * var(--reach));
+  overflow: visible;
+  fill: none;
+  stroke: var(--white);
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.shelter-film {
+  stroke-width: 13;
+  opacity: 0.13;
+}
+
+.shelter-film + .shelter-film {
+  stroke-width: 6;
+}
+
+.shelter-edge {
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.shelter-shine {
+  stroke-width: 3;
+}
+
+.map-ring .shelter,
+.map-home .shelter {
+  --reach: 13%;
+}
+
+.cut-art:has(.shelter) {
+  position: relative;
+}

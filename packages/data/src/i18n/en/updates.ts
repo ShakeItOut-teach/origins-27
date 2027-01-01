@@ -3,7 +3,7 @@ import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
   "update.guideAndMarches":
-    "Your daughter cells get organised. Your heroes’ page prepares your marches: the game balances them, or you set them one by one, then you tap a march and it leaves. The Defense page gathers everything that protects your cell, with your defending hero and the daughter cells that always stay home. Heroes at work come alive, and genes can be taken separately, each at its own price. Last, the start of the game shows step by step what to touch: a friend you invite knows right away what to do. And a price you cannot pay yet reads at a glance: the number in red, and how soon you can pay.",
+    "Your daughter cells get organised. Your heroes’ page prepares your marches: the game balances them, or you set them one by one, then you tap a march and it leaves. The Defense page gathers everything that protects your cell, with your defending hero and the daughter cells that always stay home. Heroes at work come alive, and genes can be taken separately, each at its own price. Last, the start of the game shows step by step what to touch: a friend you invite knows right away what to do. And on the map, a white bubble surrounds protected cells, yours included.",
   "update.samePicture":
     "An organelle now has the same picture everywhere: what you see in the water is also on its sheet, in your building works and wherever the game shows it.",
   "update.threeDays":

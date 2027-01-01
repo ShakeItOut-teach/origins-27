@@ -22,6 +22,7 @@ import {
 import type { CutShow, CutSide, CutTarget } from "./cutTargets";
 import { SHOW_ALL } from "./mapFilter";
 import type { MapFilter } from "./mapFilter";
+import { isProtected, protectedCount } from "./shelter";
 
 const MINUTE_MS = 60_000;
 
@@ -30,6 +31,7 @@ interface At {
   readonly side: CutSide;
   readonly x: number;
   readonly y: number;
+  readonly isProtected?: boolean;
 }
 
 export type Being = At &
@@ -62,6 +64,7 @@ export function oceanMarks(state: PlayerState): readonly unknown[] {
     state.alliance?.banner,
     Object.entries(state.taken).join(),
     crowdStamp(state),
+    protectedCount(state),
   ];
 }
 
@@ -83,7 +86,8 @@ export function oceanBeings(
   const found: Being[] = [];
   for (const rival of oceanRivals(state)) {
     const { id, x, y } = rival;
-    found.push({ kind: "rival", rival, id, side: sideOf(state, rival), x, y });
+    const side = sideOf(state, rival);
+    found.push({ kind: "rival", rival, id, side, x, y, isProtected: isProtected(state, id) });
   }
   for (const deposit of reachableDeposits(state)) {
     const { id, x, y } = deposit;

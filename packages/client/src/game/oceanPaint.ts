@@ -17,6 +17,7 @@ export interface PaintedDot {
   readonly side: CutSide;
   readonly x: number;
   readonly y: number;
+  readonly isProtected?: boolean;
 }
 
 export interface OceanScene extends LabelScene {
@@ -38,6 +39,7 @@ export interface Ink {
   readonly caps: string;
   readonly number: string;
   readonly sides: Readonly<Record<CutSide, string>>;
+  readonly film: string;
 }
 
 export function readInk(zones: number): Ink {
@@ -52,6 +54,7 @@ export function readInk(zones: number): Ink {
     caps: `600 ${read("--font-size-1")} ${read("--font-caps")}`,
     number: `500 ${read("--font-size-1")} ${read("--font-number")}`,
     sides: { pve: read("--pve-text"), pvp: read("--pvp"), ally: read("--ally-text") },
+    film: read("--white"),
   };
 }
 
@@ -169,6 +172,30 @@ function paintDots(brush: Brush, dots: readonly PaintedDot[]): void {
   }
 }
 
+const BUBBLE_GAP = 2.5;
+
+function paintBubbles(brush: Brush, dots: readonly PaintedDot[]): void {
+  const { ctx, camera, frame, ink } = brush;
+  const radius = dotRadius(cellSize(camera, frame)) * 1.25 + BUBBLE_GAP;
+  ctx.beginPath();
+  for (const dot of dots) {
+    if (dot.isProtected !== true) continue;
+    const { x, y } = project(camera, frame, dot);
+    if (x < -radius || y < -radius || x > frame.width + radius || y > frame.height + radius)
+      continue;
+    ctx.moveTo(x + radius, y);
+    ctx.arc(x, y, radius, 0, FULL);
+  }
+  ctx.fillStyle = ink.film;
+  ctx.globalAlpha = 0.2;
+  ctx.fill();
+  ctx.globalAlpha = 0.9;
+  ctx.strokeStyle = ink.film;
+  ctx.lineWidth = 1.2;
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
 function paintLabels({ ctx, ink }: Brush, labels: readonly Written[], color: string): void {
   const asName = (): void => {
     ctx.font = ink.caps;
@@ -250,7 +277,9 @@ export function paintOcean(
   water.globalAlpha = 1;
   const front = { ...brush, ctx: edges };
   edges.clearRect(0, 0, shot.frame.width, shot.frame.height);
-  paintDots(scene.names === null ? brush : front, scene.dots);
+  const board = scene.names === null ? brush : front;
+  paintDots(board, scene.dots);
+  paintBubbles(board, scene.dots);
   const names = paintNames(brush, scene);
   paintRuler(front, scene, names);
   return names;
