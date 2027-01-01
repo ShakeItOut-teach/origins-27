@@ -224,6 +224,17 @@ function useLearned(apply: (move: Move) => void, current: { readonly current: Tu
   );
 }
 
+function useBlocked(
+  apply: (move: Move) => void,
+  current: { readonly current: TutorialSession },
+  latest: { readonly current: TutorialInput },
+  asides: Asides,
+): () => void {
+  return useCallback(() => {
+    apply(setAside(current.current, asides, latest.current.state.now));
+  }, [apply, current, latest, asides]);
+}
+
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
     openSession(readTutorialMemory(window.localStorage, input.state.tier), input.state.now),
@@ -282,10 +293,12 @@ export function useTutorial(input: TutorialInput): TutorialView {
   );
 
   useTaps(apply, current, latest, asides);
-  const blocked = useCallback(() => {
-    apply(setAside(current.current, asides, latest.current.state.now));
-  }, [apply, asides]);
-  const ring = useRing(session.running, current, latest, blocked);
+  const ring = useRing(
+    session.running,
+    current,
+    latest,
+    useBlocked(apply, current, latest, asides),
+  );
 
   return {
     session,
