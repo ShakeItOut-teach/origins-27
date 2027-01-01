@@ -148,7 +148,7 @@ jobs:
         run: node scripts/regles/gardien.cjs verifie
 
   # Le site exact qui partira en ligne, joué dans un vrai navigateur, en taille téléphone, sans aucun
-  # serveur : seule l'adresse locale est joignable (ADR 0276, règle F-22).
+  # serveur : seule l'adresse locale est joignable (ADR 0277, règle F-22).
   parties:
     name: Parties jouées dans un navigateur
     needs: check
@@ -211,7 +211,7 @@ jobs:
         if: steps.secrets.outputs.ready == 'true'
         with:
           node-version-file: depot/.nvmrc
-      # De quoi revenir en arrière (B-27, ADR 0276) : la version que Cloudflare sert en ce moment, et
+      # De quoi revenir en arrière (B-27, ADR 0277) : la version que Cloudflare sert en ce moment, et
       # son commit. Si l'un manque, la mise en ligne continue, sans retour automatique.
       - name: Noter la version en ligne
         id: avant

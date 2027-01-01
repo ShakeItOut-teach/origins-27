@@ -7,17 +7,16 @@ et seulement pour les fichiers sensibles. En mode `lance`, les deux valent en en
 Fichiers de la barrière touchés :
 
 - `docs/regles` : `mode.json` et `essentiel.md` (nouveaux), `README.md`, `communes.md` (C-14),
-  `pieges.md` (quand le lire), `backend.md` (B-27), `interface.md` (F-22), `dette.json` (F-22 est construit) ;
+  `pieges.md` (quand le lire) ;
 - `scripts/regles` : `mode.cjs`, `sensibles.cjs`, `atelier.cjs`, `avant-envoi.cjs`, `rapide.cjs`,
-  `derniere-en-ligne.cjs`, `atelier.test.cjs` et `site-en-ligne.test.cjs` (nouveaux), `gardien.cjs` (il lit le mode ; commande `sensible`) ;
+  `derniere-en-ligne.cjs` et `atelier.test.cjs` (nouveaux), `gardien.cjs` (il lit le mode ; commande `sensible`) ;
 - `lefthook.yml` : avant une poussée, `avant-envoi.cjs` à la place de `pnpm check` ;
-- `package.json` : commandes `rapide` et `parties`, et les deux fichiers de tests dans `regles:essais` ;
+- `package.json` : commande `rapide`, et `atelier.test.cjs` dans `regles:essais` ;
 - `.github/workflows/ci.yml` : sur `main`, `pnpm regles` se joue aussi depuis la dernière mise en
-  ligne ; travail `parties`, exigé avant le serveur et le site ; retour du site à la version d'avant ;
+  ligne ;
 - `.claude/skills/revue/SKILL.md` : une section « Mode atelier » en tête.
 
-Hors barrière : `CLAUDE.md` racine, section « Le mode du moment » ; `scripts/parties` et
-`scripts/mise-en-ligne` (nouveaux), ajoutés à la liste sensible.
+Hors barrière : `CLAUDE.md` racine, section « Le mode du moment ».
 
 ## Contexte
 
@@ -56,19 +55,6 @@ propose une IA (deux si c'est sensible) et une fois tous les tests, pour tout un
    leur réunion : on relit le lot, pas chaque branche.
 7. **Quinze règles à lire**, `docs/regles/essentiel.md`. Les autres restent vraies, et la machine les
    contrôle comme avant.
-8. **Cinq parties jouées par la CI** (`pnpm parties`) avant toute mise en ligne, dans les deux modes :
-   naître, suivre le guide jusqu'au premier chantier et recharger ; améliorer un organite ; ouvrir
-   chaque onglet et chaque rubrique ; rouvrir une partie de la version de sauvegarde précédente ;
-   voir le jeu dire que son serveur ne répond pas. Elles jouent le site exact qui partira, en taille
-   téléphone, dans le Chrome de la machine de GitHub, sans dépendance nouvelle. Une erreur de la
-   console ou une demande hors de la machine fait échouer. Elles attendent un état de l'écran ou de
-   la partie, jamais une durée : au bout de deux minutes sans lui, c'est une panne.
-9. **Un site qui ne répond plus revient seul à la version d'avant.** Après l'envoi, la CI lit la page,
-   ses scripts et ses styles. S'ils manquent encore après trois minutes, elle demande à Cloudflare de
-   resservir la version notée juste avant, puis échoue en le disant. Elle ne revient pas si
-   `SAVE_VERSION` ou `supabase/migrations` a changé depuis le dernier commit en ligne : l'ancien jeu
-   refuserait les parties récentes. Elle échoue alors avec « SITE CASSÉ, pas de retour automatique ».
-   Un site qui montre encore l'ancienne version n'est pas cassé : la CI échoue, sans rien changer.
 
 ## Ce qu'on risque
 
@@ -79,11 +65,6 @@ propose une IA (deux si c'est sensible) et une fois tous les tests, pour tout un
 - La liste est faite de chemins : un fichier de connexion créé sous un autre nom lui échappe tant
   qu'on ne l'y ajoute pas. Un essai vérifie que chaque ligne désigne encore un fichier.
 - Un défaut peut n'apparaître que dans la CI, au moment du lot, au lieu d'arriver sur le poste.
-
-- Les parties se jouent sans serveur, en mode d'essai : la vraie connexion et un ordre envoyé au vrai
-  serveur n'y passent pas.
-- Le retour ne voit qu'un site qui ne répond plus. Un jeu qui s'affiche avec un défaut reste en ligne
-  jusqu'à ce que quelqu'un le voie. La fonction du serveur, elle, ne revient pas en arrière.
 
 ## Revenir au mode `lance`
 
