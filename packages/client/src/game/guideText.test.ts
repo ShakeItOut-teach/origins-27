@@ -5,9 +5,10 @@ import { afterEach, describe, expect, it } from "vitest";
 import { guidePicture } from "../ui/GuideLine";
 import type { GuideHole } from "./guideAim";
 import { guideParts, guideText } from "./guideText";
-import { guideLines } from "./guideWidth.fixture";
+import { PICTURE_PX, guideLines } from "./guideWidth.fixture";
 import { centrosomeText } from "./centrosomeText";
 import { heroName } from "./heroView";
+import { declared } from "./sheetRules";
 import { readSheet } from "./tokenSheet.fixture";
 import { setScience, translate } from "./text";
 import type { Lang } from "./text";
@@ -84,6 +85,20 @@ describe("les phrases du guide (ADR 0279, 0283)", () => {
       const lines = guideLines(guideText(lang, key, fillFor(lang, key)), ROOM_AT_360);
       expect([lang, real, key, lines <= 2]).toEqual([lang, real, key, true]);
     });
+  });
+
+  it("deux lignes au plus, avec 2 % de marge pour la police de l'appareil", () => {
+    each((lang, key, real) => {
+      if (key === WINDOW) return;
+      const lines = guideLines(guideText(lang, key, fillFor(lang, key)), ROOM_AT_360 * 0.98);
+      expect([lang, real, key, lines <= 2]).toEqual([lang, real, key, true]);
+    });
+  });
+
+  it("l'image tient entre ses parenthèses, à la largeur que compte la mesure", () => {
+    const css = readSheet("../ui/Guide.css");
+    expect(declared(css, ".guide-sign > *", "width")).toBe(`${String(PICTURE_PX)}px`);
+    expect(declared(css, ".guide-sign > *", "margin")).toBe("-6px 0");
   });
 
   it("deux lignes au plus à 320 px aussi : la petite cellule de la bande y laisse sa place", () => {
@@ -172,6 +187,7 @@ describe("un nom, son image (ADR 0283)", () => {
           ]);
         }
         expect(bare(lang, "guide.carry")).not.toMatch(/butin|loot|rapporte|bring/);
+        expect(bare(lang, "guide.carry")).toContain({ fr: "ce qui fuit", en: "what flees" }[lang]);
       }
     }
   });

@@ -27,7 +27,7 @@ export const frGuidePage = {
   "guide.troops": "Retrouvez vos cellules filles dans {w:nursery}.",
   "guide.attack": "Touchez «\u00A0Attaque\u00A0»\u00A0: {w:hunter} attaque.",
   "guide.defense": "Touchez «\u00A0Blindage\u00A0»\u00A0: {w:armored} défend.",
-  "guide.carry": "Touchez «\u00A0Vitesse\u00A0»\u00A0: {w:swift} poursuit.",
+  "guide.carry": "Touchez «\u00A0Vitesse\u00A0»\u00A0: {w:swift} chasse ce qui fuit.",
   "guide.train": "Faites naître {w:hunters}.",
   "guide.send": "Récoltez {w:someSugar} sur [la carte|map].",
   "guide.marches": "Suivez [vos marches|march] en cours.",
