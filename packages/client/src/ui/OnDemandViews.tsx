@@ -36,6 +36,10 @@ import type { RankingSheet as RankingSheetNow } from "./RankingSheet";
 import type { ResearchView as ResearchViewNow } from "./ResearchView";
 import type { RivalsView as RivalsViewNow } from "./RivalsView";
 import type { SanctionSheet as SanctionSheetNow } from "./SanctionSheet";
+import type {
+  CrisisSheet as CrisisSheetNow,
+  SpeciesSheet as SpeciesSheetNow,
+} from "./SeasonSheets";
 import type { GuardStats as GuardStatsNow } from "./GuardStats";
 import type { TournamentSection as TournamentSectionNow } from "./TournamentSection";
 import { StillPlate } from "./StillPlate";
@@ -63,6 +67,10 @@ const cellCanvas = createPart(() =>
 const cheatPanel = createPart(() => import("./CheatPanel").then((module) => module.CheatPanel));
 const contestSheet = createPart(() =>
   import("./ContestSheet").then((module) => module.ContestSheet),
+);
+const crisisSheet = createPart(() => import("./SeasonSheets").then((module) => module.CrisisSheet));
+const speciesSheet = createPart(() =>
+  import("./SeasonSheets").then((module) => module.SpeciesSheet),
 );
 const eventsSheet = createPart(() => import("./EventsSheet").then((module) => module.EventsSheet));
 const feedbackPanel = createPart(() =>
@@ -167,6 +175,14 @@ export function EventsSheet(props: ComponentProps<typeof EventsSheetNow>) {
 /** La Gazette, le journal du serveur : elle n'existe qu'à partir de son palier. */
 export function GazetteSheet(props: ComponentProps<typeof GazetteSheetNow>) {
   return <OnDemand part={gazetteSheet} props={props} />;
+}
+
+export function CrisisSheet(props: ComponentProps<typeof CrisisSheetNow>) {
+  return <OnDemand part={crisisSheet} props={props} sheet showWait onDismiss={props.onClose} />;
+}
+
+export function SpeciesSheet(props: ComponentProps<typeof SpeciesSheetNow>) {
+  return <OnDemand part={speciesSheet} props={props} />;
 }
 
 const MOVE_FAILED = {

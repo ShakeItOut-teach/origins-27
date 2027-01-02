@@ -139,6 +139,8 @@ describe("le premier chargement (F-15)", () => {
     "client/src/cell/portraitShape.ts",
     "client/src/game/portraitChoice.ts",
     "client/src/ui/RankingSheet.tsx",
+    "client/src/ui/SeasonSheets.tsx",
+    "client/src/ui/SpeciesFigures.css",
     "client/src/ui/ContestSheet.tsx",
     "client/src/ui/ContestSheet.css",
     "client/src/ui/ContestRewards.tsx",

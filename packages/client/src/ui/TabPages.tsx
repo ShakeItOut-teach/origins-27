@@ -29,12 +29,12 @@ import {
   RankingSheet,
   ResearchView,
   RivalsView,
+  SpeciesSheet,
 } from "./OnDemandViews";
 import { EdgeTabs } from "./EdgeTabs";
 import { PageTabs } from "./PageTabs";
 import { ALLIANCE_ICONS } from "../game/pageIcons";
 import { useRememberedScroll } from "../game/placeScroll";
-import { SpeciesSheet } from "./SeasonSheets";
 
 interface Props {
   readonly state: PlayerState;
