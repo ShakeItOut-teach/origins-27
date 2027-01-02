@@ -7308,15 +7308,16 @@ pas ce chiffre : il est au ras du seuil et bouge d'un jour au hasard des mondes.
 tirées gardent la leur, et le tirage des autres ne bouge pas. Joueur à dix visites, 48 mondes hors du contrôle : 8,56 jours premier avant, 8,54 après, écart −0,02
 (erreur type 0,02).
 
-**Le lot entier face au jeu en ligne.** Joueur à dix visites, 48 mondes hors du contrôle (graine 201 + i, océan 3000 + 17 i, place 1 + 11 i, pour i de 0 à 47), jours premier sur 19 :
+**Le lot entier face au jeu en ligne.** Joueur à dix visites, mondes hors du contrôle (graine 201 + i, océan 3000 + 17 i, place 1 + 11 i modulo 500), jours premier sur 19, en moyenne (médiane) :
 
-| Version                                           | moyenne | médiane | écart dans le même monde |
-| ------------------------------------------------- | ------- | ------- | ------------------------ |
-| en ligne, 0500caf5                                | 8,23    | 8       |                          |
-| ce lot entier, correctifs de la relecture compris | 8,54    | 8       | +0,31 ± 0,15             |
+| Mondes           | en ligne, 0500caf5 | ce lot entier | écart dans le même monde |
+| ---------------- | ------------------ | ------------- | ------------------------ |
+| 48, i de 0 à 47  | 8,23 (8)           | 8,54 (8)      | +0,31 ± 0,15             |
+| 48 neufs, i à 95 | 9,88 (9)           | 10,25 (10)    | +0,38 ± 0,26             |
+| les 96           | 9,05 (9)           | 9,40 (9)      | +0,34 ± 0,15             |
 
-L'écart dépasse de peu deux erreurs types (2,09). **Au propriétaire de décider : garder ainsi, ou régler.** Aucun chiffre du jeu n'a été changé pour cela. Les 9,7 jours lus plus haut
-sur seize mondes venaient donc surtout du tirage des mondes.
+L'écart est petit mais dépasse deux erreurs types (2,3) : le lot fait gagner un tiers de jour à la première place. **Au propriétaire de décider : garder ainsi, ou régler.** Aucun chiffre
+du jeu n'a été changé pour cela. Le jeu en ligne donne déjà 8,2 ou 9,9 selon les 48 mondes : les 9,7 jours lus plus haut viennent surtout du tirage des mondes.
 
 Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier au présent, au-dessus du seuil : elle est donc gardée.
 
