@@ -132,6 +132,8 @@ export function marchRoom(state: PlayerState, march: number): Record<TroopId, nu
   return room;
 }
 
+const isUnset = ({ plans }: Marches): boolean => plans.every(({ party }) => partySize(party) === 0);
+
 function customized(state: PlayerState, plans: readonly MarchPlan[]): PlayerState {
   return { ...withLead(state, plannedLead(state, 0)), marches: { custom: true, plans } };
 }
@@ -142,18 +144,17 @@ function setMarch(
 ): Outcome {
   if (hero !== null && state.heroes.owned[hero] === undefined) return { error: "noHero" };
   if (hero !== null && !leads(hero)) return { error: "wrongSlot" };
-  const plans = marchPlans(state);
+  const shown = marchPlans(state);
   const room = marchRoom(state, march);
-  const kept = plans[march]?.party ?? room;
+  const kept = shown[march]?.party ?? room;
   if (TROOP_IDS.some((id) => party[id] > Math.max(room[id], kept[id])))
     return { error: "noTroops" };
-  const set = customized(
-    state,
-    plans.map((plan, index) => {
-      if (index === march) return { hero: march === 0 ? null : hero, party: partyOf(party) };
-      return hero !== null && plan.hero === hero ? { ...plan, hero: null } : plan;
-    }),
-  );
+  const isNew = isUnset(state.marches);
+  const plans = (isNew ? shown : state.marches.plans).map((plan, index) => {
+    if (index === march) return { hero: march === 0 ? null : hero, party: partyOf(party) };
+    return hero !== null && plan.hero === hero ? { ...plan, hero: null } : plan;
+  });
+  const set = isNew ? customized(state, plans) : { ...state, marches: { custom: true, plans } };
   const { offense, defense } = set.heroes;
   const lead = offense === hero ? null : offense;
   return {
@@ -177,7 +178,7 @@ export function marchOrder(
   const custom = order.mode === "custom";
   if (custom === state.marches.custom) return { state, events: [] };
   const { plans } = state.marches;
-  const copied = custom && plans.every(({ party }) => partySize(party) === 0);
+  const copied = custom && isUnset(state.marches);
   const next = copied
     ? customized(state, marchPlans(state))
     : { ...state, marches: { custom, plans } };

@@ -133,6 +133,26 @@ describe("la marche personnalisée (ADR 0280)", () => {
     expect(marchLeads(again)).toEqual([null, THIRD, null]);
   });
 
+  it("en Équilibrée, régler une marche garde les deux autres marches enregistrées", () => {
+    const mine = ok(
+      ok(ok(three(), set(0, ATTACKER, partyOf({ hunter: 7 }))), set(1, THIRD)),
+      set(2, null, partyOf({ swift: 3 })),
+    );
+    const back = ok(mine, { type: "setMarchMode", mode: "balanced" });
+    const again = ok(back, set(1, null, partyOf({ hunter: 2 })));
+    const [first, , last] = mine.marches.plans;
+    expect(again.marches).toEqual({
+      custom: true,
+      plans: [first, { hero: null, party: partyOf({ hunter: 2 }) }, last],
+    });
+    expect(marchLeads(again)).toEqual([ATTACKER, null, null]);
+    const taken = ok(back, set(2, THIRD, partyOf({ swift: 3 })));
+    expect(marchLeads(taken)).toEqual([ATTACKER, null, THIRD]);
+    expect(taken.marches.plans.map(({ party }) => size(party))).toEqual([7, 20, 3]);
+    const led = ok(back, set(2, ATTACKER, partyOf({ swift: 3 })));
+    expect(marchLeads(led)).toEqual([null, THIRD, ATTACKER]);
+  });
+
   it("son cas : 10 tueuses, 8 ailleurs, la troisième n'en prend que 2", () => {
     const state = ok(
       { ...three(), troops: partyOf({ hunter: 10 }) },
