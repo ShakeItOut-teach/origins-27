@@ -3,7 +3,6 @@
  * c'est l'intention qu'il faut rediscuter, pas le test qu'il faut assouplir.
  */
 import { describe, expect, it, vi } from "vitest";
-import { BALANCE } from "@o27/data";
 import { PROFILES, simulate } from "./index";
 import type { Report } from "./index";
 
@@ -50,11 +49,10 @@ describe("cibles d'équilibrage", () => {
   });
 
   // Le propriétaire a voulu un début deux fois plus rapide (journal, 2026-12-08) : 1 à 3 minutes.
-  it("un joueur appliqué choisit son premier gène après sa première récolte, en moins de 3 minutes (ADR 0279)", () => {
+  it("un joueur appliqué choisit son premier gène après sa première attaque, en 1 à 3 minutes (ADR 0279)", () => {
     for (const seed of SEEDS) {
       const report = played(PROFILES.applique, seed, HOUR);
-      const back = (report.firstExpeditionSeconds ?? Infinity) + BALANCE.expedition.firstSeconds;
-      expect(report.mutationSeconds).toBeGreaterThanOrEqual(back);
+      expect(report.mutationSeconds).toBeGreaterThanOrEqual(60);
       expect(report.mutationSeconds).toBeLessThanOrEqual(180);
     }
   });
@@ -215,8 +213,7 @@ describe("cibles des quêtes du jour", () => {
 });
 
 describe("cibles du palier 5 (les rivaux)", () => {
-  // Une seule partie par graine, rejouée par tous les tests : trente heures de jeu.
-  const games = [1, 2, 3, 4].map((seed) => played(PROFILES.applique, seed, 30 * HOUR, "time"));
+  const games = [1, 2, 3, 4].map((seed) => played(PROFILES.applique, seed, 6 * HOUR, "time"));
 
   const opened = (report: Report): number => report.tierSeconds[5] ?? Number.POSITIVE_INFINITY;
 

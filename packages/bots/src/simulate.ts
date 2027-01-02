@@ -218,7 +218,7 @@ export function simulate(
       });
       // Et les coffres de récompense qui l'attendent (ligue, quête de la veille), un par décision.
       if (state.chests.length > 0 && send({ type: "openReward", index: 0 }, now)) acted = true;
-      const genes = genesToChoose(state);
+      const genes = tally.firstRaidResultSeconds === null ? null : genesToChoose(state);
       if (genes !== null && send(genes, now)) {
         mutationSeconds ??= second;
         acted = true;

@@ -133,11 +133,16 @@ interface Waits {
   longestIdle: number;
 }
 
-function countWaits(waits: Waits, state: PlayerState, second: number, finished: boolean): void {
+export function countWaits(
+  waits: Waits,
+  state: PlayerState,
+  second: number,
+  finished: boolean,
+): void {
   const working = finished || state.construction !== null;
   waits.withoutWork = working ? 0 : waits.withoutWork + 1;
   waits.idle = working || isGathering(state) ? 0 : waits.idle + 1;
-  if (second > FIRST_MINUTES_SECONDS || state.tier < 1) return;
+  if (second > FIRST_MINUTES_SECONDS) return;
   waits.longestWithoutWork = Math.max(waits.longestWithoutWork, waits.withoutWork);
   waits.longestIdle = Math.max(waits.longestIdle, waits.idle);
 }

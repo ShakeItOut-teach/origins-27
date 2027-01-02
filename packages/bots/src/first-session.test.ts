@@ -4,6 +4,7 @@ import type { PlayerState } from "@o27/core";
 import { TUTORIALS, tutorialChapter } from "@o27/data";
 import {
   FIRST_MINUTES_SECONDS,
+  countWaits,
   nextStepOrder,
   noteNucleus,
   playFirstSession,
@@ -137,6 +138,14 @@ describe("la première session, au rythme de ce que l'écran montre", () => {
       expect(report.arrival.hunt).not.toBeNull();
     },
   );
+
+  it("une attente au palier 0 compte aussi", () => {
+    const fresh = createPlayer(1, SEASON, SEASON, { worldSeed: 10, slot: 4 });
+    expect(fresh).toMatchObject({ tier: 0, construction: null });
+    const waits = { withoutWork: 0, idle: 0, longestWithoutWork: 0, longestIdle: 0 };
+    for (let second = 0; second < 200; second++) countWaits(waits, fresh, second, false);
+    expect(waits).toMatchObject({ longestWithoutWork: 200, longestIdle: 200 });
+  });
 
   it("sans récolte après celle du guide ni « Finir », jamais plus de 3 minutes sans chantier dans les 20 premières minutes", () => {
     // Le prix du Noyau 2 vient du moteur (`levelCost`, ADR 0140) : 120 ATP et 40 lipides.
