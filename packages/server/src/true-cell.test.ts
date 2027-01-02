@@ -47,7 +47,7 @@ describe("le serveur attaque un joueur là où il est vraiment", () => {
     const steps = Math.max(1, Math.ceil(distance / BALANCE.ocean.cellsPerStep));
     const [anyone] = oceanRivals(alice);
     if (anyone === undefined) throw new Error("voisin attendu");
-    const { durationMs } = raidOffer(alice, { ...anyone, steps }, alice.now);
+    const { durationMs } = raidOffer(alice, { ...anyone, human: true, steps }, alice.now);
     const trip = durationMs - BALANCE.hunt.strikeWindowSeconds * 1000;
     expect(record.arrivesAt - record.startedAt).toBe(trip / 2);
     time.now = record.resolveAt + 1000;
