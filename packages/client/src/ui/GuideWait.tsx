@@ -5,6 +5,7 @@ import type { GuideDesk } from "../game/guideDesk";
 import { guideText } from "../game/guideText";
 import { nextTip, tipFill, tipMark } from "../game/guideTips";
 import type { Lang } from "../game/text";
+import { fitLine } from "./guideFit";
 import { GuideLine } from "./GuideLine";
 
 export function GuideWait(props: {
@@ -31,14 +32,14 @@ export function GuideWait(props: {
   );
   if (shown === null)
     return (
-      <p role="timer" data-testid="guide-time">
+      <p role="timer" data-testid="guide-time" ref={fitLine()}>
         {line}
       </p>
     );
   const next = nextTip(state, new Set([...desk.get().seen, tipMark(shown)]), kind);
   return (
     <>
-      <p role="status" data-testid="guide-tip" data-tip={shown.id}>
+      <p role="status" data-testid="guide-tip" data-tip={shown.id} ref={fitLine()}>
         <GuideLine text={guideText(lang, shown.say, tipFill(shown))} />
       </p>
       <div className="guide-tips">

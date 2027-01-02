@@ -12,6 +12,7 @@ import type { GuideShown } from "../game/useGuide";
 import { useSettled } from "../game/useSettled";
 import { Dialog } from "./Dialog";
 import { GlyphButton } from "./GlyphButton";
+import { fitLine } from "./guideFit";
 import { GuideLine } from "./GuideLine";
 import { GuideWait } from "./GuideWait";
 import { LineIcon } from "./LineIcon";
@@ -179,7 +180,7 @@ export function Guide({ lang, sound, onWords, left, ...input }: GuideProps) {
     >
       <span className="guide-figure" aria-hidden="true" />
       {aim.waits === undefined ? (
-        <p role="status" data-testid="guide-text">
+        <p role="status" data-testid="guide-text" ref={fitLine()}>
           <GuideLine text={text} />
         </p>
       ) : (

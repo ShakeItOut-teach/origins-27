@@ -44,6 +44,10 @@
   text-wrap: pretty;
 }
 
+.guide p.is-tight {
+  font-size: var(--font-size-2);
+}
+
 .guide strong {
   font-weight: 700;
 }
