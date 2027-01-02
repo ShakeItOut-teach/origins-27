@@ -16,7 +16,7 @@ const GONE = {
   construction: "boost.refusedGone",
   research: "boost.refusedGoneResearch",
   rankResearch: "boost.refusedGoneRank",
-  training: "boost.refusedGone",
+  training: "boost.refused",
 } as const satisfies Record<BoostTarget, BoostRefusal>;
 
 export const boostRefusal = (code: string | null): BoostRefusal =>
