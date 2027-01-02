@@ -44,7 +44,11 @@ export function savedScience(storage: Pick<Storage, "getItem">): boolean | null 
 }
 
 export function saveScience(storage: Pick<Storage, "setItem">, value: boolean): void {
-  storage.setItem(TERMS_KEY, value ? "science" : "simples");
+  try {
+    storage.setItem(TERMS_KEY, value ? "science" : "simples");
+  } catch {
+    return;
+  }
 }
 
 export type WordSets<K extends string> = Readonly<

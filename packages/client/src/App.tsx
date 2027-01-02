@@ -26,7 +26,7 @@ import type { Account } from "./game/api";
 import type { Community } from "./game/community";
 import type { Installer } from "./game/visit";
 import type { GameStore } from "./game/store";
-import { saveScience, savedScience, setScience, translate } from "./game/text";
+import { setScience, translate } from "./game/text";
 import type { Lang } from "./game/text";
 import { usePlace } from "./game/usePlace";
 import { ALARM_FLASH_MS, screenAlarm } from "./game/attack";
@@ -82,6 +82,7 @@ import { ReturnWindows } from "./ui/ReturnWindows";
 import { useMapTabOnFocus } from "./game/mapFocus";
 import { useBuildingArrival } from "./game/useBuildingArrival";
 import { useAdvancedOnce } from "./game/advancedOnce";
+import { useWords } from "./game/useWords";
 
 interface Props {
   readonly store: GameStore;
@@ -131,13 +132,12 @@ export function App({
   /** Cellules filles mortes de faim depuis la dernière note. */
   const [starved, setStarved] = useState(0);
   /** Dernière récompense de ligue reçue. */
-  // Vrais termes de la biologie ou mots simples : le choix du joueur, gardé sur l'appareil.
-  const [science, setScienceChoice] = useState(() => savedScience(window.localStorage) ?? true);
   const [lexiconOpen, setLexiconOpen] = useState(false);
-  setScience(science);
   /** Contenu du dernier coffre ouvert. */
   const [hunts, setHunts] = useState<readonly HuntNote[]>([]);
   const state = useSyncExternalStore(store.subscribe, store.getState);
+  const [science, chooseWords] = useWords(state, store.isReady());
+  setScience(science);
   const guide = useSyncExternalStore(guideDesk().subscribe, guideDesk().get);
   const doneNote = stillDone(lastDone, state);
   const contest = useContestNote(store, state);
@@ -329,13 +329,10 @@ export function App({
           <LexiconSheet
             lang={lang}
             onClose={() => {
-              saveScience(window.localStorage, science);
+              chooseWords(science);
               setLexiconOpen(false);
             }}
-            onChoose={(value) => {
-              saveScience(window.localStorage, value);
-              setScienceChoice(value);
-            }}
+            onChoose={chooseWords}
           />
         )}
         <AccountButton
@@ -366,7 +363,7 @@ export function App({
           {...{ lang, state, tutorial }}
           isOn={guide.on}
           pauses={[arrival.covered, arrival.welcome.due, accountOpen, lexiconOpen, helpOpen]}
-          onScience={setScienceChoice}
+          onWords={chooseWords}
         />
         <QuestTrip
           {...{ store, state, lang, here, news, arrival, tutorial, announcing }}
