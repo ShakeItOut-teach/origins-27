@@ -95,10 +95,13 @@ export function humanTarget(
   return { slot, tier: card.tier, power: card.scores.power, shield: card.shield };
 }
 
-export const isSheltered = (
-  { tier, shield }: Pick<HumanTarget, "tier" | "shield">,
-  when: number,
-): boolean => tier < RULES.tier || shield > when;
+const isTooYoung = ({ tier }: Pick<HumanTarget, "tier">): boolean => tier < RULES.tier;
+
+const isShielded = ({ shield }: Pick<HumanTarget, "shield">, when: number): boolean =>
+  shield > when;
+
+export const isSheltered = (target: Pick<HumanTarget, "tier" | "shield">, when: number): boolean =>
+  isTooYoung(target) || isShielded(target, when);
 
 /**
  * Pourquoi on ne peut pas attaquer cette espèce humaine maintenant ; `null` si rien ne
@@ -106,10 +109,10 @@ export const isSheltered = (
  */
 export function versusBlock(state: PlayerState, target: HumanTarget): OrderErrorCode | null {
   if (state.tier < RULES.tier) return "locked";
-  if (target.tier < RULES.tier) return "newcomer";
+  if (isTooYoung(target)) return "newcomer";
   if (target.power * 100 < totalPower(state) * RULES.minPowerPercent) return "tooWeak";
   if (attacksToday(state, target.slot) >= RULES.perTargetPerDay) return "tooOften";
-  if (target.shield > state.now) return "shielded";
+  if (isShielded(target, state.now)) return "shielded";
   return null;
 }
 
