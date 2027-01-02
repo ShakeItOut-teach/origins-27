@@ -32,7 +32,7 @@ général.
 - **G-21** — Machine, à construire.
 - **G-22** — Machine, à construire (la table couvre tous les événements du moteur ; chaque son de la liste est dans la table, et inversement).
 - **G-23** — Machine pour « au plus deux sons » et l'écart de 0,15 s (`game/soundCues.test.ts`) ; à construire : les volumes de départ (15 % et 60 %).
-- **G-24** — Machine pour « aucun son avant le premier geste » et « silence quand le jeu est caché » (`sound/useSound.test.ts`) ; à construire : les trois réglages de « Son ».
+- **G-24** — Machine pour « aucun son avant le premier geste » et « silence quand le jeu est caché » (`sound/useSound.test.ts`) ; le bouton de la bande du guide (ADR 0283, `ui/Guide.test.ts`) ; à construire : les trois réglages de « Son ».
 - **G-25** — Gardien.
 - **G-26** — Machine (crédit dans « Son » : `ui/SoundPanel.test.ts` ; dans « Règles et confidentialité » : `ui/LegalPanel.test.ts`).
 - **G-27** — Gardien.

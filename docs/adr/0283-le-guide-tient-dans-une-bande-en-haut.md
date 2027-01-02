@@ -36,7 +36,7 @@ l'onglet « Carte » :
    ensemble dans les données (`guide.word.*`, `i18n/guide-science.ts`) : « la Centrale », « le Réticulum lisse ».
    Un héros n'a pas d'image dans la phrase : tant qu'il n'est pas gagné, le jeu ne montre que son ombre.
 5. **Les boutons du guide restent en bas**, à 72 px du bord, sans fenêtre autour. « Continuer sans guide » paraît là
-   aussi, et monte seulement s'il cachait ce qu'il faut toucher.
+   aussi, et monte seulement s'il cachait ce qu'il faut toucher, ou le prix au-dessus.
 6. **Une astuce** se lit dans la bande. Ses deux boutons sont juste dessous, sur la rangée des ressources, le
    temps de la lecture : plus bas, ils cachaient la troupe en route une fois sur vingt-cinq. Repliée, la
    bande dit le temps de retour, et les ressources reviennent.
@@ -51,8 +51,9 @@ l'onglet « Carte » :
 
 ## Conséquences
 
-- « Ma partie » (le son, les Réglages) n'est plus à l'écran pendant le guide. « Non merci », à l'arrivée, reste la
-  façon de s'en passer.
+- « Ma partie » (les Réglages) n'est plus à l'écran pendant le guide. Le son se coupe par un bouton tout à droite
+  de la bande. « Non merci », à l'arrivée, reste la façon de se passer du guide. Sous 360 px de large, la petite
+  cellule de la bande s'efface : le texte y garde la même largeur, donc deux lignes.
 - Plus de placement haut ou bas calculé, ni de carte qui remonte (`guideShift.ts` retiré).
 - Le verrou compte les touchers par élément montré, et non par phrase : la même phrase sert à plusieurs touchers.
 - Le robot de `pnpm parties` refuse une bande qui bouge, une phrase de plus de deux lignes, un bouton du guide
