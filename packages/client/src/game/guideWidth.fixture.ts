@@ -9,6 +9,7 @@ const REGULAR: Readonly<Record<number, string>> = {
   34: "t",
   35: "r",
   40: "-",
+  44: "“”",
   50: "cksvxyzJç",
   56: "0123456789aeLàâéèêë?«»",
   57: "hnuùûü",
