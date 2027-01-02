@@ -4,8 +4,9 @@ import type { OrganelleId } from "@o27/data";
 import type { LevelOffer, LevelOrder, LevelView } from "../game/levelButton";
 import { lackReason } from "../game/missing";
 import { useOpenOrganelle } from "../game/organelleOpener";
-import { fillText, translate } from "../game/text";
+import { fillText, formatDuration, translate } from "../game/text";
 import type { Lang } from "../game/text";
+import { isVisible } from "../game/unlock";
 import { ResourceIcon } from "./icons";
 import { LandRankHint } from "./LandRankHint";
 import { LevelButton } from "./LevelButton";
@@ -78,6 +79,15 @@ export function LevelNotes({ state, lang, id, view, enter = false, onAct }: Prop
         say(
           "sheet-queue-full",
           fillText(translate(lang, "queue.full"), { n: BALANCE.buildQueue.size }),
+        )}
+      {step?.kind === "offer" &&
+        state.construction !== null &&
+        !isVisible("buildQueue", state.tier) &&
+        say(
+          "sheet-site-busy",
+          fillText(translate(lang, "fact.building"), {
+            d: formatDuration(state.construction.endsAt - state.now, lang),
+          }),
         )}
       {step?.kind === "land" &&
         say("sheet-needs-land", fillText(translate(lang, "landRank.needsLand"), { n: step.level }))}
