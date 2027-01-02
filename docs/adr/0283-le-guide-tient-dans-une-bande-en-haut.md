@@ -31,7 +31,9 @@ l'onglet « Carte » :
    exactes de la première rangée (jour, aide, profil), cachée pendant le guide : rien ne se décale. Dans une
    fiche plein écran et pendant l'ouverture des coffres, elle prend la place du titre et de la croix.
 2. **Deux lignes au plus** à 360 px de large. L'essai `guideText.test.ts` le mesure dans les deux langues et les
-   deux jeux de noms, sur le plus large de deux alphabets, car le jeu prend la police de l'appareil.
+   deux jeux de noms, sur le plus large de deux alphabets, car le jeu prend la police de l'appareil. Si cette
+   police est plus large et que la phrase prend trois lignes, elle passe à la petite taille du texte (13 px), et
+   tient alors sur deux, tant que cette police ne dépasse pas d'environ 18 % les largeurs de l'essai.
 3. **Une phrase par but** : le but, puis l'action. Elle ne change pas d'un toucher à l'autre ; le cadre et la petite
    cellule montrent le toucher. Les étapes « back » et « go », qui ne demandaient qu'une lecture,
    disparaissent, et la marche 1 ne redit plus ce que sa fiche montre.

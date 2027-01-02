@@ -5,11 +5,14 @@ import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { revealFor } from "../ui/reveals.fixture";
 import { openingAims, revealSays, summarySays } from "./guideChests";
+import { GUIDE_STEPS } from "./guideSteps";
 import { guideText } from "./guideText";
 import type { GuideAim } from "./guideAim";
 import { revealsOf, summaryOf } from "./heroReveal";
 import type { Reveal } from "./heroReveal";
 import { heroName } from "./heroView";
+import { declared } from "./sheetRules";
+import { readSheet } from "./tokenSheet.fixture";
 
 const AMMONITE: HeroId = "heros-ammonite";
 const OWNED = { level: 1, stars: 0, experience: 0 };
@@ -80,6 +83,18 @@ describe("les coffres s'ouvrent par lot, et aucun bouton n'y est mort (ADR 0289)
     expect(places[0]).toContain("capsule-chain");
     expect(places[1]).toContain("capsule-next");
     expect(new Set(look({ index: 0, over: false }).slice(0, 2).map(said)).size).toBe(1);
+  });
+
+  it("sur la page, le seul bouton qui répond est celui qui ouvre tout le lot, et il est blanc", () => {
+    const look = { state: born(), seen: new Set<string>(), scene: false, late: false };
+    const aims = GUIDE_STEPS.find(({ id }) => id === "chests")?.aims({ ...look, opening: null });
+    const many = aims?.find(({ at }) => at?.includes("hero-open-many"));
+    expect(many?.also).toBe(".hero-chances");
+    const css = readSheet("../ui/Guide.css");
+    const shown = ".hero-actions > .button.button-quiet[data-tuto-ring]";
+    const beside = ".hero-actions:has(> .button-quiet[data-tuto-ring]) > .button";
+    expect(declared(css, shown, "background")).toBe("var(--white)");
+    expect(declared(css, beside, "background")).toBe("transparent");
   });
 
   it("toute la scène répond, à chaque moment", () => {

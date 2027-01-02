@@ -103,6 +103,17 @@ describe("une fenêtre de devant (ADR 0279)", () => {
   });
 });
 
+describe("une police large (ADR 0283)", () => {
+  it("les phrases de la bande se mesurent à chaque affichage", () => {
+    const { after, unmount } = guided(born);
+    const phrase = walk(after(400)).find(
+      ({ props }) => (props as Readonly<Record<string, unknown>>)["data-testid"] === "guide-text",
+    );
+    expect(phrase?.props).toHaveProperty("ref", expect.any(Function));
+    unmount();
+  });
+});
+
 describe("l'onglet « Attaque » déjà choisi (ADR 0288)", () => {
   it("se lit dans la fiche ouverte", () => {
     const { shown, unmount } = guided(born);

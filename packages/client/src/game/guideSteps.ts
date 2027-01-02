@@ -29,7 +29,7 @@ const inSheet = (id: OrganelleId, name: string): string =>
 
 const CELL = named("tab-cell");
 const CHESTS_TO_OPEN = 20;
-const BESIDE_CHESTS = `${named("hero-open-one")}, .hero-chances`;
+const CHANCES = ".hero-chances";
 
 const through = (
   places: readonly string[],
@@ -232,8 +232,8 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
       !scene && (state.heroes.chests === 0 || state.heroes.opened >= CHESTS_TO_OPEN),
     aims: (look) => [
       ...openingAims(look, "guide.chests"),
-      { at: named("hero-open-many"), also: BESIDE_CHESTS, say: "guide.chests" },
-      { at: named("hero-open-one"), also: BESIDE_CHESTS, say: "guide.chests" },
+      { at: named("hero-open-many"), also: CHANCES, say: "guide.chests" },
+      { at: named("hero-open-one"), also: CHANCES, say: "guide.chests" },
       ...through([onCell("symbiosome"), CELL], { say: "guide.chests" }),
     ],
   },

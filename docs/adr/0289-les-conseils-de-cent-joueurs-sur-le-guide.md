@@ -21,7 +21,9 @@ puis :
 
 1. **Les coffres.** Le premier s'ouvre en grand, avec son explication. Ensuite le bouton blanc est celui qui ouvre
    tous les autres du lot, c'est lui que la petite cellule montre, et le bilan explique les essences.
-   Le second lot s'ouvre d'un coup. « Ouvrir le suivant » reste à côté et répond. Hors du guide, rien ne
+   Le second lot s'ouvre d'un coup. Sur la page des coffres, pendant cette étape, ce bouton est le blanc et le seul qui
+   réponde : sur neuf joueurs rejoués le 02/01/2027, cinq avaient continué d'ouvrir un par un, et les deux arrêtés là
+   n'avaient jamais touché « Ouvrir les 10 ». Dans la scène, « Ouvrir le suivant » reste à côté et répond. Hors du guide, rien ne
    change. Le contenu et les chances sont les mêmes.
 2. **Le mot de l'onglet.** Quand il faut changer d'onglet, la phrase reprend le mot écrit dessus : « Dans Carte, récoltez du
    sucre. » Un essai compare les deux textes, en français et en anglais.

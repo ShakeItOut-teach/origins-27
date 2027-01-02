@@ -15,6 +15,7 @@ import type { GuideShown } from "../game/useGuide";
 import { useSettled } from "../game/useSettled";
 import { Dialog } from "./Dialog";
 import { GlyphButton } from "./GlyphButton";
+import { fitLine } from "../game/guideFit";
 import { GuideLine } from "./GuideLine";
 import { GuideSaid } from "./GuideSaid";
 import { GuideWait } from "./GuideWait";
@@ -206,7 +207,7 @@ export function Guide({ lang, sound, onWords, left, ...input }: GuideProps) {
       <span className="guide-figure" aria-hidden="true" />
       <GuideSaid {...{ lang, refusal }}>
         {aim.waits === undefined ? (
-          <p role="status" data-testid="guide-text">
+          <p role="status" data-testid="guide-text" ref={fitLine()}>
             <GuideLine text={text} />
           </p>
         ) : (
