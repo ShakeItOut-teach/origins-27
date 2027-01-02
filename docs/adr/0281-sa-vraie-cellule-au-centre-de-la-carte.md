@@ -17,7 +17,8 @@ un lieu rond.
    l'onglet Cellule la montre : même code (`cell/draw.ts`), mêmes organites, mêmes évolutions, même teinte.
 2. Elle est peinte une fois sur une petite toile (`cell/still.ts`, `ui/MapCell.tsx`), et repeinte seulement si un
    organite, un gène ou la teinte change. Rien ne tourne pendant que la carte défile. `cell/pen.ts` rend sur une toile
-   simple ce que PixiJS rend dans l'onglet : pas de PixiJS sur la carte, pas de deuxième dessin à tenir.
+   simple ce que PixiJS rend dans l'onglet : pas de PixiJS sur la carte, pas de deuxième dessin à tenir. Si
+   l'appareil refuse la toile, l'ancien dessin prend la place, comme dans le profil.
 3. L'anneau signature reste le repère « c'est vous », en 2,5 px comme les autres anneaux de la carte.
 4. Le portrait choisi reste partout où l'on voit un joueur comme les autres le voient : l'en-tête, « Ma partie » (voir
    le point 6), les classements, les amis, les fiches, et les autres joueurs dans l'océan. Choix de Claude : un joueur

@@ -52,6 +52,13 @@ describe("la cellule du joueur, peinte une fois pour la carte", () => {
     expect(painted().width).toBe(261);
   });
 
+  it("sans toile, le dit : l'ancien dessin garde alors la place", () => {
+    const board = { width: 0, height: 0, getContext: () => null } as unknown as HTMLCanvasElement;
+    expect(() => {
+      paintStill(board, look(), "case");
+    }).toThrow();
+  });
+
   it("de longs cils ne rapetissent pas son corps de plus d'un cinquième", () => {
     const born = stillZoom(look());
     expect(stillZoom(look({ mutations: ["swiftCilia"] })) / born).toBeGreaterThan(0.8);

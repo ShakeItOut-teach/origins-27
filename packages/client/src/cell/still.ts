@@ -21,7 +21,7 @@ export function stillZoom(scene: Scene): number {
 
 export function paintStill(board: HTMLCanvasElement, scene: Scene, size: StillSize): void {
   const ctx = board.getContext("2d");
-  if (ctx === null) return;
+  if (ctx === null) throw new Error("pas de toile pour la cellule");
   const { side, drawn, grains } = SIZES[size];
   const wide = Math.round(side * Math.min(SHARPEST, globalThis.devicePixelRatio));
   board.width = wide;
