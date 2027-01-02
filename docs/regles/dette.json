@@ -20,7 +20,7 @@
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 216,
       "packages/bots/src/simulate.ts › simulate": 117,
-      "packages/client/src/App.tsx › App": 298,
+      "packages/client/src/App.tsx › App": 297,
       "packages/client/src/cell/draw.ts › drawScene": 378,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,

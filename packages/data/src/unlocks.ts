@@ -11,7 +11,7 @@ const positiveInt = z.int().check(z.positive());
 
 /** Un palier de la table : ce qu'il demande, et ce qu'il ouvre. */
 export const UnlockSchema = z.strictObject({
-  tier: z.int().check(z.nonnegative()),
+  tier: z.number().check(z.nonnegative(), z.multipleOf(0.5)),
   /** Ce que le joueur doit avoir accompli. `null` : rien à accomplir. */
   condition: z.nullable(
     z.strictObject({
@@ -126,6 +126,13 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     ],
   },
   {
+    tier: 5.5,
+    condition: null,
+    minDay: 2,
+    ui: ["power", "ranking", "leagues"],
+    orders: [],
+  },
+  {
     tier: 6,
     // À partir d'ici, tout s'ouvre à date fixe : le joueur voit le compte à rebours.
     condition: null,
@@ -137,7 +144,7 @@ export const UNLOCKS: readonly Unlock[] = z.array(UnlockSchema).parse([
     tier: 7,
     condition: null,
     minDay: 4,
-    ui: ["power", "ranking", "leagues", "contest", "predators", "evolutions"],
+    ui: ["contest", "predators", "evolutions"],
     orders: ["huntPredator", "research"],
   },
   {

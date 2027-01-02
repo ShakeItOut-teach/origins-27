@@ -2,6 +2,7 @@
 import type { RewardChestKind, StatId, TroopId, ZoneEventKind } from "../ids";
 import type { HeroId, HeroRarity, HeroRole, HeroSlot } from "../heroes";
 import type { TextKey } from "./fr";
+import { UNLOCKS } from "../unlocks";
 
 /** Le nom de chaque zone de l'océan, de la plus profonde (0) à la terre ferme (la dernière). */
 export const ZONE_NAME_KEYS = [
@@ -54,6 +55,7 @@ export const CHAPTER_NAME_KEYS = [
   "chapter.3.name",
   "chapter.4.name",
   "chapter.5.name",
+  "chapter.5.5.name",
   "chapter.6.name",
   "chapter.7.name",
   "chapter.8.name",
@@ -65,8 +67,7 @@ export const CHAPTER_NAME_KEYS = [
 
 /** La clé du nom d’un chapitre ; hors des bornes, le plus proche. */
 export function chapterNameKey(chapter: number): TextKey {
-  const last = CHAPTER_NAME_KEYS.length - 1;
-  const index = Math.max(0, Math.min(last, Math.trunc(chapter)));
+  const index = UNLOCKS.filter(({ tier }) => tier <= chapter).length - 1;
   return CHAPTER_NAME_KEYS[index] ?? CHAPTER_NAME_KEYS[0];
 }
 

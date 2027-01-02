@@ -100,6 +100,8 @@ function layer(
       choosing: picked !== null,
       picked,
       onPick: noop,
+      onOpen: noop,
+      onOrder: () => true,
       onChoose: noop,
       onLift: noop,
       onHold: noop,
@@ -240,6 +242,7 @@ describe("la lame de la cellule (ADR 0134)", () => {
     const paid = { sugar: 0, bricks: 0 };
     const markup = layer({
       ...player(tier),
+      ...{ boostMs: 0, startBoostMs: 0 },
       construction: {
         organelle: "nucleus",
         toLevel: 3,
@@ -448,6 +451,8 @@ describe("un organite pris (ADR 0178, 0182)", () => {
       lang: "fr",
       shown: true,
       onPick: noop,
+      onOpen: noop,
+      onOrder: () => true,
       look: SLIDE_LOOK_DEFAULT,
       onLook: noop,
       panel: null,
@@ -492,6 +497,8 @@ describe("un organite pris (ADR 0178, 0182)", () => {
       picked: null,
       aimed: null,
       onPick: noop,
+      onOpen: noop,
+      onOrder: () => true,
       onChoose: noop,
       onLift: noop,
       onHold: (held) => holds.push(held),

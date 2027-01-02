@@ -13,6 +13,8 @@ Complétée par l'ADR 0259 (29/12/2026) : le concours de la semaine donne aussi 
 
 Changé en partie par l'ADR 0263 (29/12/2026) : la fiche de la ligue dit le temps qui reste, et non « À minuit » ; le classement ouvert a son nom et son « ? », qui dit les points.
 
+Changée en partie par l'ADR 0290 (02/01/2027) : le classement s'ouvre au jour 2, la première ligue se règle au minuit qui le finit.
+
 Complétée par l'ADR 0271 (30/12/2026) : les Spécimens pillent plus, et remontent au classement Pillards.
 
 ## Contexte

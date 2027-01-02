@@ -18,6 +18,7 @@ const SIZES = [
 
 const BUSY = `
   state.counters = { ...state.counters, harvests: 10 };
+  state.boostMs = 0;
   state.organelles = { ...state.organelles, mitochondrion: 3, ribosome: 2, reticulum: 2,
     vacuole: 5, cilia: 4, nursery: 3, receptor: 3, nucleus: 4, symbiosome: 2 };
   const paid = { sugar: 0, bricks: 0, proteins: 0 };

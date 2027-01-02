@@ -1,4 +1,4 @@
-import { DAY_MS, ranking, seasonEndsAt } from "@o27/core";
+import { DAY_MS, openTier, ranking, seasonEndsAt } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type { GuideAim } from "./guideAim";
 import { organismName } from "./organismName";
@@ -13,7 +13,7 @@ export function placeSays(
   lang: Lang,
   power: Pick<ReturnType<typeof ranking>, "rows" | "mine"> | null = null,
 ): Pick<GuideAim, "say" | "fill"> | null {
-  if (!isVisible("ranking", state.tier)) return null;
+  if (!isVisible("ranking", openTier(state))) return null;
   const { rows, mine } = power ?? ranking(state, "power");
   const next = rows[mine.rank - 2];
   const fill = { n: mine.rank, total: rows.length };

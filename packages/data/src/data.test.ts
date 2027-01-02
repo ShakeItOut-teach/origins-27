@@ -41,6 +41,7 @@ import {
   zoneNameKey,
   zoneScienceKey,
   CHAPTER_NAME_KEYS,
+  chapterDay,
   CHEST_KIND_KEYS,
   chapterNameKey,
   LEAGUE_NAME_KEYS,
@@ -63,7 +64,17 @@ import { enGuard, frGuard } from "./guard";
 
 describe("table de déblocage", () => {
   it("les paliers se suivent à partir de 0", () => {
-    expect(UNLOCKS.map((u) => u.tier)).toEqual(UNLOCKS.map((_, i) => i));
+    const tiers = UNLOCKS.map((u) => u.tier).filter(Number.isInteger);
+    expect(tiers).toEqual(tiers.map((_, i) => i));
+    const all = UNLOCKS.map((u) => u.tier);
+    expect(all).toEqual([...all].sort((one, other) => one - other));
+  });
+
+  it("un demi-palier n'attend qu'un jour et n'ouvre que de l'affichage : la partie ne le retient pas (ADR 0290)", () => {
+    const halves = UNLOCKS.filter((u) => !Number.isInteger(u.tier));
+    expect(halves).toEqual([
+      { tier: 5.5, condition: null, minDay: 2, ui: ["power", "ranking", "leagues"], orders: [] },
+    ]);
   });
 
   it("le palier 0 n'a aucune condition", () => {
@@ -281,7 +292,7 @@ describe("alliances et événements", () => {
       );
     }
     expect(BALANCE.alliance.tier).toBe(BALANCE.events.tier);
-    expect(UNLOCKS[BALANCE.alliance.tier]?.minDay).toBe(9);
+    expect(chapterDay(BALANCE.alliance.tier)).toBe(9);
   });
 });
 
@@ -556,9 +567,10 @@ describe("textes", () => {
   });
 
   it("chaque palier a le nom de son chapitre, et les bornes tiennent", () => {
-    const last = Math.max(...UNLOCKS.map((unlock) => unlock.tier));
-    expect(CHAPTER_NAME_KEYS).toHaveLength(last + 1);
-    for (let tier = 0; tier <= last; tier++) {
+    const tiers = UNLOCKS.map((unlock) => unlock.tier);
+    const last = Math.max(...tiers);
+    expect(CHAPTER_NAME_KEYS).toHaveLength(tiers.length);
+    for (const tier of tiers) {
       expect(chapterNameKey(tier)).toBe(`chapter.${String(tier)}.name`);
     }
     expect(chapterNameKey(-1)).toBe("chapter.0.name");

@@ -12,8 +12,9 @@ Date : 2026-11-23 · État : **à valider par le propriétaire**
 | 3   | Dépôt                    | **Même dépôt** `ShakeItOut-teach/origins-27`, nouvelle branche principale ; l'ancien code est rangé dans une branche d'archive     |
 | 4   | Déblocage                | Par ce que le joueur a accompli, **avec une date minimale** de saison pour les mécaniques collectives                              |
 | 5   | Repris du brouillon      | Espèce unique et planche à partager ; Gazette ; énergie, coffres et quêtes du jour. **Les souches de départ ne sont pas reprises** |
+| 5,5 | — (date seule)           | Jour 2                                                                                                                             | Puissance, classements, ligues (ADR 0290) |
 | 6   | Rivaux simulés           | Ils complètent le serveur jusqu'à 500 et cèdent leur place aux vrais joueurs                                                       |
-| 7   | Supabase                 | Réutiliser le projet existant ; les anciennes tables de sauvegarde sont retirées                                                   |
+| 7   | — (date seule)           | Jour 4                                                                                                                             | Concours, prédateurs ; évolutions         |
 | 8   | Déploiement              | Sans accord préalable tant que le jeu a peu de joueurs (ADR 0206), une fois la revue close et toutes les vérifications passées     |
 | 9   | Développement            | Entièrement par agents ; quatre agents spécialisés (backend, interface, équilibrage, tests)                                        |
 

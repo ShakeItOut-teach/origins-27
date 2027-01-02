@@ -282,7 +282,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   - **Verrouillé** : le cadenas au trait et un filet en pointillé.
   - **En cours** : le minuteur en Plex Mono. Dans la tête d'un bâtiment, une jauge or derrière lui
     (ADR 0195). Sur la lame, une seule unité (« 12 min »), dessous et centré tant que rien ne gêne, sans
-    couvrir un voisin ni sortir de la plaque (ADR 0182) ; celui du Noyau, sous la cellule.
+    couvrir un voisin ni sortir de la plaque (ADR 0182 et 0290) ; celui du Noyau, sous la cellule.
   - **En attente** : un chantier qui attend n'est pas sur l'eau ; il est dans la rangée sous la lame, sa
     gravure et son niveau visé, son détail dans la fiche qu'elle ouvre (ADR 0179).
   - **Prêt** : le point or sur l'onglet, sur le bouton à toucher et sur chaque gène à toucher (ADR 0177) ;

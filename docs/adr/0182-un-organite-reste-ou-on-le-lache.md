@@ -13,6 +13,8 @@ l'organite s'arrête à 96 px ; il ne reste sur l'eau que le minuteur (§ 7 : ni
 ni nom visé). Les passages sur la file, la pastille réunie et le nom visé (§ 7, § 8, « Ce qu'on vérifie »,
 « Conséquences ») disent l'état d'avant l'ADR 0179. Depuis, le minuteur évite aussi le niveau des autres
 organites (ADR 0179, § 5).
+Changée en partie par l'ADR 0290 (02/01/2027) : le même calcul place le bouton « Finir », qui évite aussi
+l'organite en chantier ; les places d'origine sont rangées par section.
 
 ## Contexte
 

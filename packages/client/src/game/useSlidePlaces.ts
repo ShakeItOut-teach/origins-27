@@ -1,6 +1,6 @@
 import { describeCreature } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import type { TraitId } from "@o27/data";
+import type { OrganelleId, TraitId } from "@o27/data";
 import { useMemo, useRef } from "react";
 import type { RefObject } from "react";
 import { cellBody, cellZone } from "../cell/reach";
@@ -8,11 +8,12 @@ import type { CellShape } from "../cell/reach";
 import type { SlotLook } from "./cellSlots";
 import { discsBeside, fieldOf, nearestFree, settleLayout, stepFrom, toPoint } from "./slideLayout";
 import type { Disc, Field, Point, Shown } from "./slideLayout";
-import { seatTimer, timerChars } from "./slideMarks";
+import { finishSize, seatTimer, timerChars, timerSize } from "./slideMarks";
 import type { Carrier } from "./slideMarks";
-import type { Layout, Movable } from "./slidePlace";
+import type { Layout, Movable, Place } from "./slidePlace";
 import { useFrame } from "./useFrame";
 
+const CENTER: Place = { x: 0.5, y: 0.5 };
 const UNMEASURED = { width: 300, height: 300 } as const;
 
 export interface SlidePlaces {
@@ -23,6 +24,7 @@ export interface SlidePlaces {
   readonly height: number;
   readonly shown: Shown;
   readonly pointOf: (id: Movable) => Point;
+  readonly placeOf: (id: OrganelleId) => Place;
   readonly landing: (id: Movable, wanted: Point) => Point | null;
   readonly step: (id: Movable, key: string) => Point | null;
 }
@@ -67,6 +69,7 @@ export function useSlidePlaces(
     height,
     shown,
     pointOf,
+    placeOf: (id) => (id === "nucleus" ? CENTER : shown[id]),
     landing: (id, wanted) => nearestFree(wanted, field, discsBeside(shown, id, field, zone)),
     step: (id, key) => stepFrom(key, pointOf(id), field, discsBeside(shown, id, field, zone)),
   };
@@ -91,17 +94,19 @@ function carrierOf({ slot, badge }: Marked, places: SlidePlaces): Carrier {
   };
 }
 
-export function useTimerSeat(marked: readonly Marked[], places: SlidePlaces): Point | null {
+export function useTimerSeat(
+  marked: readonly Marked[],
+  places: SlidePlaces,
+  word: string | null,
+): Point | null {
   const { width, height } = places;
   const works = marked.find((one) => one.left !== null);
   const id = works?.slot.id ?? null;
   const chars = timerChars(works?.left ?? "");
   const carriers = id === null ? "[]" : JSON.stringify(marked.map((one) => carrierOf(one, places)));
-  return useMemo(
-    () =>
-      id === null
-        ? null
-        : seatTimer(JSON.parse(carriers) as Carrier[], id, chars, { width, height }),
-    [id, chars, carriers, width, height],
-  );
+  return useMemo(() => {
+    if (id === null) return null;
+    const size = word === null ? timerSize(chars) : finishSize(chars, word);
+    return seatTimer(JSON.parse(carriers) as Carrier[], id, size, { width, height });
+  }, [id, chars, word, carriers, width, height]);
 }

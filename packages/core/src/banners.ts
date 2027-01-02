@@ -174,7 +174,7 @@ export function pour(view: TechView, order: readonly AllianceTechId[], points: n
 
 /** Instant où les alliances s'ouvrent dans une saison : les membres commencent à verser. */
 export function allianceOpensAt(seasonStart: number): number {
-  const day = UNLOCKS[RULES.tier]?.minDay ?? 1;
+  const day = UNLOCKS.find(({ tier }) => tier === RULES.tier)?.minDay ?? 1;
   return seasonStart + (day - 1) * DAY_MS;
 }
 

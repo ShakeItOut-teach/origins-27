@@ -17,11 +17,11 @@ import {
 import type { GameEvent, GeneRowOffer, PlayerState } from "@o27/core";
 import {
   BALANCE,
-  CHAPTER_NAME_KEYS,
   GENE_FAMILIES,
   GENE_ROWS,
   RESOURCE_IDS,
   chapterDay,
+  chapterNameKey,
 } from "@o27/data";
 import type { MutationId, Order, TextKey } from "@o27/data";
 import { fillText, formatCount, translate } from "./text";
@@ -242,8 +242,9 @@ export function rowOpensText(state: PlayerState, row: number, lang: Lang): strin
   if (day !== null && day > seasonDay(state, state.now)) {
     return fillText(translate(lang, "genes.row.opensDay"), { n: formatCount(day, lang) });
   }
-  const chapter: TextKey = CHAPTER_NAME_KEYS[tier] ?? CHAPTER_NAME_KEYS[0];
-  return fillText(translate(lang, "genes.row.opensChapter"), { name: translate(lang, chapter) });
+  return fillText(translate(lang, "genes.row.opensChapter"), {
+    name: translate(lang, chapterNameKey(tier)),
+  });
 }
 
 /** Le mot du trait qu'un gène porte : « 1er trait », « 2e trait ». */

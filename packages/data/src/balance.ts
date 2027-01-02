@@ -171,7 +171,6 @@ export const BALANCE: Balance = BalanceSchema.parse({
     perTroop: 5,
   },
   ranking: {
-    tier: 7,
     median: {
       cell: [
         [1, 300],

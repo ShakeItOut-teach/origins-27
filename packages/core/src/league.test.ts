@@ -199,10 +199,17 @@ describe("chaque minuit", () => {
     expect(leagueChests(twice)).toEqual(leagueChests(once));
   });
 
-  it("avant le palier 7, rien", () => {
-    const step = advance(player(6, 3), midnightOf(3));
-    expect(step.events.some(({ type }) => type === "leagueReward")).toBe(false);
-    expect(step.state.tier).toBe(7);
+  it("la première ligue se règle au minuit du jour 2, celui où le classement est ouvert (ADR 0290)", () => {
+    const rewards = (tier: number, day: number): number =>
+      advance(player(tier, day), midnightOf(day)).events.filter(
+        ({ type }) => type === "leagueReward",
+      ).length;
+    expect(rewards(5, 1)).toBe(0);
+    expect(rewards(5, 2)).toBe(1);
+    expect(rewards(6, 3)).toBe(1);
+    const unbeaten = player(4, 2);
+    const eve = { ...unbeaten, counters: { ...unbeaten.counters, huntsWon: 0 } };
+    expect(leagueChests(advance(eve, midnightOf(2)))).toEqual([]);
   });
 
   it("au dernier minuit, rien : la partie est finie", () => {

@@ -15,6 +15,7 @@ import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 const UPDATE_IDS = [
   "rareHeroes",
   "clearStart",
+  "earlyRanking",
   "guideAndMarches",
   "samePicture",
   "threeDays",
@@ -155,10 +156,11 @@ export type Update = z.infer<typeof UpdatesSchema>[number];
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "rareHeroes", date: "2027-01-03", shows: "heroes" },
   { id: "clearStart", date: "2027-01-02", shows: "cell" },
+  { id: "earlyRanking", date: "2027-01-02", shows: "ranking" },
   { id: "guideAndMarches", date: "2027-01-02", shows: "defense" },
   { id: "samePicture", date: "2027-01-01", shows: "buildSlots" },
   { id: "threeDays", date: "2026-12-30", shows: "contest" },
-  { id: "boldSpecimens", date: "2026-12-30", shows: "ranking" },
+  { id: "boldSpecimens", date: "2026-12-30", shows: "contest" },
   { id: "lightRaids", date: "2026-12-30", shows: "raid" },
   { id: "lightHunts", date: "2026-12-30", shows: "hunt" },
   { id: "phoneBack", date: "2026-12-30", shows: "cell" },
@@ -169,7 +171,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "offeredHour", date: "2026-12-29", shows: "buildSlots" },
   { id: "shortTrips", date: "2026-12-29", shows: "map" },
   { id: "steadyHarvest", date: "2026-12-29", shows: "autoHarvest" },
-  { id: "pointsTold", date: "2026-12-29", shows: "ranking" },
+  { id: "pointsTold", date: "2026-12-29", shows: "contest" },
   { id: "contestHours", date: "2026-12-29", shows: "contest" },
   { id: "rankFinish", date: "2026-12-29", shows: "evolutions" },
   { id: "leagueHours", date: "2026-12-28", shows: "leagues" },
@@ -238,7 +240,7 @@ export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "sparedCells", date: "2026-12-24", shows: "genome" },
   { id: "lossCuts", date: "2026-12-24", shows: "hunt" },
   { id: "evolutionPrice", date: "2026-12-24", shows: "evolutions" },
-  { id: "clearTabs", date: "2026-12-24", shows: "ranking" },
+  { id: "clearTabs", date: "2026-12-24", shows: "evolutions" },
   // Ce que gagne un APEX (ADR 0115) : plus de coffre, des événements de terre plus riches.
   { id: "apexLand", date: "2026-12-15", shows: "apexRace" },
   // La grille des gènes (ADR 0112) : avec la rubrique Gènes de l’onglet Évoluer.

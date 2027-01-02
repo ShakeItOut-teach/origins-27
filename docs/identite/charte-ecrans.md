@@ -138,6 +138,13 @@ biseau, ni grille, ni cadre : l'eau est toute la page de la Cellule, d'un bord �
 laboratoire posée sur l'eau (`--slide-gram`, `--slide-methylene`, `--slide-eosin`). Ce qui s'y
 lit est un minuteur, une pilule sur `--panel`, au filet, et les niveaux, des chiffres détourés (G-06).
 
+**« Finir » sur la lame** (propriétaire, ADR 0290) : quand les accélérateurs suffisent, le minuteur devient une
+pilule blanche, le double chevron, « Finir » et le temps qui reste, 44 px au doigt, 32 px à l'œil. Sans assez
+d'accélérateurs, le minuteur reste ; jamais de bouton éteint.
+
+**Les places d'origine** (propriétaire, ADR 0290) font trois groupes séparés par un vide : la production à gauche, les
+héros à droite, les troupes en bas. Ni trait, ni titre.
+
 ## La carte
 
 ### Carte

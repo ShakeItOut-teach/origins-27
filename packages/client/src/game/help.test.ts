@@ -37,6 +37,7 @@ describe("les tutos du « ? », chapitre par chapitre", () => {
   it("tous les chapitres sont là, dans l'ordre ; ceux à venir ne disent que leur date", () => {
     const list = helpChapters(1, none);
     const all = [...new Set(TUTORIALS.map(tutorialChapter))];
+    expect(all).toContain(5.5);
     expect(list.map((entry) => entry.chapter)).toEqual(all);
     for (const entry of list) {
       if (entry.chapter <= 1) expect(entry.open).toBe(true);

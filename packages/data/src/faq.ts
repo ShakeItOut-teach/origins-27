@@ -23,8 +23,8 @@ export const FAQ_IDS = [
   "Auto",
   "Attacked",
   "Revenge",
-  "Next",
   "Rank",
+  "Next",
   "Contest",
 ] as const;
 export type FaqId = (typeof FAQ_IDS)[number];
@@ -56,8 +56,8 @@ export const FAQS: readonly Faq[] = z.array(FaqSchema).parse([
   { id: "Auto", ui: "autoHarvest" },
   { id: "Attacked", ui: "defense" },
   { id: "Revenge", ui: "defense" },
-  { id: "Next", ui: "calendar" },
   { id: "Rank", ui: "leagues" },
+  { id: "Next", ui: "calendar" },
   { id: "Contest", ui: "contest" },
 ]);
 

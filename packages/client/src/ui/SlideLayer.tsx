@@ -1,5 +1,5 @@
 import type { PlayerState } from "@o27/core";
-import type { OrganelleId } from "@o27/data";
+import type { Order, OrganelleId } from "@o27/data";
 import { useEffect } from "react";
 import type { CSSProperties } from "react";
 import { organelleWaiting } from "../game/buildingHomes";
@@ -14,11 +14,14 @@ import { buildProgress } from "../game/slideSteps";
 import { badgeText } from "../game/tabs";
 import type { Rubric, Waiting } from "../game/tabs";
 import type { Lang } from "../game/text";
+import { translate } from "../game/text";
 import { isVisible } from "../game/unlock";
+import { finishChoice } from "../game/slideFinish";
 import { useSlideMoves } from "../game/useSlideMoves";
 import type { SlideMoves } from "../game/useSlideMoves";
 import { useSlidePlaces, useTimerSeat } from "../game/useSlidePlaces";
 import type { Marked, SlidePlaces } from "../game/useSlidePlaces";
+import { SlideFinish } from "./SlideFinish";
 import { SlideOrganelle } from "./SlideOrganelle";
 import { SlideSea } from "./SlideSea";
 import { SlideTimer } from "./SlideTimer";
@@ -39,6 +42,8 @@ export interface SlideLayerProps {
   readonly onPick: (id: OrganelleId) => void;
   readonly onChoose: (id: Movable | null) => void;
   readonly onLift: () => void;
+  readonly onOrder: (order: Order) => boolean;
+  readonly onOpen: (id: OrganelleId) => void;
   readonly onHold: (held: boolean) => void;
 }
 
@@ -81,7 +86,13 @@ export function SlideLayer(props: SlideLayerProps) {
     badge: badgeText(organelleWaiting(slot.id, props.waiting)),
   });
   const core = coreSlots(state).map(mark);
-  const seat = useTimerSeat([...core, ...slots.map(mark)], places);
+  const marks = [...core, ...slots.map(mark)];
+  const choice = choosing ? null : finishChoice(state);
+  const word = choice === null ? null : translate(lang, "action.finish");
+  const seat = useTimerSeat(marks, places, word);
+  const isFinish = choice !== null && !held && drag === null;
+  const timerSeat = isFinish ? null : seat;
+  const works = marks.find((one) => one.left !== null);
   return (
     <div className="slide-organelles" ref={places.plate}>
       {slots.map((slot, rank) => (
@@ -89,7 +100,7 @@ export function SlideLayer(props: SlideLayerProps) {
           key={slot.id}
           lang={lang}
           marked={mark(slot)}
-          seat={seat}
+          seat={timerSeat}
           place={places.shown[slot.id]}
           from={settled?.id === slot.id ? settled : null}
           now={state.now}
@@ -119,9 +130,17 @@ export function SlideLayer(props: SlideLayerProps) {
       ))}
       {core.map((marked) => (
         <span key="core" className="slide-core" data-testid="slide-core">
-          <SlideTimer left={marked.left} seat={seat} />
+          <SlideTimer left={marked.left} seat={timerSeat} />
         </span>
       ))}
+      <SlideFinish
+        {...{ state, lang, seat }}
+        choice={isFinish ? choice : null}
+        work={works ?? null}
+        place={places.placeOf(works?.slot.id ?? "nucleus")}
+        onOrder={props.onOrder}
+        onOpen={props.onOpen}
+      />
       <Landing moves={moves} places={places} />
       {holding !== null && (
         <SlideSea

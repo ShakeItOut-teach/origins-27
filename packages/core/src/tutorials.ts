@@ -18,6 +18,7 @@ import {
 import type { PaidTutorial, ResourceId, TutorialId } from "@o27/data";
 import { MICRO } from "./types";
 import type { OrderErrorCode, PlayerState, Step } from "./types";
+import { openTier } from "./unlock";
 
 type Outcome = Step | { readonly error: OrderErrorCode };
 
@@ -41,7 +42,7 @@ export function tutorialLoot(id: TutorialId): Readonly<Record<ResourceId, number
 
 export function claimTutorial(state: PlayerState, paid: PaidTutorial): Outcome {
   const id = TUTORIALS.find((entry) => entry.id === paid)?.id;
-  if (id === undefined || chapterOf(id) > state.tier) return { error: "locked" };
+  if (id === undefined || chapterOf(id) > openTier(state)) return { error: "locked" };
   if (state.tutorialRewards.includes(id)) return { error: "alreadyClaimed" };
   const loot = tutorialLoot(id);
   const resources = { ...state.resources };
