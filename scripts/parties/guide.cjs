@@ -17,8 +17,17 @@ const MONTRE = ["[data-tuto-ring] .guide-word", ".guide-word[data-tuto-ring]", "
 const SUIVANTE = parNom("guide-tip-next");
 const PASSER = parNom("guide-tip-skip");
 
-const etapesDeLaTable = () =>
-  [...fs.readFileSync(ETAPES, "utf8").matchAll(/^ {4}id: "([a-z-]+)"/gm)].map(([, id]) => id);
+const etapesDeLaTable = (avecFins) => {
+  const table = fs.readFileSync(ETAPES, "utf8");
+  const noms = (motif) => [...table.matchAll(motif)].map(([, id]) => id);
+  const chantiers = noms(/\bworks\("\w+", "([a-z]+)"/g);
+  return [
+    ...noms(/^ {4}id: "([a-z-]+)"/gm),
+    ...noms(/\bmeets\("([a-z-]+)"/g),
+    ...chantiers.map((id) => `${id}-start`),
+    ...(avecFins ? chantiers.map((id) => `${id}-finish`) : []),
+  ];
+};
 
 const REGARD = `(() => {
   const guide = document.querySelector("[data-guide]");
@@ -117,11 +126,11 @@ async function attendre(page, suivi, vu) {
   }
   if (rang === 2) {
     if ((await toucherUn(page, [SUIVANTE], false)) === null)
-      throw new Error("« Une autre » introuvable");
+      throw new Error("« Lire une autre » introuvable");
     await sleep(PAS_MS);
     const autre = await regarder(page);
     if (autre === null || autre.astuce === null || autre.astuce === vu.astuce)
-      throw new Error("« Une autre » ne montre pas d'autre astuce");
+      throw new Error("« Lire une autre » ne montre pas d'autre astuce");
     suivi.astuces.add(autre.astuce);
   }
 }
@@ -136,7 +145,7 @@ const suiviNeuf = () => ({
 });
 
 async function suivreJusqua(page, suivi, quoi, atteint) {
-  const limite = Date.now() + PATIENCE_MS;
+  let limite = Date.now() + PATIENCE_MS;
   let meme = { cle: "", touchers: 0 };
   let caches = 0;
   let geneDepuis = null;
@@ -148,6 +157,7 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
       continue;
     }
     controlerBande(suivi, vu);
+    if (!suivi.etapes.has(vu.etape)) limite = Date.now() + PATIENCE_MS;
     suivi.etapes.add(vu.etape);
     suivi.journal.push(`${String(Date.now() % 1_000_000)} ${vu.etape} ${vu.cadre} « ${vu.texte} »`);
     if (vu.partir) {
@@ -182,8 +192,8 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
   await jusqua(page, quoi, atteint);
 }
 
-function controlerSuivi({ etapes, attentes, bilans }) {
-  const oubliees = etapesDeLaTable().filter((id) => !etapes.has(id));
+function controlerSuivi({ etapes, attentes, bilans }, avecFins = false) {
+  const oubliees = etapesDeLaTable(avecFins).filter((id) => !etapes.has(id));
   if (oubliees.length > 0) throw new Error(`étapes jamais vues : ${oubliees.join(", ")}`);
   if (attentes.size !== 3) throw new Error(`${String(attentes.size)} attentes au lieu de 3`);
   if (bilans.length !== 2) throw new Error(`bilans du guide : ${bilans.join(" / ")}`);
