@@ -10,7 +10,7 @@ import { frontVeil } from "../game/guideHold";
 import { mountLive } from "../game/liveHooks.fixture";
 import { declared } from "../game/sheetRules";
 import { soundSettings } from "../game/soundSettings";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { readSheet, readTokens } from "../game/tokenSheet.fixture";
 import { liftClear, liftOver } from "../game/useGuide";
 import { Dialog } from "./Dialog";
 import { GlyphButton } from "./GlyphButton";
@@ -24,7 +24,7 @@ vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
-vi.mock("../game/tokens", () => ({ tokenMs: () => 250 }));
+vi.mock("../game/tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(name) * 1000 }));
 vi.mock("../game/tutorialReveal", () => ({ revealTarget: () => false, roomOnScreen: () => null }));
 
 type Root = ReactElement<{
@@ -40,6 +40,7 @@ const ending: PlayerState = {
   ...{ ...born, tier: 5, quests: null },
   tutorialRewards: [...almost, "Attack"],
 };
+const SETTLED = readTokens().seconds("--dur-appear") * 1000;
 const TAB = '[data-testid="tab-cell"]';
 const GO = "[data-guide] [data-guide-go]";
 
@@ -132,7 +133,7 @@ describe("la fenêtre de fin (G-17)", () => {
     expect(go?.props.ref).toBe(frame.props.initialFocus);
     frame.props.close?.onClose();
     expect(guideDesk().get().seen.has("end")).toBe(false);
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(SETTLED);
     frame.props.close?.onClose();
     expect(guideDesk().get().seen.has("end")).toBe(true);
     unmount();
