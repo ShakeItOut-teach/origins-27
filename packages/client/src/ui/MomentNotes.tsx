@@ -48,17 +48,20 @@ export interface Moments {
 export function MomentNotes({
   lang,
   state,
+  hushed = false,
   moments,
   close,
 }: {
   readonly lang: Lang;
   readonly state: PlayerState;
+  readonly hushed?: boolean;
   readonly moments: Moments;
   /** Fermer chaque note. */
   readonly close: { readonly [K in keyof Moments]: () => void };
 }) {
   const t = (key: TextKey): string => translate(lang, key);
   const { doneNote, starved, contest, landed, enlisted, beastNote, huntNote, loss } = moments;
+  if (hushed) return null;
   return (
     <div className="notes" role="status" aria-atomic="false" data-testid="moment-notes">
       {doneNote !== null && <DoneNote note={doneNote} lang={lang} onClose={close.doneNote} />}

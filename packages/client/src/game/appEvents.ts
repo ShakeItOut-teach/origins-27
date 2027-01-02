@@ -31,10 +31,12 @@ function noteBeast(event: GameEvent, set: AppNotes): void {
 }
 
 export function noteEvents(events: readonly GameEvent[], set: AppNotes): void {
-  if (guideDesk().get().on) return;
+  const isGuided = guideDesk().get().on;
   for (const event of events) {
-    set.losses((notes) => withLoss(notes, event));
-    set.hunts((notes) => withHunt(notes, event));
+    if (!isGuided) {
+      set.losses((notes) => withLoss(notes, event));
+      set.hunts((notes) => withHunt(notes, event));
+    }
     set.done((note) => doneNoteOf(event) ?? note);
     noteBeast(event, set);
     if (event.type === "apexReached") set.landed(event.place);

@@ -501,7 +501,7 @@ export function App({
         {/* Les nouvelles du moment : en bandeau à droite sur ordinateur ; au téléphone, chacune à sa place. */}
         <div className="hub">
           <MomentNotes
-            {...{ lang, state }}
+            {...{ lang, state, hushed: guide.on }}
             moments={{
               doneNote,
               starved,
