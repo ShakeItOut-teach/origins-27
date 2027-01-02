@@ -1,9 +1,12 @@
+import { createPlayer } from "@o27/core";
 import { HERO_IDS, ORGANELLE_IDS, RESOURCE_IDS, TROOP_IDS } from "@o27/data";
+import type { TextKey } from "@o27/data";
 import { enGuidePage, enGuideTerms, frGuidePage, frGuideTerms } from "@o27/data/guide";
 import type { GuideTextKey } from "@o27/data/guide";
 import { afterEach, describe, expect, it } from "vitest";
 import { guidePicture } from "../ui/GuideLine";
 import type { GuideHole } from "./guideAim";
+import { GUIDE_STEPS } from "./guideSteps";
 import { guideParts, guideText } from "./guideText";
 import { guideLines } from "./guideWidth.fixture";
 import { centrosomeText } from "./centrosomeText";
@@ -21,6 +24,8 @@ const WINDOW: GuideTextKey = "guide.end";
 const SOUND_BUTTON = 8 + 44 + 4;
 const ROOM_AT_360 = 360 - 12 - 32 - 8 - SOUND_BUTTON;
 const ROOM_AT_320 = 320 - 12 - SOUND_BUTTON;
+const TAB = /tab-(\w+)/g;
+const RUBRIC = /rubric-(\w+)/g;
 const NIGHT: GuideTextKey = "guide.night";
 
 const longest = (lang: Lang) =>
@@ -70,6 +75,35 @@ describe("les phrases du guide (ADR 0279, 0283)", () => {
       expect(bare("fr", key)).toContain(`Touchez «\u00A0${centrosomeText("fr", tabs[key])}\u00A0»`);
       expect(bare("en", key)).toContain(`Tap “${centrosomeText("en", tabs[key])}”`);
     }
+  });
+
+  it("qui demande un onglet ou une rubrique dit le mot exact écrit dessus (ADR 0289)", () => {
+    const tier5 = { ...createPlayer(7, 0, 1_000, { worldSeed: 27, slot: 4 }), tier: 5 };
+    const look = { state: tier5, seen: new Set<string>(), scene: false, late: false };
+    const asked: string[] = [];
+    let place = "cell";
+    for (const step of GUIDE_STEPS) {
+      const aims = step.aims(look);
+      const named = (kind: string) =>
+        aims.flatMap(({ at }) => [...(at ?? "").matchAll(kind === "tab" ? TAB : RUBRIC)]);
+      const [tab] = named("tab").map(([, id]) => id ?? "");
+      if (tab === undefined) continue;
+      const words = [
+        ...(tab === place && tab === "cell" ? [] : [`tab.${tab}`]),
+        ...named("rubric").map(([, id]) => `rub.${id ?? ""}`),
+      ] as TextKey[];
+      place = tab;
+      if (words.length > 0) asked.push(step.id);
+      for (const word of words)
+        for (const lang of LANGS)
+          for (const { say } of aims)
+            expect([step.id, guideText(lang, say, fillFor(lang, say))]).toEqual([
+              step.id,
+              expect.stringContaining(`[${translate(lang, word)}|`),
+            ]);
+    }
+    const moves = ["send", "marches", "harvest-report", "symbiosome-start", "hunt", "hunt-report"];
+    expect(asked).toEqual([...moves, "raid", "quest"]);
   });
 
   it("sans point d'exclamation, sans félicitations, et aucun trou laissé vide", () => {
