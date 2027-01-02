@@ -103,7 +103,7 @@ describe("les héros (ADR 0135)", () => {
       ["mosasaure", "legendary", "attack", "dodge"],
       ["megalodon", "mythic", "attack", "jaws"],
       ["xiphactinus", "legendary", "attack", "sprint"],
-      ["sarcosuchus", "legendary", "defense", "armor"],
+      ["sarcosuchus", "legendary", "defense", "scales"],
       ["jaekelopterus", "legendary", "defense", "dodge"],
       ["livyatan", "mythic", "attack", "jaws"],
       ["spinosaure", "mythic", "attack", "sail"],
@@ -120,7 +120,8 @@ describe("les héros (ADR 0135)", () => {
 
   it("le schéma garde les pouvoirs sous 25 % à cinq étoiles, et les Mythiques au-dessus (ADR 0293)", () => {
     const attack = { stat: "attack", percent: 10, perStar: 1 };
-    const losses = { stat: "losses", percent: -15, perStar: -1 };
+    const losses = { stat: "losses", percent: -14, perStar: -1 };
+    const gather = { stat: "gather", percent: 20, perStar: 1 };
     const carry = { stat: "carry", percent: 20, perStar: 1 };
     const critical = (...effects: object[]) =>
       withHero("heros-liopleurodon", { power: { id: "critical", effects } });
@@ -132,7 +133,13 @@ describe("les héros (ADR 0135)", () => {
     expect(critical({ ...attack, percent: 21 })).toBe(false);
     expect(critical({ ...attack, percent: 15 })).toBe(false);
     expect(critical(attack, attack)).toBe(false);
-    expect(critical(attack, losses)).toBe(false);
+    expect(critical(attack, losses)).toBe(true);
+    expect(critical({ ...attack, percent: 14 }, losses)).toBe(true);
+    expect(critical({ ...attack, percent: 15, perStar: 1 }, losses)).toBe(false);
+    expect(critical(attack, { ...losses, percent: -15 })).toBe(false);
+    expect(critical(losses, carry)).toBe(true);
+    expect(critical(gather, carry)).toBe(false);
+    expect(critical(attack, losses, { ...carry, percent: 5 })).toBe(false);
   });
 
   it("le schéma refuse un pouvoir moins bon en tout, ou deux pouvoirs du même nom différents", () => {

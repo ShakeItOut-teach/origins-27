@@ -153,10 +153,7 @@ function humanTeachesMore(rules: HeroRules): boolean {
 export const HeroRulesSchema = HeroRulesShape.check(
   z.refine((rules) => powersForTheRarest(rules), "un pouvoir aux Légendaires et Mythiques seuls"),
   z.refine((rules) => powersGrowUnderTheirCap(rules), "un pouvoir grandit sous le plafond"),
-  z.refine(
-    (rules) => rarerPowersAreStronger(rules),
-    "un Mythique fait plus de choses, et plus fort",
-  ),
+  z.refine((rules) => rarerPowersAreStronger(rules), "un Mythique est plus fort qu'un Légendaire"),
   z.refine((rules) => samePowerSameStats(rules), "un même pouvoir agit sur les mêmes choses"),
   z.refine((rules) => noPowerIsOutclassed(rules), "aucun pouvoir n'est simplement moins bon"),
   z.refine((rules) => sums(rules, "cellsPercent") === 100, "parts des cellules"),

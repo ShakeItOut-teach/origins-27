@@ -55,9 +55,9 @@ function guardedBy(state: PlayerState, hero: HeroId, owned = OWN): PlayerState {
 }
 
 describe("le pouvoir des Légendaires et des Mythiques (ADR 0293)", () => {
-  it("les trois pouvoirs, de zéro à cinq étoiles : un point de plus à chaque étoile", () => {
+  it("les trois premiers, de zéro à cinq étoiles : un point de plus à chaque étoile", () => {
     expect(STARS.map((stars) => giftOf(LIOPLEURODON, stars, "attack"))).toEqual([
-      10, 11, 12, 13, 14, 15,
+      12, 13, 14, 15, 16, 17,
     ]);
     expect(STARS.map((stars) => giftOf(MOSASAURE, stars, "losses"))).toEqual([
       -15, -16, -17, -18, -19, -20,
@@ -70,7 +70,7 @@ describe("le pouvoir des Légendaires et des Mythiques (ADR 0293)", () => {
     ]);
   });
 
-  it("les six nouveaux, de zéro à cinq étoiles", () => {
+  it("les autres effets, de zéro à cinq étoiles", () => {
     const ends = (hero: HeroId) => [heroGifts(hero, 0), heroGifts(hero, HEROES.maxStars)];
     const one = (stat: StatId, from: number, to: number) => [
       [{ stat, percent: from }],
@@ -78,8 +78,9 @@ describe("le pouvoir des Légendaires et des Mythiques (ADR 0293)", () => {
     ];
     const two = (first: [StatId, number, number], second: [StatId, number, number]) =>
       [1, 2].map((end) => [first, second].map((gift) => ({ stat: gift[0], percent: gift[end] })));
-    expect(ends("heros-xiphactinus")).toEqual(one("travelTime", -15, -20));
-    expect(ends("heros-sarcosuchus")).toEqual(one("defense", 10, 15));
+    expect(ends(LIOPLEURODON)).toEqual(two(["attack", 12, 17], ["losses", -7, -12]));
+    expect(ends("heros-xiphactinus")).toEqual(two(["travelTime", -15, -20], ["losses", -10, -15]));
+    expect(ends("heros-sarcosuchus")).toEqual(two(["defense", 14, 19], ["losses", -10, -15]));
     expect(ends("heros-jaekelopterus")).toEqual(one("losses", -15, -20));
     expect(ends("heros-livyatan")).toEqual(two(["attack", 20, 25], ["losses", -16, -21]));
     expect(ends("heros-spinosaure")).toEqual(two(["attack", 20, 25], ["defense", 20, 25]));

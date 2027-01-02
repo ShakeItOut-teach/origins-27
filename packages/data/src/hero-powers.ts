@@ -5,7 +5,7 @@ export const HERO_POWERS = [
   "critical",
   "dodge",
   "sprint",
-  "armor",
+  "scales",
   "jaws",
   "sail",
   "colossus",
@@ -85,8 +85,12 @@ export function samePowerSameStats(rules: PowerRules): boolean {
   );
 }
 
+const weight = (effects: Effects): number =>
+  effects.reduce((sum, { percent }) => sum + Math.abs(percent), 0);
+
 const strictlyAbove = (mythic: Effects, legendary: Effects): boolean =>
-  mythic.length > legendary.length &&
+  mythic.length >= legendary.length &&
+  weight(mythic) > weight(legendary) &&
   legendary.every(({ stat, percent, perStar }) => {
     const same = mythic.find((effect) => effect.stat === stat);
     return (

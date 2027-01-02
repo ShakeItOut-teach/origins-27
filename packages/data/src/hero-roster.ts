@@ -112,7 +112,13 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     rarity: "legendary",
     role: "attack",
     unique: null,
-    power: { id: "critical", effects: [{ stat: "attack", percent: 10, perStar: 1 }] },
+    power: {
+      id: "critical",
+      effects: [
+        { stat: "attack", percent: 12, perStar: 1 },
+        { stat: "losses", percent: -7, perStar: -1 },
+      ],
+    },
   },
   "heros-mosasaure": {
     rarity: "legendary",
@@ -136,13 +142,25 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     rarity: "legendary",
     role: "attack",
     unique: null,
-    power: { id: "sprint", effects: [{ stat: "travelTime", percent: -15, perStar: -1 }] },
+    power: {
+      id: "sprint",
+      effects: [
+        { stat: "travelTime", percent: -15, perStar: -1 },
+        { stat: "losses", percent: -10, perStar: -1 },
+      ],
+    },
   },
   "heros-sarcosuchus": {
     rarity: "legendary",
     role: "defense",
     unique: null,
-    power: { id: "armor", effects: [{ stat: "defense", percent: 10, perStar: 1 }] },
+    power: {
+      id: "scales",
+      effects: [
+        { stat: "defense", percent: 14, perStar: 1 },
+        { stat: "losses", percent: -10, perStar: -1 },
+      ],
+    },
   },
   "heros-jaekelopterus": {
     rarity: "legendary",

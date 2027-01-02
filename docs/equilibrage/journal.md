@@ -7424,3 +7424,63 @@ Leedsichthys. Un Épique avec un Peu commun : 6,9.
   0,20) ; 2 mondes sur 24 dépassent le jour 24, avant comme après. Ce n'est pas un retard, c'est le tirage de ce monde.
 - « les essences seules ne forment presque jamais un Légendaire » : le Mythique le mieux doté finit à 27 essences sur 500, l'essai en veut plus de 30. C'est l'éparpillement
   du tableau ci-dessus. Seul le versement des essences au héros suivi le ramènerait au-dessus (39 dans le modèle, pour le petit joueur).
+
+## 2027-01-02 — Aucun Légendaire sous un Épique (ADR 0293, proposé)
+
+**Intention :** au niveau 8 avec 2 étoiles, Liopleurodon, Sarcosuchus et Xiphactinus passent Dunkleosteus (6,6) avec une marge claire, et restent sous Spinosaure (8,1), le plus faible des
+Mythiques. Dunkleosteus ne bouge pas.
+
+**Changement :** chacun garde son effet et évite aussi des pertes, un point de plus par étoile. Liopleurodon : attaque +10 → +12 %, pertes −7 %. Sarcosuchus : défense +10 → +14 %, pertes −10 % ;
+son pouvoir s'appelle « Écailles ». Xiphactinus : pertes −10 % en plus de ses trajets. L'attaque ou la défense seules n'y suffisaient pas : Critique à 20 % donnait 6,3, Écailles à 20 % 5,6, Sprint avec
+14 % d'attaque 6,1. Dans le schéma, un Mythique devait avoir plus d'effets qu'un Légendaire ; il doit maintenant en avoir au moins autant, avec un total plus grand et chaque effet commun plus fort.
+
+**Mesure, chaque héros** (valeur au tournoi, en pour cent d'armée en plus ; 16 armées) :
+
+| Héros                  | niveau 1, 0 étoile | niveau 8, 2 étoiles | niveau 30, 5 étoiles |
+| ---------------------- | ------------------ | ------------------- | -------------------- |
+| Dunkleosteus, repère   | 6,2                | 6,6                 | 8,2                  |
+| Liopleurodon           | 4,5 → 6,1          | 5,7 → 7,3           | 7,6 → 10,0           |
+| Sarcosuchus            | 6,2                | 4,9 → 7,3           | 11,0                 |
+| Xiphactinus            | 6,2                | 4,8 → 7,3           | 10,6                 |
+| Spinosaure, non touché | 6,8                | 8,1                 | 8,8                  |
+
+Le pas de la mesure est de 0,25 : au niveau 1, les trois sont à égalité avec Dunkleosteus. Paires au niveau 8 : Mégalodon avec Sarcosuchus 13,5, sous Mégalodon avec Leedsichthys (13,9).
+
+**Un premier réglage a été refusé par un essai.** Avec Sarcosuchus à +10 % et −12 % (puis −11 %), le présent était premier du classement 9,5 jours sur 19, en médiane des huit mondes, pour 9 au plus
+(ADR 0236). Avec +14 % et −10 %, la médiane revient à 9. Le seuil n'a pas bougé, mais on est à sa limite : sans les pouvoirs, la médiane est à 8 ; avec les neuf d'avant ce réglage, à 9.
+
+**Mesure, la saison** (huit mondes, médianes, mêmes graines) :
+
+| Contrôle                                           | avant les pouvoirs | neuf pouvoirs | trois renforcés |
+| -------------------------------------------------- | ------------------ | ------------- | --------------- |
+| pilleur face au petit : attaque, jour 27           | 2,87               | 2,87          | 2,78            |
+| pilleur face au petit : défense, jour 27           | 2,16               | 2,30          | 2,46            |
+| petit : attaque, jour 27                           | 85 229             | 87 585        | 90 222          |
+| pilleur : attaque, jour 27                         | 244 365            | 251 141       | 251 146         |
+| pilleur : cellules perdues en sortie               | 20 923             | 16 573        | 15 931          |
+| part des héros, pilleur                            | 18,5 %             | 20,5 %        | 20,4 %          |
+| meilleure lignée, la plus haute des cinq (seuil 8) | 7,25               | 7,5           | 7               |
+| tournoi : le pilleur bat les quatre autres         | 256 sur 256        | 256 sur 256   | 256 sur 256     |
+
+**Le rang 20 au jour 25 : la preuve.** Jour où le présent a tout au rang 20, dans les mêmes 24 mondes (huit de l'ADR 0142, puis seize de plus) :
+
+- avant les pouvoirs : 24 24 24 23 23 23 24 24 24 24 24 25 24 24 24 23 24 24 24 22 23 22 25 24, moyenne 23,71 ;
+- avec les neuf, trois renforcés : 24 23 24 24 25 23 24 23 23 24 23 24 24 24 24 23 24 25 23 23 23 24 24 24, moyenne 23,71.
+
+Écart 0,00 (erreur type 0,18) ; 2 mondes sur 24 au jour 25, avant comme après. L'essai (`human.test.ts`) lit un seul monde, la graine 7 : il échouait ce matin et passe maintenant, sans que rien n'ait
+visé cette date. **Correction proposée, pas appliquée :** lire la médiane des huit mondes dans `packages/bots/mondes/equilibre.test.ts`, entre les jours 22 et 24, à côté de la règle « un monde sur huit au
+plus au jour 25 » qui y est déjà, et retirer la lecture du seul monde. Elle relâche l'exigence sur ce monde : elle attend un accord.
+
+**Les 30 essences mythiques : d'où vient le seuil.** Claude l'a posé le 19/12/2026 (commit `ab0da3595`), comme plancher sous une mesure de 70 (ADR 0139) ; aucun mot du propriétaire ne le demande. Il n'y avait alors
+qu'un Mythique. Le joueur de l'essai reçoit toujours 70 essences mythiques, partagées entre quatre : le mieux doté finit à 27.
+
+| Réglage possible, non appliqué                                                    | le mieux doté | essences mythiques en tout |
+| --------------------------------------------------------------------------------- | ------------- | -------------------------- |
+| rien                                                                              | 27            | 70                         |
+| un coffre d'essences mythiques sur trois versé au Mythique possédé le plus avancé | 29            | 70                         |
+| le même, un sur deux                                                              | 32            | 70                         |
+| une essence de plus par coffre d'essences mythiques                               | 34            | 87                         |
+
+Le plus petit qui passe est « un sur deux ». Aucun ne donne une étoile : il en faut 500, et aucun des 400 joueurs n'atteint 100. La dernière ligne sort des « 3 à 10 » essences choisies par le propriétaire.
+
+**À surveiller.** Huit pouvoirs sur neuf évitent maintenant des pertes : c'est ce que le tournoi récompense, et cela les rend un peu moins différents. La défense du pilleur face au petit monte de 2,30 à 2,46.
