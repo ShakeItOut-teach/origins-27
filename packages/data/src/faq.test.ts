@@ -16,6 +16,8 @@ import {
   fr,
 } from "./index";
 
+import { enUpdates, frUpdates } from "./updates";
+
 const french: Readonly<Record<string, string>> = fr;
 const english: Readonly<Record<string, string>> = en;
 const texts = [french, english];
@@ -151,11 +153,16 @@ describe("les questions fréquentes", () => {
   });
 
   it("l'heure offerte est dite donnée au départ, jamais par un coffre (ADR 0279)", () => {
-    for (const key of ["faq.Boosts.a", "legend.boostStart", "update.offeredHour"] as const) {
-      expect(french[key]).toContain("offertes au départ");
-      expect(french[key]).not.toContain("premier coffre");
-      expect(english[key]).toContain("given at the start");
-      expect(english[key]).not.toContain("first chest");
+    const told = [
+      [fr["legend.boostStart"], en["legend.boostStart"]],
+      [fr["faq.Boosts.a"], en["faq.Boosts.a"]],
+      [frUpdates["update.offeredHour"], enUpdates["update.offeredHour"]],
+    ];
+    for (const [inFrench, inEnglish] of told) {
+      expect(inFrench).toContain("offertes au départ");
+      expect(inFrench).not.toContain("premier coffre");
+      expect(inEnglish).toContain("given at the start");
+      expect(inEnglish).not.toContain("first chest");
     }
   });
 

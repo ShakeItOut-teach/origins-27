@@ -50,6 +50,23 @@ export interface MutationShares {
   readonly shares: Readonly<Partial<Record<MutationId, number>>>;
 }
 
+function picksByRow(counts: Readonly<Record<string, unknown>>): Map<number, number> | null {
+  const picks = new Map<number, number>();
+  const add = (row: number, count: number) => picks.set(row, (picks.get(row) ?? 0) + count);
+  for (const id of MUTATION_IDS) {
+    const count = counts[id] ?? 0;
+    if (!isCount(count)) return null;
+    add(BALANCE.mutations[id].row, count);
+  }
+  for (const { row, first, second } of ROWS_ALONE) {
+    const firsts = counts[first] ?? 0;
+    const seconds = counts[second] ?? 0;
+    if (!isCount(firsts) || !isCount(seconds)) return null;
+    add(row, firsts - seconds);
+  }
+  return picks;
+}
+
 /**
  * Les parts, depuis les compteurs de la base ({ "": total, mutation: joueurs }). Sous le seuil,
  * aucune. `null` si la réponse n'a pas la forme attendue.
@@ -59,26 +76,13 @@ export function sharesOf(counts: unknown): MutationShares | null {
   const total = counts[""] ?? 0;
   if (!isCount(total)) return null;
   if (total < MUTATION_SHARE.minPlayers) return { shares: {} };
-  const chosen: (readonly [MutationId, number])[] = [];
-  const picks = new Map<number, number>();
-  for (const id of MUTATION_IDS) {
-    const count = counts[id] ?? 0;
-    if (!isCount(count)) return null;
-    const { row } = BALANCE.mutations[id];
-    chosen.push([id, count]);
-    picks.set(row, (picks.get(row) ?? 0) + count);
-  }
-  for (const { row, first, second } of ROWS_ALONE) {
-    const firsts = counts[first] ?? 0;
-    const seconds = counts[second] ?? 0;
-    if (!isCount(firsts) || !isCount(seconds)) return null;
-    picks.set(row, (picks.get(row) ?? 0) + firsts - seconds);
-  }
+  const picks = picksByRow(counts);
+  if (picks === null) return null;
   const shares: Partial<Record<MutationId, number>> = {};
-  for (const [id, count] of chosen) {
+  for (const id of MUTATION_IDS) {
     const players = (picks.get(BALANCE.mutations[id].row) ?? 0) / BALANCE.geneGrid.perRow;
     if (players < MUTATION_SHARE.minPlayers) continue;
-    shares[id] = Math.min(100, Math.round((count * 100) / players));
+    shares[id] = Math.min(100, Math.round((Number(counts[id] ?? 0) * 100) / players));
   }
   return { shares };
 }

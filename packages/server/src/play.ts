@@ -52,7 +52,7 @@ import { donationMeasure } from "./donationMeasure";
 import { questMeasure } from "./questMeasure";
 import { splicingMeasure } from "./splicingMeasure";
 import { handleOrder, handleState } from "./service";
-import type { ServerDeps } from "./service";
+import type { OrderReply, ServerDeps } from "./service";
 
 export type PlayDeps = ServerDeps &
   FeedbackDeps &
@@ -271,6 +271,15 @@ export async function playState(
   return json(STATUS[reply.status], reply);
 }
 
+const orderGestures = (body: unknown, reply: OrderReply): Readonly<Record<string, number>> => ({
+  ...sortieMeasure(body, reply),
+  ...marchMeasure(body, reply),
+  ...donationMeasure(body, reply),
+  ...boostMeasure(body, reply),
+  ...questMeasure(body, reply),
+  ...friendChestMeasure(body, reply),
+});
+
 export async function playOrder(
   deps: PlayDeps,
   playerId: string,
@@ -321,15 +330,7 @@ export async function playOrder(
   }
   noteHeroes(deps, heroMeasures(body, reply, before));
   if (record !== null) {
-    const counts = {
-      ...sortieMeasure(body, reply),
-      ...marchMeasure(body, reply),
-      ...donationMeasure(body, reply),
-      ...boostMeasure(body, reply),
-      ...questMeasure(body, reply),
-      ...friendChestMeasure(body, reply),
-    };
-    noteGestures(deps, record.day, record.tier, counts);
+    noteGestures(deps, record.day, record.tier, orderGestures(body, reply));
     const spliced = splicingMeasure(body, reply);
     noteGestures(deps, record.day, record.tier, spliced, SPLICED_CELLS_MAX);
   }
