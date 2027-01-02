@@ -31,7 +31,7 @@ Une page d'essai lui a montré trois forces, Fixe, Léger et Plus vif. Sa répon
    n'est pas dessiné. Elle reprend la pose où elle l'a laissée.
 7. **Quinze images par seconde**, et non vingt-cinq. Processeur ralenti six fois, onze bâtiments, la boucle
    prend environ 1,1 ms par image ; mais ce que le navigateur fait ensuite des onze toiles porte le
-   coût à 4,7 ms à vingt-cinq images, contre 2,5 ms à quinze. Le plus vif des mouvements avance alors de moins d'un tiers
+   coût entre 3,3 et 4,7 ms à vingt-cinq images, contre 1 à 2,5 ms à quinze. Le plus vif des mouvements avance alors de moins d'un tiers
    de point par image : l'œil ne voit pas la différence.
 
 ## Comment
