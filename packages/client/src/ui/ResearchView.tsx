@@ -69,6 +69,7 @@ export function ResearchView(props: Props) {
             title={t("research.title.genes")}
             help={said}
             onOrder={onOrder}
+            onOpenStore={onOpenStore}
           />
         )}
       </div>

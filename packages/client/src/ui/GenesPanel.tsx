@@ -34,6 +34,7 @@ interface Props {
   readonly title: string;
   readonly help: { readonly text: string; readonly gesture: Gesture };
   readonly onOrder: (order: Order) => void;
+  readonly onOpenStore: () => void;
 }
 
 export function GenesPanel(props: Props) {
@@ -111,6 +112,7 @@ export function GenesPanel(props: Props) {
           offer={offer}
           picks={picks}
           onPicks={setChosen}
+          onOpenStore={props.onOpenStore}
           onTake={(genes) => {
             onOrder(chooseOrder(genes));
             setChosen([]);
