@@ -2,7 +2,7 @@
 
 Date : 2027-01-01 · État : décidé par le propriétaire (01/01/2027) ; ce qui n'est pas entre guillemets
 est de Claude. Retire la récolte au doigt, présente depuis le premier jour, et change le point 9 de
-l'ADR 0279.
+l'ADR 0279. Change en partie l'ADR 0151 (§ 1 et § 4 : la cellule touchée ne récolte plus).
 
 ## Contexte
 
@@ -38,4 +38,6 @@ Le propriétaire, le 01/01/2027, mot pour mot :
 - Le chapitre « Construire » ouvre le guide.
 - Le joueur qui refuse le guide, et ses récompenses, atteint la carte un peu plus tôt qu'avant : les chiffres sont dans
   le journal d'équilibrage du même jour.
+- Le compteur des touchers (`tapBudgetAt`) quitte la partie : une partie d'avant qui le porte se relit, et il n'est plus
+  réécrit. La version de sauvegarde reste 57.
 - Une vieille partie déjà bâtie, mais dont le compteur de bâtiments est à 0, ne reçoit pas la réserve de naissance.

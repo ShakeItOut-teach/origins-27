@@ -159,10 +159,12 @@ export function withFirstHour(text: string, version: number): string {
   );
 }
 
+export const withoutTapBudget = (save: string): string => save.replace(/"tapBudgetAt":-?\d+,/, "");
+
 export function inThisVersion(former: string): string {
   const { version } = JSON.parse(former) as { readonly version: number };
   const save = withoutJunctions(
-    withFirstRaid(inHalfPoints(former)).replace(
+    withFirstRaid(inHalfPoints(withoutTapBudget(former))).replace(
       /("sharedUpkeep":\d+)\}/,
       '$1,"donations":0,"helping":0}',
     ),

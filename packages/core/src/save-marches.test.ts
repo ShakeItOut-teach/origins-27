@@ -2,6 +2,7 @@ import type { HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { deserializeState, partyOf, serializeState } from "./index";
 import { newMarches } from "./marches";
+import { withoutTapBudget } from "./save-former.fixture";
 import { SAVE_V54 } from "./saves-demi-energie.fixture";
 import { SAVE_V57 } from "./saves-marches.fixture";
 
@@ -12,10 +13,20 @@ const empty = { hero: null, party: {} };
 
 describe("la garde et les marches dans la sauvegarde (ADR 0280, B-20, C-16)", () => {
   it("une partie de la version 54 garde tout, sans garde placée, en marche équilibrée", () => {
-    const before = JSON.parse(SAVE_V54) as { readonly heroes: object };
+    const before = JSON.parse(withoutTapBudget(SAVE_V54)) as { readonly heroes: object };
     const state = deserializeState(SAVE_V54);
     expect(state).toMatchObject({ guards: partyOf(), marches: newMarches() });
     expect(JSON.parse(serializeState(state))).toEqual({ ...before, version: 57 });
+  });
+
+  it("une partie de la version 54 se relit sans le compteur du toucher et ne le réécrit plus", () => {
+    expect(SAVE_V54).toContain('"tapBudgetAt":');
+    const state = deserializeState(SAVE_V54);
+    expect(state).not.toHaveProperty("tapBudgetAt");
+    expect(serializeState(state)).not.toContain("tapBudgetAt");
+    const without = withoutTapBudget(SAVE_V54);
+    expect(without).not.toBe(SAVE_V54);
+    expect(deserializeState(without)).toEqual(state);
   });
 
   it("l'exemple figé de la version 57 se relit et se réécrit à l'identique", () => {

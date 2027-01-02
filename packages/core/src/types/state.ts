@@ -399,7 +399,6 @@ export interface PlayerState {
   readonly mutationOffer: readonly MutationId[] | null;
   readonly counters: Readonly<Record<CounterId, number>>;
   readonly tier: number;
-  readonly tapBudgetAt: number;
   /** Graine de la goutte : la même pour tous les joueurs d'une saison. */
   readonly worldSeed: number;
   /** Numéro de place du joueur dans la goutte. */

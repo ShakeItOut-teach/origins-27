@@ -119,7 +119,6 @@ export function createPlayer(
     mutationOffer: null,
     counters: fill(COUNTER_IDS, 0),
     tier: 0,
-    tapBudgetAt: now - 3000,
   };
 }
 
@@ -170,7 +169,6 @@ export function serializeState(state: PlayerState): string {
     mutationOffer: state.mutationOffer,
     counters: pick(COUNTER_IDS, state.counters),
     tier: state.tier,
-    tapBudgetAt: state.tapBudgetAt,
     worldSeed: state.worldSeed,
     slot: state.slot,
     ...writeEnergy(state),
@@ -348,15 +346,13 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
   const old = version === 1;
   /** Sauvegarde d'avant la chasse : ni protéines, ni Pouponnière, ni cellules filles. */
   const beforeHunt = version < 3;
-  const { seed, rngState, seasonStart, now, tier, tapBudgetAt } = raw;
+  const { seed, rngState, seasonStart, now, tier } = raw;
   if (
     !isCount(seed) ||
     !isCount(rngState) ||
     !isCount(seasonStart) ||
     !isCount(now) ||
-    !isCount(tier) ||
-    typeof tapBudgetAt !== "number" ||
-    !Number.isSafeInteger(tapBudgetAt)
+    !isCount(tier)
   ) {
     throw new TypeError("sauvegarde invalide : nombres");
   }
@@ -431,6 +427,5 @@ export function deserializeState(text: string, world?: WorldPlace): PlayerState 
       version < 7 ? ["lootTaken", "attacksRepelled", "duelPoints"] : ["duelPoints"],
     ),
     tier,
-    tapBudgetAt,
   });
 }

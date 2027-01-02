@@ -11,7 +11,7 @@ import {
 import type { PlayerState } from "./index";
 import { SAVE_VERSION } from "./save-version";
 import { SAVE_V54 } from "./saves-demi-energie.fixture";
-import { renumbered } from "./save-former.fixture";
+import { renumbered, withoutTapBudget } from "./save-former.fixture";
 import { SAVE_V11 } from "./saves.fixture";
 import { SAVE_V53 } from "./saves-concours.fixture";
 import { SAVE_V52 } from "./saves-gravure.fixture";
@@ -57,7 +57,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
   });
 
   it("l'exemple figé de la version 53, celle du concours : seuls le numéro et l'énergie changent, une fois", () => {
-    const before = raw(SAVE_V53);
+    const before = raw(withoutTapBudget(SAVE_V53));
     expect(before).toMatchObject({
       ...{ version: 53, energy: 5, contest: { week: 2, base: 0 } },
       sorties: [
@@ -99,7 +99,7 @@ describe("l'énergie d'une partie passe en demi-points (ADR 0272, B-20, C-16)", 
     expect(heldBy(state)).toEqual({ gauge: 13, sorties: [1, 2], chests: [10, 0] });
     expect(state.contest).toEqual({ week: 2, base: 0 });
     expect(serializeState(state)).toBe(
-      SAVE_V54.replace('"version":54', `"version":${String(SAVE_VERSION)}`),
+      withoutTapBudget(SAVE_V54).replace('"version":54', `"version":${String(SAVE_VERSION)}`),
     );
   });
 

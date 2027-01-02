@@ -12,6 +12,7 @@ Remplacé en partie par l'ADR 0170 (23/12/2026) : plus aucun compagnon ne tourne
 cellule.
 Modifié par l'ADR 0179 (24/12/2026) : la lame n'a plus de filet, l'eau est toute la page ; le prochain
 pas et la file sont dans une rangée sous la lame ; le nom de l'organite visé (§ 2) a disparu de la lame.
+Modifié par l'ADR 0284 (01/01/2027) : touchée, la cellule frissonne et ne récolte plus (§ 1 et § 4).
 
 ## Contexte
 

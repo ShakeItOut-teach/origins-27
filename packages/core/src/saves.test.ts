@@ -44,6 +44,7 @@ import {
   withDuration,
   withExperience,
   withoutCounter,
+  withoutTapBudget,
 } from "./save-former.fixture";
 import { SAVE_V44 } from "./saves-amis.fixture";
 import { compoundPercent } from "./stats";
@@ -111,7 +112,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
     expect(state.place).toBeNull();
     expect(state.move).toBeNull();
     const again = JSON.parse(serializeState(state)) as Record<string, unknown>;
-    const before = JSON.parse(inHalfPoints(SAVE_V11)) as Record<string, unknown>;
+    const before = JSON.parse(inHalfPoints(withoutTapBudget(SAVE_V11))) as Record<string, unknown>;
     const { expedition, hunt, taming, raid, companion, boosts, ...kept } = before;
     expect([expedition, hunt, taming, raid, companion, boosts]).toEqual([
       null,

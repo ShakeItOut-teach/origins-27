@@ -100,9 +100,11 @@ const richAbsences = fc.tuple(
   }),
 );
 
+const startOf = ({ day, offsetMs }: Absence): number => SEASON + (day - 1) * DAY_MS + offsetMs;
+
 /** Le joueur à l'instant de la commande, la file de naissances lancée. */
 function ordered(absence: Absence, extra: Extra = NO_EXTRA): PlayerState {
-  const start = SEASON + (absence.day - 1) * DAY_MS + absence.offsetMs;
+  const start = startOf(absence);
   const base = {
     ...createPlayer(absence.seed, SEASON, start, WORLD),
     resources: { sugar: 0, bricks: 0, proteins: 0 },
@@ -205,7 +207,7 @@ function withoutRoundedBonus(lines: unknown): unknown {
  * ouverts, dans les héros retirés, et le bonus d’attaque d’une attaque en route, absent ici.
  * L’empreinte reste ainsi comparable à celle d’avant.
  */
-function asVersion11(state: PlayerState): string {
+function asVersion11(state: PlayerState, tapBudgetAt: number): string {
   const parsed = withSingleSorties(JSON.parse(serializeState(state)) as Record<string, unknown>);
   // L'attaque annoncée (version 23) n'existait pas dans la version 11.
   delete parsed.incoming;
@@ -240,9 +242,15 @@ function asVersion11(state: PlayerState): string {
     throw new Error("une minute pour annuler mal écrite");
   }
   // Les organites gardent leur place dans la sauvegarde : l’empreinte dépend de l’ordre des clés.
-  const kept = Object.entries(rest).map(([key, entry]) => {
-    if (key === "boostMs") return ["boosts", Number(entry) / BOOST_MS];
-    return [key, key === "organelles" ? older : key === "evolutions" ? evolutions : entry];
+  const kept = Object.entries(rest).flatMap(([key, entry]) => {
+    if (key === "boostMs") return [["boosts", Number(entry) / BOOST_MS]];
+    if (key === "tier") {
+      return [
+        ["tier", entry],
+        ["tapBudgetAt", tapBudgetAt],
+      ];
+    }
+    return [[key, key === "organelles" ? older : key === "evolutions" ? evolutions : entry]];
   });
   return withoutFoeAt({ version: 11, ...Object.fromEntries(kept) });
 }
@@ -251,7 +259,7 @@ function asVersion11(state: PlayerState): string {
  * Ce qui doit rester identique quand les naissances se rattrapent par lots : la sauvegarde
  * entière, tous les autres événements dans leur ordre, et le nombre de naissances.
  */
-function digest(step: Step): string {
+function digest(step: Step, absence: Absence): string {
   // Les coffres de héros des tâches du jour (ADR 0135) n'existaient pas quand l'empreinte a été figée.
   const others = step.events.filter(
     (event) => event.type !== "troopBorn" && event.type !== "heroChestsEarned",
@@ -261,7 +269,7 @@ function digest(step: Step): string {
     0,
   );
   const hex = (text: string): string => fingerprint(text).toString(16).padStart(8, "0");
-  return `${hex(asVersion11(step.state))} ${hex(withoutFoeAt(others))} ${String(total)}`;
+  return `${hex(asVersion11(step.state, startOf(absence) - 3000))} ${hex(withoutFoeAt(others))} ${String(total)}`;
 }
 
 function caught(absence: Absence, extra: Extra = NO_EXTRA): Step {
@@ -304,7 +312,7 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
     "des absences tirées au sort donnent exactement l'état calculé naissance par naissance",
     () => {
       const cases = fc.sample(absences, { seed: 27, numRuns: 48 });
-      expect(cases.map((absence) => digest(caught(absence)))).toMatchInlineSnapshot(`
+      expect(cases.map((absence) => digest(caught(absence), absence))).toMatchInlineSnapshot(`
         [
           "bd93f5c9 5c7b6f31 0",
           "10aeb942 c0dc3a3e 10",
@@ -365,7 +373,7 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
     () => {
       fc.assert(
         fc.property(absences, (absence) => {
-          expect(digest(caught(absence))).toBe(digest(oneByOne(absence)));
+          expect(digest(caught(absence), absence)).toBe(digest(oneByOne(absence), absence));
         }),
         { seed: 2027, numRuns: 30 },
       );
@@ -377,7 +385,7 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
     "avec production de sucre, armée mêlée, réserve pleine, autour de la crise : l'état d'avant",
     () => {
       const cases = fc.sample(richAbsences, { seed: 19, numRuns: 60 });
-      expect(cases.map(([absence, extra]) => digest(caught(absence, extra))))
+      expect(cases.map(([absence, extra]) => digest(caught(absence, extra), absence)))
         .toMatchInlineSnapshot(`
           [
             "3eb0f69d 23554d2b 280",
@@ -451,7 +459,9 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
     () => {
       fc.assert(
         fc.property(richAbsences, ([absence, extra]) => {
-          expect(digest(caught(absence, extra))).toBe(digest(oneByOne(absence, extra)));
+          expect(digest(caught(absence, extra), absence)).toBe(
+            digest(oneByOne(absence, extra), absence),
+          );
         }),
         { seed: 1919, numRuns: 12 },
       );
@@ -476,6 +486,8 @@ describe("rattraper les naissances : le résultat d'avant, figé", () => {
       absenceMs: 1_782_768,
     };
     const extra: Extra = { mitochondrion: 4, armored: 106, swift: 248, belowCap: null };
-    expect(digest(caught(absence, extra))).toMatchInlineSnapshot(`"3086ceab 741638a5 156"`);
+    expect(digest(caught(absence, extra), absence)).toMatchInlineSnapshot(
+      `"3086ceab 741638a5 156"`,
+    );
   });
 });

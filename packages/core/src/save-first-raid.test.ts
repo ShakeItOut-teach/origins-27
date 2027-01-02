@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SAVE_VERSION, createPlayer, deserializeState, serializeState } from "./index";
-import { inHalfPoints, renumbered, withDuration } from "./save-former.fixture";
+import { inHalfPoints, renumbered, withDuration, withoutTapBudget } from "./save-former.fixture";
 import { SAVE_V45 } from "./saves-accelerateurs.fixture";
 import { SAVE_V33_RAID } from "./saves-sorties.fixture";
 import { SAVE_V46 } from "./saves-premiere-attaque.fixture";
@@ -44,7 +44,7 @@ describe("une partie de la version 45 (B-20, C-16)", () => {
   it("jamais attaqué : son attaque est offerte, et seuls le numéro et l'unité d'énergie changent", () => {
     const state = opened(QUIET);
     expect(state.firstRaidDone).toBe(false);
-    const former = inHalfPoints(JSON.stringify({ ...V45, ...QUIET }));
+    const former = inHalfPoints(withoutTapBudget(JSON.stringify({ ...V45, ...QUIET })));
     const quiet = JSON.parse(withDuration(former, state)) as object;
     expect(JSON.parse(serializeState(state))).toEqual({ ...quiet, version: SAVE_VERSION });
   });
