@@ -71,8 +71,8 @@ export function watchTouches({ held, isPaused, see }: Watch): () => void {
       onWait(event);
       return;
     }
-    if (touch === "aim" && passOn(event)) return;
     held.lock = touched(held.lock, touch === "aim");
+    if (touch === "aim" && passOn(event)) return;
     if (touch === "stray") {
       refuse(event);
       shake();
@@ -87,7 +87,7 @@ export function watchTouches({ held, isPaused, see }: Watch): () => void {
     shake();
     const { element } = held;
     if (element instanceof HTMLElement) element.focus();
-    else document.querySelector<HTMLElement>("[data-guide] button")?.focus();
+    else document.querySelector<HTMLElement>("[data-guide] button:not(.guide-sound)")?.focus();
   };
   window.addEventListener("pointerdown", onPress, true);
   window.addEventListener("click", onClick, true);
