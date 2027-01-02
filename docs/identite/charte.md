@@ -223,8 +223,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   des marques d'allié et d'ennemi dans les listes. — _Machine, à construire._
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors de `ui/LineIcon.tsx` (le trait), `ui/Glyph.tsx` (la
-  gravure), `ui/icons.tsx` (ressources et proies) et de cinq figures : `ui/SporeChest.tsx`,
-  `ui/Portrait.tsx` (ADR 0191), `ui/RivalVignette.tsx`, `ui/ResearchTree.tsx` (les traits de l'arbre) et
+  gravure), `ui/icons.tsx` (ressources et proies) et de six figures : `ui/SporeChest.tsx`,
+  `ui/Portrait.tsx` (ADR 0191), `ui/Shelter.tsx` (la bulle, ADR 0282), `ui/RivalVignette.tsx`, `ui/ResearchTree.tsx` (les traits de l'arbre) et
   `ui/GeneGrid.tsx` (ses médaillons et ses deux traits, ADR 0112). `ui/TreeGlyph.tsx` reste toléré tant
   que G-01 n'est pas soldée ; la silhouette de `ui/SeasonGate.tsx` est un écart. — _Machine, à
   construire._
@@ -246,7 +246,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   - Cellule fille, et APEX en unité : 32 px dans une fiche, 24 dans une liste, 20 dans un texte
     (ADR 0107) ; dans l'armée d'un APEX, ses cellules filles font 16, 12 et 10 px (ADR 0116) ; 29 px en
     route sur la carte (propriétaire, ADR 0181).
-  - Les tailles propres à un écran (Centrosome, lame, carte, envoi, rangée des héros, photo de profil) :
+  - Les tailles propres à un écran (Centrosome, lame, carte, envoi, héros en place, rangée des héros, photo de profil) :
     la liste de `charte-ecrans.md`. Une taille absente des deux listes est refusée.
 
   — _Machine, en partie._

@@ -60,7 +60,7 @@ tranche.
   et pose sa bande sous les compteurs : le temps qui reste, sur chaque écran (ADR 0102).
 
 - **Tout geste a une réponse** (propriétaire, ADR 0212).
-  Quand une ressource monte d'un coup (un toucher, un coffre, une récolte, un butin), des grains
+  Quand une ressource monte d'un coup (un coffre, une récolte, un butin), des grains
   partent de l'endroit touché et volent jusqu'au compteur, qui sursaute. Le grain a le signe de
   la ressource, au trait : hexagone, briques, grains. Un grain pour une miette, neuf au plus. Les
   crédits d'un don volent aussi, trois anneaux d'or, du bouton à leur compte, qui dit en vert ce qu'il
@@ -81,7 +81,8 @@ tranche.
   la passe, et « réduire les animations » n'y entre jamais. **La naissance** : la bactérie gravée,
   le nuancier « Votre teinte » (six pastilles, un pigment proposé d'office, ADR 0075) et
   « Naître ». La cellule naît d'un point, en une seconde et demie, et le joueur arrive
-  devant ses dix coffres d'arrivée, dans le Symbiosome, où s'ouvre la fenêtre d'accueil du guide (ADR 0235). Puis **les onglets paraissent un à un**, chacun annoncé
+  sur sa cellule, où s'ouvre la fenêtre d'accueil du guide (ADR 0235, 0279) ; ses dix coffres l'attendent au palier 4,
+  une fois le Symbiosome bâti. Pendant le guide, l'onglet où il mène paraît sans annonce. Puis **les onglets paraissent un à un**, chacun annoncé
   une seule fois (« Nouveau : Évoluer »), six secondes (`--dur-story`), au-dessus
   de la barre au téléphone, sous les onglets du rail sur un écran large ; l'annonce s'en va
   d'elle-même, ou dès qu'on ouvre l'onglet. Aucun filet sur l'onglet.
@@ -93,7 +94,7 @@ tranche.
 | Ce qui arrive                                                             | Son                                                          |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | Toucher un bouton                                                         | `click`                                                      |
-| Récolter, une expédition qui rentre                                       | `harvest`                                                    |
+| Une expédition qui rentre                                                 | `harvest`                                                    |
 | Lancer un chantier                                                        | `build`                                                      |
 | Un chantier, une évolution, une mutation finis                            | `buildDone`                                                  |
 | Une cellule fille née                                                     | `ready`                                                      |

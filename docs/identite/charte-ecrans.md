@@ -9,6 +9,8 @@ tranche.
 
 En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px (« Ma partie » porte le portrait du joueur, 40 px dans la même case ; son icône au trait tant qu'il n'est pas chargé, ADR 0191) ; le compte du tuto se lit à côté de son drapeau, jamais dessus (« 1/2 », ADR 0177). Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098), la languette des héros et la bande de l'attaque.
 
+Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px ; les boutons du guide restent en bas, à 72 px du bord.
+
 ### Pastille de ressource
 
 Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 », et « 6,5/10 » à la demie (« 6.5/10 » en anglais, ADR 0272) : la pastille garde la même largeur de l'entier à la demie. Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
@@ -122,8 +124,8 @@ Là où vit la cellule (ADR 0151) : une eau sombre (`--slide-water`) qui va d'un
 
 **La cellule du joueur sur la lame** (ADR 0151). Au centre de la lame, large des deux
 tiers de son petit côté, 384 px au plus (ADR 0179), la cellule dessinée par le jeu (`cell/draw.ts`), à la teinte du joueur, sans cercle
-gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle récolte et frissonne, une fois
-(`ui/CellLive.tsx`).
+gradué autour (§ 2). Elle respire, ses cils ondulent ; touchée, elle frissonne, une fois, sans rien
+donner (ADR 0284, `ui/CellLive.tsx`).
 
 **La lame elle-même** (ADR 0151) : une eau sombre (`--slide-water`), la nuit de la charte teintée
 de mer, un peu plus claire au milieu ; le propriétaire l'a préférée à la lame claire, et a écarté
@@ -202,7 +204,7 @@ jamais la proie qu'il faut toucher pendant le combat.
 - Guide des tutos (ADR 0235) : 52 px, la couleur de la signature sur un détour de nuit ; 112 px dans la
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
-  carte (à côté de lui, à mi-hauteur, quand le bord de la carte est trop près ; le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+  carte (le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Si cette place gêne, il prend la moins gênante, dans sa cible ou à cheval sur son bord (ADR 0283, point 9). Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
   Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
   double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
   cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.
@@ -210,6 +212,8 @@ jamais la proie qu'il faut toucher pendant le combat.
   de 320 à 1280 px de large, « Non merci » discret et « Je te suis » blanc.
 - Envoi (ADR 0174) : 88 px en tête, 40 en tête d'une fiche étroite. Rangée des héros (ADR 0208) :
   40 px, sa marque de 14 dans un rond de 20.
+- Héros en place (ADR 0280) : 160 px à la Paroi, 112 dans le réglage d'une marche, 80 dans une fiche de
+  360 px de large au plus ; caché quand la fiche est levée sur un écran de 640 px de haut au plus.
 - Photo de profil (ADR 0191, 0193, 0216) : 140 px en aperçu et dans la fiche d'un joueur (104 sous 600 px de haut, ADR 0226), 60 dans une case
   et à l'arrivée par un lien, 52 dans une place de l'onglet Amis (48 sous 360 px de large), 40 dans
   l'en-tête, une ligne du classement, de _Vos amis_ et des demandes, 36 dans un bouton de partie. Sur la carte et dans ses
