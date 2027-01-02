@@ -28,9 +28,9 @@ as $$
     'gardes', (
       select coalesce(
         jsonb_object_agg(g.place::text, jsonb_build_object(
-          'shieldUntil', e.etat -> 'shieldUntil',
-          'nightStart', e.etat -> 'nightStart',
-          'nightOffUntil', e.etat -> 'nightOffUntil'
+          'shieldUntil', r."shieldUntil",
+          'nightStart', r."nightStart",
+          'nightOffUntil', r."nightOffUntil"
         )),
         '{}'::jsonb
       )
@@ -42,6 +42,8 @@ as $$
         limit greatest(p_taille, 0)
       ) g
       join public.etats_joueur e on e.joueur = g.joueur
+      cross join lateral jsonb_to_record(e.etat)
+        as r ("shieldUntil" jsonb, "nightStart" jsonb, "nightOffUntil" jsonb)
     ),
     'taken', (
       select coalesce(jsonb_object_agg(t.gisement, t.quantite), '{}'::jsonb)

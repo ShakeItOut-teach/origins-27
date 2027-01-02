@@ -1899,6 +1899,51 @@ begin
 end;
 $$;
 
+savepoint avant_les_parties;
+do $$
+declare
+  s bigint;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  insert into auth.users (id)
+  select md5('hors du monde ' || i)::uuid from generate_series(1, 6000) i;
+  insert into public.etats_joueur (joueur, saison, etat, version)
+  select x.joueur, s, jsonb_build_object('nightStart', 1320, 'reste', repeat('x', 1200)), 1
+  from (
+    select p.joueur from public.places p where p.saison = s
+    union all
+    select md5('hors du monde ' || i)::uuid from generate_series(1, 6000) i
+  ) x;
+end;
+$$;
+
+analyze public.etats_joueur;
+
+do $$
+declare
+  s bigint;
+  requete text;
+  plan text;
+begin
+  select id into strict s from public.saisons where debut = '2001-01-01';
+  requete := format(
+    'select jsonb_object_agg(g.place::text, jsonb_build_object(''shieldUntil'', r."shieldUntil", '
+    '''nightStart'', r."nightStart", ''nightOffUntil'', r."nightOffUntil")) '
+    'from (select v.place, v.joueur from public.vitrines v where v.saison = %s and v.monde = 2 '
+    'order by v.place limit 500) g '
+    'join public.etats_joueur e on e.joueur = g.joueur '
+    'cross join lateral jsonb_to_record(e.etat) '
+    'as r ("shieldUntil" jsonb, "nightStart" jsonb, "nightOffUntil" jsonb)', s);
+  perform pg_temp.plan_par_index(requete, 'etats_joueur', 'etats_joueur_pkey');
+  plan := pg_temp.plan_de(requete);
+  if plan !~ 'etats_joueur_pkey on etats_joueur[^\n]*\n\s*Index Cond: \(joueur = ' then
+    raise exception 'ECHEC : etats_joueur, lue clé par clé, devrait passer par etats_joueur_pkey (B-12). Plan : %',
+      plan;
+  end if;
+end;
+$$;
+rollback to savepoint avant_les_parties;
+
 set local enable_seqscan = on;
 
 -- 8 quater. La saison se ferme (R-139, tâche A2) : les parties de chaque monde sont figées par
