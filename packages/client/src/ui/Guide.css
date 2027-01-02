@@ -95,7 +95,7 @@
   display: inline-block;
   width: 24px;
   height: 24px;
-  margin: -6px 2px;
+  margin: -6px 0;
   object-fit: contain;
   vertical-align: middle;
 }
@@ -119,6 +119,16 @@
   .guide-figure {
     display: none;
   }
+
+  [data-tuto-shake] .guide-figure {
+    display: block;
+    position: absolute;
+    right: 10px;
+  }
+
+  [data-tuto-shake] .guide-sound .line-icon {
+    visibility: hidden;
+  }
 }
 
 .guide-sound {
@@ -140,6 +150,14 @@
   right: max(var(--space-3), 50% - 210px);
   bottom: max(calc(72px + env(safe-area-inset-bottom)), var(--guide-lift));
   left: max(var(--space-3), 50% - 210px);
+}
+
+:root:not(:has(.tabbar)) .guide.is-band .guide-acts:has(.guide-words) {
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+}
+
+:root:not(:has(.tabbar)):has(.guide-words) .cell-foot {
+  visibility: hidden;
 }
 
 .guide-acts {
@@ -194,7 +212,14 @@
   font-weight: 400;
 }
 
-:root:has(.guide[data-step="train"]) .births {
+:root:not(:has(.guide-leave)):has(
+    .guide:is([data-step="defense"], [data-step="carry"], [data-step="attack"])
+  )
+  .troop-tray {
+  visibility: hidden;
+}
+
+:root:has(.guide-leave, .guide[data-step="train"]) .births {
   margin-bottom: 40px;
 }
 
@@ -206,9 +231,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-2);
-  height: calc(var(--counters-room) - var(--guide-room) - 1px);
+  height: max(45px, calc(var(--counters-room) - var(--guide-room)));
   padding-inline: max(var(--space-3), 50% - 210px);
+  border-bottom: var(--line);
   background: var(--bar);
+}
+
+.guide.is-band:has(.guide-tips) {
+  border-bottom-color: transparent;
 }
 
 .guide-tips .button {

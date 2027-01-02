@@ -23,6 +23,7 @@ export function SendSheet(props: {
   readonly quick: ReactNode;
   readonly dock: ReactNode;
   readonly above?: string;
+  readonly side?: boolean;
   readonly children: ReactNode;
   readonly onClose: () => void;
 }) {
@@ -45,7 +46,9 @@ export function SendSheet(props: {
 
   return (
     <Dialog
-      veilClassName={lead === null ? "veil veil-bottom" : "veil veil-bottom sheet-side"}
+      veilClassName={
+        props.side === true || lead !== null ? "veil veil-bottom sheet-side" : "veil veil-bottom"
+      }
       className="sheet send-sheet"
       testId={props.testId}
       close={{ label: close, onClose }}

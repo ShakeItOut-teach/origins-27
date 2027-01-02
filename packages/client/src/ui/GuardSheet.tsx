@@ -29,6 +29,7 @@ export function GuardSheet(props: {
   const shortText = fillText(marchText(lang, key), { n: formatCount(short, lang) });
   return (
     <SendSheet
+      side
       lang={lang}
       testId="guard-sheet"
       gesture="legendForecast"

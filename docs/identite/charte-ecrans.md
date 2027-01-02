@@ -9,7 +9,7 @@ tranche.
 
 En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px (« Ma partie » porte le portrait du joueur, 40 px dans la même case ; son icône au trait tant qu'il n'est pas chargé, ADR 0191) ; le compte du tuto se lit à côté de son drapeau, jamais dessus (« 1/2 », ADR 0177). Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098), la languette des héros et la bande de l'attaque.
 
-Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px ; les boutons du guide restent en bas, à 72 px du bord.
+Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px, effacée sous 360 px de large sauf le temps d'un toucher refusé (ADR 0283) ; les boutons du guide restent en bas, à 72 px du bord, sauf le choix des mots, tout en bas tant qu'il n'y a pas de barre d'onglets, et ceux d'une astuce, juste sous la bande, sur la rangée des ressources (ADR 0283, points 5 et 6).
 
 ### Pastille de ressource
 
@@ -87,7 +87,8 @@ fixe sur le fond levé : un curseur blanc et le nombre à taper, le prix, ce que
 manger en plus (au corail quand la production ne suit plus), « +1 », et « Naître × n » avec sa durée
 dedans. Rien ne se déplace d'une troupe à l'autre ni d'un état à l'autre (ADR 0163), sauf la grande troupe, qui
 descend quand la tête dit une raison ou qu'un chantier avance (accepté par le propriétaire, ADR 0196) ; clavier du
-téléphone ouvert, le panneau se pose dessus. Les totaux de l'armée sont derrière le « ? », qui dit
+téléphone ouvert, le panneau se pose dessus. Pendant les trois étapes du guide qui présentent les rôles, ce
+panneau est caché, sa place reste (ADR 0288). Les totaux de l'armée sont derrière le « ? », qui dit
 aussi la vitesse des naissances (ADR 0188) et ce que veut dire chaque signe.
 
 **Le Spliceosome** (ADR 0197) est la même page, avec deux cellules filles dans l'eau : celle de départ,
@@ -176,6 +177,7 @@ fondent en elle.
 qu'elle est protégée porte un filet blanc (`--white`) de 1,5 px hors de son anneau, un film translucide au
 bord, en deux paliers, et deux reflets fixes ; un point, un cercle blanc fin. Ce blanc ne veut rien dire d'autre sur la carte. La forme
 du camp, le niveau et le nom passent devant. Elle ne bouge jamais, et ne dit pas pourquoi la cellule est protégée.
+Celle du joueur est plus fine : au plus près, elle ne mord sur l'anneau d'aucun voisin. Deux filets voisins peuvent se croiser de 2 à 3 px.
 
 **Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
 cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de
@@ -210,6 +212,8 @@ jamais la proie qu'il faut toucher pendant le combat.
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
   carte (le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Si cette place gêne, il prend la moins gênante, dans sa cible ou à cheval sur son bord (ADR 0283, point 9). Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+  Le cadre se dessine dans l'élément, au lieu de 2 px autour, là où un bord ou un voisin le couperait : bord de la
+  carte, rôles du Centrosome, pages d'un onglet, barre des onglets (ADR 0283, point 9).
   Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
   double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
   cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.

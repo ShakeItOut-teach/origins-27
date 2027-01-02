@@ -12,7 +12,7 @@
 }
 
 .party-shortcuts[data-just] {
-  grid-template-columns: 1fr 1fr 1.5fr;
+  grid-template-columns: 1fr 1fr minmax(max-content, 1.5fr);
 }
 
 .party-shortcuts .button {

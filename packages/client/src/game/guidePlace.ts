@@ -38,6 +38,7 @@ export interface Ground {
   readonly target: Span;
   readonly blocks: readonly Block[];
   readonly room: Span;
+  readonly round?: boolean;
 }
 
 interface Disc {
@@ -85,20 +86,25 @@ export function costOf(
   return sum;
 }
 
-function* placesOn(target: Span): Generator<Place> {
+const IN_BOX = ACROSS.flatMap((x) => DOWN.map((y) => ({ x, y })));
+const ON_ROUND = ANGLES.map((angle) => {
+  const { x, y } = heading(angle);
+  return { x: (1 + x) / 2, y: (1 + y) / 2 };
+});
+
+function* placesOn({ target, round }: Ground): Generator<Place> {
   for (const angle of ANGLES) {
     const turn = angle - LEAN;
     const way = heading(turn);
     for (const inset of INSETS) {
       const wide = target.right - target.left - 2 * inset;
       const high = target.bottom - target.top - 2 * inset;
-      for (const across of ACROSS)
-        for (const down of DOWN)
-          yield {
-            x: target.left + inset + wide * across - way.x * TIP_UNITS * UNIT,
-            y: target.top + inset + high * down - way.y * TIP_UNITS * UNIT,
-            turn,
-          };
+      for (const at of round === true ? ON_ROUND : IN_BOX)
+        yield {
+          x: target.left + inset + wide * at.x - way.x * TIP_UNITS * UNIT,
+          y: target.top + inset + high * at.y - way.y * TIP_UNITS * UNIT,
+          turn,
+        };
     }
   }
 }
@@ -110,7 +116,7 @@ export function placeGuide(now: Place, ground: Ground): Place {
   const kept = costOf(now, ground);
   if (kept < WEIGHT.text) return now;
   let best = { place: now, cost: kept - KEPT };
-  for (const place of placesOn(ground.target)) {
+  for (const place of placesOn(ground)) {
     const far = Math.hypot(place.x - now.x, place.y - now.y) * FAR;
     const cost = costOf(place, ground, best.cost) + far;
     if (cost < best.cost) best = { place, cost };

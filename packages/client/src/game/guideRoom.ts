@@ -10,7 +10,7 @@ const AROUND = 90;
 const FLOAT = 3;
 const WORD_GAP = 6;
 const PARTS =
-  'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="progressbar"], .forecast-scale, img, svg';
+  'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="progressbar"], .forecast-scale, .hero-ticks, img, svg';
 const BAND = ".guide.is-band";
 const VARS = ["turn", "top", "left"].map((name) => `--tuto-guide-${name}`);
 
@@ -90,7 +90,7 @@ function roomAround(target: Element): Span {
   return room;
 }
 
-function groundOf(target: Element): Ground {
+export function groundOf(target: Element): Ground {
   const box = spanOf(target.getBoundingClientRect());
   const near = grown(box, AROUND);
   const veil = target.closest(".veil");
@@ -104,7 +104,8 @@ function groundOf(target: Element): Ground {
     ...partBlocks(root, target, box, near),
     ...textBlocks(root, target, near),
   ];
-  return { target: box, blocks, room: roomAround(target) };
+  const round = getComputedStyle(target).borderRadius === "50%";
+  return { target: box, blocks, room: roomAround(target), round };
 }
 
 function originOf(target: HTMLElement): { x: number; y: number; scale: number } {

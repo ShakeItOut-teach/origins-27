@@ -9,6 +9,7 @@ export interface GuideLook {
   readonly seen: ReadonlySet<string>;
   readonly scene: boolean;
   readonly late: boolean;
+  readonly isAttack?: boolean;
   readonly opening?: OpeningShown | null;
 }
 

@@ -74,6 +74,7 @@ export function MarchSheet(props: {
   const led = contenders(state, "offense").length > 0;
   return (
     <SendSheet
+      side
       lang={lang}
       testId="march-sheet"
       gesture="legendForecast"

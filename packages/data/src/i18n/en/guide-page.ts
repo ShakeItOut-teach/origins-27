@@ -33,7 +33,7 @@ export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.troops": "Find your daughter cells in {w:nursery}.",
   "guide.attack": "Tap “Attack”: {w:hunter} attacks.",
   "guide.defense": "Tap “Armour”: {w:armored} defends.",
-  "guide.carry": "Tap “Speed”: {w:swift} gives chase.",
+  "guide.carry": "Tap “Speed”: {w:swift} hunts what flees.",
   "guide.train": "Give birth to {w:hunters}.",
   "guide.send": "In [Map|map], harvest {w:someSugar}.",
   "guide.marches": "In [Map|map], follow [your marches|march] under way.",

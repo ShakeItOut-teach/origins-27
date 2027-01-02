@@ -123,6 +123,25 @@ describe("l'étape se lit dans la partie (ADR 0279)", () => {
   });
 });
 
+describe("les rôles, dans la fiche des cellules filles (ADR 0288)", () => {
+  const organelles = { ...built, nucleus: 2, nursery: 1 };
+  const paid = ["Build", "Bricks", "Nucleus"] as const;
+  const state = { ...born, tier: 2, organelles, tutorialRewards: [...paid] };
+  const at = (isAttack: boolean, seen: readonly string[] = ["defense", "carry"]) =>
+    guideStep({ ...look(state, seen), isAttack })?.id;
+
+  it("fiche rouverte sur « Attaque » déjà choisi, le guide passe à la naissance", () => {
+    expect(at(true)).toBe("train");
+    expect(at(false)).toBe("attack");
+    expect([at(true, []), at(true, ["defense"])]).toEqual(["defense", "carry"]);
+  });
+
+  it("« Vitesse » est le seul onglet montré à son étape", () => {
+    const [aim] = GUIDE_STEPS.find(({ id }) => id === "carry")?.aims(look(state)) ?? [];
+    expect(aim?.at).toBe('.organelle-sheet.of-nursery [data-testid="troop-role-file"]');
+  });
+});
+
 describe("la marche 1, juste après les coffres (ADR 0279, 0280)", () => {
   const march = GUIDE_STEPS.find((step) => step.id === "march");
   const army = { ...born, tier: 4, troops: { ...born.troops, hunter: 10 } };

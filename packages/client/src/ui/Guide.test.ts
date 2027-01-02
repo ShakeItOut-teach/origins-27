@@ -6,12 +6,12 @@ import type { ComponentProps, FunctionComponent, ReactElement, ReactNode } from 
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guideDesk } from "../game/guideDesk";
-import { frontVeil } from "../game/guideHold";
+import { frontVeil, lookOf } from "../game/guideHold";
 import { WORD_MS } from "../game/guideRefusal";
 import { mountLive } from "../game/liveHooks.fixture";
 import { declared } from "../game/sheetRules";
 import { soundSettings } from "../game/soundSettings";
-import { readSheet } from "../game/tokenSheet.fixture";
+import { readSheet, readTokens } from "../game/tokenSheet.fixture";
 import { liftClear, liftOver } from "../game/useGuide";
 import { Dialog } from "./Dialog";
 import { GlyphButton } from "./GlyphButton";
@@ -25,7 +25,7 @@ vi.mock("react", async (original) => {
   const real = await original<typeof React>();
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
-vi.mock("../game/tokens", () => ({ tokenMs: () => 250 }));
+vi.mock("../game/tokens", () => ({ tokenMs: (name: string) => readTokens().seconds(name) * 1000 }));
 vi.mock("../game/tutorialReveal", () => ({ revealTarget: () => false, roomOnScreen: () => null }));
 
 type Root = ReactElement<{
@@ -41,6 +41,7 @@ const ending: PlayerState = {
   ...{ ...born, tier: 5, quests: null },
   tutorialRewards: [...almost, "Attack"],
 };
+const SETTLED = readTokens().seconds("--dur-appear") * 1000;
 const TAB = '[data-testid="tab-cell"]';
 const GO = "[data-guide] [data-guide-go]";
 
@@ -102,6 +103,17 @@ describe("une fenêtre de devant (ADR 0279)", () => {
   });
 });
 
+describe("l'onglet « Attaque » déjà choisi (ADR 0288)", () => {
+  it("se lit dans la fiche ouverte", () => {
+    const { shown, unmount } = guided(born);
+    expect(lookOf(born, new Set()).isAttack).toBe(false);
+    const tab = '.of-nursery [data-testid="troop-role-frappe"][aria-pressed="true"]';
+    shown.set(tab, [new FakeElement(["button"])]);
+    expect(lookOf(born, new Set()).isAttack).toBe(true);
+    unmount();
+  });
+});
+
 describe("la fenêtre de fin (G-17)", () => {
   it("le voile du guide lui-même ne le couvre pas", () => {
     const { shown, unmount } = guided(born);
@@ -133,7 +145,7 @@ describe("la fenêtre de fin (G-17)", () => {
     expect(go?.props.ref).toBe(frame.props.initialFocus);
     frame.props.close?.onClose();
     expect(guideDesk().get().seen.has("end")).toBe(false);
-    vi.advanceTimersByTime(250);
+    vi.advanceTimersByTime(SETTLED);
     frame.props.close?.onClose();
     expect(guideDesk().get().seen.has("end")).toBe(true);
     unmount();
@@ -207,6 +219,14 @@ describe("la bande du guide (ADR 0283)", () => {
     expect(850 - lift).toBeLessThan(700);
   });
 
+  it("les deux choix de mots se posent tout en bas tant qu'il n'y a pas de barre", () => {
+    const css = readSheet("../ui/Guide.css");
+    const words = ":root:not(:has(.tabbar)) .guide.is-band .guide-acts:has(.guide-words)";
+    expect(declared(css, words, "bottom")).toBe("max(var(--space-3), env(safe-area-inset-bottom))");
+    const foot = ":root:not(:has(.tabbar)):has(.guide-words) .cell-foot";
+    expect(declared(css, foot, "visibility")).toBe("hidden");
+  });
+
   it("« Continuer sans guide » ne cache pas le prix de la naissance", () => {
     const tray = { top: 560, bottom: 740 };
     const birth = { top: 676, bottom: 724 };
@@ -228,10 +248,28 @@ describe("la bande du guide (ADR 0283)", () => {
     expect(declared(css, shaken, "transform")).toBe("rotate(16deg)");
   });
 
+  it("sous 360 px, un toucher refusé fait revenir la petite cellule (G-15)", () => {
+    const narrow = readSheet("../ui/Guide.css").split("@media (max-width: 359px) {")[1] ?? "";
+    const figure = "[data-tuto-shake] .guide-figure";
+    expect(declared(narrow, figure, "display")).toBe("block");
+    expect(declared(narrow, figure, "position")).toBe("absolute");
+    const sound = "[data-tuto-shake] .guide-sound .line-icon";
+    expect(declared(narrow, sound, "visibility")).toBe("hidden");
+  });
+
   it("les deux boutons d'une astuce font 44 px, avec un texte de 13 px (G-11)", () => {
     const css = readSheet("../ui/Guide.css");
     expect(declared(css, ".guide-tips .button", "min-height")).toBe("44px");
     expect(declared(css, ".guide-tips .button", "font-size")).toBe("var(--font-size-2)");
+  });
+
+  it("les deux boutons d'une astuce tiennent dans leur rangée", () => {
+    const css = readSheet("../ui/Guide.css");
+    const room = "max(45px, calc(var(--counters-room) - var(--guide-room)))";
+    expect(declared(css, ".guide-tips", "height")).toBe(room);
+    expect(declared(css, ".guide-tips", "border-bottom")).toBe("var(--line)");
+    const band = ".guide.is-band:has(.guide-tips)";
+    expect(declared(css, band, "border-bottom-color")).toBe("transparent");
   });
 
   it("les interlignes et les graisses du guide, de la Paroi et des marches suivent la charte (G-41, G-42)", () => {

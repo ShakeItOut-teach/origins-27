@@ -16,6 +16,8 @@ const MAP_TAB = box(137, 752, 137, 66);
 const ABOVE_TAB: Place = { x: 212, y: 724, turn: -110 };
 const NEXT_STEP = box(178, 684, 56, 56);
 
+const FRAME_PX = 7;
+
 const gap = (place: Place, target: Span): number =>
   Math.min(
     ...bodyAt(place).map(
@@ -99,6 +101,18 @@ describe("la petite cellule touche sa cible et ne couvre rien d'autre (ADR 0283)
     looked = 0;
     expect(costOf(ABOVE_TAB, ground, WEIGHT.part)).toBeGreaterThanOrEqual(WEIGHT.part);
     expect(looked).toBe(1);
+  });
+
+  it("un organite rond avec un voisin dessous : elle touche le rond, pas le coin de son rectangle", () => {
+    const below = box(228, 410, 96, 96);
+    const target = box(228, 300, 96, 96);
+    const picture = { box: box(227, 299, 98, 98), weight: WEIGHT.own };
+    const ground = { target, blocks: [picture, part(below)], room: PHONE, round: true };
+    const place = placeGuide({ x: 290, y: 410, turn: 0 }, ground);
+    expect(costOf(place, ground)).toBeLessThan(WEIGHT.text);
+    const fromRound = bodyAt(place).map(({ x, y, r }) => Math.hypot(x - 276, y - 348) - 48 - r);
+    expect(Math.min(...fromRound)).toBeLessThanOrEqual(FRAME_PX);
+    expect(gap(place, below)).toBeGreaterThan(Math.min(...fromRound));
   });
 
   it("sans aucune place libre, elle couvre le moins possible et reste dans l'écran", () => {

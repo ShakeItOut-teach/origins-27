@@ -27,6 +27,12 @@ Jusqu'ici, il fallait ouvrir la fiche d'un rival pour apprendre qu'on ne peut pa
 5. **Le dessin** : un filet blanc (`--white`) hors de l'anneau du camp, un film translucide au bord,
    deux reflets fixes, la lumière en haut à gauche. Rien ne bouge et rien ne brille (G-30). L'anneau,
    la forme du camp, le niveau et le nom restent au-dessus.
+   La bulle du joueur, sur la carte, est plus fine que celle des autres (`--reach` à 5 % au lieu de 13 %) :
+   au téléphone, au plus près, elle mordait sur l'anneau de ses voisins. Deux filets voisins peuvent encore
+   se croiser de 2 à 3 px. Le propriétaire avait accepté le premier dessin (« Oui, garde la bulle comme
+   ça », 01/01/2027). Le 02/01/2027, à la question de l'amincir un peu ou de la garder, où Claude conseillait de
+   l'amincir, il a répondu, mot pour mot : « Change toutes les recommandations proposées elles sont
+   cohérentes ». Cette réponse vaut pour l'ensemble des recommandations, pas pour ce seul point.
 6. **Elle disparaît seule** à l'instant où la protection finit.
 7. « Protégée » est dit au lecteur d'écran, et le « ? » de la carte l'explique.
 

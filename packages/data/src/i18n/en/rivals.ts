@@ -10,7 +10,7 @@ export const enRivals = {
   "label.loot": "To take",
   "label.yourDefense": "Your defence",
   "label.shield": "You are protected for {t}",
-  "label.nextRaid": "No protection: a rival may attack.",
+  "label.nextRaid": "No shield: a rival may attack.",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
   "action.spy": "Spy",

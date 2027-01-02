@@ -2,8 +2,8 @@
 
 Date : 2026-11-24 · État : **décidé par l'agent en l'absence du propriétaire — à relire et corriger**
 
-> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Le choix 6 ne vaut plus : les rivaux
-> s'ouvrent à la première chasse gagnée, sans attendre le jour 2 de la saison.
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Le point 1 et le choix 6
+> sont réécrits : les rivaux s'ouvrent à la première chasse gagnée, sans attendre le jour 2 de la saison.
 
 Le propriétaire a demandé d'avancer seul pendant la nuit. Chaque choix ci-dessous est donc
 une proposition déjà construite, pas une décision validée. Tout est réglable.
@@ -30,7 +30,7 @@ de la saison** : un voisin facile le jour 2 ne l'est plus le jour 10.
 
 ## Ce que le joueur vit
 
-1. Sa première chasse est gagnée et la saison en est au moins à son deuxième jour. Une note :
+1. Sa première chasse est gagnée, quel que soit le jour de la saison (ADR 0279). Une note :
    **« Vous n'êtes pas seul dans la goutte. »** Un troisième onglet apparaît : **Les rivaux**.
 2. Il y voit six voisins. De chacun il connaît le nom et la distance ; le reste est flou.
 3. **Espionner** (1 point d'énergie) révèle pendant deux heures la garde exacte du rival, son
@@ -98,7 +98,7 @@ gagner plusieurs attaques (défis, donc gros coffre) — ce que le propriétaire
 3. Les protéines ne se volent pas (ni dans un sens ni dans l'autre pour le joueur attaqué).
 4. Attaquer ne fait pas tomber sa propre protection.
 5. Les rivaux sont une **liste**, pas des points sur la goutte : celle-ci porte déjà neuf boutons.
-6. Le palier 5 reste soumis au **jour 2 de la saison**, comme écrit dans la table de déblocage.
+6. Le palier 5 s'ouvre à la première chasse gagnée, sans date, comme écrit dans la table de déblocage (ADR 0279).
 
 ## Hors de ce palier
 

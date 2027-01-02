@@ -102,7 +102,7 @@ les combats entre joueurs du palier 5.
 - Troisième ressource, avec son compteur. Elle se garde dans la Réserve comme les autres.
 - Elle paie une **nouvelle mutation** : contre un prix en protéines qui monte à chaque fois,
   le joueur reçoit un nouveau choix parmi trois.
-- La première chasse gagnée compte pour l'ouverture du palier 5 (rivaux), au jour 2 de la saison.
+- La première chasse gagnée ouvre le palier 5 (rivaux), sans date (ADR 0279).
 
 ## Trois points discutés
 

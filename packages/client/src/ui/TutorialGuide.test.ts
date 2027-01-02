@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
+import { declared } from "../game/sheetRules";
 import { TutorialGuide } from "./TutorialGuide";
 import { TutorialGuideArt } from "./TutorialGuideArt";
 
@@ -119,6 +120,21 @@ describe("le guide du tuto (ADR 0137, ADR 0235)", () => {
     const css = sheet("./TutorialGuideArt.css");
     const spaced = [...css.matchAll(/([^{}]+)\{[^{}]*(?:padding|margin)[^{}]*\}/g)];
     expect(spaced.map((match) => match[1]?.trim())).toEqual([".tree-detail:has([data-tuto-ring])"]);
+  });
+
+  it("au bord de l'écran, de la carte ou d'un voisin, le cadre se dessine dans l'élément", () => {
+    const tight = [
+      ".map-dock [data-tuto-ring]",
+      ".map-tools .glyph-button[data-tuto-ring]",
+      ".army-role[data-tuto-ring]",
+      ".page-tabs [data-tuto-ring]",
+      ".tabbar [data-tuto-ring]",
+    ];
+    const css = sheet("./TutorialGuideArt.css");
+    expect(declared(css, tight.join(", "), "--tuto-offset")).toBe("-5px");
+    expect(
+      declared(sheet("./TutorialLayer.css"), "[data-tuto-ring], [data-tuto-also]", "--tuto-line"),
+    ).toBe("5px");
   });
 
   it("dans la liste des rivaux, il reste dans sa rangée, hors des noms, des gardes et des durées", () => {

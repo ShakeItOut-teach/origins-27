@@ -57,7 +57,7 @@ const BOLD: Readonly<Record<number, string>> = {
 };
 
 const TEXT_PX = 15;
-const PICTURE_PX = 28;
+export const PICTURE_PX = 24;
 
 const table = (rows: Readonly<Record<number, string>>): ReadonlyMap<string, number> =>
   new Map(

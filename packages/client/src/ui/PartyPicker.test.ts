@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import type { PartyPick } from "../game/useParty";
+import { declared } from "../game/sheetRules";
 import { readSheet } from "../game/tokenSheet.fixture";
 import { PartyRows, PartyShortcuts } from "./PartyPicker";
 
@@ -32,6 +33,12 @@ describe("sur une fiche étroite", () => {
     const hidden = /([^{}]*)\{\s*display: none;/.exec(narrow ?? "")?.[1];
     expect(hidden).toContain(".party-shortcuts .line-icon");
     expect(hidden).toContain('.send [data-legend="fit"]');
+  });
+
+  it("le troisième raccourci n'est jamais plus étroit que son mot", () => {
+    const css = readSheet("../ui/PartyPicker.css");
+    const columns = declared(css, ".party-shortcuts[data-just]", "grid-template-columns");
+    expect(columns).toBe("1fr 1fr minmax(max-content, 1.5fr)");
   });
 });
 

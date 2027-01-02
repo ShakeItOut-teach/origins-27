@@ -31,9 +31,12 @@
   stroke-width: 3;
 }
 
-.map-ring .shelter,
-.map-home .shelter {
+.map-ring .shelter {
   --reach: 13%;
+}
+
+.map-home .shelter {
+  --reach: 5%;
 }
 
 .cut-art:has(.shelter) {
