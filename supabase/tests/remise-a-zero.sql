@@ -38,6 +38,7 @@ begin
   insert into public.sauvegardes (joueur, jour, etat, version) values (a, current_date, '{}', 1);
   insert into public.places (joueur, saison, monde, place) values (a, s, 1, 0), (b, s, 1, 1);
   insert into public.vitrines (saison, place, joueur, carte) values (s, 0, a, '{}');
+  insert into public.annonces_heros (joueur, saison, heros) values (a, s, 'heros-megalodon');
   insert into public.prises (saison, gisement, quantite) values (s, 'd:1:2:3', 5);
   insert into public.attaques (
     saison, attaquant, defenseur, place_attaquant, place_defenseur, nom_attaquant, nom_defenseur,
@@ -141,7 +142,7 @@ from (values
   ('fins_de_saison', 'efface'), ('clotures_monde', 'efface'), ('podium_lignes', 'efface'),
   ('podium_lignees', 'efface'), ('podiums', 'efface'), ('palmares', 'efface'),
   ('planches', 'efface'), ('signalements_triche', 'efface'), ('signalements_comptes', 'efface'),
-  ('sanctions', 'efface'), ('palmares_apex', 'efface'),
+  ('sanctions', 'efface'), ('palmares_apex', 'efface'), ('annonces_heros', 'efface'),
   ('saisons', 'garde'), ('gardiens', 'garde'), ('arrivees', 'garde'), ('presences', 'garde'),
   ('avis', 'garde'), ('debits', 'garde'), ('marques_adresse', 'garde'),
   ('abonnements_push', 'garde'), ('demenagements', 'garde'), ('parts_mutations', 'garde'),

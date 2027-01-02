@@ -61,6 +61,7 @@ export interface Crowd {
    * serveur ne l'a pas lu ; un appareil d'avant l'ignore.
    */
   readonly hallOfFame?: readonly HallOfFameLine[];
+  readonly heroNews?: readonly unknown[];
 }
 
 /**

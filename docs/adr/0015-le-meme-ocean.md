@@ -12,6 +12,8 @@ Complétée par l'ADR 0261 (29/12/2026) : la vitrine garde aussi la progression 
 
 Complétée par l'ADR 0271 (30/12/2026) : un concours dure trois jours ; pendant les jours sans concours, la vitrine porte le numéro du suivant.
 
+Complétée par l'ADR 0291 (02/01/2027) : les annonces des héros rares voyagent avec la foule.
+
 ## Contexte
 
 Le propriétaire a choisi le monde hybride (`docs/veille/2026-11-25-bilan-jeux-comparables.md`,

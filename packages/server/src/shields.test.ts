@@ -33,6 +33,7 @@ async function ocean(dressBob = AS_BORN) {
   const guards = new Map<number, unknown>();
   db.answer("monde_de", () => 1);
   db.answer("lire_palmares", () => []);
+  db.answer("lire_annonces_heros", () => []);
   db.answer("lire_foule_du_monde", () => ({
     cards: [...shown.values()],
     gardes: Object.fromEntries(guards),

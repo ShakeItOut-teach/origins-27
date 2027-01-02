@@ -38,7 +38,7 @@ import type { FriendArrival, Order } from "@o27/data";
 import { arrivalOf, takeBirthSeat } from "./friends";
 import type { FriendDeps, FriendSeat } from "./friends";
 import { FightWaits, afterCommit, contextFor, settleDue } from "./war";
-import type { OrderContext, WarRepository } from "./war";
+import type { OnWritten, OrderContext, WarRepository } from "./war";
 import { recordPolitics } from "./politics";
 import type { PoliticsRepository } from "./politics";
 
@@ -108,6 +108,7 @@ export interface ServerDeps extends Pick<
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
   readonly onAccepted?: (before: PlayerState, after: PlayerState) => void;
   readonly onKept?: (before: PlayerState, after: PlayerState) => void;
+  readonly onWritten?: OnWritten;
   readonly onFriendBorn?: (born: PlayerState, arrival: FriendArrival) => void;
 }
 
@@ -299,6 +300,7 @@ export async function handleOrder(
       tell(deps, result.ok, step, state);
       tellBirth(deps, loaded, state);
       deps.onKept?.(loaded.state, state);
+      deps.onWritten?.(playerId, loaded.state, state);
       return { status: "done", outcome, state };
     }
   }
@@ -333,6 +335,7 @@ export async function handleSaid(
     await follow(deps, playerId, state, [], null);
     if (step.events.length > 0) deps.onCatchUp?.(step.events);
     deps.onKept?.(loaded.state, state);
+    deps.onWritten?.(playerId, loaded.state, state);
     return state.quests !== step.state.quests;
   }
   return false;
@@ -370,6 +373,7 @@ export async function handleState(
       if (step.events.length > 0) deps.onCatchUp?.(step.events);
       tellBirth(deps, loaded, state);
       deps.onKept?.(loaded.state, state);
+      deps.onWritten?.(playerId, loaded.state, state);
       const friend = loaded.friend ?? null;
       const created = loaded.version === 0;
       return { status: "done", state, absence, created, ...(friend === null ? {} : { friend }) };

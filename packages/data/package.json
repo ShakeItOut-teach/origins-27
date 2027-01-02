@@ -11,6 +11,7 @@
     "./friends-page": "./src/friends-page.ts",
     "./guard": "./src/guard.ts",
     "./guide": "./src/guide-page.ts",
+    "./hero-news": "./src/hero-news.ts",
     "./legal": "./src/i18n/legal.ts",
     "./marches": "./src/marches-page.ts",
     "./name-reports": "./src/name-reports.ts",

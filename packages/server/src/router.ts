@@ -18,6 +18,7 @@ import type { Signer } from "./mark";
 import { handleFeedback } from "./community";
 import { friendsOf } from "./friends";
 import { friendRequestsPurge } from "./friendRequests";
+import { announceHeroes } from "./heroNews";
 import { friendNewsPurge, handleFriends } from "./friendsPage";
 import { handleReportedNames, nameReportsPurge } from "./nameReports";
 import { handleName, namesPurge } from "./playerName";
@@ -157,6 +158,7 @@ function gameOf(visit: Visit, season: Season): PlayDeps & Pick<SupabaseRepositor
     crowd: (must) => visit.crowd.read(season.id, visit.playerId, must),
     crowdOfWorld: (world) => visit.crowd.tryWorld(season.id, world),
     apexTitle: (playerId) => readApexTitle(deps, season.start, playerId),
+    onWritten: announceHeroes({ ...deps, seasonId: season.id }),
   };
 }
 

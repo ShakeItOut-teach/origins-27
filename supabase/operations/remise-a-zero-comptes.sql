@@ -8,6 +8,7 @@ select groupe, nom, lignes from (values
   ('1 partie', 'ordres', (select count(*) from public.ordres)),
   ('1 partie', 'sauvegardes', (select count(*) from public.sauvegardes)),
   ('1 partie', 'places', (select count(*) from public.places)),
+  ('1 partie', 'annonces_heros', (select count(*) from public.annonces_heros)),
   ('1 partie', 'vitrines', (select count(*) from public.vitrines)),
   ('1 partie', 'prises', (select count(*) from public.prises)),
   ('1 partie', 'attaques', (select count(*) from public.attaques)),

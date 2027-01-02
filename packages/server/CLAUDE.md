@@ -25,6 +25,9 @@ Le serveur fait foi. Il reçoit des ordres, appelle `core`, écrit en base.
   `account.ts` (`/reprendre`, qui amène la partie et ses amis par `reprendre_partie`, avec ses bornes de `data`, ADR 0209, ou dit `kept` quand elle reste sur l'ancien compte, ADR 0238 ;
   `/supprimer`, `/musee`), `stats.ts`, `play.ts` (`/etat`, `/ordre` et les travaux d'après la
   réponse), `http.ts` (CORS, codes).
+- `heroNews.ts` (ADR 0291) : annonce les héros rares après chaque écriture d'un état (`announceHeroes`, `annoncer_heros`), et les
+  relit avec la foule, une fois par minute et par monde (`heroNewsOf`, `lire_annonces_heros`) : un nom, un héros,
+  une heure, pendant dix minutes.
 - `rate.ts` (`takeToken`) : la limite de débit de chaque chemin (règle B-08), prise dans la base
   (`prendre_jeton`) avant tout autre travail, avec les chiffres de `data` (`RATE_LIMITS`), avant même de vérifier la session :
   `token.ts` (`claimedPlayer`) lit qui le jeton dit être, sans le croire, puis `getUser` doit rendre le même joueur (ADR 0214). Un

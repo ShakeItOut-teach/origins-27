@@ -25,6 +25,7 @@ function setup() {
   const time = { now: 1_800_000_000_000 };
   const logs: unknown[] = [];
   db.answer("monde_de", () => 1);
+  db.answer("lire_annonces_heros", () => []);
   db.answer("lire_foule_du_monde", () => ({ cards: [] }));
   db.answer("lire_palmares", () => [LINE]);
   const cache = createCrowdCache(

@@ -190,10 +190,11 @@ ne répond qu'aux adresses du jeu (CORS). Un jeton de joueur est vérifié à ch
 ### B-18 — Ce que les autres voient est une liste fermée
 
 Ce qu'un joueur apprend d'un autre passe par la vitrine : une liste de champs écrite à la main,
-jamais l'état complet, jamais l'e-mail ni l'identifiant de compte.
+jamais l'état complet, jamais l'e-mail ni l'identifiant de compte. À côté de la vitrine, une seule autre
+liste : l'annonce d'un héros rare dit un nom d'espèce, un héros et une heure, pendant dix minutes (ADR 0291).
 
 - **Pourquoi :** un champ ajouté à l'état ne doit pas devenir public par accident.
-- **Contrôle :** Machine (test de la vitrine : seuls les champs prévus sortent) ; Gardien.
+- **Contrôle :** Machine (test de la vitrine et des annonces : seuls les champs prévus sortent) ; Gardien.
 
 ## Le moteur et les données
 

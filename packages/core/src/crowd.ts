@@ -7,7 +7,7 @@ import { readShownPortrait } from "./portrait";
 import { isCount, isRecord } from "./save-guards";
 import type { Crowd, HumanCard, PlayerState, Politics } from "./types";
 
-const NAME_MAX = 60;
+export const NAME_MAX = 60;
 /** Au plus autant de prises relues ; le serveur n'en demande pas plus à la base. */
 export const CROWD_MAX_TAKEN = 5000;
 const DEPOSIT_ID = /^d:-?\d{1,4}:-?\d{1,4}:\d{1,9}$/;
@@ -232,6 +232,9 @@ export function readPolitics(raw: unknown): Politics | null {
   return { leaders, wars, votes };
 }
 
+const newsOf = (raw: unknown): Pick<Crowd, "heroNews"> =>
+  isRecord(raw) && Array.isArray(raw.heroNews) ? { heroNews: raw.heroNews } : {};
+
 /**
  * Relit une foule venue du réseau ou de la base. Une vitrine mal formée est ignorée, sans faire
  * échouer les autres ; une place en double garde la vitrine la plus récente.
@@ -257,6 +260,7 @@ export function readCrowd(raw: unknown): Crowd {
     ...(taken === null ? {} : { taken }),
     ...(politics === null ? {} : { politics }),
     ...(hallOfFame === null ? {} : { hallOfFame }),
+    ...newsOf(raw),
   };
 }
 

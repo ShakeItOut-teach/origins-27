@@ -11571,4 +11571,177 @@ begin
 end;
 $$;
 
+insert into auth.users (id)
+select ('abababab-abab-4000-8000-' || lpad(n::text, 12, '0'))::uuid from generate_series(1, 5) as n;
+insert into public.saisons (debut, graine) values ('2031-01-01 00:00:00+00', 31);
+
+create function pg_temp.an (n integer) returns uuid
+language sql
+as $$ select ('abababab-abab-4000-8000-' || lpad(n::text, 12, '0'))::uuid $$;
+
+create function pg_temp.saison_an () returns bigint
+language sql
+as $$ select s.id from public.saisons s where s.debut = '2031-01-01 00:00:00+00' $$;
+
+create function pg_temp.annonce (n integer, variadic p_heros text[]) returns void
+language sql
+as $$ select public.annoncer_heros(pg_temp.an(n), pg_temp.saison_an(), p_heros, 10, 100) $$;
+
+create function pg_temp.annonces_lues (p_monde integer, p_limite integer default 50) returns text
+language sql
+as $$
+  select string_agg((a.dite ->> 'name') || ' ' || (a.dite ->> 'hero'), ', ' order by a.rang)
+  from jsonb_array_elements(
+    public.lire_annonces_heros(pg_temp.saison_an(), p_monde, 10, p_limite)
+  ) with ordinality as a (dite, rang)
+$$;
+
+create function pg_temp.vieillir_les_annonces (n integer, p_minutes numeric) returns void
+language sql
+as $$
+  update public.annonces_heros a set le = now() - p_minutes * interval '1 minute'
+  where a.joueur = pg_temp.an(n)
+$$;
+
+insert into public.places (joueur, saison, monde, place) values
+  (pg_temp.an(1), pg_temp.saison_an(), 1, 11), (pg_temp.an(2), pg_temp.saison_an(), 1, 12),
+  (pg_temp.an(3), pg_temp.saison_an(), 2, 11);
+insert into public.vitrines (saison, monde, place, joueur, carte) values
+  (pg_temp.saison_an(), 1, 11, pg_temp.an(1), '{"slot":11,"name":"Glyco","tier":9}'),
+  (pg_temp.saison_an(), 1, 12, pg_temp.an(2), '{"slot":12,"name":"Nitro","tier":9}'),
+  (pg_temp.saison_an(), 2, 11, pg_temp.an(3), '{"slot":11,"name":"Rhodo","tier":9}');
+
+do $$
+declare
+  v_cles text[];
+begin
+  perform pg_temp.annonce(1, 'heros-mosasaure', 'heros-megalodon', 'heros-megalodon');
+  perform pg_temp.annonce(1, 'heros-mosasaure');
+  perform pg_temp.annonce(3, 'heros-megalodon');
+  if pg_temp.annonces_lues(1) is distinct from 'Glyco heros-megalodon, Glyco heros-mosasaure' then
+    raise exception 'ECHEC : les annonces du monde 1 sont fausses : %', pg_temp.annonces_lues(1);
+  end if;
+  if pg_temp.annonces_lues(2) is distinct from 'Rhodo heros-megalodon' then
+    raise exception 'ECHEC : un monde voit les annonces d''un autre : %', pg_temp.annonces_lues(2);
+  end if;
+  select array_agg(distinct k.cle order by k.cle) into v_cles
+  from jsonb_array_elements(public.lire_annonces_heros(pg_temp.saison_an(), 1, 10, 50)) as a (dite)
+  cross join jsonb_object_keys(a.dite) as k (cle);
+  if v_cles is distinct from array['at', 'hero', 'name'] then
+    raise exception 'ECHEC : une annonce dit autre chose que le nom, le héros et l''heure : %', v_cles;
+  end if;
+  if public.lire_annonces_heros(pg_temp.saison_an() + 1000, 1, 10, 50) <> '[]'::jsonb then
+    raise exception 'ECHEC : une autre saison voit ces annonces';
+  end if;
+
+  perform public.annoncer_heros(pg_temp.an(4), pg_temp.saison_an(), array['heros-megalodon'], 10, 100);
+  perform public.annoncer_heros(pg_temp.an(1), pg_temp.saison_an() + 1000, array['heros-limule'], 10, 100);
+  if (select count(*) from public.annonces_heros) <> 3 then
+    raise exception 'ECHEC : un joueur sans place dans la saison fait une annonce';
+  end if;
+
+  begin
+    perform pg_temp.annonce(2, 'Un mot libre');
+    raise exception 'ECHEC : une annonce accepte autre chose qu''un héros';
+  exception when check_violation then null;
+  end;
+end;
+$$;
+
+do $$
+begin
+  perform pg_temp.vieillir_les_annonces(1, 10);
+  if pg_temp.annonces_lues(1) is not null then
+    raise exception 'ECHEC : une annonce de dix minutes se lit encore : %', pg_temp.annonces_lues(1);
+  end if;
+  perform pg_temp.vieillir_les_annonces(1, 9.9);
+  if pg_temp.annonces_lues(1) is distinct from 'Glyco heros-megalodon, Glyco heros-mosasaure' then
+    raise exception 'ECHEC : une annonce de moins de dix minutes ne se lit plus';
+  end if;
+  perform pg_temp.annonce(2, 'heros-megalodon');
+  if pg_temp.annonces_lues(1, 1) is distinct from 'Nitro heros-megalodon' then
+    raise exception 'ECHEC : la lecture bornée ne garde pas la plus récente : %',
+      pg_temp.annonces_lues(1, 1);
+  end if;
+  if pg_temp.annonces_lues(1) is distinct from
+    'Glyco heros-megalodon, Glyco heros-mosasaure, Nitro heros-megalodon' then
+    raise exception 'ECHEC : les annonces ne sont pas dans l''ordre : %', pg_temp.annonces_lues(1);
+  end if;
+  if (select count(*) from public.annonces_heros) <> 4 then
+    raise exception 'ECHEC : la purge efface une annonce encore à montrer';
+  end if;
+
+  perform pg_temp.vieillir_les_annonces(1, 11);
+  perform public.annoncer_heros(
+    pg_temp.an(2), pg_temp.saison_an(), array['heros-mosasaure'], 10, 1
+  );
+  if (select count(*) from public.annonces_heros where joueur = pg_temp.an(1)) <> 1 then
+    raise exception 'ECHEC : la purge ne suit pas sa borne';
+  end if;
+  perform pg_temp.annonce(2, 'heros-mosasaure');
+  if exists (select 1 from public.annonces_heros where joueur = pg_temp.an(1)) then
+    raise exception 'ECHEC : la purge laisse de vieilles annonces';
+  end if;
+end;
+$$;
+
+do $$
+begin
+  update public.vitrines set carte = carte || '{"name":"Renom"}' where joueur = pg_temp.an(2);
+  if pg_temp.annonces_lues(1) is distinct from 'Renom heros-megalodon, Renom heros-mosasaure' then
+    raise exception 'ECHEC : une annonce garde l''ancien nom : %', pg_temp.annonces_lues(1);
+  end if;
+
+  update public.places set joueur = pg_temp.an(4) where joueur = pg_temp.an(2);
+  if pg_temp.annonces_lues(1) is not null then
+    raise exception 'ECHEC : une annonce prend le nom d''une vitrine qui n''est plus la sienne';
+  end if;
+  update public.vitrines set joueur = pg_temp.an(4) where joueur = pg_temp.an(2);
+  if pg_temp.annonces_lues(1) is distinct from 'Renom heros-megalodon, Renom heros-mosasaure' then
+    raise exception 'ECHEC : l''annonce ne suit pas la partie portée : %', pg_temp.annonces_lues(1);
+  end if;
+
+  delete from auth.users where id = pg_temp.an(4);
+  if pg_temp.annonces_lues(1) is not null
+    or exists (select 1 from public.annonces_heros where joueur = pg_temp.an(4)) then
+    raise exception 'ECHEC : un compte supprimé reste dans les annonces';
+  end if;
+end;
+$$;
+
+do $$
+declare
+  un_role text;
+  demande text;
+begin
+  foreach un_role in array array['authenticated', 'anon'] loop
+    foreach demande in array array[
+      'select * from public.annonces_heros',
+      'insert into public.annonces_heros (joueur, saison, heros) '
+        'values (gen_random_uuid(), 1, ''heros-megalodon'')',
+      'delete from public.annonces_heros',
+      'select public.annoncer_heros(gen_random_uuid(), 1, array[''heros-megalodon''], 10, 100)',
+      'select public.lire_annonces_heros(1, 1, 10, 50)'
+    ] loop
+      begin
+        execute format('set local role %I', un_role);
+        execute demande;
+        raise exception 'ECHEC : % peut faire : %', un_role, demande;
+      exception when insufficient_privilege then null;
+      end;
+      reset role;
+    end loop;
+  end loop;
+  if not (select c.relrowsecurity from pg_class c where c.oid = 'public.annonces_heros'::regclass) then
+    raise exception 'ECHEC : la table des annonces n''a pas ses règles d''accès';
+  end if;
+  if not has_function_privilege(
+      'service_role', 'public.annoncer_heros(uuid, bigint, text[], integer, integer)', 'execute')
+    or not has_function_privilege(
+      'service_role', 'public.lire_annonces_heros(bigint, integer, integer, integer)', 'execute') then
+    raise exception 'ECHEC : le serveur ne peut ni écrire ni lire les annonces';
+  end if;
+end;
+$$;
+
 rollback;

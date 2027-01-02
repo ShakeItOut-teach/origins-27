@@ -10,8 +10,11 @@ import {
   readHallOfFame,
 } from "@o27/core";
 import type { Crowd, HallOfFameLine } from "@o27/core";
+import { freshHeroNews } from "@o27/core/hero-news";
+import type { HeroNews } from "@o27/core/hero-news";
 import { isRecord, unreadable } from "./db";
 import type { DbClient, DbResult } from "./db";
+import { heroNewsOf } from "./heroNews";
 import { withShields } from "./withShields";
 
 export interface Season {
@@ -89,6 +92,7 @@ export interface CrowdCache {
 interface Kept {
   readonly at: number;
   readonly found: Readonly<Record<string, unknown>>;
+  readonly news: readonly HeroNews[];
 }
 
 /** Le monde d'un joueur dans la saison, tel que la base le dit ; `null` (et le journal) sinon. */
@@ -138,8 +142,10 @@ function createFameKeeper(
   };
 }
 
-function crowdAt(found: Kept["found"], now: number): Crowd {
-  return withShields(readCrowd(found), found.gardes, now);
+function crowdAt({ found, news }: Kept, now: number): Crowd {
+  const crowd = withShields(readCrowd(found), found.gardes, now);
+  const heroNews = freshHeroNews(news, now);
+  return heroNews.length === 0 ? crowd : { ...crowd, heroNews };
 }
 
 export function createCrowdCache(
@@ -161,19 +167,23 @@ export function createCrowdCache(
     const now = clock();
     const key = `${String(season)}/${String(world)}`;
     const known = kept.get(key);
-    if (known !== undefined && now - known.at < CROWD_MS) return crowdAt(known.found, now);
-    const { data, error } = await db.rpc("lire_foule_du_monde", {
-      p_saison: season,
-      p_monde: world,
-      p_taille: WORLD_PLACES,
-      p_prises: CROWD_MAX_TAKEN,
-    });
+    if (known !== undefined && now - known.at < CROWD_MS) return crowdAt(known, now);
+    const [{ data, error }, news] = await Promise.all([
+      db.rpc("lire_foule_du_monde", {
+        p_saison: season,
+        p_monde: world,
+        p_taille: WORLD_PLACES,
+        p_prises: CROWD_MAX_TAKEN,
+      }),
+      heroNewsOf({ db, log }, season, world),
+    ]);
     if (error !== null || !isRecord(data) || !Array.isArray(data.cards)) {
       log(error ?? unreadable("lire_foule_du_monde"));
       return null;
     }
-    keep(key, { at: now, found: data });
-    return crowdAt(data, now);
+    const fresh = { at: now, found: data, news };
+    keep(key, fresh);
+    return crowdAt(fresh, now);
   };
   return {
     async read(season, playerId, must = false) {

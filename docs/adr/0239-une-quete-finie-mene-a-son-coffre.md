@@ -6,6 +6,9 @@ Branche `quete-au-coffre`, partie de `prochaine-version` (62aee8d3). Suite des A
 Change en partie l'ADR 0177 (décision 4 : on arrive aussi sur la page des coffres sans l'avoir demandé, et le coffre de la quête y prend le focus).
 Change la charte : `docs/identite/charte-ecrans.md` (la page des coffres, les Réglages).
 
+Complété par l'ADR 0291 (02/01/2027) : le moment calme sert aussi à la ligne qui annonce les héros rares, et son code vit dans
+`game/screenBusy.ts` (`game/calmMoment.ts` n'existe plus).
+
 ## Contexte
 
 Le propriétaire, le 27/12/2026, mot pour mot :

@@ -116,6 +116,10 @@ async function main() {
     lire_planches: () => [{ season: 1, name: "Protomonas originis" }],
     statistiques: () => (guardian ? { joueurs: 3 } : null),
     lire_foule_du_monde: () => ({ cards: [BOB_CARD], taken: { "d:1:1:5": "2000" } }),
+    lire_annonces_heros: () => [
+      { name: "Bobus maximus", hero: "heros-megalodon", at: Date.now() - 1000, joueur: "secret" },
+    ],
+    annoncer_heros: () => null,
     montrer_vitrine: () => null,
     prendre_gisement: () => null,
     rendre_gisement: () => null,
@@ -455,6 +459,12 @@ async function main() {
     visit.body.state?.crowd?.cards?.[0]?.name === "Bobus maximus" &&
       visit.body.state.crowd.taken?.["d:1:1:5"] === 2000,
     visit.body.state?.crowd,
+  );
+  const news = visit.body.state?.crowd?.heroNews;
+  check(
+    "etat : une annonce de héros dit un nom, un héros, une heure, et rien d'autre",
+    news?.length === 1 && Object.keys(news[0]).sort().join() === "at,hero,name",
+    news,
   );
   const shown = rpcCall("montrer_vitrine");
   check(

@@ -107,6 +107,7 @@ describe("/etat", () => {
       "monde_de",
       "saisons",
       "lire_foule_du_monde",
+      "lire_annonces_heros",
       "lire_palmares",
       "enregistrer",
       "sanction_a_voir",

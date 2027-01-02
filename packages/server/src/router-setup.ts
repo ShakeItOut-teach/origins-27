@@ -76,6 +76,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
     "noter_renfort",
     "noter_espionnage",
     "porter_avis",
+    "annoncer_heros",
   ]) {
     db.answer(name, () => null);
   }
@@ -87,6 +88,7 @@ function answerTheRest(db: FakeDb, worlds: ReadonlyMap<string, number>): void {
   );
   // Le Hall of Fame des saisons passées part avec la foule (ADR 0111) : aucune saison finie.
   db.answer("lire_palmares", () => []);
+  db.answer("lire_annonces_heros", () => []);
   db.answer("attaques_dues", () => []);
   db.answer("effacer_saisons_finies", () => 0);
   db.answer("purger_signalements", () => 0);

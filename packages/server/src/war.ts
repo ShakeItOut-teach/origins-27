@@ -129,12 +129,15 @@ export interface Settlement {
   readonly battle: Battle | null;
 }
 
+export type OnWritten = (playerId: string, before: PlayerState, after: PlayerState) => void;
+
 export interface SettleDeps {
   readonly repo: PlayerStore;
   readonly war?: WarRepository;
   readonly crowd?: (must?: boolean) => Promise<Crowd>;
   readonly log?: (error: unknown) => void;
   readonly onCatchUp?: (events: readonly GameEvent[]) => void;
+  readonly onWritten?: OnWritten;
 }
 
 export interface WarRepository {
@@ -173,7 +176,7 @@ function readPlayer(text: string, crowd?: Crowd): PlayerState {
 
 /** Joue une attaque arrivée à l'heure du combat. */
 async function settleOne(
-  repo: PlayerStore,
+  { repo, onWritten }: Pick<SettleDeps, "repo" | "onWritten">,
   war: WarRepository,
   row: AttackRow,
   crowd?: Crowd,
@@ -226,8 +229,14 @@ async function settleOne(
     // Le fil d'alliance raconte le combat sans la case de la cible (ADR 0063).
     const battle = result.battle === null ? null : withoutFoeAt(result.battle);
     const summary = settledDuel(result.summary, attacker.state, defender.state);
-    if (await war.settle({ attack: row.id, writes, summary, battle }))
+    if (await war.settle({ attack: row.id, writes, summary, battle })) {
+      onWritten?.(row.attacker, attacker.state, result.attacker.state);
+      onWritten?.(row.defender, defender.state, result.defender.state);
+      helpers.forEach(({ id, loaded }, index) => {
+        onWritten?.(id, loaded.state, result.helpers[index]?.state ?? loaded.state);
+      });
       return [result.attacker, result.defender, ...result.helpers].flatMap((step) => step.events);
+    }
   }
   return [];
 }
@@ -283,7 +292,7 @@ export async function settleDue(deps: SettleDeps, playerId: string, now: number)
   const duels: GameEvent[] = [];
   for (const row of due.slice(0, lastMine + 1 + SETTLE_FOR_OTHERS)) {
     try {
-      duels.push(...(await settleOne(repo, war, row, known)));
+      duels.push(...(await settleOne(deps, war, row, known)));
     } catch (error) {
       deps.log?.(error);
     }

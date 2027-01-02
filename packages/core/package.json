@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./hero-news": "./src/hero-news.ts",
     "./hero-page": "./src/hero-page.ts",
     "./marches-page": "./src/marches-page.ts",
     "./player-name": "./src/player-name.ts"

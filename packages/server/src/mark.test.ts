@@ -84,6 +84,7 @@ function setup(markKey?: string, signer: Signer = SIGNER) {
   db.answer("prendre_jeton", () => true);
   db.answer("accueillir_joueur", () => ({ place: 0, naissance: null, hote: null }));
   db.answer("monde_de", () => 1);
+  db.answer("lire_annonces_heros", () => []);
   db.answer("lire_foule_du_monde", () => ({ cards: [], taken: {} }));
   // Le Hall of Fame des saisons passées part avec la foule (ADR 0111).
   db.answer("lire_palmares", () => []);
