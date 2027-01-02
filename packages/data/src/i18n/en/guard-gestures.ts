@@ -291,6 +291,7 @@ export const enGuardGestures = {
   "gesture.heroPicked": "Heroes: picked while sending an army",
   "gesture.heroPlaced": "Heroes: picked under its place",
   "gesture.heroFormed": "Heroes: the party of a hero formed by fights",
+  "gesture.heroNewsSeen": "Heroes: a Legendary or Mythic announcement seen",
   "gesture.revengeGo": "Report of an attack: “Take revenge” touched",
   "gesture.heroCapsule": "Heroes: a capsule opened",
   "gesture.heroChain": "Heroes: capsules opened in a row",

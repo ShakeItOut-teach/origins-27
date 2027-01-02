@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.rareHeroes":
+    "When a species unlocks its first Legendary of the season, or any Mythic, a line passes at the top of everyone’s screen in the ocean, with its name and the hero’s. Yours too: the whole ocean will know you have that hero, but not its level.",
   "update.clearStart":
     "The start of the game is easier to follow. The guide names the tab to open, answers when you tap elsewhere and shows how far you have come. After the first chest of the start, a button opens all the others. A new game begins with simple words; yours keeps its own.",
   "update.guideAndMarches":

@@ -442,9 +442,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception : le léger
   halo clair du chapeau du coffre champignon (récompenses et cadeau d'alliance, ADR 0139), dans sa scène
   d'ouverture (propriétaire, ADR 0152, décision 10) ; un coffre de héros n'en a pas. Un seul autre flou,
-  `--hero-unknown-blur` : le héros que le joueur n'a pas encore débloqué, dans la collection, sur sa fiche,
-  à l'ouverture des coffres, dans leur bilan et dans le choix de la photo de profil (propriétaire,
-  ADR 0166, 0191) ; un héros débloqué, et celui d'un autre joueur dans un rapport de combat (ADR 0168),
+  `--hero-unknown-blur` : le héros que le joueur n'a pas encore débloqué, aux seuls lieux que dit `charte-dessin.md` (propriétaire, ADR 0166, 0191, 0291) ; un héros débloqué, et celui d'un autre joueur dans un rapport de combat (ADR 0168),
   sont toujours nets. — _Machine, à construire ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,
@@ -570,7 +568,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   organites flottent sur la lame, les cellules filles nagent, au Centrosome comme sur la carte), les
   retours (un bouton, un gain, un niveau, un coffre), un seul appel à la fois (le cadre du tuto et son guide). **Ce qui
   ne bouge jamais** : un texte qu'on lit, un chiffre (sauf un sursaut quand il change), un bouton au
-  repos, la barre des onglets, l'écran entier. — _Gardien._
+  repos (sauf ADR 0291), la barre des onglets, l'écran entier. — _Gardien._
 - **G-52 — Jamais de rebond, de clignotement, de zoom (rien ne grossit), de flash, de tremblement
   de l'écran.** — _Machine, à construire ; Gardien._
 - **G-53 — Toujours « réduire les animations ».** Chaque animation des feuilles de style a sa règle
@@ -592,7 +590,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   — _Machine, à construire ; Gardien._
 
 - **G-55 — Toujours moins d'une seconde** pour un retour (la victoire seule va à 1,2 s), et il ne
-  bloque jamais le geste suivant. Seule exception (propriétaire, ADR 0166) : la fête d'un héros débloqué,
+  bloque jamais le geste suivant. Seule exception (propriétaire, ADR 0166), avec la ligne de l'ADR 0291 : la fête d'un héros débloqué,
   de 1,2 à 6 s selon sa rareté, qu'un toucher passe à tout moment, et des essences, posées en 2 s au plus,
   vibration comprise. — _Machine, à construire._
 

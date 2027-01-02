@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { calmMoment, waitCalm, watchHand } from "./calmMoment";
+import { calmMoment, waitCalm, watchHand } from "./screenBusy";
 
 const FREE = { touching: false, guided: false, arriving: false, news: false };
 

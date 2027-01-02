@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.rareHeroes":
+    "Quand une espèce débloque son premier Légendaire de la saison, ou un Mythique, une ligne passe en haut de l’écran de tout l’océan avec son nom et celui du héros. Les vôtres aussi\u00A0: tout l’océan saura que vous avez ce héros, mais pas son niveau.",
   "update.clearStart":
     "Le début du jeu se comprend mieux. Le guide nomme l’onglet à ouvrir, répond quand on touche ailleurs et montre le chemin déjà fait. Après le premier coffre du départ, un bouton ouvre tous les autres. Une partie neuve commence avec les mots simples\u00A0; la vôtre garde les siens.",
   "update.guideAndMarches":

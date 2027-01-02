@@ -246,8 +246,17 @@ describe("la fenêtre chargée à la demande (F-05, F-15)", () => {
 describe("la fenêtre dans le jeu", () => {
   const shown = (due: boolean, covered = false) =>
     QueuedWindows({
-      ...{ news: { pending: false }, announcing: false, state, store: {} as GameStore },
-      ...{ lang: "fr", onGo: nothing, tutorial: { refuseAll: nothing } },
+      ...{
+        news: { pending: false, shown: false },
+        announcing: false,
+        state,
+        store: {} as GameStore,
+      },
+      ...{
+        lang: "fr",
+        onGo: nothing,
+        tutorial: { refuseAll: nothing, session: { running: null, know: null } },
+      },
       arrival: {
         ...{ covered, busy: covered || due },
         welcome: { due, refused: false, born: nothing, answer: nothing, again: nothing },

@@ -13,7 +13,6 @@ const LEAVES =
 
 const ELSEWHERE: Readonly<Record<string, string>> = {
   "game/buttonKind.ts": "le nom d'un bouton, rien ne s'ouvre",
-  "game/calmMoment.ts": "lit ce qui est ouvert",
   "game/screenBusy.ts": "lit ce qui est ouvert",
   "game/tutorialMarks.ts": "lit ce qui est ouvert",
   "game/tutorialReveal.ts": "lit ce qui est ouvert",

@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { useCalmMoment } from "../game/calmMoment";
+import { useCalmMoment } from "../game/screenBusy";
 import { dueQuests, questTrip } from "../game/questTrip";
 import type { QuestTrip as Trip } from "../game/questTrip";
 import type { GameStore } from "../game/store";

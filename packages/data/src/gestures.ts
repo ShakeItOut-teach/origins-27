@@ -198,6 +198,7 @@ export const GESTURES = [
   "heroPicked",
   "heroPlaced",
   "heroFormed",
+  "heroNewsSeen",
   "revengeGo",
   "heroCapsule",
   "heroChain",

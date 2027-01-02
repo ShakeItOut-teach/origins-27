@@ -70,6 +70,9 @@ est vivante (au Centrosome, au plus 12 choses à la fois). Un morceau qui bouge 
 son lavis, mais pas son flou, et la cellule fille qui nage aussi : jamais une forme floutée qui
 bouge (G-54). À 24 px, ce flou fait un demi-point.
 
+Les lieux du flou `--hero-unknown-blur` (G-30), pour un héros pas encore débloqué : la collection, sa fiche, l'ouverture des
+coffres, leur bilan, le choix de la photo de profil (ADR 0166, 0191) et la ligne des héros rares (ADR 0291).
+
 **L'APEX en unité de combat** (propriétaire, ADR 0116) :
 au tournoi, l'APEX qui combat parmi ses cellules filles se montre par **sa gravure**, la même que
 sa planche, recadrée sur l'animal et réduite à la taille d'une cellule fille (32, 24 ou 20 px),

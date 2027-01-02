@@ -292,8 +292,12 @@ describe("le lien d'un ami, chargé à la demande", () => {
   it("dans le jeu, le bilan, l'ami pillard et la fenêtre des gènes passent avant lui", () => {
     const shown = (pending: boolean, announcing: boolean, busy = false) =>
       QueuedWindows({
-        ...{ news: { pending }, announcing, state, store },
-        ...{ lang: "fr", onGo: () => undefined, tutorial: { refuseAll: () => undefined } },
+        ...{ news: { pending, shown: false }, announcing, state, store },
+        ...{
+          lang: "fr",
+          onGo: () => undefined,
+          tutorial: { refuseAll: () => undefined, session: { running: null, know: null } },
+        },
         arrival: {
           ...{ covered: false, busy },
           welcome: {
