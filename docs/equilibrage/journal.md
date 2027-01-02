@@ -7319,6 +7319,8 @@ tirées gardent la leur, et le tirage des autres ne bouge pas. Joueur à dix vis
 L'écart est petit mais dépasse deux erreurs types (2,3) : le lot fait gagner un tiers de jour à la première place. **Au propriétaire de décider : garder ainsi, ou régler.** Aucun chiffre
 du jeu n'a été changé pour cela. Le jeu en ligne donne déjà 8,2 ou 9,9 selon les 48 mondes : les 9,7 jours lus plus haut viennent surtout du tirage des mondes.
 
+**Décision du 02/01/2027.** Deux choix proposés : A, garder, l'écart est petit ; B, régler pour revenir au chiffre d'avant. Claude conseillait A. Réponse du propriétaire, mot pour mot : « Change toutes les recommandations proposées elles sont cohérentes ». Elle vaut pour l'ensemble des recommandations, pas pour ce seul point : c'est donc A. **On garde ainsi**, aucun chiffre du jeu ne change (T1-27).
+
 Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier au présent, au-dessus du seuil : elle est donc gardée.
 
 **À surveiller.** Le seuil des jours premier : n'importe quel petit changement peut le faire passer ou échouer sans raison.
