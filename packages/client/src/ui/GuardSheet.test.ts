@@ -71,6 +71,16 @@ describe("placer des cellules à la Paroi (ADR 0280)", () => {
     }
   });
 
+  it("le réglage d'une marche et les gardes se posent à droite sur un écran large (G-16)", () => {
+    const props = { state: troopPlayer(), lang: "fr", march: 0 } as const;
+    const acts = { onClose: () => undefined, onOrder: () => true };
+    for (const sheet of [
+      createElement(MarchSheet, { ...props, ...acts }),
+      createElement(GuardSheet, { ...props, ...acts }),
+    ])
+      expect(renderToStaticMarkup(sheet)).toContain('class="veil veil-bottom sheet-side"');
+  });
+
   it("les nombres des marches et de la garde s'écrivent avec leur séparateur de milliers", () => {
     for (const lang of ["fr", "en"] as const) {
       const shown = formatCount(2400, lang);
