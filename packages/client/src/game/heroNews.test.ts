@@ -1,7 +1,8 @@
+import { HEROES, HERO_IDS } from "@o27/data";
 import { HERO_NEWS } from "@o27/data/hero-news";
 import type { HeroNews } from "@o27/core/hero-news";
 import { describe, expect, it } from "vitest";
-import { HERO_NEWS_KEY, newsLines, newsText, readTold, tellNews } from "./heroNews";
+import { HERO_NEWS_KEY, HEAD_SIDE, newsLines, newsWords, readTold, tellNews } from "./heroNews";
 
 const NOW = 1_800_000_000_000;
 const KEEP = HERO_NEWS.keepMinutes * 60_000;
@@ -13,6 +14,11 @@ const stateOf = (...list: readonly unknown[]) => ({
   now: NOW,
   crowd: { cards: [], heroNews: list },
 });
+
+const said = (...args: Parameters<typeof newsWords>): string => {
+  const { before, name, after } = newsWords(...args);
+  return before + name + after;
+};
 
 function shelfOf(text: string | null = null) {
   const saved = new Map(text === null ? [] : [[HERO_NEWS_KEY, text]]);
@@ -64,19 +70,32 @@ describe("ce que dit la ligne", () => {
     ["fr", "heros-megalodon", "Glycomonas originis a débloqué Mégalodon, un Mythique"],
     ["en", "heros-mosasaure", "Glycomonas originis unlocked Mosasaur, a Legendary"],
   ] as const)("%s, %s", (lang, hero, text) => {
-    expect(newsText(lang, { kind: "one", news: news(0, { hero }) })).toBe(text);
+    expect(said(lang, { kind: "one", news: news(0, { hero }) })).toBe(text);
   });
 
   it("un nom écrit comme un trou ne remplace rien", () => {
     const line = { kind: "one", news: news(0, { name: "{hero} {rarity}" }) } as const;
-    expect(newsText("fr", line)).toBe("{hero} {rarity} a débloqué Mosasaure, un Légendaire");
+    expect(said("fr", line)).toBe("{hero} {rarity} a débloqué Mosasaure, un Légendaire");
+  });
+
+  it("le nom du joueur est à part, pour ressortir ; la ligne qui compte n'en a pas", () => {
+    const named = { kind: "one", news: news(0, { name: "Nautile 27" }) } as const;
+    expect(newsWords("fr", named)).toEqual({
+      ...{ before: "", name: "Nautile 27", after: " a débloqué Mosasaure, un Légendaire" },
+    });
+    expect(newsWords("fr", { kind: "rest", all: [news(0)] }).name).toBe("");
+  });
+
+  it("chaque héros qui s'annonce dit de quel côté est sa tête", () => {
+    const rare = HERO_IDS.filter((hero) => /legendary|mythic/.test(HEROES.heroes[hero].rarity));
+    expect(Object.keys(HEAD_SIDE).sort()).toEqual([...rare].sort());
   });
 
   it("le reste se compte, au singulier aussi", () => {
     const rest = (count: number) =>
       ({ kind: "rest", all: Array.from({ length: count }, () => news(0)) }) as const;
-    expect(newsText("fr", rest(1))).toBe("Et un autre, Légendaire ou Mythique");
-    expect(newsText("fr", rest(12))).toBe("Et 12 autres, Légendaires ou Mythiques");
-    expect(newsText("en", rest(2))).toBe("And 2 more, Legendary or Mythic");
+    expect(said("fr", rest(1))).toBe("Et un autre, Légendaire ou Mythique");
+    expect(said("fr", rest(12))).toBe("Et 12 autres, Légendaires ou Mythiques");
+    expect(said("en", rest(2))).toBe("And 2 more, Legendary or Mythic");
   });
 });

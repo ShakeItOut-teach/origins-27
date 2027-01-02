@@ -10,8 +10,8 @@ décision 6, et change la décision 1 de l'ADR 0146 pour un héros sans effet au
 
 L'ADR 0190 (25/12/2026) ajoute le héros au rapport d'une chasse (décision 4).
 
-Changé en partie par l'ADR 0291 (02/01/2027) : hors d'un rapport, dans la ligne qui annonce les héros rares, le héros d'un autre
-joueur reste en silhouette pour qui ne l'a pas.
+Étendu par l'ADR 0291 (02/01/2027) : dans la ligne qui annonce les héros rares aussi, le héros d'un autre joueur est net, même
+pour qui ne l'a pas.
 
 L'apprivoisement dont parlent ses conséquences est retiré par l'ADR 0170 (23/12/2026).
 

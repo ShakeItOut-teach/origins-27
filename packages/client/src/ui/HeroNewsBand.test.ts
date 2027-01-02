@@ -4,6 +4,7 @@ import type { HeroNews as News } from "@o27/core/hero-news";
 import { elementTier } from "@o27/data";
 import type * as React from "react";
 import type { ComponentProps } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GESTURES_KEY, countGesturesOn } from "../game/gestures";
 import { mountLive } from "../game/liveHooks.fixture";
@@ -11,7 +12,6 @@ import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { propsOf, walk } from "./heldHooks.fixture";
 import { HeroNews } from "./HeroNews";
 import { HeroNewsBand } from "./HeroNewsBand";
-import { HeroMedal } from "./HeroPlate";
 import { Voice } from "./Voice";
 
 vi.mock("react", async (original) => {
@@ -19,15 +19,22 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 
+const words = (node: unknown): string => {
+  if (typeof node === "string") return node;
+  if (Array.isArray(node)) return node.map(words).join("");
+  const inside = (node as { props?: { children?: unknown } } | null)?.props?.children;
+  return inside === undefined ? "" : words(inside);
+};
+
 type Props = ComponentProps<typeof HeroNewsBand>;
 
 const NOW = 1_800_000_000_000;
 const REST = 1100;
-const CROSSING = 10_000;
+const CROSSING = 7000;
 const STORY = 6000;
 const TOKENS: Readonly<Record<string, string>> = {
   "--dur-read": "1.1s",
-  "--dur-crossing": "10s",
+  "--dur-crossing": "7s",
   "--dur-story": "6s",
 };
 const FIRST = "Alpha a débloqué Mosasaure, un Légendaire";
@@ -38,7 +45,6 @@ const BETA: News = { name: "Beta", hero: "heros-megalodon", at: NOW - 8000 };
 const born = { ...createPlayer(7, NOW, NOW), tier: 9, heroes: newHeroes() };
 const stateWith = (...heroNews: readonly unknown[]): PlayerState =>
   withCrowd(born, { cards: [], heroNews });
-const OWNED = { level: 1, stars: 0, experience: 0 };
 const FREE = { running: null, know: null };
 const guideOf = (on: boolean) => ({
   ...{ on, seen: new Set<string>(), tabs: [], reports: false, builds: null },
@@ -96,9 +102,8 @@ function play(change: Partial<Props> = {}, reduced = false) {
       (one) => (one.props as Record<string, unknown>)["data-testid"] === "hero-news",
     );
   const shown = (): string | null => {
-    const line = walk(band()).find(({ type }) => type === "p");
-    const inside = line?.props.children;
-    return Array.isArray(inside) ? String(inside.at(-1)) : null;
+    const line = band();
+    return line === undefined ? null : words(line);
   };
   const said = () => propsOf(live.tree(), Voice)?.children;
   return { present, saved, sight, set, wait, band, shown, said, tree: live.tree };
@@ -230,13 +235,35 @@ describe("le bandeau des héros rares (ADR 0291)", () => {
     expect(said()).toBe(SECOND);
   });
 
-  it("un héros que le joueur n'a pas encore reste une silhouette sous cadenas", async () => {
-    const { wait, band, set } = play();
+  it.each([
+    ["un Légendaire", ALPHA, "rarity-legendary", "is-left"],
+    ["un Mythique", BETA, "rarity-mythic", "is-right"],
+  ])("%s pas encore à lui se montre net, cerclé de sa rareté, sans cadenas", async (...row) => {
+    const [, news, circle, side] = row;
+    const { wait, band } = play({ state: stateWith(news) });
     await wait(REST);
-    expect(propsOf(band(), HeroMedal)).toMatchObject({ hero: "heros-mosasaure", unknown: true });
-    const owned = { "heros-mosasaure": OWNED };
-    set({ state: { ...stateWith(ALPHA), heroes: { ...newHeroes(), owned } } });
-    expect(propsOf(band(), HeroMedal)).toMatchObject({ unknown: false });
+    const html = renderToStaticMarkup(band() as React.ReactElement);
+    expect(html).toContain(`hero-medal ${circle}"`);
+    expect(html).toContain(`<img class="${side}" src="/heros/${news.hero}.webp"`);
+    expect(html).not.toMatch(/is-unknown|hero-lock/);
+  });
+
+  it("le nom du joueur ressort : plus gras, et droit", async () => {
+    const { wait, band } = play();
+    await wait(REST);
+    const html = renderToStaticMarkup(band() as React.ReactElement);
+    expect(html).toContain("<strong>Alpha</strong> a débloqué Mosasaure, un Légendaire");
+    const sheet = readSheet("../ui/HeroNewsBand.css");
+    expect(ruleOf(sheet, ".hero-news-line strong")).toMatch(/font-weight: 700;/);
+    expect(sheet).not.toContain("italic");
+  });
+
+  it("elle s'arrête au milieu, le temps d'être lue, sans rien couper", () => {
+    const sheet = readSheet("../ui/HeroNewsBand.css");
+    expect(sheet).toMatch(/from \{\s*transform: translateX\(100%\);/);
+    expect(sheet).toMatch(/12%,\s*88% \{\s*transform: none;/);
+    expect(sheet).toMatch(/to \{\s*transform: translateX\(-100%\);/);
+    expect(sheet).not.toMatch(/nowrap|ellipsis|[\s;]height: (?!36px)/);
   });
 
   it("« réduire les animations » : elle paraît le temps d'être lue, sans traverser", async () => {
@@ -250,12 +277,15 @@ describe("le bandeau des héros rares (ADR 0291)", () => {
     expect(still).toMatch(/\.hero-news-line \{[^}]*animation: none;/);
   });
 
-  it("le bandeau ne prend pas le toucher, ne décale rien et s'arrête avant les boutons", () => {
-    const rule = ruleOf(readSheet("../ui/HeroNewsBand.css"), ".hero-news");
+  it("la bande est sous les ressources, ne prend pas le toucher et laisse la colonne des outils", () => {
+    const sheet = readSheet("../ui/HeroNewsBand.css");
+    const rule = ruleOf(sheet, ".hero-news");
     expect(rule).toMatch(/position: fixed;/);
+    expect(rule).toMatch(/top: var\(--counters-room\);/);
     expect(rule).toMatch(/pointer-events: none;/);
-    expect(rule).toMatch(/overflow: hidden;/);
-    expect(rule).toMatch(/right: calc\([^;]*--top-buttons[^;]*--top-rail/);
+    for (const page of [".is-over-map", ".edge-tabs"])
+      expect(ruleOf(sheet, `.page:has(${page}) .hero-news`)).toMatch(/right: calc\(var\(--touch\)/);
+    expect(ruleOf(sheet, ".page:has(.page-tabs) .hero-news")).toMatch(/top: [^;]*var\(--touch\)/);
   });
 });
 

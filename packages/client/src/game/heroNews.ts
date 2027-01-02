@@ -1,6 +1,7 @@
 import type { PlayerState } from "@o27/core";
 import { freshHeroNews, readHeroNews } from "@o27/core/hero-news";
 import type { HeroNews } from "@o27/core/hero-news";
+import type { HeroId } from "@o27/data";
 import { HERO_NEWS, enHeroNews, frHeroNews } from "@o27/data/hero-news";
 import { heroName, rarityName, rarityOf } from "./heroView";
 import { reducedMotion } from "./motion";
@@ -19,6 +20,12 @@ const TEXTS = { fr: frHeroNews, en: enHeroNews } as const;
 export type NewsLine =
   | { readonly kind: "one"; readonly news: HeroNews }
   | { readonly kind: "rest"; readonly all: readonly HeroNews[] };
+
+export const HEAD_SIDE: Partial<Readonly<Record<HeroId, "left" | "right">>> = {
+  "heros-liopleurodon": "right",
+  "heros-megalodon": "right",
+  "heros-mosasaure": "left",
+};
 
 const keyOf = ({ at, hero }: HeroNews): string => `${String(at)}/${hero}`;
 
@@ -50,18 +57,23 @@ export function newsLines(
   return all.length === 0 ? ones : [...ones, { kind: "rest", all }];
 }
 
-export function newsText(lang: Lang, line: NewsLine): string {
+export interface NewsWords {
+  readonly before: string;
+  readonly name: string;
+  readonly after: string;
+}
+
+export function newsWords(lang: Lang, line: NewsLine): NewsWords {
   const texts = TEXTS[lang];
   if (line.kind === "rest") {
     const count = line.all.length;
-    return fillText(texts[count === 1 ? "heroNews.oneMore" : "heroNews.more"], { n: count });
+    const key = count === 1 ? "heroNews.oneMore" : "heroNews.more";
+    return { before: fillText(texts[key], { n: count }), name: "", after: "" };
   }
   const { name, hero } = line.news;
-  return fillText(texts["heroNews.line"], {
-    hero: heroName(lang, hero),
-    rarity: rarityName(lang, rarityOf(hero)),
-    name,
-  });
+  const holes = { hero: heroName(lang, hero), rarity: rarityName(lang, rarityOf(hero)) };
+  const [before = "", after = ""] = fillText(texts["heroNews.line"], holes).split("{name}");
+  return { before, name, after };
 }
 
 export function runNewsLine(

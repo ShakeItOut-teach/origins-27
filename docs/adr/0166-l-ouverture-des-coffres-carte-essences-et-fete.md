@@ -14,8 +14,8 @@ plus et, une fois posé, se ferme au toucher suivant (décision 7). Le masquage 
 Changé en partie par l'ADR 0289 (02/01/2027) : pendant le guide du départ, après le premier coffre, le bouton mis en
 avant ouvre tous les autres.
 
-Changé en partie par l'ADR 0291 (02/01/2027) : la silhouette sous cadenas d'un héros pas encore à soi paraît aussi dans la
-ligne qui annonce les héros rares.
+Changé en partie par l'ADR 0291 (02/01/2027) : dans la ligne qui annonce les héros rares, un héros pas encore à soi se
+montre net, sans silhouette ni cadenas. Ailleurs, rien ne change.
 
 ## Ce que le propriétaire a dit
 

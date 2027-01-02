@@ -11701,6 +11701,28 @@ begin
     raise exception 'ECHEC : l''annonce ne suit pas la partie portée : %', pg_temp.annonces_lues(1);
   end if;
 
+  perform pg_temp.egal('choisir son nom', public.choisir_nom(
+    pg_temp.saison_an(), pg_temp.an(4), 'Nautile 27', 'nautile27', 7, 7, 2
+  ) ->> 'reponse', 'fait');
+  perform pg_temp.egal('une annonce dit le nom choisi', pg_temp.annonces_lues(1),
+    'Nautile 27 heros-megalodon, Nautile 27 heros-mosasaure');
+  if public.lire_annonces_heros(pg_temp.saison_an(), 1, 10, 50)::text like '%Renom%' then
+    raise exception 'ECHEC : une annonce dit l''espèce derrière un nom choisi';
+  end if;
+
+  perform public.signaler_nom(pg_temp.saison_an(), pg_temp.an(1), 12, 'Nautile 27', 3, 24, 30);
+  insert into public.gardiens (joueur) values (pg_temp.an(5));
+  perform pg_temp.egal('retirer le nom annoncé', public.retirer_nom(pg_temp.an(5), (
+    select s.id from public.signalements_nom s where s.porteur = pg_temp.an(4)
+  ), 30), 'fait');
+  perform pg_temp.egal('un nom retiré après coup rend l''espèce', pg_temp.annonces_lues(1),
+    'Renom heros-megalodon, Renom heros-mosasaure');
+  perform pg_temp.egal('un nom refusé', public.choisir_nom(
+    pg_temp.saison_an(), pg_temp.an(4), 'Nautile 27', 'nautile27', 7, 7, 2
+  ) ->> 'reponse', 'retire');
+  perform pg_temp.egal('un nom refusé ne s''annonce pas', pg_temp.annonces_lues(1),
+    'Renom heros-megalodon, Renom heros-mosasaure');
+
   delete from auth.users where id = pg_temp.an(4);
   if pg_temp.annonces_lues(1) is not null
     or exists (select 1 from public.annonces_heros where joueur = pg_temp.an(4)) then

@@ -24,6 +24,13 @@ describe("un nom signalé ne se voit plus chez celui qui l'a signalé", () => {
     expect(seen.cards[1]).toBe(other);
   });
 
+  it("dans la ligne des héros rares aussi, et les autres noms y restent", () => {
+    hideName(VILAIN);
+    const news = (name: string) => ({ name, hero: "heros-mosasaure", at: 5 });
+    const crowd = { cards: [], heroNews: [news("Vilain"), news("Nautile 27"), news(SPECIES)] };
+    expect(unnamed(crowd).heroNews).toEqual([news(SPECIES), news("Nautile 27"), news(SPECIES)]);
+  });
+
   it("le même objet ne se revoile pas, sauf après un nouveau signalement", () => {
     hideName(VILAIN);
     const crowd = { cards: [card, { slot: 3, name: "Mirtal" }] };

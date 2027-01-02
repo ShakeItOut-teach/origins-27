@@ -1,7 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
   "update.rareHeroes":
-    "Quand une espèce débloque son premier Légendaire de la saison, ou un Mythique, une ligne passe en haut de l’écran de tout l’océan avec son nom et celui du héros. Les vôtres aussi\u00A0: tout l’océan saura que vous avez ce héros, mais pas son niveau.",
+    "Quand une espèce débloque son premier Légendaire de la saison, ou un Mythique, une bande passe chez tout l’océan avec le nom qu’elle a choisi, ou le sien sinon, et l’image du héros. Les vôtres aussi\u00A0: tout l’océan saura que vous avez ce héros, mais pas son niveau.",
   "update.clearStart":
     "Le début du jeu se comprend mieux. Le guide nomme l’onglet à ouvrir, répond quand on touche ailleurs et montre le chemin déjà fait. Après le premier coffre du départ, un bouton ouvre tous les autres. Une partie neuve commence avec les mots simples\u00A0; la vôtre garde les siens. Sur votre cellule, les organites sont maintenant rangés par rôle\u00A0: si vous en avez déjà déplacé un, les vôtres ne bougent pas. Et pendant un chantier, touchez «\u00A0Finir\u00A0» au-dessus de l’organite pour le terminer tout de suite.",
   "update.earlyRanking": "Le classement de votre océan s’ouvre dès le deuxième jour de la saison.",

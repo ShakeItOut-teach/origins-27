@@ -442,7 +442,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-30 — Jamais de lumière qui brille** : ni halo, ni néon, ni reflet animé. Seule exception : le léger
   halo clair du chapeau du coffre champignon (récompenses et cadeau d'alliance, ADR 0139), dans sa scène
   d'ouverture (propriétaire, ADR 0152, décision 10) ; un coffre de héros n'en a pas. Un seul autre flou,
-  `--hero-unknown-blur` : le héros que le joueur n'a pas encore débloqué, aux seuls lieux que dit `charte-dessin.md` (propriétaire, ADR 0166, 0191, 0291) ; un héros débloqué, et celui d'un autre joueur dans un rapport de combat (ADR 0168),
+  `--hero-unknown-blur` : le héros que le joueur n'a pas encore débloqué, aux seuls lieux que dit `charte-dessin.md` (propriétaire, ADR 0166, 0191) ; un héros débloqué, et celui d'un autre joueur dans un rapport de combat (ADR 0168) ou une annonce (ADR 0291),
   sont toujours nets. — _Machine, à construire ; Gardien._
 - **G-59 — Toujours une couleur des jetons.** Une couleur s'écrit `var(--…)` d'un jeton de
   `theme/tokens.css` (CSS) ou vient de `cell/plate.ts` (PixiJS). Jamais un code `#…`, `rgb()`, `hsl()`,

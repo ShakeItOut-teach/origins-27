@@ -152,6 +152,13 @@ describe("les annonces partent avec la foule, une lecture par minute et par mond
     ]);
   });
 
+  it("le nom choisi arrive tel quel ; une annonce sans nom ne part pas", async () => {
+    const t = setup();
+    const named = { ...NEWS, name: "Nautile 27" };
+    t.db.answer("lire_annonces_heros", () => [named, { ...NEWS, name: null }]);
+    expect(crowdOf(await t.post("etat")).heroNews).toEqual([named]);
+  });
+
   it("chaque monde a les siennes", async () => {
     const t = setup();
     t.worlds.set(ME, 2);

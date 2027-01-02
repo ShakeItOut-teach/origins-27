@@ -35,10 +35,10 @@ tranche.
   | Une dérive                       | 3,2 s     | `--dur-drift`        | la cellule fille qui flotte monte d'un point et demi, puis redescend                                                                         |
   | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                              |
   | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168 |
-  | Un héros rare annoncé            | 10 s      | `--dur-crossing`     | la ligne traverse le haut, une fois ; « réduire les animations » : immobile, 6 s (ADR 0291)                                                  |
+  | Un héros rare annoncé            | 7 s       | `--dur-crossing`     | la bande entre, s'arrête le temps d'être lue, sort ; « réduire les animations » : immobile, 6 s (ADR 0291)                                   |
 
-  La ligne des héros rares (ADR 0291) est la seule exception à trois règles : un texte qui traverse l'écran (G-51), une petite
-  silhouette floutée déplacée avec son texte (G-54), plus d'une seconde (G-55). Une seule chose bouge, une seule fois.
+  La ligne des héros rares (ADR 0291) est la seule exception à deux règles : un texte qui traverse l'écran (G-51), et plus
+  d'une seconde (G-55). Une seule chose bouge, une seule fois, et la phrase se lit à l'arrêt.
 
   Un coffre seul se ferme d'un toucher, et le bilan des héros par « Continuer », après `--dur-read`
   seulement : le temps de lire (G-17) (choix de Claude, ADR 0185). Les dix essences d'un coffre (G-54) : le
