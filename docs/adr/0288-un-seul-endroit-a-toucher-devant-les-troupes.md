@@ -20,7 +20,7 @@ neuve. La phrase disait « La tueuse attaque. », ce qui n'est pas une action ; 
    « Blindage » : la Cuirassée défend. » Avec « Touchez la protectrice », 31 parties sur 130 se
    sont encore arrêtées ici : ce mot n'est écrit nulle part à l'écran, et le joueur refermait la fiche.
 3. Le plateau « Naître » est caché pendant ces trois étapes, sans rien décaler. Il revient quand c'est lui
-   qu'il faut toucher.
+   qu'il faut toucher, et aussi quand le verrou du guide s'ouvre : alors tout répond (ADR 0279, point 4).
 
 ## Conséquences
 

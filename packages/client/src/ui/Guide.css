@@ -161,6 +161,13 @@
   font-weight: 400;
 }
 
+:root:not(:has(.guide-leave)):has(
+    .guide:is([data-step="defense"], [data-step="carry"], [data-step="attack"])
+  )
+  .troop-tray {
+  visibility: hidden;
+}
+
 :root:has(.guide[data-step="train"]) .births {
   margin-bottom: 40px;
 }
