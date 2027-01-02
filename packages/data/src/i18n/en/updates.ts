@@ -4,6 +4,8 @@ import type { UpdateTextKey } from "../fr/updates";
 export const enUpdates = {
   "update.rareHeroes":
     "When a species unlocks its first Legendary of the season, or any Mythic, a band passes on everyone’s screen in the ocean, with the name it chose, or its own otherwise, and a picture of the hero. Yours too: the whole ocean will know you have that hero, but not its level.",
+  "update.livingOrganelles":
+    "In the water of your cell, the organelles you have built move a little: folds ripple, cilia beat, bacteria stir. If your device reduces motion, they stay still.",
   "update.clearStart":
     "The start of the game is easier to follow. The guide names the tab to open, answers when you tap elsewhere and shows how far you have come. After the first chest of the start, a button opens all the others. A new game begins with simple words; yours keeps its own. On your cell, organelles are now grouped by role: if you have already moved any, yours stay where they are. And during a build, tap “Finish” above the organelle to complete it right away.",
   "update.earlyRanking": "Your ocean’s ranking now opens on the second day of the season.",

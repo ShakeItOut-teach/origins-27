@@ -14,6 +14,7 @@ import { ORGANELLE_IDS, UI_ELEMENT_IDS } from "./ids";
 
 const UPDATE_IDS = [
   "rareHeroes",
+  "livingOrganelles",
   "clearStart",
   "earlyRanking",
   "guideAndMarches",
@@ -155,6 +156,7 @@ export type Update = z.infer<typeof UpdatesSchema>[number];
 
 export const UPDATES: readonly Update[] = UpdatesSchema.parse([
   { id: "rareHeroes", date: "2027-01-03", shows: "heroes" },
+  { id: "livingOrganelles", date: "2027-01-03", shows: "buildSlots" },
   { id: "clearStart", date: "2027-01-02", shows: "cell" },
   { id: "earlyRanking", date: "2027-01-02", shows: "ranking" },
   { id: "guideAndMarches", date: "2027-01-02", shows: "defense" },

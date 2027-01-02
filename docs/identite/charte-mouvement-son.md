@@ -40,6 +40,12 @@ tranche.
   La ligne des héros rares (ADR 0291) est la seule exception à deux règles : un texte qui traverse l'écran (G-51), et plus
   d'une seconde (G-55). Une seule chose bouge, une seule fois, et la phrase se lit à l'arrêt.
 
+  Un organite construit de la lame bouge aussi dans son dessin (propriétaire, « Léger pour les bâtiments »,
+  ADR 0292) : chacun a son geste, lent et de deux points au plus, en décalage avec ses voisins. Ses vitesses ne sont pas
+  des jetons : elles sont dans les formules qu'il a vues (`cell/livingShader.ts`). Le mouvement monte en
+  `--dur-appear` quand la toile prend la place de l'image. Un emplacement vide, un chantier, une fiche ou une
+  liste gardent l'image fixe. Sous une fiche, un menu ou un coffre, tout s'arrête et reprend où c'en était.
+
   Un coffre seul se ferme d'un toucher, et le bilan des héros par « Continuer », après `--dur-read`
   seulement : le temps de lire (G-17) (choix de Claude, ADR 0185). Les dix essences d'un coffre (G-54) : le
   propriétaire les a vues au repos, pas en mouvement (ADR 0166). Le sillage de trois bulles des troupes en

@@ -4,6 +4,7 @@ import { slotSpoken, spokenLeft } from "../game/cellFacts";
 import { swatchColor } from "../game/pigment";
 import type { DragHandlers } from "../game/useSlideDrag";
 import { gravureUrl } from "../game/slideGravure";
+import { isLiving } from "../game/livingSeats";
 import { ARROW_KEYS } from "../game/slideLayout";
 import type { Point } from "../game/slideLayout";
 import type { Place } from "../game/slidePlace";
@@ -103,6 +104,7 @@ export function SlideOrganelle(props: Props) {
     >
       <span className="slide-disc" aria-hidden="true">
         <span className="slide-float" data-testid="slide-float">
+          {isLiving(slot) && <canvas className="slide-living" data-living={slot.id} />}
           <img className="slide-gravure" src={gravureUrl(slot.id)} alt="" draggable={false} />
           {wash !== undefined && <span className="slide-wash" data-testid="slide-wash" />}
           {progress !== null && <span className="slide-ink" data-testid="slide-ink" />}

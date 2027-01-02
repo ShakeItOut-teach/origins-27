@@ -10,6 +10,7 @@ import { isArrow, slideTouch, toPlace } from "../game/slideLayout";
 import type { SlideLook } from "../game/slideLook";
 import type { Movable } from "../game/slidePlace";
 import { settledSpoken } from "../game/slideSpoken";
+import { livingSeats } from "../game/livingSeats";
 import { buildProgress } from "../game/slideSteps";
 import { badgeText } from "../game/tabs";
 import type { Rubric, Waiting } from "../game/tabs";
@@ -17,6 +18,7 @@ import type { Lang } from "../game/text";
 import { translate } from "../game/text";
 import { isVisible } from "../game/unlock";
 import { finishChoice } from "../game/slideFinish";
+import { useLivingSlide } from "../game/useLivingSlide";
 import { useSlideMoves } from "../game/useSlideMoves";
 import type { SlideMoves } from "../game/useSlideMoves";
 import { useSlidePlaces, useTimerSeat } from "../game/useSlidePlaces";
@@ -73,6 +75,7 @@ export function SlideLayer(props: SlideLayerProps) {
   });
   const { drag, holding, settled } = moves;
   const held = holding !== null;
+  useLivingSlide(places.plate, props.shown && drag === null, livingSeats(slots, look.wash));
   useEffect(() => {
     if (!held) return undefined;
     onHold(true);
