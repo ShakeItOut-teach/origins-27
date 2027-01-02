@@ -227,6 +227,15 @@ describe("la bande du guide (ADR 0283)", () => {
     expect(declared(css, ".guide-tips .button", "font-size")).toBe("var(--font-size-2)");
   });
 
+  it("les deux boutons d'une astuce tiennent dans leur rangée", () => {
+    const css = readSheet("../ui/Guide.css");
+    const room = "max(45px, calc(var(--counters-room) - var(--guide-room)))";
+    expect(declared(css, ".guide-tips", "height")).toBe(room);
+    expect(declared(css, ".guide-tips", "border-bottom")).toBe("var(--line)");
+    const band = ".guide.is-band:has(.guide-tips)";
+    expect(declared(css, band, "border-bottom-color")).toBe("transparent");
+  });
+
   it("les interlignes et les graisses du guide, de la Paroi et des marches suivent la charte (G-41, G-42)", () => {
     expect(declared(readSheet("../ui/Guide.css"), ".guide", "line-height")).toBe("1.35");
     expect(readSheet("../ui/DefenseView.css")).not.toMatch(/\/1\.2\b/);
