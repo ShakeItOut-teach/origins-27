@@ -38,7 +38,19 @@ const holds = (outer: Span, inner: Span): boolean =>
 const isSeen = (element: Element): boolean =>
   element.checkVisibility({ opacityProperty: true, visibilityProperty: true });
 
-function textBlocks(root: Element, target: Element, near: Span): Block[] {
+type Cut = (from: Element, box: Span) => readonly Span[];
+
+function cutBy(bar: Element | null): Cut {
+  if (bar === null) return (_, box) => [box];
+  const wall = spanOf(bar.getBoundingClientRect());
+  return (from, box) => {
+    if (bar.contains(from) || !crosses(box, wall)) return [box];
+    if (box.top < wall.top) return [{ ...box, bottom: wall.top }];
+    return box.bottom > wall.bottom ? [{ ...box, top: wall.bottom }] : [];
+  };
+}
+
+function textBlocks(root: Element, target: Element, near: Span, cut: Cut): Block[] {
   const words = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const range = document.createRange();
   const blocks: Block[] = [];
@@ -46,7 +58,9 @@ function textBlocks(root: Element, target: Element, near: Span): Block[] {
     const around = node.parentElement;
     if (around === null || (node.textContent ?? "").trim() === "") continue;
     range.selectNodeContents(node);
-    const boxes = [...range.getClientRects()].filter((box) => crosses(box, near));
+    const boxes = [...range.getClientRects()]
+      .flatMap((box) => cut(around, spanOf(box)))
+      .filter((box) => crosses(box, near));
     if (boxes.length === 0 || !isSeen(around)) continue;
     const other = /\d/.test(node.textContent ?? "") ? WEIGHT.part : WEIGHT.text;
     const weight = target.contains(around) ? WEIGHT.own : other;
@@ -56,18 +70,19 @@ function textBlocks(root: Element, target: Element, near: Span): Block[] {
   return blocks;
 }
 
-function partBlocks(root: Element, target: Element, box: Span, near: Span): Block[] {
+function partBlocks(root: Element, target: Element, near: Span, cut: Cut): Block[] {
   const blocks: Block[] = [];
+  const box = grown(near, -AROUND);
   for (const part of root.querySelectorAll(PARTS)) {
     if (part.contains(target)) continue;
     const at = part.getBoundingClientRect();
     const isOwn = target.contains(part);
     if (at.width === 0 || !crosses(at, near) || !isSeen(part)) continue;
     if (!isOwn && holds(at, box)) continue;
-    blocks.push({
-      box: isOwn ? grown(at, FLOAT) : spanOf(at),
-      weight: isOwn ? WEIGHT.own : WEIGHT.part,
-    });
+    const weight = isOwn ? WEIGHT.own : WEIGHT.part;
+    blocks.push(
+      ...cut(part, spanOf(at)).map((seen) => ({ box: isOwn ? grown(seen, FLOAT) : seen, weight })),
+    );
   }
   return blocks;
 }
@@ -99,10 +114,11 @@ export function groundOf(target: Element): Ground {
   const bars = [...document.querySelectorAll(fixed)]
     .filter((bar) => !bar.contains(target) && isSeen(bar))
     .map((bar) => ({ box: spanOf(bar.getBoundingClientRect()), weight: WEIGHT.part }));
+  const cut = cutBy(target.closest(FIXED_BARS));
   const blocks = [
     ...bars.filter((bar) => crosses(bar.box, near)),
-    ...partBlocks(root, target, box, near),
-    ...textBlocks(root, target, near),
+    ...partBlocks(root, target, near, cut),
+    ...textBlocks(root, target, near, cut),
   ];
   const round = getComputedStyle(target).borderRadius === "50%";
   const size = Number.parseFloat(getComputedStyle(target, "::after").width) || GUIDE_SIZE;

@@ -156,6 +156,16 @@
   bottom: max(var(--space-3), env(safe-area-inset-bottom));
 }
 
+@media (max-height: 659px) {
+  :root:not(:has(.tabbar)) .guide.is-band .guide-acts:has(.guide-words) {
+    bottom: max(var(--space-1), env(safe-area-inset-bottom));
+  }
+
+  .guide-words[data-tuto-ring] {
+    --tuto-offset: -5px;
+  }
+}
+
 :root:not(:has(.tabbar)):has(.guide-words) .cell-foot {
   visibility: hidden;
 }
@@ -231,7 +241,11 @@
   visibility: hidden;
 }
 
-:root:has(.guide-leave, .guide[data-step="train"]) .births {
+:root:has(
+    .guide-leave,
+    .guide:is([data-step="defense"], [data-step="carry"], [data-step="attack"], [data-step="train"])
+  )
+  .births {
   margin-bottom: 40px;
 }
 

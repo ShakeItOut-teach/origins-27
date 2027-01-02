@@ -227,6 +227,14 @@ describe("la bande du guide (ADR 0283)", () => {
     expect(declared(css, foot, "visibility")).toBe("hidden");
   });
 
+  it("sous 660 px de haut, le choix des mots laisse voir l'organite tout juste bâti", () => {
+    const after = readSheet("../ui/Guide.css").split("@media (max-height: 659px)")[1];
+    const low = after?.split("\n}\n")[0] ?? "";
+    const words = ":root:not(:has(.tabbar)) .guide.is-band .guide-acts:has(.guide-words)";
+    expect(declared(low, words, "bottom")).toBe("max(var(--space-1), env(safe-area-inset-bottom))");
+    expect(declared(low, ".guide-words[data-tuto-ring]", "--tuto-offset")).toBe("-5px");
+  });
+
   it("« Continuer sans guide » ne cache pas le prix de la naissance", () => {
     const tray = { top: 560, bottom: 740 };
     const birth = { top: 676, bottom: 724 };

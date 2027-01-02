@@ -42,6 +42,7 @@ l'onglet « Carte » :
    aussi, et monte seulement s'il cachait ce qu'il faut toucher, ou le prix au-dessus. Le choix des mots se pose
    tout en bas tant qu'il n'y a pas de barre d'onglets : à 72 px, il cachait l'organite tout juste bâti. La légende de la
    figure, juste au-dessus, se tait le temps de ce choix : la petite cellule y trouve sa place.
+   Sous 660 px de haut, il descend à 4 px du bord.
 6. **Une astuce** se lit dans la bande. Ses deux boutons sont juste dessous, sur la rangée des ressources, le
    temps de la lecture : plus bas, ils cachaient la troupe en route une fois sur vingt-cinq. Repliée, la
    bande dit le temps de retour, et les ressources reviennent.
@@ -54,7 +55,7 @@ l'onglet « Carte » :
    sinon `guidePlace.ts` cherche dans le vide de la cible, puis à cheval sur son bord, la place la moins gênante dans
    l'écran. Le cadre, lui, se dessine dans l'élément, au lieu de 2 px autour (ADR 0092, point 2), sur les boutons du
    bord de la carte, les rôles du Centrosome, les pages d'un onglet et la barre des onglets : dehors, il était
-   coupé par le bord de l'écran ou par un voisin. Au Centrosome, la rangée « Finir » laisse 40 px sous elle pendant cette étape, pour lui faire cette place.
+   coupé par le bord de l'écran ou par un voisin. De même autour du choix des mots, sous 660 px de haut. Au Centrosome, la rangée « Finir » laisse 40 px sous elle pendant les étapes des rôles et de la naissance, pour lui faire cette place.
 
 ## Conséquences
 

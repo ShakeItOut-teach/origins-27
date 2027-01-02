@@ -9,7 +9,7 @@ tranche.
 
 En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px (« Ma partie » porte le portrait du joueur, 40 px dans la même case ; son icône au trait tant qu'il n'est pas chargé, ADR 0191) ; le compte du tuto se lit à côté de son drapeau, jamais dessus (« 1/2 », ADR 0177). Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098), la languette des héros et la bande de l'attaque.
 
-Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px, effacée sous 360 px de large sauf le temps d'un toucher refusé (ADR 0283) ; les boutons du guide restent en bas, à 72 px du bord, sauf le choix des mots, tout en bas tant qu'il n'y a pas de barre d'onglets, et ceux d'une astuce, juste sous la bande, sur la rangée des ressources (ADR 0283, points 5 et 6).
+Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px, effacée sous 360 px de large sauf le temps d'un toucher refusé (ADR 0283) ; les boutons du guide restent en bas, à 72 px du bord, sauf le choix des mots, tout en bas tant qu'il n'y a pas de barre d'onglets (à 4 px du bord sous 660 px de haut), et ceux d'une astuce, juste sous la bande, sur la rangée des ressources (ADR 0283, points 5 et 6).
 
 Au bas de la bande, un fil de neuf traits sur la largeur de son texte, un par grande étape : 3 px en `--text-soft` quand elle est atteinte, rien que le filet sinon (ADR 0289). Un toucher refusé remplace la phrase 1,6 seconde par quelques mots en gras, à la même place. L'aide reproposée après « Non merci » tient dans la même bande, sans fil : la question à gauche, les deux réponses à droite, 44 px de haut. La fenêtre de fin dit le but, puis la place du joueur sur une seconde phrase quand le classement est ouvert.
 
@@ -215,7 +215,7 @@ jamais la proie qu'il faut toucher pendant le combat.
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
   carte (le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Si cette place gêne, il prend la moins gênante, dans sa cible ou à cheval sur son bord (ADR 0283, point 9). Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
   Le cadre se dessine dans l'élément, au lieu de 2 px autour, là où un bord ou un voisin le couperait : bord de la
-  carte, rôles du Centrosome, pages d'un onglet, barre des onglets (ADR 0283, point 9).
+  carte, rôles du Centrosome, pages d'un onglet, barre des onglets, et le choix des mots sous 660 px de haut (ADR 0283, point 9).
   Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
   double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
   cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.
