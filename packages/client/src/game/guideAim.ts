@@ -17,6 +17,7 @@ export type GuideHole = string | number | { readonly ms: number } | { readonly h
 export interface GuideAim {
   readonly at: string | null;
   readonly lit?: string;
+  readonly also?: string;
   readonly say: GuideTextKey;
   readonly fill?: Readonly<Record<string, GuideHole>> | undefined;
   readonly ok?: GuideTextKey;

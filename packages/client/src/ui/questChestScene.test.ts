@@ -9,6 +9,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ChestLoot } from "../game/chestLoot";
 import { mountLive } from "../game/liveHooks.fixture";
 import type { HeroView } from "../game/heroView";
+import { guideDesk } from "../game/guideDesk";
 import { onLootHome } from "../game/lootFlight";
 import { CapsuleOpening } from "./CapsuleOpening";
 import { CapsuleSummary } from "./CapsuleSummary";
@@ -87,6 +88,25 @@ const tasks = (state: PlayerState): string =>
   renderToStaticMarkup(
     createElement(HeroTasks, { state, lang: "fr", onClaim: () => null, taken: null, takes: 0 }),
   );
+
+describe("les coffres du guide s'ouvrent par lot (ADR 0289)", () => {
+  const paceOf = (opened: number) => {
+    const { view, scene } = page({ ...base, heroes: { ...base.heroes, chests: 10, opened } });
+    const home = walk(view.tree()) as ReactElement<{ onOpen?: (count: number) => void }>[];
+    home.find((one) => one.props.onOpen)?.props.onOpen?.(10);
+    expect(scene()?.reveals).toHaveLength(10);
+    return scene()?.pace;
+  };
+  afterEach(() => {
+    guideDesk().stop();
+  });
+
+  it("le premier coffre en grand, le lot suivant d'un coup ; sans le guide, rien ne change", () => {
+    expect([paceOf(0), paceOf(10)]).toEqual([undefined, undefined]);
+    guideDesk().begin();
+    expect([paceOf(0), paceOf(10)]).toEqual(["first", "all"]);
+  });
+});
 
 describe("toucher le coffre d'une quête (ADR 0177)", () => {
   it("ouvre tout de suite la scène de son coffre de héros, avec ses ressources", () => {

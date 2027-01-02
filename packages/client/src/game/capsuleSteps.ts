@@ -7,7 +7,9 @@ export interface CapsuleSteps {
   readonly done: boolean;
 }
 
-export type CapsuleAction = "touch" | "next" | "chain" | "tick";
+export type CapsuleAction = "touch" | "next" | "chain" | "tick" | "all";
+
+export type CapsulePace = "first" | "all";
 
 export const FIRST_STEP: CapsuleSteps = {
   index: 0,
@@ -32,6 +34,7 @@ export function capsuleStep(
   total: number,
 ): CapsuleSteps {
   if (steps.done || total === 0) return { ...steps, done: true };
+  if (action === "all" && steps.moment !== "closed") return { ...steps, chain: false, done: true };
   if (steps.moment !== "open") {
     if (action === "touch" || (action === "tick" && steps.moment === "shaking"))
       return { ...steps, moment: LATER[steps.moment] };
@@ -39,6 +42,7 @@ export function capsuleStep(
   }
   switch (action) {
     case "touch":
+    case "all":
       return steps;
     case "next":
       return following(steps, total);

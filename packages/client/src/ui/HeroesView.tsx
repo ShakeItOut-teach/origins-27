@@ -13,6 +13,8 @@ import { marchSigns } from "../game/marchFacts";
 import { marchText } from "../game/marchText";
 import { takeQuest } from "../game/questChest";
 import type { SendOrder } from "../game/store";
+import type { CapsulePace } from "../game/capsuleSteps";
+import { guideDesk } from "../game/guideDesk";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isOrderOpen } from "../game/unlock";
@@ -47,6 +49,12 @@ interface Props {
 interface Opening {
   readonly reveals: readonly Reveal[];
   readonly taken: ChestLoot | null;
+  readonly pace: CapsulePace | undefined;
+}
+
+function guidedPace(opened: number): CapsulePace | undefined {
+  if (!guideDesk().get().on) return undefined;
+  return opened === 0 ? "first" : "all";
 }
 
 function HeroesHome(
@@ -165,7 +173,9 @@ export function HeroesView(props: Props) {
   const open = (count: number): void => {
     const before = state;
     const result = send({ type: "openHeroChest", count });
-    if (result.ok) show({ reveals: revealsOf(result.events, before), taken: null });
+    if (!result.ok) return;
+    const pace = guidedPace(before.heroes.opened);
+    show({ reveals: revealsOf(result.events, before), taken: null, pace });
   };
   const sendFromSheet: SendOrder = (order) => {
     const result = send(order);
@@ -175,7 +185,7 @@ export function HeroesView(props: Props) {
   const claim = (index: number): ChestLoot | null => {
     const { loot, opened } = takeQuest(send, index);
     const reveals = revealsOf(opened, state);
-    if (reveals.length > 0) show({ reveals, taken: loot });
+    if (reveals.length > 0) show({ reveals, taken: loot, pace: guidedPace(0) });
     setTaken(loot);
     if (loot === null) return loot;
     setTakes((count) => count + 1);
@@ -232,6 +242,7 @@ export function HeroesView(props: Props) {
         <CapsuleOpening
           reveals={opening.reveals}
           taken={opening.taken}
+          pace={opening.pace}
           lang={lang}
           returnFocus={waiting.focusBack}
           onClose={() => {

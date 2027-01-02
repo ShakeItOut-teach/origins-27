@@ -48,6 +48,12 @@ describe("une capsule à la fois, même à la suite (« on ouvre un coffre par u
     });
   });
 
+  it("« tout » va droit au bilan, depuis une capsule ouverte ou qui vibre, jamais d'une fermée (ADR 0289)", () => {
+    expect(run(["touch", "tick", "all"], 10)).toMatchObject({ index: 0, done: true, chain: false });
+    expect(run(["touch", "all"], 10)).toMatchObject({ done: true });
+    expect(run(["all"], 10)).toEqual(FIRST_STEP);
+  });
+
   it("un seul coffre n'a pas de bilan, plusieurs en ont un", () => {
     expect([1, 2, 10].map(hasSummary)).toEqual([false, true, true]);
     expect([1, 2, 10].map((total) => nextWord(0, total))).toEqual([

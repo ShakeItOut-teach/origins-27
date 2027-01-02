@@ -64,6 +64,31 @@ describe("la phrase d'un coffre suit l'état du héros (ADR 0279)", () => {
   });
 });
 
+describe("les coffres s'ouvrent par lot, et aucun bouton n'y est mort (ADR 0289)", () => {
+  const reveals = [revealFor("common", "new"), revealFor("rare", "cells")];
+  const look = (opening: { index: number; over: boolean }) =>
+    openingAims(
+      {
+        ...{ state: born(), seen: new Set<string>(), scene: true, late: false },
+        opening: { reveals, ...opening },
+      },
+      "guide.chests",
+    );
+
+  it("« Ouvrir les autres » est montré d'abord, « suivant » seulement s'il n'est pas là", () => {
+    const places = look({ index: 0, over: false }).map(({ at }) => at ?? "");
+    expect(places[0]).toContain("capsule-chain");
+    expect(places[1]).toContain("capsule-next");
+    expect(new Set(look({ index: 0, over: false }).slice(0, 2).map(said)).size).toBe(1);
+  });
+
+  it("toute la scène répond, à chaque moment", () => {
+    for (const over of [false, true]) {
+      for (const aim of look({ index: 0, over })) expect(aim.also).toBe(".capsule-veil");
+    }
+  });
+});
+
 describe("le bilan du guide se calcule sur ce lot (ADR 0279)", () => {
   const summary = (state: PlayerState, reveals: readonly Reveal[]): GuideAim | undefined =>
     openingAims(

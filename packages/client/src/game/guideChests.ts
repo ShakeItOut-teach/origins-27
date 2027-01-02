@@ -8,6 +8,8 @@ import { isUnlocked } from "./revealKind";
 
 const inScene = (name: string): string => `.capsule-veil [data-testid="${name}"]`;
 const NEXT = inScene("capsule-next");
+const CHAIN = inScene("capsule-chain");
+const SCENE = ".capsule-veil";
 const CARD = inScene("capsule-anywhere");
 
 type Said = Pick<GuideAim, "say" | "fill">;
@@ -60,7 +62,12 @@ export function openingAims(
   { state, opening }: GuideLook,
   say: GuideAim["say"],
 ): readonly GuideAim[] {
-  const egg: GuideAim = { at: `${inScene("capsule-egg")}:not(:disabled)`, lit: CARD, say };
+  const egg: GuideAim = {
+    at: `${inScene("capsule-egg")}:not(:disabled)`,
+    lit: CARD,
+    also: SCENE,
+    say,
+  };
   if (opening === undefined || opening === null) return [egg];
   const { reveals, index, over } = opening;
   if (over) {
@@ -68,10 +75,10 @@ export function openingAims(
     if (said === null) return [];
     const { hero, ...words } = said;
     const lit = `${inScene("capsule-summary")} [data-hero="${hero}"]`;
-    return [{ at: inScene("summary-continue"), lit, ...words }];
+    return [{ at: inScene("summary-continue"), lit, also: SCENE, ...words }];
   }
   const reveal = reveals[index];
-  return reveal === undefined
-    ? [egg]
-    : [{ at: NEXT, lit: CARD, ...revealSays(state, reveal) }, egg];
+  if (reveal === undefined) return [egg];
+  const shown = { lit: CARD, also: SCENE, ...revealSays(state, reveal) };
+  return [{ at: CHAIN, ...shown }, { at: NEXT, ...shown }, egg];
 }

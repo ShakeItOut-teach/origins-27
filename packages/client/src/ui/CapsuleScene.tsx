@@ -23,8 +23,9 @@ export function CapsuleScene(props: {
   readonly total: number;
   readonly lang: Lang;
   readonly egg: RefObject<HTMLButtonElement | null>;
+  readonly leads?: boolean;
 }) {
-  const { run, reveal, total, lang, egg } = props;
+  const { run, reveal, total, lang, egg, leads = false } = props;
   const { steps, calm } = run;
   const t = (key: TextKey): string => translate(lang, key);
   const slot = useRef<HTMLDivElement>(null);
@@ -34,6 +35,8 @@ export function CapsuleScene(props: {
   const level = partyLevel(reveal, rarityOf(reveal.hero));
   const staged = level === null ? "has-essences" : `party-${level}`;
   const loot = lootFacts(lang, reveal);
+  const chains = open && !steps.chain && left > 1;
+  const quiet = (isQuiet: boolean): string => `button${isQuiet ? " button-quiet" : ""}`;
   return (
     <div
       className={`capsule-scene is-${steps.moment}${calm ? " is-calm" : ""}${open ? ` ${staged}` : ""}`}
@@ -105,7 +108,7 @@ export function CapsuleScene(props: {
         {open && (
           <button
             type="button"
-            className="button"
+            className={quiet(leads && chains)}
             data-testid="capsule-next"
             data-capsule-go
             onClick={run.next}
@@ -113,10 +116,10 @@ export function CapsuleScene(props: {
             {t(nextWord(left, total))}
           </button>
         )}
-        {open && !steps.chain && left > 1 && (
+        {chains && (
           <button
             type="button"
-            className="button button-quiet"
+            className={quiet(!leads)}
             data-testid="capsule-chain"
             onClick={run.chain}
           >

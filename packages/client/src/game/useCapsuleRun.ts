@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useReducer, useRef, useState } from "react";
 import { FIRST_STEP, capsuleStep, hasSummary } from "./capsuleSteps";
-import type { CapsuleAction, CapsuleSteps } from "./capsuleSteps";
+import type { CapsuleAction, CapsulePace, CapsuleSteps } from "./capsuleSteps";
 import { noteGesture } from "./gestures";
 import { PARTIES, partyLevel } from "./hatchParty";
 import type { Reveal } from "./heroReveal";
@@ -53,12 +53,19 @@ export interface CapsuleRun {
   readonly end: () => void;
 }
 
-export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): CapsuleRun {
+const SHAKEN: CapsuleSteps = { ...FIRST_STEP, moment: "shaking" };
+
+export function useCapsuleRun(
+  reveals: readonly Reveal[],
+  onEnd: () => void,
+  pace?: CapsulePace,
+): CapsuleRun {
   const total = reveals.length;
   const summary = hasSummary(total);
+  const atOnce = summary && pace === "all";
   const [steps, act] = useReducer(
     (current: CapsuleSteps, action: CapsuleAction) => capsuleStep(current, action, total),
-    FIRST_STEP,
+    atOnce ? SHAKEN : FIRST_STEP,
   );
   const still = useStillness();
   const [calmAt, setCalmAt] = useState(-1);
@@ -76,11 +83,11 @@ export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): Ca
   useEffect(() => {
     const wait = reveal === undefined ? null : waitMs(steps, reveal, still);
     if (wait === null) return undefined;
-    const timer = window.setTimeout(act, wait, "tick");
+    const timer = window.setTimeout(act, wait, atOnce ? "all" : "tick");
     return () => {
       window.clearTimeout(timer);
     };
-  }, [steps, reveal, still]);
+  }, [steps, reveal, still, atOnce]);
 
   useEffect(() => {
     if (!open || reveal === undefined) return undefined;
@@ -120,7 +127,7 @@ export function useCapsuleRun(reveals: readonly Reveal[], onEnd: () => void): Ca
   const chain = (): void => {
     cutShort();
     noteGesture("heroChain");
-    act("chain");
+    act(pace === undefined ? "chain" : "all");
   };
   const touch = (): void => {
     if (!open) {

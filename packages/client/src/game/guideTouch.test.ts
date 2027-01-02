@@ -8,6 +8,19 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+it("un bouton voisin permis répond aussi, sans toucher celui qui est montré (ADR 0289)", () => {
+  const { isRefused } = guideScreen();
+  const shown = new FakeElement(["button"]);
+  const beside = new FakeElement(["button", ".scene"]);
+  const aim = { at: "#all", also: ".scene", say: "guide.chests" } as const;
+  const held = { ...newHold(), aim, element: shown } as unknown as ReturnType<typeof newHold>;
+  const stop = watchTouches({ held, isPaused: () => false, see: () => undefined });
+  for (const type of ["pointerdown", "click"]) expect(isRefused(type, beside)).toBe(false);
+  expect(isRefused("click", new FakeElement(["button"]))).toBe(true);
+  expect(shown.clicks).toBe(0);
+  stop();
+});
+
 it("toucher ce qui est éclairé compte comme toucher ce qui est montré", () => {
   const { isRefused } = guideScreen();
   const shown = new FakeElement(["button"]);

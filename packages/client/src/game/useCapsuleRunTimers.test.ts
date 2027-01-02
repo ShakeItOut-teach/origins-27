@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { revealFor } from "../ui/reveals.fixture";
 import { noteGesture } from "./gestures";
+import type { CapsulePace } from "./capsuleSteps";
 import type { Reveal } from "./heroReveal";
 import { mountLive } from "./liveHooks.fixture";
 import type { Live } from "./liveHooks.fixture";
@@ -30,12 +31,15 @@ let held: Live<readonly Reveal[]> | null = null;
 let still = false;
 let tellStill: () => void = () => undefined;
 
-function open(reveals: readonly Reveal[]): {
+function open(
+  reveals: readonly Reveal[],
+  pace?: CapsulePace,
+): {
   readonly run: () => CapsuleRun;
   readonly pass: (ms: number) => void;
   readonly close: () => void;
 } {
-  const live = mountLive((given: readonly Reveal[]) => useCapsuleRun(given, onEnd), reveals);
+  const live = mountLive((given: readonly Reveal[]) => useCapsuleRun(given, onEnd, pace), reveals);
   held = live;
   const run = () => live.tree() as CapsuleRun;
   return {
@@ -107,6 +111,49 @@ describe("les minuteries d'une ouverture (ADR 0166)", () => {
     expect(run().calm).toBe(false);
     pass(1);
     expect(run().calm).toBe(true);
+  });
+});
+
+describe("pendant le guide, les coffres s'ouvrent par lot (ADR 0289)", () => {
+  const TEN = [MYTHIC, ...Array.from({ length: 9 }, () => ESSENCES)];
+
+  it("le premier s'ouvre en grand et attend ; « Ouvrir les autres » mène droit au bilan", () => {
+    const { run, pass } = open(TEN, "first");
+    expect(run().steps.moment).toBe("closed");
+    run().touch();
+    run();
+    pass(SHAKE);
+    pass(20_000);
+    expect(run().steps).toMatchObject({ index: 0, moment: "open", done: false });
+    run().chain();
+    expect(run().steps.done).toBe(true);
+    run();
+    expect(gestures()).toEqual(expect.arrayContaining(["heroChain", "heroSummary"]));
+  });
+
+  it("un par un reste possible : « suivant » montre le coffre d'après", () => {
+    const { run, pass } = open(TEN, "first");
+    run().touch();
+    run();
+    pass(SHAKE);
+    run().next();
+    expect(run().steps).toMatchObject({ index: 1, moment: "shaking", done: false });
+  });
+
+  it("le lot suivant s'ouvre d'un coup : il vibre, puis son bilan, sans un toucher", () => {
+    const { run, pass } = open(TEN, "all");
+    expect(run().steps).toMatchObject({ moment: "shaking", done: false });
+    pass(SHAKE);
+    expect(run().steps.done).toBe(true);
+    run().end();
+    expect(onEnd).not.toHaveBeenCalled();
+    pass(READ);
+    run().end();
+    expect(onEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("un coffre seul s'ouvre en grand, même au lot suivant", () => {
+    expect(open([ESSENCES], "all").run().steps.moment).toBe("closed");
   });
 });
 

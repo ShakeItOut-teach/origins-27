@@ -1,5 +1,6 @@
 import type { TextKey } from "@o27/data";
 import { useEffect, useMemo, useRef } from "react";
+import type { CapsulePace } from "../game/capsuleSteps";
 import type { ChestLoot } from "../game/chestLoot";
 import { heroLegend } from "../game/heroFacts";
 import { summaryOf } from "../game/heroReveal";
@@ -27,11 +28,12 @@ import "./Essence.css";
 export function CapsuleOpening(props: {
   readonly reveals: readonly Reveal[];
   readonly taken?: ChestLoot | null;
+  readonly pace?: CapsulePace | undefined;
   readonly lang: Lang;
   readonly returnFocus?: () => HTMLElement | null;
   readonly onClose: () => void;
 }) {
-  const { reveals, lang, taken = null } = props;
+  const { reveals, lang, taken = null, pace } = props;
   const t = (key: TextKey): string => translate(lang, key);
   const total = reveals.length;
   const topRef = useRef<HTMLDivElement>(null);
@@ -39,7 +41,7 @@ export function CapsuleOpening(props: {
     if (taken !== null) sendLootFrom(taken, topRef.current);
     props.onClose();
   };
-  const run = useCapsuleRun(reveals, leave);
+  const run = useCapsuleRun(reveals, leave, pace);
   const { steps } = run;
   const open = steps.moment === "open";
   const egg = useRef<HTMLButtonElement>(null);
@@ -124,6 +126,7 @@ export function CapsuleOpening(props: {
               total={total}
               lang={lang}
               egg={egg}
+              leads={pace !== undefined}
             />
           )}
         </>

@@ -41,6 +41,7 @@ export function watchTouches({ held, isPaused, see }: Watch): () => void {
     const { element, lit, lock, closing, aim } = held;
     if (closing || isPaused() || !(event.target instanceof Element)) return "free";
     if (aim?.waits !== undefined && event.target.closest(LEAVES) !== null) return "free";
+    if (aim?.also !== undefined && event.target.closest(aim.also) !== null) return "free";
     return readTouch(event.target, [element, lit], lock.free);
   };
   const onPress = (event: PointerEvent): void => {
