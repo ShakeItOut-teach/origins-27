@@ -83,6 +83,24 @@ describe("la petite cellule touche sa cible et ne couvre rien d'autre (ADR 0283)
     expect(gap(place, target)).toBeLessThanOrEqual(0);
   });
 
+  it("une place déjà perdante n'est plus comparée aux blocs restants", () => {
+    let looked = 0;
+    const under = box(0, 0, 412, 830);
+    const blocks = Array.from({ length: 5 }, () => ({
+      weight: WEIGHT.part,
+      get box() {
+        looked += 1;
+        return under;
+      },
+    }));
+    const ground = { target: MAP_TAB, blocks, room: PHONE };
+    expect(costOf(ABOVE_TAB, ground)).toBeGreaterThanOrEqual(5 * WEIGHT.part);
+    expect(looked).toBe(5);
+    looked = 0;
+    expect(costOf(ABOVE_TAB, ground, WEIGHT.part)).toBeGreaterThanOrEqual(WEIGHT.part);
+    expect(looked).toBe(1);
+  });
+
   it("sans aucune place libre, elle couvre le moins possible et reste dans l'écran", () => {
     const target = box(180, 400, 44, 44);
     const blocks = [part(box(0, 0, 412, 398)), part(box(0, 446, 412, 384))];
