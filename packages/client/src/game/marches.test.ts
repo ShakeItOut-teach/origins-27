@@ -5,6 +5,7 @@ import {
   partyOf,
   recallOrder,
   rivalFace,
+  sortieArrival,
   sortieAt,
   sortieRefusal,
   sortieSlots,
@@ -16,6 +17,7 @@ import { describe, expect, it, vi } from "vitest";
 import { humanCard } from "./human.fixture";
 import * as list from "./marches";
 import { marchCount, marchesLeft, marchLegend } from "./marches";
+import { marchStatus } from "./cutText";
 import { cutTargets, targetById } from "./cutTargets";
 import type { CutShow } from "./cutTargets";
 import { cutTrips } from "./cutTrips";
@@ -312,6 +314,20 @@ describe("mes marches : toutes les sorties en cours, dites une à une (ADR 0161)
     }
     const soon = { ...full, now: attack.returnsAt - 60_000 };
     expect(marches(soon, SHOW, "fr")[0]?.backMs).toBe(60_000);
+  });
+
+  it("un héros sorti se dit à l'aller, au combat ou au retour, comme sur la fiche de la cible", () => {
+    const away = sent(troopPlayer(), hunt(0));
+    const [out] = away.sorties;
+    if (out?.type !== "hunt") throw new Error("une chasse attendue");
+    for (const [state, phase] of [
+      [away, "out"],
+      [{ ...away, now: sortieArrival(out) }, "fight"],
+      [advance(away, out.returnsAt - 1000).state, "back"],
+    ] as const)
+      expect(awayFact("fr", state, LEADER)?.label).toBe(
+        marchStatus("fr", phase, out.returnsAt - state.now),
+      );
   });
 
   it("la légende ne nomme que ce que le palier montre (F-03)", () => {

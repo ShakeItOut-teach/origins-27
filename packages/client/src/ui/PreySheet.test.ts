@@ -103,6 +103,52 @@ describe("la fiche d'une proie", () => {
   });
 });
 
+describe("une marche éteinte à l'envoi", () => {
+  const picked = (html: string, march: number): string =>
+    new RegExp(`<button[^>]*data-testid="march-pick-${String(march)}".*?</button>`, "s").exec(
+      html,
+    )?.[0] ?? "";
+  const why = (html: string): string => /data-testid="march-why">([^<]*)</.exec(html)?.[1] ?? "";
+  const rivalSheet = (state: PlayerState): string =>
+    renderToStaticMarkup(
+      createElement(RivalSheet, {
+        ...{ state, rival: neighbour(state), lang: "fr" as const },
+        ...{ onClose: () => undefined, onOrder: () => true },
+      }),
+    );
+  const away = (start: PlayerState): PlayerState => {
+    const other = cutTargets(start, { prey: true, world: false, predators: false }).find(
+      (target) => target.kind === "prey" && target.prey.id !== PREY.id,
+    );
+    if (other?.kind !== "prey") throw new Error("une autre proie attendue");
+    const party = partyOf({ hunter: 5 });
+    const order = { type: "sendHunt", prey: other.prey.id, party, march: 0 } as const;
+    const gone = applyOrder(start, order, start.now);
+    if (!gone.ok) throw new Error(gone.error);
+    return gone.state;
+  };
+
+  it.each([
+    ["une proie", base, sheet],
+    ["un rival", { ...allied(), energy: 100, troops: ARMY }, rivalSheet],
+  ] as const)(
+    "%s : une marche vide ou partie dit à l'écran pourquoi elle est éteinte (F-03, G-13)",
+    (_, start, show) => {
+      const few = show({ ...start, troops: partyOf({ hunter: 2 }) });
+      expect(picked(few, 3)).toMatch(/disabled="".*march-pick-count">Vide</s);
+      expect(why(few)).toContain("cellules filles");
+      expect(why(few)).toContain(translate("fr", "organelle.symbiosome.name"));
+      const gone = show(away(start));
+      expect(picked(gone, 1)).toContain('disabled=""');
+      expect(why(gone)).toMatch(/^Marche 1 · En route · \d.*Prête à son retour\.$/);
+      const id = /aria-describedby="([^"]+)"/.exec(picked(gone, 1))?.[1] ?? "-";
+      expect(gone).toContain(`<p id="${id}"`);
+      expect(picked(gone, 2)).not.toContain("aria-describedby");
+      expect(show(start)).not.toContain('data-testid="march-why"');
+    },
+  );
+});
+
 describe("le « ? » d'une proie ne nomme que ce que sa fiche peut montrer (G-60)", () => {
   afterEach(() => {
     legend.open = false;

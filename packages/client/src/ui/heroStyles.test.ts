@@ -68,6 +68,12 @@ describe("ce qui se touche répond, dans les pages des héros (G-12, G-15)", () 
     );
   });
 
+  it("une marche éteinte a le fond levé et le filet en pointillé (G-12)", () => {
+    const off = ruleOf(readSheet("../ui/MarchPicks.css"), ".march-pick:disabled");
+    expect(off).toContain("border-style: dashed");
+    expect(off).toContain("background: var(--raised)");
+  });
+
   it("le nom large d’un allié passe à la ligne, le coffre reste à l’écran (ADR 0247)", () => {
     const lists = readSheet("../ui/HeroLists.css");
     expect(lists).toMatch(/\.hero-task-text \{[^}]*minmax\(0, 1fr\)[^}]*min-width: 0/);

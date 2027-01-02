@@ -4,11 +4,13 @@ import { marchViews, plannedLead } from "@o27/core/marches-page";
 import type { LeadMove, MarchForce, MarchView } from "@o27/core/marches-page";
 import { TROOP_IDS } from "@o27/data";
 import type { HeroId, TextKey } from "@o27/data";
+import { marchStatus } from "./cutText";
+import { MARCH_PHASES } from "./cutTrips";
 import { line } from "./facts";
 import type { Fact, FactLine } from "./facts";
 import { heroMovingImage, heroName } from "./heroView";
 import { marchText } from "./marchText";
-import { fillText, formatCount, formatDuration, pluralForm, translate } from "./text";
+import { fillText, formatCount, pluralForm, translate } from "./text";
 import type { Lang } from "./text";
 import { isOrderOpen } from "./unlock";
 
@@ -34,15 +36,32 @@ export function marchFacts(lang: Lang, { size, force, carry }: MarchForce): read
 export const marchName = (lang: Lang, march: number): string =>
   fillText(marchText(lang, "march.name"), { n: march + 1 });
 
-export function marchStatus(lang: Lang, state: PlayerState, view: MarchView): string {
+export function plannedStatus(lang: Lang, state: PlayerState, view: MarchView): string {
   const { status, missing, sortie } = view;
   if (status !== "out" && missing > 0)
-    return fillText(marchText(lang, "march.short"), { n: missing });
+    return fillText(marchText(lang, "march.short"), { n: formatCount(missing, lang) });
   if (status !== "out") return marchText(lang, `march.${status}`);
   const left = (sortie?.returnsAt ?? 0) - state.now;
-  return left > 0
-    ? fillText(marchText(lang, "march.out"), { t: formatDuration(left, lang) })
+  return sortie !== null && left > 0
+    ? marchStatus(lang, MARCH_PHASES[sortie.phase], left)
     : translate(lang, "versus.waiting");
+}
+
+function offText(lang: Lang, state: PlayerState, view: MarchView): string {
+  const m = marchName(lang, view.march);
+  const s = plannedStatus(lang, state, view);
+  return (view.sortie?.returnsAt ?? 0) > state.now
+    ? fillText(marchText(lang, "march.whyOut"), { m, s })
+    : fillText(translate(lang, "cut.statusTime"), { s: m, t: s });
+}
+
+export function marchesOff(lang: Lang, state: PlayerState, views: readonly MarchView[]): string {
+  const outs = views.filter(({ status }) => status === "out");
+  const isEmpty = views.some(({ status }) => status === "empty");
+  return [
+    ...outs.map((view) => offText(lang, state, view)),
+    ...(isEmpty ? [marchText(lang, "march.whyEmpty")] : []),
+  ].join(" ");
 }
 
 export function leadMoveText(lang: Lang, hero: HeroId, { led, bare }: LeadMove): string {
@@ -58,7 +77,7 @@ export function marchShort(lang: Lang, view: MarchView | null, party: Party): st
   if (view === null || view.status !== "short") return undefined;
   if (TROOP_IDS.some((id) => party[id] !== view.party[id])) return undefined;
   const key = `march.leaves.${pluralForm(view.missing, lang)}` as const;
-  return fillText(marchText(lang, key), { n: view.missing });
+  return fillText(marchText(lang, key), { n: formatCount(view.missing, lang) });
 }
 
 function marchLedBy(lang: Lang, state: PlayerState, hero: HeroId): Fact | null {

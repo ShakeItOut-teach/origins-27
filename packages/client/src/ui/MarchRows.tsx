@@ -4,7 +4,7 @@ import type { MarchView } from "@o27/core/marches-page";
 import { MARCH_MODES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { useId, useState } from "react";
-import { marchFacts, marchName, marchStatus } from "../game/marchFacts";
+import { marchFacts, marchName, plannedStatus } from "../game/marchFacts";
 import { marchText } from "../game/marchText";
 import { heroName } from "../game/heroView";
 import type { Lang } from "../game/text";
@@ -40,7 +40,7 @@ function MarchRow(props: {
         <strong>{marchName(lang, view.march)}</strong>
         <small>{hero === null ? marchText(lang, "march.noHero") : heroName(lang, hero)}</small>
       </span>
-      <span className="march-status">{marchStatus(lang, state, view)}</span>
+      <span className="march-status">{plannedStatus(lang, state, view)}</span>
       <span className="march-facts">
         {marchFacts(lang, view).map((fact) => (
           <FactView key={fact.label} fact={fact} />
