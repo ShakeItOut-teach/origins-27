@@ -8,7 +8,7 @@ export const frRivals = {
   "label.loot": "À prendre",
   "label.yourDefense": "Votre défense",
   "label.shield": "Vous êtes protégé encore {t}",
-  "label.nextRaid": "Aucune protection : un rival peut attaquer.",
+  "label.nextRaid": "Aucun bouclier : un rival peut attaquer.",
   "label.guardSpan": "{a}–{b}",
   "label.guardUnknown": "?",
   "action.spy": "Espionner",
