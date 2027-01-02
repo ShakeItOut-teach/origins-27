@@ -1,10 +1,11 @@
 import { cellPower, troopPower, troopShown } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { BALANCE, TROOP_IDS } from "@o27/data";
-import type { ContestTheme, RankingId, TextKey, TroopId } from "@o27/data";
+import type { ContestTheme, RankingId, TextKey, TroopId, UiElementId } from "@o27/data";
 import type { LegendEntry } from "./facts";
 import { fillText, formatCount, formatTenths, translate } from "./text";
 import type { Lang } from "./text";
+import { isVisible } from "./unlock";
 
 const RULES = BALANCE.power;
 
@@ -26,14 +27,16 @@ const entry = (id: string, mark: string, text: string): LegendEntry => ({
   ...{ icon: null, look: "legend-count", spoken: true },
 });
 
-function cellEntries(lang: Lang): LegendEntry[] {
-  const lines: readonly (readonly [string, number, TextKey])[] = [
-    ["organelle", RULES.perOrganelleLevel, "points.organelle"],
-    ["gene", RULES.perMutation, "points.gene"],
-    ["evolution", RULES.perEvolutionLevel, "points.evolution"],
-    ["zone", RULES.perZone, "points.zone"],
+function cellEntries(state: PlayerState, lang: Lang): LegendEntry[] {
+  const lines: readonly (readonly [string, number, TextKey, UiElementId])[] = [
+    ["organelle", RULES.perOrganelleLevel, "points.organelle", "cell"],
+    ["gene", RULES.perMutation, "points.gene", "mutationChoice"],
+    ["evolution", RULES.perEvolutionLevel, "points.evolution", "evolutions"],
+    ["zone", RULES.perZone, "points.zone", "migration"],
   ];
-  return lines.map(([id, points, key]) => entry(id, plus(lang, points), translate(lang, key)));
+  return lines
+    .filter(([, , , element]) => isVisible(element, state.tier))
+    .map(([id, points, key]) => entry(id, plus(lang, points), translate(lang, key)));
 }
 
 const shownTroops = (state: PlayerState): TroopId[] =>
@@ -63,9 +66,9 @@ export function pointEntries(
 ): LegendEntry[] {
   switch (id) {
     case "power":
-      return [...cellEntries(lang), ...troopRange(state, lang)];
+      return [...cellEntries(state, lang), ...troopRange(state, lang)];
     case "cell":
-      return cellEntries(lang);
+      return cellEntries(state, lang);
     case "troops":
       return troopEntries(state, lang);
     case "loot":

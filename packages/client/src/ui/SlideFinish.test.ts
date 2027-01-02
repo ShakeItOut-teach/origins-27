@@ -134,11 +134,12 @@ describe("toucher « Finir » sur la lame", () => {
     );
     const part = walk(layer.tree()).find((one) => one.type === SlideFinish);
     if (part === undefined) throw new Error("pas de bouton pour finir");
+    const shownAt = performance.now();
     const button = mountLive(SlideFinish, part.props as Parameters<typeof SlideFinish>[0]);
     return {
       ...{ sent, opened },
-      touch: (timeStamp: number) => {
-        pressed(button.tree(), "slide-finish")?.props.onClick({ timeStamp });
+      touch: (after: number) => {
+        pressed(button.tree(), "slide-finish")?.props.onClick({ timeStamp: shownAt + after });
       },
     };
   }
@@ -166,6 +167,14 @@ describe("toucher « Finir » sur la lame", () => {
     expect(step.state.construction).toBeNull();
     expect(step.state.organelles.vacuole).toBe(7);
     expect(step.state.boostMs).toBeLessThan(state.boostMs);
+  });
+
+  it("le second toucher d'un double toucher sur « Améliorer » ne finit pas le chantier qui vient d'apparaître", () => {
+    const plate = finishing(working(35 * MINUTE, 2 * HOUR));
+    plate.touch(100);
+    expect(plate.sent).toEqual([]);
+    plate.touch(600);
+    expect(plate.sent).toHaveLength(1);
   });
 
   it("deux touchers serrés ne finissent qu'une fois", () => {

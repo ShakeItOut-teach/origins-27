@@ -28,6 +28,8 @@ Sur la place des bâtiments :
    minuteur reste un minuteur : aucun bouton éteint. Pendant qu'on tient un organite ou qu'on choisit une couleur,
    le minuteur revient. Un refus du serveur ouvre la fiche de l'organite, qui dit pourquoi. Pendant le guide, à l'étape
    qui demande de finir, il répond comme le bouton de la fiche ; aux autres étapes, seul ce qui est entouré répond.
+   Il ne répond pas pendant les 0,4 s qui suivent son arrivée : le second toucher d'un double toucher sur « Améliorer » tombe
+   parfois sur lui quand la fiche se ferme, et dépensait les accélérateurs (relecture du 02/01/2027).
 2. **Sa place.** Il se pose comme le minuteur, du côté où il ne couvre ni un autre organite, ni un niveau, ni une
    pastille, ni l'organite en chantier. Sur les petits écrans il peut mordre sur le bord de la cellule.
 3. **La plaque rangée.** Les places d'origine font trois groupes, avec un vide entre deux, sans trait ni titre :
@@ -63,6 +65,8 @@ Sur la place des bâtiments :
 - Le tuto du classement passe avant celui de l'océan, et la table des chapitres gagne « Le classement » ; le chapitre du jour 4
   s'appelle « Le concours ».
 - Le guide finit le plus souvent au jour 1 : sa fenêtre de fin ne dit toujours pas la place. Rien n'y change.
+- Le classement ne parle que de ce qui est ouvert : son « ? » ne compte les zones qu'au jour 3 et les évolutions qu'au
+  jour 4, et la fin de son tuto ne nomme plus le concours.
 - Trois vieilles notes de nouveautés qui nomment le concours ou les évolutions attendent maintenant le jour 4.
 - Un geste de plus à compter, « Finir » sur la plaque (C-17).
 - Une heure offerte au départ fait paraître « Finir » dès le premier chantier, comme dans la fiche.

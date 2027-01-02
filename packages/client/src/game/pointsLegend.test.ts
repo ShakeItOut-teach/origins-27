@@ -27,6 +27,15 @@ describe("ce qui donne des points, dit par le « ? » (ADR 0263)", () => {
     expect(marks(id).slice(0, 4)).toEqual(steps.map((step) => `+${String(step)}`));
   });
 
+  it.each([
+    [5, ["organelle", "gene"]],
+    [6, ["organelle", "gene", "zone"]],
+    [7, ["organelle", "gene", "evolution", "zone"]],
+  ])("au palier %i, rien de ce qui n'est pas encore ouvert (F-03)", (tier, ids) => {
+    const shown = pointEntries({ ...strong, tier }, "fr", "cell").map(({ id }) => id);
+    expect(shown).toEqual(ids);
+  });
+
   it("une cellule fille vaut exactement ce que le moteur compte", () => {
     for (const id of TROOP_IDS) {
       const more = { ...cell, troops: { ...cell.troops, [id]: cell.troops[id] + 2 } };

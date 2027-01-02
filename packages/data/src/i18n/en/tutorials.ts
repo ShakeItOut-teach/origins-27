@@ -100,8 +100,7 @@ export const enTutorials = {
   "tuto.Calendar.know": "From now on, each opening has its date: the calendar gives it.",
   "tuto.Rank.title": "Your rank",
   "tuto.Rank.goal": "Find your rank.",
-  "tuto.Rank.know":
-    "Every day but the last, your league rewards you. The contest, however, can give hero chests.",
+  "tuto.Rank.know": "Every day but the last, your league rewards you.",
   "tuto.Contest.title": "The contest",
   "tuto.Contest.goal": "Open the contest.",
   "tuto.Contest.know":

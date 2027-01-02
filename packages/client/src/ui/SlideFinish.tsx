@@ -24,9 +24,11 @@ interface Props {
 }
 
 export function SlideFinish({ state, lang, choice, work, place, seat, onOrder, onOpen }: Props) {
-  const tap = useSlideFinish(onOrder, () => {
-    const running = state.construction?.organelle;
-    if (running !== undefined) onOpen(running);
+  const running = state.construction;
+  const isShown = choice !== null && work !== null && seat !== null && running !== null;
+  const shown = isShown ? `${running.organelle}/${String(running.toLevel)}` : null;
+  const tap = useSlideFinish(shown, onOrder, () => {
+    if (running !== null) onOpen(running.organelle);
   });
   if (choice === null || work === null || seat === null) return null;
   const what = translate(lang, "action.finishConstruction");
