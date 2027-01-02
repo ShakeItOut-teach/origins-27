@@ -122,7 +122,7 @@ export const BALANCE: Balance = BalanceSchema.parse({
     approachHours: 1,
     first: { id: "openHeroChests", target: 3 },
     pool: {
-      tapSugar: { tier: 4, challenge: false, min: 5, max: 12 },
+      tapSugar: { tier: 4, challenge: false, min: 100, max: 250 },
       build: { tier: 4, challenge: false, min: 1, max: 2 },
       upgradeStore: { tier: 4, challenge: false, min: 1, max: 1 },
       expeditions: { tier: 4, challenge: false, min: 2, max: 4 },

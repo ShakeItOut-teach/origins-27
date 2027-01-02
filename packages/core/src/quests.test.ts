@@ -234,6 +234,11 @@ describe("progression des quêtes", () => {
     expect(quest(farBack, 1).progress).toBe(1);
   });
 
+  it("la plus petite récolte ne finit pas à elle seule la quête d'ATP", () => {
+    const smallest = Math.min(...BALANCE.expedition.bands.map(({ sugar }) => sugar));
+    expect(BALANCE.quests.pool.tapSugar.min).toBeGreaterThan(smallest);
+  });
+
   const MINUTE = 60_000;
   const harvestBack = (tripMs: number, more: { place?: string; cancelled?: boolean } = {}) => {
     const start = withQuests(atTier4(), ["farExpedition", 1]);

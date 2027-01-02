@@ -7224,7 +7224,10 @@ Les 31 attaques par jour ne sont donc pas un maximum. Ni les pillages entre huma
 | palier des premiers gènes                                 | 2                               | 4                                                 |
 | prix d'un gène pris seul                                  | impossible, deux d'un coup      | la moitié de la ligne                             |
 | ouverture des rivaux (palier 5)                           | une chasse et le jour 2         | une chasse                                        |
-| première récolte, chasse et attaque                       | 30 s, 68 s, trajet entier       | 20, 24 et 24 s, une fois                          |
+| première récolte, quelle que soit la distance             | 30, 60 ou 600 s                 | 20 s, une seule à la fois                         |
+| première chasse et première attaque                       | 68 s, trajet entier             | 24 s, une fois                                    |
+| première Mitochondrie                                     | 3 s                             | 30 s                                              |
+| « Finir » sur les naissances de cellules filles           | jamais avant le palier 7        | au palier 2 aussi, avec l'heure offerte           |
 | réserve d'ATP sans Vacuole                                | 80                              | 160                                               |
 | première heure d'accélérateur                             | avec les premiers coffres       | à la naissance, déduite des premiers coffres      |
 | récompenses des tutos Build, Bricks, Nucleus, Expedition  | selon le chapitre               | le prix de l’étape suivante                       |
@@ -7241,11 +7244,14 @@ humain, seuls l'ordre et l'écart se comparent.
 | chasse ouverte                    | 323 à 521       | 24         |
 | coffres d'arrivée ouverts         | 0               | 25         |
 | plus longue attente, 20 minutes   | 49 à 164        | 0 à 30     |
-| premier gène (appliqué)           | 117             | 25         |
+| premier gène (appliqué)           | 117             | 73         |
 | première chasse gagnée (appliqué) | 458 à 551       | 49         |
 | première attaque (appliqué)       | 86 400 (jour 2) | 49         |
 
 Le guide entier, joué dans Edge en temps réel par un robot qui touche dès qu'il peut : 3 min 32 s.
+
+Le robot appliqué prend son premier gène après sa première attaque, comme le joueur guidé ; sans cette attente il le prenait à 25 secondes. En six heures, il
+gagne 16 ou 17 attaques selon le monde (quatre mondes).
 
 **À surveiller.** Le Noyau passe au niveau 3 entre 35 et 1 005 secondes selon le monde, pour 633 à 1 467 avant ; au niveau 4, entre 1 422 et 3 535, à peu près comme avant. Attaquer dès la première visite expose aussi plus tôt : le
 premier assaut d'un rival est mesuré plus de quatre heures après l'ouverture.
@@ -7256,14 +7262,14 @@ premier assaut d'un rival est mesuré plus de quatre heures après l'ouverture.
 
 **Changement :**
 
-| Chiffre                                       | avant                                 | maintenant                                  |
-| --------------------------------------------- | ------------------------------------- | ------------------------------------------- |
-| un toucher sur la cellule                     | 0,1 ATP, 10 touchers de suite au plus | rien                                        |
-| réserve à la naissance                        | 0                                     | 20 ATP et 15 lipides                        |
-| tuto « Récolter »                             | 10 touchers, 2 ATP et 1 lipide        | retiré, sa récompense entre dans la réserve |
-| quête « récoltez du sucre »                   | au toucher                            | sur la carte, jamais avec sa jumelle        |
-| touchers à la première attaque, fiche ouverte | « Marche 1 », « Tout », « Attaquer »  | « Attaquer »                                |
-| touchers à la première chasse, fiche ouverte  | « Marche 1 », « Tout », « Chasser »   | « Chasser »                                 |
+| Chiffre                                       | avant                                 | maintenant                                          |
+| --------------------------------------------- | ------------------------------------- | --------------------------------------------------- |
+| un toucher sur la cellule                     | 0,1 ATP, 10 touchers de suite au plus | rien                                                |
+| réserve à la naissance                        | 0                                     | 20 ATP et 15 lipides                                |
+| tuto « Récolter »                             | 10 touchers, 2 ATP et 1 lipide        | retiré, sa récompense entre dans la réserve         |
+| quête « récoltez du sucre »                   | au toucher, 5 à 12 ATP                | sur la carte, 100 à 250 ATP, jamais avec sa jumelle |
+| touchers à la première attaque, fiche ouverte | « Marche 1 », « Tout », « Attaquer »  | « Attaquer »                                        |
+| touchers à la première chasse, fiche ouverte  | « Marche 1 », « Tout », « Chasser »   | « Chasser »                                         |
 
 **Mesure, le début** (huit mondes ; le robot humain ne demande aucune récompense de tuto, comme qui refuse le guide) :
 
@@ -7282,7 +7288,7 @@ La carte se gagne d'un coup, pas peu à peu : il faut assez de lipides (12 au mo
 le prix de la Mitochondrie 2. L'ATP seul, même à 159, laissait la carte à 18,3 minutes et le Noyau 3 à plus de 25. Le robot ne regarde que tous les quarts de minute : avec certaines réserves (17, 32 ou 47 ATP), il lui manque 1 ATP
 à cet instant et il passe son tour, ce qu'un joueur ne ferait pas.
 
-**Mesure, la saison** (`pnpm test:mondes`, 38 essais, médianes des huit mondes) :
+**Mesure, la saison** (`pnpm test:mondes`, 38 essais, médianes des huit mondes). « Avant » est le commit 6f900ad19 : les ADR 0279 et 0280 y sont déjà.
 
 | Joueur                              | avant | réserve 2 et 1 | maintenant, 20 et 15 |
 | ----------------------------------- | ----- | -------------- | -------------------- |
@@ -7297,6 +7303,20 @@ Réserves voisines essayées, jours premier : 5 et 12 : 9 ; 12 et 12 : 10 ; 12 e
 autres mondes, hors des essais du dépôt : 9,5 avec 2 et 1, 10 avec 20 et 15, 8,5 avec 5 et 12, qui y manque deux autres
 seuils. Sur les seize mondes réunis, la moyenne est la même avec ou sans la réserve (9,75 et 9,7). La réserve ne change donc
 pas ce chiffre : il est au ras du seuil et bouge d'un jour au hasard des mondes.
+
+**La cible de la quête.** À 5 à 12 ATP, une seule récolte, 60 ATP au moins, la finissait toujours. Elle prend la cible de sa jumelle, 100 à 250 ; les quêtes déjà
+tirées gardent la leur, et le tirage des autres ne bouge pas. Joueur à dix visites, 48 mondes hors du contrôle : 8,56 jours premier avant, 8,54 après, écart −0,02
+(erreur type 0,02).
+
+**Le lot entier face au jeu en ligne.** Joueur à dix visites, 48 mondes hors du contrôle (graine 201 + i, océan 3000 + 17 i, place 1 + 11 i, pour i de 0 à 47), jours premier sur 19 :
+
+| Version                                           | moyenne | médiane | écart dans le même monde |
+| ------------------------------------------------- | ------- | ------- | ------------------------ |
+| en ligne, 0500caf5                                | 8,23    | 8       |                          |
+| ce lot entier, correctifs de la relecture compris | 8,54    | 8       | +0,31 ± 0,15             |
+
+L'écart dépasse de peu deux erreurs types (2,09). **Au propriétaire de décider : garder ainsi, ou régler.** Aucun chiffre du jeu n'a été changé pour cela. Les 9,7 jours lus plus haut
+sur seize mondes venaient donc surtout du tirage des mondes.
 
 Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier au présent, au-dessus du seuil : elle est donc gardée.
 
