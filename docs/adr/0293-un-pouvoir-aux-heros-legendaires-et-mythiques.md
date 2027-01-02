@@ -83,4 +83,4 @@ Une « chance de critique » serait un tirage au sort. Elle devient un effet sû
 - **Critique à 15 ou 20 %** : en tournoi, Liopleurodon passe de 5,7 à 6,1 ou 6,3 % d'armée, alors que l'avance du premier jour grandit.
 - **L'étoile légendaire à 70 essences au lieu de 100** : elle rend ses étoiles au gros joueur (3,1), mais rien au petit, et change un chiffre du propriétaire. C'est le
   réglage le plus simple s'il juge les étoiles trop lentes.
-- **Les essences d'un coffre versées au héros suivi** : 0,3 à 0,6 étoile de plus dans le modèle des coffres, pour une règle de plus à expliquer.
+- **Les essences d'un coffre versées au héros suivi** : 0,2 à 0,6 étoile de plus dans le modèle des coffres (essences de combat supposées), pour une règle de plus à expliquer.
