@@ -6,8 +6,13 @@ import { readJson, writeJson, writeText } from "./shelf";
 import type { Shelf } from "./shelf";
 import { readPlace } from "./slidePlace";
 import type { Layout, Place } from "./slidePlace";
+import { isVisible } from "./unlock";
 
 export const ARRANGE_OPENS_WITH: UiElementId = "upgradeButton";
+
+export const canArrange = (tier: number, shown: boolean, guided: boolean): boolean =>
+  shown && !guided && isVisible(ARRANGE_OPENS_WITH, tier);
+
 export const TABLE_OPENS_WITH: UiElementId = "stock";
 
 export const SLIDE_LOOK_KEY = "o27.lame.v2";

@@ -11,12 +11,11 @@ import type { Rubric, Waiting } from "../game/tabs";
 import { translate } from "../game/text";
 import { MARK_SELECTORS } from "../game/tutorialMarks";
 import type { Lang } from "../game/text";
-import { isVisible } from "../game/unlock";
 import { flagLook } from "../game/flagLook";
 import { noteGesture } from "../game/gestures";
 import { purseShown } from "../game/starPurse";
 import type { SlideLook } from "../game/slideLook";
-import { ARRANGE_OPENS_WITH } from "../game/slideLook";
+import { canArrange } from "../game/slideLook";
 import { PigmentPicker } from "./PigmentPicker";
 import { SlideLayer, SlideTools } from "./SlideParts";
 import "./Slide.css";
@@ -26,6 +25,7 @@ interface Props {
   readonly lang: Lang;
   /** La lame est-elle sous les yeux ? Cachée, elle reste là : la cellule y garde sa place. */
   readonly shown: boolean;
+  readonly guided?: boolean;
   /** Un organite touché : il mène à sa page, ou ouvre sa fiche. */
   readonly onPick: (id: OrganelleId) => void;
   readonly onOpen: (id: OrganelleId) => void;
@@ -60,7 +60,7 @@ export function Slide(props: Props) {
   const [picked, setPicked] = useState<Movable | null>(null);
   const field = useRef<HTMLDivElement>(null);
   const slots = ringSlots(state);
-  const arrangeable = shown && isVisible(ARRANGE_OPENS_WITH, state.tier);
+  const arrangeable = canArrange(state.tier, shown, props.guided === true);
   const open = arrangeable ? panel : null;
   const choosing = open === "colors";
   // Le réglage des couleurs fermé, l'organite choisi est lâché.
