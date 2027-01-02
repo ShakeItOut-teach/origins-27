@@ -176,7 +176,7 @@
   visibility: hidden;
 }
 
-:root:has(.guide[data-step="train"]) .births {
+:root:has(.guide-leave, .guide[data-step="train"]) .births {
   margin-bottom: 40px;
 }
 

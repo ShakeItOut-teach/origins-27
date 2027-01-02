@@ -20,4 +20,9 @@ describe("le plateau « Naître » pendant la présentation des rôles (ADR 0288
     expect(hides(":root")).toBeNull();
     expect(hides(`:root${LOCKED}`)).toBe("hidden");
   });
+
+  it("verrou ouvert, « Continuer sans guide » a sa place et ne cache aucun nombre", () => {
+    const room = ':root:has(.guide-leave, .guide[data-step="train"]) .births';
+    expect(declared(css, room, "margin-bottom")).toBe("40px");
+  });
 });

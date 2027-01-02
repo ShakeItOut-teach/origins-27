@@ -33,6 +33,7 @@ aucune cellule de l'onglet « Transport » n'est encore ouverte à ce moment.
    sont encore arrêtées ici : ce mot n'est écrit nulle part à l'écran, et le joueur refermait la fiche.
 3. Le plateau « Naître » est caché pendant ces trois étapes, sans rien décaler. Il revient quand c'est lui
    qu'il faut toucher, et aussi quand le verrou du guide s'ouvre : alors tout répond (ADR 0279, point 4).
+   Les onglets remontent alors de 40 px, comme à la naissance, pour que « Continuer sans guide » ne cache rien.
 
 ## Conséquences
 
