@@ -58,9 +58,10 @@ function offText(lang: Lang, state: PlayerState, view: MarchView): string {
 export function marchesOff(lang: Lang, state: PlayerState, views: readonly MarchView[]): string {
   const outs = views.filter(({ status }) => status === "out");
   const isEmpty = views.some(({ status }) => status === "empty");
+  const home = translate(lang, "organelle.symbiosome.name");
   return [
     ...outs.map((view) => offText(lang, state, view)),
-    ...(isEmpty ? [marchText(lang, "march.whyEmpty")] : []),
+    ...(isEmpty ? [fillText(marchText(lang, "march.whyEmpty"), { "o:symbiosome": home })] : []),
   ].join(" ");
 }
 

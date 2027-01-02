@@ -12,7 +12,8 @@ export const enMarchesPage: Readonly<Record<MarchTextKey, string>> = {
   "march.save": "Save",
   "march.pick": "Leave with a march",
   "march.whyOut": "{m} · {s}. Ready once back.",
-  "march.whyEmpty": "An empty march needs daughter cells. Your marches are set in the Symbiosome.",
+  "march.whyEmpty":
+    "An empty march needs daughter cells. Your marches are set in the {o:symbiosome}.",
   "march.leads": "Leads march {n}",
   "march.noteBalanced":
     "Balanced: the game splits your free cells into equal marches, each able to attack and carry. Those that defend stay home.",
