@@ -416,7 +416,7 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   film de l'arrivée, muet tant qu'on ne touche pas son bouton, garde le volume de sa bande son
   (ADR 0184). Au plus deux sons à la fois ; un même son jamais deux fois en 0,15 s. — _Machine, en partie._
 - **G-24 — Toujours un son qu'on peut couper.** « Ma partie › Réglages › Son » : son, musique, effets ;
-  dans la bande du guide, un bouton. Aucun son avant le premier geste ni quand le jeu est caché. — _Machine, en partie._
+  dans la bande du guide, un bouton. Silence avant le premier geste, et le jeu caché. — _Machine, en partie._
 - **G-25 — Jamais de grave continu ni de vent** (ADR 0071, 0076) : rien sous 120 Hz qui dure, pas
   de souffle. Un bruit d'eau, très faible, au plus. — _Gardien._
 - **G-26 — Toujours le crédit de la musique.** « Underwater Exploration » (tcarisland, licence CC
