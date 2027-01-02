@@ -13,7 +13,6 @@ export const frGuideTerms: GuideTerms = {
   "guide.word.hunters": "[{n} Phagocytes|hunter]",
   "guide.word.armored": "[le Dinoflagellé cuirassé|armored]",
   "guide.word.swift": "[le Flagellé|swift]",
-  "guide.word.it": "il",
 };
 
 export const enGuideTerms: GuideTerms = {

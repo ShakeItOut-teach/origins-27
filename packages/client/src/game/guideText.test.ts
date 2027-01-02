@@ -6,6 +6,7 @@ import { guidePicture } from "../ui/GuideLine";
 import type { GuideHole } from "./guideAim";
 import { guideParts, guideText } from "./guideText";
 import { guideLines } from "./guideWidth.fixture";
+import { centrosomeText } from "./centrosomeText";
 import { heroName } from "./heroView";
 import { readSheet } from "./tokenSheet.fixture";
 import { setScience, translate } from "./text";
@@ -59,10 +60,15 @@ describe("les phrases du guide (ADR 0279, 0283)", () => {
       expect([key, marks(enGuidePage[key])]).toEqual([key, marks(frGuidePage[key])]);
   });
 
-  it("devant les troupes, chaque phrase dit le geste (ADR 0288)", () => {
+  it("devant les cellules filles, chaque phrase dit le geste et le mot écrit sur l'onglet (ADR 0288)", () => {
+    const tabs = {
+      "guide.defense": "centro.role.shell",
+      "guide.carry": "centro.role.file",
+      "guide.attack": "stat.attack",
+    } as const;
     for (const key of ["guide.defense", "guide.carry", "guide.attack"] as const) {
-      expect(frGuidePage[key]).toMatch(/^Touchez /);
-      expect(enGuidePage[key]).toMatch(/^Tap /);
+      expect(bare("fr", key)).toContain(`Touchez «\u00A0${centrosomeText("fr", tabs[key])}\u00A0»`);
+      expect(bare("en", key)).toContain(`Tap “${centrosomeText("en", tabs[key])}”`);
     }
   });
 
@@ -165,9 +171,6 @@ describe("un nom, son image (ADR 0283)", () => {
             expect.stringContaining(` ${name}${plural}`),
           ]);
         }
-        const it = { fr: real ? "il" : "elle", en: "it" }[lang];
-        for (const key of ["guide.attack", "guide.defense", "guide.carry"] as const)
-          expect(bare(lang, key)).toMatch(new RegExp(`^(Touchez|Tap) .+: ${it} `));
         expect(bare(lang, "guide.carry")).not.toMatch(/butin|loot|rapporte|bring/);
       }
     }
