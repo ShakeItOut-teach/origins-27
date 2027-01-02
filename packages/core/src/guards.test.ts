@@ -1,16 +1,9 @@
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import {
-  advance,
-  applyOrder,
-  defensePower,
-  freeTroops,
-  marchViews,
-  partyOf,
-  partySize,
-} from "./index";
+import { advance, applyOrder, defensePower, freeTroops, partyOf, partySize } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { bestGuards, keepGuards, withoutGuards } from "./guards";
+import { marchViews } from "./march-view";
 import { HOUR, PREYS, ok, player } from "./sorties.fixture";
 import { maxSpliced } from "./splicing";
 

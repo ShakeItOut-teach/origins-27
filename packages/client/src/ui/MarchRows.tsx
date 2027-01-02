@@ -1,5 +1,6 @@
-import { marchViews } from "@o27/core";
-import type { MarchView, PlayerState } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { marchViews } from "@o27/core/marches-page";
+import type { MarchView } from "@o27/core/marches-page";
 import { MARCH_MODES } from "@o27/data";
 import type { Order } from "@o27/data";
 import { useId, useState } from "react";

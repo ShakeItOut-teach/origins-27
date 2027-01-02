@@ -1,5 +1,7 @@
-import { marchViews, withLead, withoutGuards } from "@o27/core";
-import type { MarchView, PlayerState } from "@o27/core";
+import { withLead, withoutGuards } from "@o27/core";
+import type { PlayerState } from "@o27/core";
+import { marchViews } from "@o27/core/marches-page";
+import type { MarchView } from "@o27/core/marches-page";
 import type { HeroId } from "@o27/data";
 import { useState } from "react";
 

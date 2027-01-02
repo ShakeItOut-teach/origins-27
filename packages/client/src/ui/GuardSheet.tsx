@@ -1,6 +1,6 @@
-import { marchViews, partyOf } from "@o27/core";
+import { partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { bestGuards } from "@o27/core/marches-page";
+import { bestGuards, marchViews } from "@o27/core/marches-page";
 import type { Order } from "@o27/data";
 import { line, legendOf } from "../game/facts";
 import { keepKeyboard } from "../game/keyboardRoom";

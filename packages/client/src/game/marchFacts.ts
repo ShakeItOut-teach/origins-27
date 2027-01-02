@@ -1,7 +1,7 @@
-import { MICRO, isHeroAway, marchViews } from "@o27/core";
-import type { MarchView, Party, PlayerState } from "@o27/core";
-import { plannedLead } from "@o27/core/marches-page";
-import type { LeadMove, MarchForce } from "@o27/core/marches-page";
+import { MICRO, isHeroAway } from "@o27/core";
+import type { Party, PlayerState } from "@o27/core";
+import { marchViews, plannedLead } from "@o27/core/marches-page";
+import type { LeadMove, MarchForce, MarchView } from "@o27/core/marches-page";
 import { TROOP_IDS } from "@o27/data";
 import type { HeroId, TextKey } from "@o27/data";
 import { line } from "./facts";

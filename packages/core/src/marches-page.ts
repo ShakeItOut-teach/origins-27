@@ -1,6 +1,6 @@
 export { bestGuards } from "./guards";
-export { marchForce } from "./march-view";
-export type { MarchForce } from "./march-view";
+export { marchForce, marchViews } from "./march-view";
+export type { MarchForce, MarchStatus, MarchView } from "./march-view";
 export { leadMove } from "./lead-move";
 export type { LeadMove } from "./lead-move";
 export { MARCHES, marchPlans, marchPool, marchRoom, plannedLead } from "./marches";

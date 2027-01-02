@@ -24,6 +24,4 @@ export { awaitsDuel } from "./escort";
 export { amongFriends } from "./duel-raid";
 export { freeTroops, withoutGuards } from "./guards";
 export { marchLeads, marchOut, withLead } from "./marches";
-export { marchViews } from "./march-view";
-export type { MarchStatus, MarchView } from "./march-view";
 export type { MarchPlan, Marches } from "./types";

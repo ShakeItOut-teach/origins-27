@@ -1,10 +1,11 @@
 import { TROOP_IDS } from "@o27/data";
 import type { HeroId, Order, TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createPlayer, marchLeads, marchViews, partyOf, partySize } from "./index";
+import { createPlayer, marchLeads, partyOf, partySize } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { applyOrder } from "./apply";
 import { balancedParties, marchPlans, marchPool, marchRoom, newMarches } from "./marches";
+import { marchViews } from "./march-view";
 import { troopRole } from "./troop-role";
 import { ATTACKER, NOW, OTHER, OWNED, PREYS, led, ok, player } from "./sorties.fixture";
 
