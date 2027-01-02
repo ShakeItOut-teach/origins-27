@@ -17,13 +17,7 @@ import {
 } from "../game/nucleusMenu";
 import type { MenuEntry, OpenMenu, SlidePanel } from "../game/nucleusMenu";
 import { useKeptOpen } from "../game/keptOpen";
-import {
-  ARRANGE_OPENS_WITH,
-  TABLE_OPENS_WITH,
-  cellParts,
-  stainOf,
-  tipPending,
-} from "../game/slideLook";
+import { TABLE_OPENS_WITH, canArrange, cellParts, stainOf, tipPending } from "../game/slideLook";
 import { cellSlots } from "../game/cellSlots";
 import { AimedSlot } from "../game/aimedSlot";
 import { isSuggested } from "../game/guideDesk";
@@ -82,7 +76,7 @@ export function CellStage(props: Props) {
   const [panel, setPanel] = useKeptOpen<SlidePanel>(parts.slide);
   // Le menu ouvert est compté une fois (règle C-17), et l'astuce de l'appui long l'apprend.
   const openMenu: OpenMenu | null =
-    shown && entries.length > 0
+    shown && !guide.on && entries.length > 0
       ? (trigger) => {
           if (menu === null) noteGesture("nucleusMenu");
           markTip("menu");
@@ -112,7 +106,7 @@ export function CellStage(props: Props) {
   };
   // La phrase de l'appui long se pose sur la lame, sans prendre de place (ADR 0152).
   const away = flagLook({ away: !shown });
-  const tipShown = parts.slide && isVisible(ARRANGE_OPENS_WITH, state.tier) && tipPending(tip);
+  const tipShown = canArrange(state.tier, parts.slide, guide.on) && tipPending(tip);
   return (
     <NucleusMenuContext value={openMenu}>
       <NucleusMenuShown value={menu !== null}>
@@ -127,6 +121,7 @@ export function CellStage(props: Props) {
               state={state}
               lang={lang}
               shown={parts.slide}
+              guided={guide.on}
               {...{ onPick, onOpen, onOrder }}
               aimed={aimed}
               waiting={waiting}
@@ -137,7 +132,7 @@ export function CellStage(props: Props) {
               onLift={() => {
                 markTip("lift");
               }}
-              tip={tipShown && !guide.on ? t("slide.tip") : null}
+              tip={tipShown ? t("slide.tip") : null}
             >
               {children}
             </Slide>

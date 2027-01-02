@@ -3,7 +3,14 @@ const path = require("node:path");
 const { serveSite } = require("../essais/site.cjs");
 const { open } = require("../video/navigateur.cjs");
 const { estLa, jusqua, ouvrirJoueur, parNom, toucherJusqua } = require("./joueur.cjs");
-const { controlerFins, controlerSuivi, suiviNeuf, suivreJusqua } = require("./guide.cjs");
+const {
+  ATTENTES_LUES,
+  VOYAGES,
+  controlerFins,
+  controlerSuivi,
+  suiviNeuf,
+  suivreJusqua,
+} = require("./guide.cjs");
 const sauvegardes = require("./sauvegardes.cjs");
 
 const { appareilAvec, appareilNeuf, gardee } = sauvegardes;
@@ -34,12 +41,25 @@ const REPERES = ["ribosome-start", "send", "chests", "march"];
 const jeuOuvert = `document.querySelector('main.page:not([data-tier="loading"])') !== null`;
 const LENT = "essai.lent";
 const ralentir = (lent) => `sessionStorage.setItem("${LENT}", "${lent ? "10" : "1"}")`;
-const horlogeLente = `(() => {
+const horlogeDuGuide = `(() => {
   const frein = Number(sessionStorage.getItem("${LENT}") ?? "1");
-  if (!(frein > 1)) return;
   const vraie = Date.now.bind(Date);
-  const depart = vraie();
-  Date.now = () => Math.round(depart + (vraie() - depart) / frein);
+  const lues = new Set();
+  window.${ATTENTES_LUES} = lues;
+  let avant = vraie();
+  let jeu = avant;
+  const arretee = () => {
+    const guide = document.querySelector("[data-guide]");
+    const ici = guide?.dataset.step;
+    if (!${JSON.stringify(VOYAGES)}.includes(ici)) return false;
+    return !guide.classList.contains("is-wait") || !lues.has(ici);
+  };
+  Date.now = () => {
+    const maintenant = vraie();
+    if (!arretee()) jeu += (maintenant - avant) / frein;
+    avant = maintenant;
+    return Math.round(jeu);
+  };
 })()`;
 const ecranSain = `!${estLa("crash-reload")} && !${estLa("empty-page")} && !${estLa("on-demand-failed")}
   && document.querySelector(".on-demand-failed") === null`;
@@ -110,7 +130,7 @@ async function guiderPartout({ navigateur }) {
   const suivis = [];
   const suivre = async (taille) => {
     const site = await serveSite(SITE);
-    const avant = `${appareilNeuf};${ralentir(true)};${horlogeLente}`;
+    const avant = `${appareilNeuf};${ralentir(true)};${horlogeDuGuide}`;
     const { page, pannes } = await ouvrirJoueur(navigateur, site, { taille, avant });
     await page.call("Emulation.setFocusEmulationEnabled", { enabled: true });
     const nom = `${String(taille.width)} × ${String(taille.height)}`;
@@ -218,7 +238,7 @@ const precedente = () => sauvegardes.exempleAvant(sauvegardes.versionDuMoteur())
 
 const PARTIES = {
   "naître, suivre tout le guide, recharger": {
-    avant: () => `${appareilNeuf};${horlogeLente}`,
+    avant: () => `${appareilNeuf};${horlogeDuGuide}`,
     jouer: naitreEtRevenir,
     taille: PETIT_TELEPHONE,
   },
