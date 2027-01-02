@@ -25,7 +25,7 @@ puis :
    change. Le contenu et les chances sont les mêmes.
 2. **Le mot de l'onglet.** Quand il faut changer d'onglet, la phrase reprend le mot écrit dessus : « Dans Carte, récoltez du
    sucre. » Un essai compare les deux textes, en français et en anglais.
-3. **Un toucher refusé parle.** La phrase laisse sa place 1,6 seconde à « D'abord ce qui est éclairé. », ou à
+3. **Un toucher refusé parle.** La phrase laisse sa place 1,6 seconde à « D'abord ce qui est entouré. », ou à
    « Attendez leur retour. » pendant un trajet. Un lecteur d'écran l'entend une fois, puis plus avant
    10 secondes.
 4. **« Non merci ».** Après une minute de jeu visible sans rien qui avance, la bande demande « Voulez-vous un peu

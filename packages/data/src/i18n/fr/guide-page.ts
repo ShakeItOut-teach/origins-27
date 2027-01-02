@@ -3,7 +3,7 @@ export const frGuidePage = {
   "guide.ok": "Continuer",
   "guide.again": "Voulez-vous un peu d’aide\u00A0?",
   "guide.stage": "étape {n} sur {total}",
-  "guide.refused": "D’abord ce qui est éclairé.",
+  "guide.refused": "D’abord ce qui est entouré.",
   "guide.refusedWait": "Attendez leur retour.",
   "guide.leave": "Continuer sans guide",
   "guide.close": "Fermez cette fenêtre.",

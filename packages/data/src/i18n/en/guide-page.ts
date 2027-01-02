@@ -5,7 +5,7 @@ export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.ok": "Continue",
   "guide.again": "Would you like a little help?",
   "guide.stage": "stage {n} of {total}",
-  "guide.refused": "First, what is lit.",
+  "guide.refused": "First, what is circled.",
   "guide.refusedWait": "Wait for their return.",
   "guide.leave": "Continue without the guide",
   "guide.close": "Close this window.",
