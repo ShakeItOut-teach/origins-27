@@ -136,6 +136,33 @@ describe("les premiers pas, joués par le moteur (ADR 0279)", () => {
     },
   );
 
+  it("une deuxième récolte partie avant le premier retour garde sa durée ordinaire", () => {
+    const first = BALANCE.expedition.firstSeconds * 1000;
+    const state: PlayerState = { ...toCentrosome(7).state, tier: 3 };
+    const places = visiblePlaces(state.worldSeed, state.slot);
+    for (const place of places) expect(placeOffer(place, state).durationMs).toBe(first);
+    const far = places.at(-1);
+    if (far === undefined) throw new Error("un lieu attendu");
+    const send = (from: PlayerState, order: Order): PlayerState => {
+      const result = applyOrder(from, order, from.now);
+      if (!result.ok) throw new Error(result.error);
+      return result.state;
+    };
+    const sent = send(state, { type: "sendExpedition", place: far.id });
+    const [trip] = sent.sorties;
+    expect((trip?.returnsAt ?? 0) - sent.now).toBe(first);
+    expect(placeOffer(far, sent).durationMs).toBe(first);
+    for (const place of places.filter(({ id }) => id !== far.id))
+      expect(placeOffer(place, sent).durationMs).toBe(placeOffer(place).durationMs);
+    const undone = send(advance(sent, sent.now + 5_000).state, {
+      type: "cancelExpedition",
+      target: far.id,
+    });
+    const [near] = places;
+    if (near === undefined) throw new Error("un lieu attendu");
+    expect(placeOffer(near, undone).durationMs).toBe(first);
+  });
+
   it("les trajets courts ne servent qu'une fois, et jamais à une partie plus avancée", () => {
     const { state } = toCentrosome(7);
     const place = visiblePlaces(state.worldSeed, state.slot)[0];

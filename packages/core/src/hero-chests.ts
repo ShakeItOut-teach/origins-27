@@ -17,7 +17,7 @@ import { CHEST_RANKS, HEROES, HERO_IDS, HERO_RARITIES } from "@o27/data";
 import type { ChestRank, HeroId, HeroRarity } from "@o27/data";
 import { BOOST_MS } from "./boost";
 import { addCells, gainHero } from "./heroes";
-import { withFirstChests } from "./start-boost";
+import { START_MS } from "./start-boost";
 import { createRng } from "./rng";
 import type { Rng } from "./rng";
 import type { GameEvent, Heroes, OrderErrorCode, PlayerState, Step } from "./types";
@@ -134,6 +134,11 @@ function drawChest(heroes: Heroes, rng: Rng): Draw {
   return { hero, whole: false, guaranteed: false };
 }
 
+function boostsIn(rank: ChestRank, { opened }: Heroes): number {
+  const { boosts } = HEROES.chestRanks[rank];
+  return opened === 0 ? Math.max(0, boosts - START_MS / BOOST_MS) : boosts;
+}
+
 /** Ouvre un coffre : son tirage, son rang, puis le héros ou ses cellules. */
 function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroes {
   const at = state.now;
@@ -142,7 +147,8 @@ function openOne(state: PlayerState, heroes: Heroes, events: GameEvent[]): Heroe
   const arrival = heroes.arrival > 0;
   const rank = rankFor(state.seed, heroes);
   const bonus = !arrival && heroes.bonus > 0;
-  const { essences, boosts, amber } = HEROES.chestRanks[rank];
+  const { essences, amber } = HEROES.chestRanks[rank];
+  const boosts = boostsIn(rank, heroes);
   const counted: Heroes = {
     ...heroes,
     amber: heroes.amber + amber,
@@ -193,12 +199,7 @@ export function openHeroChests(
     0,
   );
   if (boosts > 0) events.push({ type: "boostGained", at: state.now, count: boosts });
-  const gained = boosts * BOOST_MS;
-  const purse =
-    state.heroes.opened === 0
-      ? withFirstChests(state, gained)
-      : { boostMs: state.boostMs + gained, startBoostMs: state.startBoostMs };
-  return { state: { ...state, heroes, ...purse }, events };
+  return { state: { ...state, heroes, boostMs: state.boostMs + boosts * BOOST_MS }, events };
 }
 
 /**

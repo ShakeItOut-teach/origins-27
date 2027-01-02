@@ -14,11 +14,17 @@ export function birthStock(): PlayerState["resources"] {
 
 export function withBirthStock(version: number, state: PlayerState): PlayerState {
   if (version >= FIRST_VERSION_BORN_WITH_STOCK || hasBuilt(state)) return state;
-  const { resources } = state;
+  const { presence, resources } = state;
   const born = birthStock();
-  const sugar = Math.max(resources.sugar, born.sugar);
-  const bricks = Math.max(resources.bricks, born.bricks);
-  return { ...state, resources: { ...resources, sugar, bricks } };
+  const sugar = Math.max(0, born.sugar - resources.sugar);
+  const bricks = Math.max(0, born.bricks - resources.bricks);
+  const given = (held: PlayerState["resources"]): PlayerState["resources"] => ({
+    ...held,
+    sugar: held.sugar + sugar,
+    bricks: held.bricks + bricks,
+  });
+  const seen = presence && { ...presence, resources: given(presence.resources) };
+  return { ...state, presence: seen, resources: given(resources) };
 }
 
 export function markPlayed(state: PlayerState): PlayerState {

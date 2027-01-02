@@ -64,7 +64,7 @@ describe("les capsules montrent ce que le moteur a tiré (ADR 0139)", () => {
   });
 
   it("chaque carte garde le rang de son coffre et ses accélérateurs ; le bilan les additionne", () => {
-    const player = open(createPlayer(11, 0, 1000), 1).state;
+    const player = createPlayer(11, 0, 1000);
     const step = openHeroChests(player, HEROES.openAtOnce);
     if ("error" in step) throw new Error(step.error);
     const reveals = revealsOf(step.events, player);

@@ -7,6 +7,7 @@ import { BALANCE, elementTier, PLACE_RESOURCE, PREY_KINDS } from "@o27/data";
 import type { PlaceKind, PreyKind, ResourceId } from "@o27/data";
 import { pathTravelMs } from "./paths";
 import { createRng } from "./rng";
+import { sortiesOf } from "./sorties";
 import { MICRO } from "./types";
 import type { PlayerState } from "./types";
 
@@ -164,14 +165,17 @@ export function placeOffer(place: Place, state?: PlayerState): Offer {
     resource,
     loot: (resource === "bricks" ? band.bricks : band.sugar) * MICRO,
     energy: band.energy,
-    durationMs: tripSeconds(band.seconds, state) * 1000,
+    durationMs: tripSeconds(band.seconds, place.id, state) * 1000,
     restMs: band.restSeconds * 1000,
   };
 }
 
-function tripSeconds(seconds: number, state?: PlayerState): number {
-  const first = state?.counters.mapHarvests === 0 && state.tier <= elementTier("map");
-  return first ? Math.min(seconds, BALANCE.expedition.firstSeconds) : seconds;
+function tripSeconds(seconds: number, place: string, state?: PlayerState): number {
+  if (state?.counters.mapHarvests !== 0 || state.tier > elementTier("map")) return seconds;
+  const another = sortiesOf(state, "expedition").some(
+    (trip) => !trip.cancelled && trip.place !== place,
+  );
+  return another ? seconds : Math.min(seconds, BALANCE.expedition.firstSeconds);
 }
 
 /** Durée du retour si on annule maintenant : le chemin déjà parcouru, en accéléré. */

@@ -1,7 +1,7 @@
 import { BALANCE, HEROES, elementTier } from "@o27/data";
 import type { Order } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { boostChoices, boostsReady } from "./boost";
+import { boostChoices, boostsKept, boostsReady } from "./boost";
 import { advance, applyOrder, createPlayer, deserializeState, serializeState } from "./index";
 import type { PlayerState } from "./index";
 
@@ -66,6 +66,26 @@ describe("l'heure offerte au début (ADR 0236, ADR 0279)", () => {
     expect(boostChoices(spent.state, "construction")).toEqual([]);
     const again = boost(spent.state);
     expect(again.ok ? "accepté" : again.error).toBe("noBoost");
+  });
+
+  it("le premier lot n'annonce que les accélérateurs vraiment ajoutés", () => {
+    for (const [count, added] of [
+      [1, 0],
+      [HEROES.openAtOnce, HEROES.openAtOnce - 1],
+    ] as const) {
+      const state = born();
+      const step = applyOrder(state, { type: "openHeroChest", count }, state.now);
+      if (!step.ok) throw new Error(step.error);
+      const told = step.events.flatMap((event) =>
+        event.type === "heroChestOpened" ? [event.boosts] : [],
+      );
+      const gained = step.events.flatMap((event) =>
+        event.type === "boostGained" ? [event.count] : [],
+      );
+      expect(boostsKept(step.state) - boostsKept(state)).toBe(added);
+      expect(told.reduce((sum, boosts) => sum + boosts, 0)).toBe(added);
+      expect(gained).toEqual(added === 0 ? [] : [added]);
+    }
   });
 
   it("elle ne sert qu'aux chantiers : la recherche des cellules filles attend le palier (ADR 0255)", () => {

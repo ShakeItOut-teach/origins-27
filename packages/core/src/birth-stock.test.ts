@@ -9,6 +9,8 @@ import {
   createPlayer,
   deserializeState,
   serializeState,
+  stampPresence,
+  summarizeAbsence,
   visiblePlaces,
 } from "./index";
 import type { PlayerState } from "./index";
@@ -107,6 +109,16 @@ describe("les parties gardées d'avant", () => {
     expect(deserializeState(saved(spent, 54)).resources).toEqual(spent.resources);
     const uncounted = { ...spent, counters: poorNewborn.counters };
     expect(deserializeState(saved(uncounted, 54)).resources).toEqual(spent.resources);
+  });
+
+  it("le bilan du retour ne raconte pas la réserve de naissance comme un gain", () => {
+    const { heroes } = born();
+    const opened = { ...heroes, chests: 0, arrival: 0, opened: heroes.arrival };
+    const seen = stampPresence({ ...poorNewborn, heroes: opened }, START);
+    const read = deserializeState(saved(seen, 54));
+    expect(read.resources).toEqual(born().resources);
+    const back = advance(read, START + HOUR).state;
+    expect(summarizeAbsence(back, read).gained).toEqual({ sugar: 0, bricks: 0, proteins: 0 });
   });
 });
 
