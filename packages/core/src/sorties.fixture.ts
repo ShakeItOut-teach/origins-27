@@ -16,6 +16,7 @@ export function player(more: Partial<PlayerState> = {}): PlayerState {
     {
       ...base,
       tier: 9,
+      firstRaidDone: true,
       mutations: ["fastMetabolism", "harpoon", "flagellum", "armorPlates"],
       counters: { ...base.counters, organellesBuilt: 4, mutationsChosen: 4, mapHarvests: 5 },
       organelles: { ...base.organelles, mitochondrion: 5, vacuole: 9, nursery: 4, symbiosome: 1 },

@@ -68,6 +68,7 @@ function ready(
   return {
     ...base,
     tier,
+    firstRaidDone: true,
     organelles: { ...base.organelles, mitochondrion: 3, vacuole: 8, nursery: 4, receptor: 3 },
     resources: { sugar: 9_000 * MICRO, bricks: 9_000 * MICRO, proteins: 900 * MICRO },
     paths: {
@@ -288,6 +289,7 @@ function equipped(
   return {
     ...born,
     tier: 11,
+    firstRaidDone: true,
     energy: BALANCE.energy.max,
     paths: {
       breath: { path: "photosynthesis", at: SEASON + 4 * DAY_MS },

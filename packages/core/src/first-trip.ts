@@ -1,4 +1,4 @@
-import { BALANCE, elementTier } from "@o27/data";
+import { BALANCE } from "@o27/data";
 import { departing } from "./sortie-hero";
 import { travelMs } from "./stats";
 import type { PlayerState } from "./types";
@@ -13,6 +13,6 @@ export function raidTripMs(state: PlayerState, rival: Aimed): number {
   const ordinary =
     travelMs(departing(state), stepSeconds * rival.steps * 1000) +
     BALANCE.hunt.strikeWindowSeconds * 1000;
-  const first = !rival.human && !state.firstRaidDone && state.tier <= elementTier("rivals");
+  const first = !rival.human && !state.firstRaidDone;
   return first ? Math.min(ordinary, firstSeconds * 1000) : ordinary;
 }

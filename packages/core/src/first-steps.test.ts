@@ -154,6 +154,19 @@ describe("les premiers pas, joués par le moteur (ADR 0279)", () => {
   });
 });
 
+describe("la première attaque, à tout palier (ADR 0279)", () => {
+  it("né au jour 11, la première attaque revient en 24 secondes au plus", () => {
+    const late = createPlayer(7, START, START + 11 * DAY_MS, { worldSeed: 5, slot: 4 });
+    const state = { ...late, tier: 9 };
+    const robots = reachableRivals(state).filter((rival) => !rival.human);
+    expect(robots.length).toBeGreaterThan(0);
+    const longest = (from: PlayerState): number =>
+      Math.max(...robots.map((rival) => raidOffer(from, rival, from.now).durationMs));
+    expect(longest(state)).toBeLessThanOrEqual(24_000);
+    expect(longest({ ...state, firstRaidDone: true })).toBeGreaterThan(60_000);
+  });
+});
+
 describe("sans guide ni cadeau, personne n'est coincé (ADR 0279)", () => {
   it("arrivé tard dans la saison, chaque prix du départ tient dans la réserve nue", () => {
     const late = START + 18 * DAY_MS;

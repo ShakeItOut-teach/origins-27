@@ -70,6 +70,7 @@ function human(seed: number, slot: number, flag: BannerId): PlayerState {
   const ready: PlayerState = {
     ...born,
     tier: 9,
+    firstRaidDone: true,
     energy: BALANCE.energy.max,
     mutations: ["thrift"],
     organelles: { ...born.organelles, vacuole: 30, receptor: 5, symbiosome: 1 },
