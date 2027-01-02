@@ -43,7 +43,8 @@ Il a répondu :
 7. **Le moment calme** est celui de l'ADR 0239. Le code rejoint `game/screenBusy.ts` : `game/calmMoment.ts` n'existe
    plus, parce que ce fichier à part, chargé des deux côtés, faisait dépasser le premier chargement. Une fenêtre qui s'ouvre
    pendant la traversée retire la ligne ; elle repasse au calme suivant, sans être redite au lecteur d'écran.
-8. **« Réduire les animations »** : la ligne paraît six secondes, immobile, puis s'en va.
+8. **« Réduire les animations »** : la ligne paraît six secondes, immobile, puis s'en va. Sous 360 points de large, elle
+   laisse alors sa petite image, pour que les mots tiennent.
 9. **Un héros que le lecteur n'a pas** garde sa silhouette et son cadenas, comme dans la liste des héros, qui donne déjà son
    nom et sa rareté.
 10. **La règle n° 1** : rien avant le palier qui ouvre les héros.
