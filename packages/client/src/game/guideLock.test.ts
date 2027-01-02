@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import { CLOSERS } from "./guideHold";
 import {
+  CLOSE_MS,
   DEAD_MS,
   DEAD_TAPS,
   NEW_LOCK,
   STUCK_MS,
   STUCK_STRAYS,
   STUCK_TAPS,
+  closingNow,
   isHeldUp,
   nextLock,
   pickAim,
@@ -134,6 +136,15 @@ describe("ce que le guide montre", () => {
     expect(pickAim([go], covered)).toBeNull();
     expect(pickAim([go], { ...covered, covered: false })?.aim).toBe(go);
     expect(pickAim([{ ...go, waits: "hunt" }], covered)).not.toBeNull();
+  });
+
+  it("le verrou ouvert, la fenêtre ouverte par le joueur reste ouverte", () => {
+    const at = (free: boolean) =>
+      [0, CLOSE_MS, 2 * CLOSE_MS, 60_000].map((waited) =>
+        closingNow({ ...NEW_LOCK, free }, waited),
+      );
+    expect(at(true)).toEqual(["wait", "wait", "wait", "wait"]);
+    expect(at(false)).toEqual(["wait", "click", "show", "show"]);
   });
 
   it("une fenêtre à refermer montre sa croix, pas le fond caché derrière elle", () => {

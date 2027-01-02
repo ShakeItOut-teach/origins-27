@@ -1,6 +1,6 @@
 import type { PlayerState } from "@o27/core";
 import type { TutorialId } from "@o27/data";
-import { CLOSE_MS, LATE_MS, NEW_LOCK, OWN, isHeldUp, nextLock, pickAim } from "./guideLock";
+import { LATE_MS, NEW_LOCK, OWN, closingNow, isHeldUp, nextLock, pickAim } from "./guideLock";
 import type { Aimed, Lock } from "./guideLock";
 import type { GuideAim, GuideLook, GuideStep } from "./guideAim";
 import { openingShown } from "./openingDesk";
@@ -20,7 +20,11 @@ const COMING = '[data-sheet-wait], [data-testid="on-demand-wait"]';
 const isShown = (element: Element): boolean => element.getClientRects().length > 0;
 
 export const frontVeil = (): Element | null =>
-  [...document.querySelectorAll(".veil")].filter(isShown).at(-1) ?? null;
+  [...document.querySelectorAll(".veil")]
+    .filter((veil) => isShown(veil) && veil.closest("[data-guide]") === null)
+    .at(-1) ?? null;
+
+export const isBehindFront = (): boolean => document.querySelector("[data-front]") !== null;
 
 function findShown(selector: string, veil: Element | null): Element | null {
   const modal = veil?.querySelector('[aria-modal="true"]') ?? null;
@@ -105,9 +109,10 @@ export function isDueAgain(held: Hold, due: TutorialId, now: number): boolean {
 }
 
 function closeOver(held: Hold, veil: Element | null, waited: number): Aimed | null {
-  if (veil === null || waited < CLOSE_MS || document.querySelector(COMING) !== null) return null;
+  const closing = closingNow(held.lock, waited);
+  if (veil === null || closing === "wait" || document.querySelector(COMING) !== null) return null;
   const closer = pickAim(CLOSERS, { find: (at) => findShown(at, veil), covered: true, own });
-  if (waited >= 2 * CLOSE_MS || !(closer?.element instanceof HTMLElement)) return closer;
+  if (closing === "show" || !(closer?.element instanceof HTMLElement)) return closer;
   held.closing = true;
   closer.element.click();
   held.closing = false;

@@ -4,6 +4,7 @@ import type { TutorialId } from "@o27/data";
 import type { GuideDesk } from "./guideDesk";
 import {
   findAim,
+  isBehindFront,
   isDueAgain,
   isReading,
   light,
@@ -45,6 +46,14 @@ export function liftOver(box: Box | null, height: number): number {
   return Math.round(Math.min(height - box.top + CLEAR_PX, height / 2));
 }
 
+export function liftClear(target: Box | null, tray: Box | null, height: number): number {
+  if (target === null || tray === null) return liftOver(target, height);
+  const lift = height - tray.top + CLEAR_PX;
+  const foot = height - lift;
+  const hides = target.top < foot && target.bottom > foot - LEAVE_PX;
+  return Math.round(hides ? height - target.top + CLEAR_PX : lift);
+}
+
 const sameShown = (one: GuideShown | null, other: GuideShown | null): boolean =>
   one === other || JSON.stringify(one) === JSON.stringify(other);
 
@@ -53,7 +62,8 @@ function nextShown(before: GuideShown | null, step: GuideStep, held: Hold): Guid
   const { open } = lock;
   const isShown = open && typeof aim?.at === "string";
   const box = isShown ? (element?.getBoundingClientRect() ?? null) : null;
-  const lift = liftOver(box, window.innerHeight);
+  const tray = document.querySelector(".troop-tray")?.getBoundingClientRect() ?? null;
+  const lift = liftClear(box, tray, window.innerHeight);
   if (aim === null) return before === null ? null : { ...before, open, lift };
   return { step: step.id, chapter: step.chapter, aim, open, lift };
 }
@@ -95,7 +105,8 @@ export function useGuide(
   const [held] = useState(newHold);
 
   const look = useCallback((): void => {
-    const step = latest.current.paused ? null : guideNow(held, latest.current);
+    const isPaused = latest.current.paused || isBehindFront();
+    const step = isPaused ? null : guideNow(held, latest.current);
     if (step === null) {
       light(held, null);
       pointAt(held, null, performance.now());
@@ -124,7 +135,7 @@ export function useGuide(
     () =>
       watchTouches({
         held,
-        isPaused: () => latest.current.paused,
+        isPaused: () => latest.current.paused || isBehindFront(),
         see: (step) => {
           latest.current.desk.see(step);
         },
