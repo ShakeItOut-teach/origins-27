@@ -110,6 +110,7 @@ export {
   GESTURES,
   GestureCountSchema,
   DONATION_GESTURES,
+  MARCH_GESTURES,
   SORTIE_GESTURES,
   SPLICED_CELLS_MAX,
   SPLICING_GESTURES,
@@ -123,6 +124,7 @@ export type {
   DonationGesture,
   Gesture,
   Gestures,
+  MarchGesture,
   SortieGesture,
   SplicingGesture,
 } from "./gestures";

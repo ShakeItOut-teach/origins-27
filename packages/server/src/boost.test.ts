@@ -207,6 +207,31 @@ const searching = (leftMs: number, rank = 3): Partial<PlayerState> => ({
   rankResearch: { rank, endsAt: AT + leftMs },
 });
 
+describe("useBoost sur une naissance, par le serveur (ADR 0279)", () => {
+  it("compte à part ce qui fait naître les cellules filles (C-17)", async () => {
+    const training = { troop: "hunter", remaining: 4, nextAt: AT + 60_000 } as const;
+    const early = {
+      ...{ tier: 2, startBoostMs: HOUR, construction: null, buildQueue: [] },
+      training,
+    };
+    const { t, send } = served(40, early);
+    const born = (goal: BoostGoal, what = "hunter") => ({
+      ...{ type: "useBoost", target: "training" },
+      through: { goal, what, level: 1 },
+    });
+    expect(await send(1, born("finish", "armored"))).toMatchObject(refusal("nothingToBoost"));
+    expect(await send(2, born("finish"))).toMatchObject(DONE);
+    expect(await send(2, born("finish"))).toMatchObject({ replayed: true });
+    const old = served(40, early);
+    expect(await old.send(1, { type: "useBoost", target: "training" })).toMatchObject(DONE);
+    await Promise.all([t.settle(), old.t.settle()]);
+    const counted = [t, old.t].map(({ db }) =>
+      (db.argsOf("noter_gestes") as { p_gestes: unknown }[]).map(({ p_gestes }) => p_gestes),
+    );
+    expect(counted).toEqual([[{ boostBirth: 1 }], [{ boostBirth: 1 }]]);
+  });
+});
+
 describe("useBoost sur la recherche d'un niveau des cellules filles, par le serveur", () => {
   it("« Finir » acquiert le niveau et ne retire que le temps qui restait", async () => {
     const { t, send, kept } = served(40, searching(23 * HOUR));

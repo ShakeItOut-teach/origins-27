@@ -66,6 +66,13 @@ describe("l'ordre chooseGenes passe par le serveur (ADR 0112)", () => {
     });
     expect(kept().mutations).toEqual(["thickWall", "swiftCilia"]);
     expect(kept().resources.sugar).toBe((1_000 - 2 * half) * MICRO);
+    await t.settle();
+    expect(t.db.argsOf("noter_mutation")).toEqual([
+      { p_saison: 1, p_mutation: "thickWall", p_premiere: true },
+      { p_saison: 1, p_mutation: "rowOneFirstAlone", p_premiere: false },
+      { p_saison: 1, p_mutation: "swiftCilia", p_premiere: false },
+      { p_saison: 1, p_mutation: "rowOneSecondAlone", p_premiere: false },
+    ]);
   });
 
   it("un gène hors de la ligne ouverte : refusé, rien n'est compté", async () => {
@@ -198,10 +205,27 @@ describe("les parts", () => {
     });
   });
 
+  it("un joueur qui n'a pris qu'un gène compte pour un joueur entier dans sa ligne", () => {
+    const alone = sharesOf({ "": 100, thickWall: 30, swiftCilia: 70, rowOneFirstAlone: 100 });
+    expect(alone?.shares.thickWall).toBe(30);
+    expect(alone?.shares.swiftCilia).toBe(70);
+    const few = MUTATION_SHARE.minPlayers;
+    expect(sharesOf({ "": few, thickWall: few, rowOneFirstAlone: few })?.shares.thickWall).toBe(
+      100,
+    );
+    const mixed = sharesOf({
+      "": 200,
+      ...{ thrift: 40, harpoon: 40, rowTwoFirstAlone: 40, rowTwoSecondAlone: 20 },
+      ...{ voracity: 30, flagellum: 10, rowThreeFirstAlone: 30, rowThreeSecondAlone: 10 },
+    });
+    expect(mixed?.shares).toMatchObject({ thrift: 80, harpoon: 80, voracity: 100, flagellum: 33 });
+  });
+
   it("une réponse qui n'a pas la forme attendue : illisible", () => {
     expect(sharesOf(null)).toBeNull();
     expect(sharesOf({ "": "vingt" })).toBeNull();
     expect(sharesOf({ "": 30, [FIRST]: -1 })).toBeNull();
+    expect(sharesOf({ "": 30, rowOneFirstAlone: -1 })).toBeNull();
   });
 });
 

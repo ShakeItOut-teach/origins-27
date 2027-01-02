@@ -49,8 +49,8 @@ Puis, après l'avoir essayé sur son téléphone, le même jour :
 5. **Une marche incomplète part avec ce qu'il reste**, et le dit avant le départ.
 6. **À l'envoi**, trois boutons au-dessus de « Tout ». L'envoi à la main reste, et s'ouvre comme avant.
 7. **La fiche d'un héros ne place plus** : elle dit où il sert. Une action, un seul endroit.
-8. Ordres nouveaux : `setMarchMode` et `setMarch` au palier des cellules filles, `placeGuards` au
-   palier des rivaux. Un envoi porte en plus, au choix, le numéro de sa marche ; le serveur recalcule
+8. Ordres nouveaux : `setMarchMode` et `setMarch` au palier 4, celui des héros et de la chasse (ADR 0279),
+   `placeGuards` au palier des rivaux. Un envoi porte en plus, au choix, le numéro de sa marche ; le serveur recalcule
    alors lui-même le héros, et refuse une marche déjà dehors.
 9. **Sauvegarde 57** (55 : `recherche-t5`, 56 : réservée à `tuto-force`). Une partie d'avant s'ouvre
    sans cellule placée et en « Équilibrée » ; ses deux héros gardent leur effet.
@@ -76,6 +76,13 @@ mesurer à part.
 
 Aucun chiffre de combat, de coût ou de durée ne change. Le réglage
 `sorties.marchMinimum`, ajouté puis retiré le même jour, n'existe plus.
+
+## Mesure
+
+Trois gestes comptés par le serveur, par palier, à chaque ordre accepté (C-17) : `marchSent`, un départ avec une
+marche ; `marchSet`, une marche enregistrée ; `guardsPlaced`, des cellules placées à la Paroi. Le rapport de
+`marchSent` aux départs (`sortieOne`, `sortieTwo`, `sortieThree`, ADR 0161) dit si les marches servent ; un héros mis en tête d'une marche compte
+comme un héros placé.
 
 ## Contrôle
 

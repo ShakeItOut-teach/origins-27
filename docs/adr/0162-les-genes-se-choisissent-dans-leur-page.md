@@ -67,7 +67,9 @@ Le propriétaire n'a pas donné ces détails ; ils sont la lecture de Claude.
 - **Cette part se compte par ligne.** Elle se montrait pour la première ligne seulement ; elle se
   montre maintenant aux trois. Le serveur la divise donc par les joueurs qui ont pris cette ligne
   (les gènes pris de la ligne, divisés par le nombre de gènes par ligne), et ne rend rien pour une
-  ligne prise par moins de `MUTATION_SHARE.minPlayers` joueurs (ADR 0082). La forme de la réponse et
+  ligne prise par moins de `MUTATION_SHARE.minPlayers` joueurs (ADR 0082). Depuis que les premiers gènes se
+  prennent un par un (ADR 0279), qui n'en a pris qu'un compte pour un joueur entier : deux compteurs
+  par ligne notent le gène pris seul et celui qui le complète. La forme de la réponse et
   la base ne changent pas.
 - **Le « ? » de la rubrique ouvre la légende des icônes**, avec la règle qu'il disait déjà (G-60).
 - **La bulle d'un tuto ouverte d'elle-même se referme si elle recouvre la consigne**, comme elle

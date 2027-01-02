@@ -173,6 +173,9 @@ export const frGuardGestures = {
   "gesture.sortieOne": "Une marche en cours",
   "gesture.sortieTwo": "Deux marches en cours",
   "gesture.sortieThree": "Trois marches en cours",
+  "gesture.marchSent": "Chasse ou attaque partie avec une marche préparée",
+  "gesture.marchSet": "Marche réglée et enregistrée",
+  "gesture.guardsPlaced": "Cellules placées à la Paroi",
   "gesture.donationOne": "Alliance\u00A0: un don à la fois",
   "gesture.donationMany": "Alliance\u00A0: plusieurs dons d’un coup",
   "gesture.donationsGiven": "Alliance\u00A0: dons donnés, en tout",
@@ -187,6 +190,7 @@ export const frGuardGestures = {
     "Accélérateurs, niveau des cellules filles\u00A0: «\u00A0Finir\u00A0», d’un coup",
   "gesture.boostRankAll":
     "Accélérateurs, niveau des cellules filles\u00A0: toute la réserve d’un coup",
+  "gesture.boostBirth": "Accélérateurs, naissance de cellules filles\u00A0: «\u00A0Finir\u00A0»",
   "gesture.raidFirst": "Première attaque contre un rival, offerte",
   "gesture.raidFirstTired": "Première attaque offerte, sans l’énergie d’une attaque",
   "gesture.questOpenHeroChests": "Coffre de quête pris\u00A0: ouvrir des coffres de héros",

@@ -297,6 +297,12 @@ export const GESTURES = [
 export type Gesture = (typeof GESTURES)[number];
 export const SORTIE_GESTURES = ["sortieOne", "sortieTwo", "sortieThree"] as const;
 export type SortieGesture = (typeof SORTIE_GESTURES)[number];
+export const MARCH_GESTURES = {
+  sent: "marchSent",
+  set: "marchSet",
+  guards: "guardsPlaced",
+} as const;
+export type MarchGesture = (typeof MARCH_GESTURES)[keyof typeof MARCH_GESTURES];
 export const DONATION_GESTURES = [
   "donationOne",
   "donationMany",
@@ -319,6 +325,7 @@ export const BOOST_GESTURES = [
   "boostRankHour",
   "boostRankFinish",
   "boostRankAll",
+  "boostBirth",
 ] as const;
 export type BoostGesture = (typeof BOOST_GESTURES)[number];
 export const FIRST_RAID_GESTURES = ["raidFirst", "raidFirstTired"] as const;

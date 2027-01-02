@@ -14,6 +14,7 @@ import {
   FRIEND_LINK_GESTURES,
   FRIEND_RAIDED_GESTURE,
   GESTURES,
+  MARCH_GESTURES,
   OUTLINE_IDS,
   PLAIN_PORTRAIT,
   PLAYER_NAME_GESTURES,
@@ -48,6 +49,7 @@ const COUNTED: readonly string[] = [
   ...new Set([
     ...GESTURES,
     ...SORTIE_GESTURES,
+    ...Object.values(MARCH_GESTURES),
     ...DONATION_GESTURES,
     ...SPLICING_GESTURES,
     ...BOOST_GESTURES,

@@ -1,8 +1,10 @@
+import { GESTURE_KEEP_DAYS, GESTURE_MAX, MARCH_GESTURES } from "@o27/data";
 import type { HeroId } from "@o27/data";
-import { partyOf, visiblePrey } from "@o27/core";
+import { DAY_MS, createPlayer, partyOf, serializeState, visiblePrey } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { describe, expect, it } from "vitest";
 import { createMemoryRepository } from "./memory";
+import { NOW, START as SEASON_START, setup as served } from "./router-setup";
 import { handleOrder, handleState } from "./service";
 import type { ServerDeps } from "./service";
 
@@ -129,5 +131,48 @@ describe("la garde et les marches passent par le serveur (ADR 0280)", () => {
       { type: "sendHunt", prey: PREYS[0], party, march: 3 },
     ])
       expect(await send(order), JSON.stringify(order)).toEqual({ status: "invalid" });
+  });
+
+  it("un départ avec une marche, une marche réglée et des cellules placées se comptent, chacun à part (C-17)", async () => {
+    const player = "10000000-0000-4000-8000-000000000001";
+    const born = createPlayer(7, SEASON_START, NOW, { worldSeed: 27, slot: 4 });
+    const state: PlayerState = {
+      ...born,
+      ...{ tier: 9, energy: 20, troops: partyOf({ hunter: 60, armored: 40, carrier: 30 }) },
+      nextRaidAt: NOW + 30 * DAY_MS,
+      heroes: { ...born.heroes, owned: { [LEAD]: OWN, [SECOND]: OWN }, offense: LEAD },
+    };
+    const t = served();
+    t.states.set(player, { etat: JSON.parse(serializeState(state)) as unknown, version: 1 });
+    const post = async (n: number, order: object) => {
+      const orderId = `00000000-0000-4000-8000-${String(n).padStart(12, "0")}`;
+      return (await t.post("ordre", { orderId, order })).body;
+    };
+    const hunt = (index: number, more: object = {}) => ({
+      ...{ type: "sendHunt", prey: PREYS[index], party },
+      ...more,
+    });
+    const place = { type: "placeGuards", party: partyOf({ armored: 5 }) };
+    const many = { type: "placeGuards", party: partyOf({ hunter: 61 }) };
+    expect(await post(1, march)).toMatchObject(ACCEPTED);
+    expect(await post(1, march)).toMatchObject({ replayed: true });
+    expect(await post(2, place)).toMatchObject(ACCEPTED);
+    expect(await post(3, many)).toMatchObject(refused("noTroops"));
+    expect(await post(4, hunt(0, { march: 1 }))).toMatchObject(ACCEPTED);
+    expect(await post(4, hunt(0, { march: 1 }))).toMatchObject({ replayed: true });
+    expect(await post(5, hunt(1, { march: 1 }))).toMatchObject(refused("marchOut"));
+    expect(await post(6, hunt(1))).toMatchObject(ACCEPTED);
+    await t.settle();
+    const counted = (gestures: object) => ({
+      ...{ p_jour: "2027-01-04", p_palier: 9, p_gestes: gestures },
+      ...{ p_plafond: GESTURE_MAX, p_garder_jours: GESTURE_KEEP_DAYS },
+    });
+    const { sent, set, guards } = MARCH_GESTURES;
+    expect(t.db.argsOf("noter_gestes")).toEqual([
+      counted({ [set]: 1 }),
+      counted({ [guards]: 1 }),
+      counted({ sortieOne: 1, [sent]: 1 }),
+      counted({ sortieTwo: 1 }),
+    ]);
   });
 });

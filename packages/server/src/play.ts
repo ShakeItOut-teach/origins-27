@@ -45,6 +45,7 @@ import { portraitMeasure } from "./portraitMeasure";
 import { firstRaidMeasure } from "./firstRaidMeasure";
 import { cameBack, firstHourMeasure, refillMeasure } from "./firstHourMeasure";
 import { pendingSanction } from "./sanction";
+import { marchMeasure } from "./marchMeasure";
 import { sortieMeasure } from "./sortieMeasure";
 import { boostMeasure } from "./boostMeasure";
 import { donationMeasure } from "./donationMeasure";
@@ -276,11 +277,16 @@ export async function playOrder(
   body: unknown,
 ): Promise<GameResponse> {
   await closeFirst(deps, playerId);
+  let before: PlayerState | null = null;
+  const noteStep = stepNotes(deps);
   const reply = await handleOrder(
     {
       ...deps,
       onCatchUp: catchUpNotes(deps),
-      onAccepted: stepNotes(deps),
+      onAccepted: (ready, after) => {
+        before = ready;
+        noteStep(ready, after);
+      },
       ...birthNotes(deps),
       ...keptNotes(deps, false),
     },
@@ -313,10 +319,11 @@ export async function playOrder(
       p_quantite: added.amount,
     });
   }
-  noteHeroes(deps, heroMeasures(body, reply));
+  noteHeroes(deps, heroMeasures(body, reply, before));
   if (record !== null) {
     const counts = {
       ...sortieMeasure(body, reply),
+      ...marchMeasure(body, reply),
       ...donationMeasure(body, reply),
       ...boostMeasure(body, reply),
       ...questMeasure(body, reply),

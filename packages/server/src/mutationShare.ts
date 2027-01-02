@@ -4,6 +4,7 @@
  * (les rivaux simulés n'ont pas de mutation, règle B-26). Personne n'est nommé, et rien ne se
  * montre sous `MUTATION_SHARE.minPlayers` joueurs ayant choisi.
  */
+import { ownedInRow } from "@o27/core";
 import { BALANCE, MUTATION_IDS, MUTATION_SHARE } from "@o27/data";
 import type { MutationId } from "@o27/data";
 import { isCount, isRecord } from "./db";
@@ -12,9 +13,16 @@ import { json, serverError } from "./http";
 import type { GameResponse } from "./http";
 import type { OrderReply } from "./service";
 
+const ROWS_ALONE = [
+  { row: 1, first: "rowOneFirstAlone", second: "rowOneSecondAlone" },
+  { row: 2, first: "rowTwoFirstAlone", second: "rowTwoSecondAlone" },
+  { row: 3, first: "rowThreeFirstAlone", second: "rowThreeSecondAlone" },
+] as const;
+type AloneCount = (typeof ROWS_ALONE)[number]["first" | "second"];
+
 /** Un gène que le joueur vient de prendre, et si c'est le premier de sa saison. */
 export interface MutationPick {
-  readonly mutation: MutationId;
+  readonly mutation: MutationId | AloneCount;
   readonly first: boolean;
 }
 
@@ -27,7 +35,14 @@ export function chosenGenes(reply: OrderReply): MutationPick[] {
   const event = reply.outcome.events.find((entry) => entry.type === "genesChosen");
   if (event?.type !== "genesChosen") return [];
   const before = reply.state.mutations.length - event.genes.length;
-  return event.genes.map((mutation, index) => ({ mutation, first: before + index === 0 }));
+  const picks: MutationPick[] = event.genes.map((mutation, index) => ({
+    mutation,
+    first: before + index === 0,
+  }));
+  const alone = ROWS_ALONE.find(({ row }) => row === event.row);
+  if (event.genes.length !== 1 || alone === undefined) return picks;
+  const owned = ownedInRow(reply.state, event.row).length;
+  return [...picks, { mutation: owned === 1 ? alone.first : alone.second, first: false }];
 }
 
 /** Ce que lit l'appareil : la part de chaque mutation, en pour cent, au-delà du seuil seulement. */
@@ -52,6 +67,12 @@ export function sharesOf(counts: unknown): MutationShares | null {
     const { row } = BALANCE.mutations[id];
     chosen.push([id, count]);
     picks.set(row, (picks.get(row) ?? 0) + count);
+  }
+  for (const { row, first, second } of ROWS_ALONE) {
+    const firsts = counts[first] ?? 0;
+    const seconds = counts[second] ?? 0;
+    if (!isCount(firsts) || !isCount(seconds)) return null;
+    picks.set(row, (picks.get(row) ?? 0) + firsts - seconds);
   }
   const shares: Partial<Record<MutationId, number>> = {};
   for (const [id, count] of chosen) {

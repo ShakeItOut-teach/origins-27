@@ -18,6 +18,7 @@ import {
   FRIEND_LINK_GESTURES,
   FRIEND_RAIDED_GESTURE,
   GESTURES,
+  MARCH_GESTURES,
   PLAYER_NAME_GESTURES,
   SORTIE_GESTURES,
   SPLICING_GESTURES,
@@ -37,6 +38,7 @@ import type {
   FriendAskGesture,
   FriendLinkGesture,
   Gesture,
+  MarchGesture,
   PlayerNameGesture,
   SortieGesture,
   SplicingGesture,
@@ -68,6 +70,7 @@ type OtherGesture = Exclude<
 type NamedGesture =
   | OtherGesture
   | SortieGesture
+  | MarchGesture
   | DonationGesture
   | SplicingGesture
   | BoostGesture
@@ -86,6 +89,7 @@ type NamedGesture =
 const OTHERS: ReadonlySet<string> = new Set([
   ...GESTURES.filter((gesture) => !/^(tab|rub|tuto|know|help|faq)/.test(gesture)),
   ...SORTIE_GESTURES,
+  ...Object.values(MARCH_GESTURES),
   ...DONATION_GESTURES,
   ...SPLICING_GESTURES,
   ...BOOST_GESTURES,

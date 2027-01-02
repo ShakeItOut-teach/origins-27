@@ -1,7 +1,7 @@
-import { FIGHT_FOES, advance, createPlayer, serializeState } from "@o27/core";
+import { FIGHT_FOES, advance, createPlayer, partyOf, serializeState } from "@o27/core";
 import type { GameEvent, PlayerState } from "@o27/core";
 import { CHEST_RANKS, CONTEST_THEME_IDS, ESSENCE_SOURCES, HEROES, HERO_RARITIES } from "@o27/data";
-import type { ContestTheme } from "@o27/data";
+import type { ContestTheme, HeroId } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import {
   HERO_RESEARCH,
@@ -173,6 +173,29 @@ describe("la mesure des héros", () => {
     };
     expect(heroMeasures(placed, refused)).toEqual([]);
     expect(heroMeasures(placed, { status: "invalid" })).toEqual([]);
+  });
+
+  it("un héros mis en tête d'une marche compte ; changer ses cellules, non", () => {
+    const born = createPlayer(42, START, AT, { worldSeed: 27, slot: 0 });
+    const own = { level: 1, stars: 0, experience: 0 };
+    const before: PlayerState = {
+      ...born,
+      heroes: {
+        ...born.heroes,
+        owned: { "heros-limule": own, "heros-helicoprion": own },
+        offense: "heros-limule",
+      },
+      marches: { ...born.marches, custom: true },
+    };
+    const march = (n: number, hero: HeroId | null) =>
+      body({ type: "setMarch", march: n, hero, party: partyOf({ hunter: 1 }) });
+    const placed = [{ measure: "hero:placed", amount: 1 }];
+    for (const n of [0, 1, 2])
+      expect(heroMeasures(march(n, "heros-helicoprion"), done([]), before)).toEqual(placed);
+    expect(heroMeasures(march(0, "heros-limule"), done([]), before)).toEqual([]);
+    expect(heroMeasures(march(0, null), done([]), before)).toEqual([]);
+    expect(heroMeasures(march(1, "heros-helicoprion"), done([], true), before)).toEqual([]);
+    expect(heroMeasures(march(1, "heros-helicoprion"), { status: "invalid" }, before)).toEqual([]);
   });
 
   it("un coffre de ligue ou du concours ouvert compte, avec les coffres de héros qu'il donnait (ADR 0250, ADR 0259)", () => {

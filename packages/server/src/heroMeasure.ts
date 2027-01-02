@@ -5,7 +5,8 @@
  * les lit dans les statistiques (`statistiques_heros`).
  */
 import { FIGHT_FOES, HERO_RESEARCH, amberOf, experienceOf } from "@o27/core";
-import type { FightFoe, GameEvent } from "@o27/core";
+import type { FightFoe, GameEvent, PlayerState } from "@o27/core";
+import { plannedLead } from "@o27/core/marches-page";
 import {
   CHEST_RANKS,
   CONTEST_THEME_IDS,
@@ -14,7 +15,14 @@ import {
   HERO_RARITIES,
   OrderRequestSchema,
 } from "@o27/data";
-import type { ChestRank, ContestTheme, EssenceSource, EvolutionId, HeroRarity } from "@o27/data";
+import type {
+  ChestRank,
+  ContestTheme,
+  EssenceSource,
+  EvolutionId,
+  HeroRarity,
+  Order,
+} from "@o27/data";
 import type { OrderReply } from "./service";
 
 /** Une mesure à ajouter : son nom, et la quantité qui s'ajoute à son total. */
@@ -127,12 +135,22 @@ export function catchUpMeasures(events: readonly GameEvent[]): HeroMeasure[] {
   return counted(totals(events));
 }
 
-export function heroMeasures(body: unknown, reply: OrderReply): HeroMeasure[] {
+function placesHero(order: Order | null, before: PlayerState | null): boolean {
+  if (order?.type === "assignHero") return order.hero !== null;
+  if (order?.type !== "setMarch" || order.hero === null || before === null) return false;
+  return plannedLead(before, order.march) !== order.hero;
+}
+
+export function heroMeasures(
+  body: unknown,
+  reply: OrderReply,
+  before: PlayerState | null = null,
+): HeroMeasure[] {
   if (reply.status !== "done" || !reply.outcome.ok || reply.replayed === true) return [];
   const sums = totals(reply.outcome.events);
   const parsed = OrderRequestSchema.safeParse(body);
   const order = parsed.success ? parsed.data.order : null;
-  if (order?.type === "assignHero" && order.hero !== null) sums.set("hero:placed", 1);
+  if (placesHero(order, before)) sums.set("hero:placed", 1);
   if (order?.type === "followHero") sums.set("hero:followed", 1);
   if (order?.type === "research" && HERO_RESEARCH.includes(order.evolution)) {
     sums.set(researchMeasure(order.evolution), 1);
