@@ -30,7 +30,7 @@ export const enMarchesPage: Readonly<Record<MarchTextKey, string>> = {
   "guard.placed": "Posted cells",
   "guard.none": "None",
   "guard.change": "Post cells",
-  "guard.best": "The best ones",
+  "guard.best": "Pick the best",
   "guard.stays": "A posted cell never leaves.",
   "guard.home": "Cells that stay home defend too.",
 };
