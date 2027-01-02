@@ -177,6 +177,7 @@ fondent en elle.
 qu'elle est protégée porte un filet blanc (`--white`) de 1,5 px hors de son anneau, un film translucide au
 bord, en deux paliers, et deux reflets fixes ; un point, un cercle blanc fin. Ce blanc ne veut rien dire d'autre sur la carte. La forme
 du camp, le niveau et le nom passent devant. Elle ne bouge jamais, et ne dit pas pourquoi la cellule est protégée.
+Celle du joueur est plus fine : au plus près, elle ne mord sur l'anneau d'aucun voisin. Deux filets voisins peuvent se croiser de 2 à 3 px.
 
 **Sur la carte** (ADR 0169, 0181), un groupe en route est une petite escouade qui nage : 3, 5 ou 12
 cellules de 29 px pour 3, 45 ou 2 400 envoyées, jamais plus que le vrai nombre, trois au plus de

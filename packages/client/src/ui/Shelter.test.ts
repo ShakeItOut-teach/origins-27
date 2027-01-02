@@ -7,12 +7,17 @@ import { rivalTarget } from "../game/cutTargets";
 import { humanCard } from "../game/human.fixture";
 import { paintOcean } from "../game/oceanPaint";
 import type { Ink, OceanScene } from "../game/oceanPaint";
+import { HOME_PX, RING_GAP, RING_PX } from "../game/mapLabels";
+import { declared } from "../game/sheetRules";
 import { targetFacts } from "../game/spotFacts";
+import { readSheet } from "../game/tokenSheet.fixture";
 import { MapHome } from "./MapHome";
 import { MapSpot } from "./MapSpot";
+import { Shelter } from "./Shelter";
 import { TargetHead } from "./TargetHead";
 import { state as plain } from "./mapView.fixture";
 
+const STROKE = 1.5;
 const noop = (): void => undefined;
 const state: PlayerState = { ...plain, shieldUntil: 0, nextRaidAt: plain.now + 1e9 };
 const bubbles = (html: string): number => html.split('data-testid="shelter"').length - 1;
@@ -67,6 +72,16 @@ describe("la bulle dessinée (ADR 0282)", () => {
     expect(bubbles(home(state.now + 1))).toBe(1);
     expect(home(state.now + 1)).toContain('aria-label="Revenir, Protégée"');
     expect(bubbles(home(state.now))).toBe(0);
+  });
+
+  it("la bulle du joueur ne mord pas sur l'anneau d'un voisin (ADR 0169)", () => {
+    const reach = declared(readSheet("../ui/Shelter.css"), ".map-home .shelter", "--reach");
+    const drawn = renderToStaticMarkup(createElement(Shelter, { isOn: true }));
+    const radius = Number(/shelter-edge" cx="50" cy="50" r="([\d.]+)"/.exec(drawn)?.[1]);
+    const edge = HOME_PX * (1 + (2 * parseFloat(reach ?? "")) / 100) * (radius / 100);
+    const nearest = (HOME_PX + RING_PX + RING_GAP) / 2;
+    expect(edge - STROKE / 2).toBeGreaterThan(HOME_PX / 2);
+    expect(edge + STROKE / 2).toBeLessThanOrEqual(nearest - RING_PX / 2);
   });
 
   it("de loin, un point protégé reçoit un cercle blanc, et lui seul", () => {
