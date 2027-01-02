@@ -4,8 +4,25 @@ import { newHold } from "./guideHold";
 import { STUCK_MS, STUCK_TAPS, nextLock } from "./guideLock";
 import { watchTouches } from "./guideTouch";
 
+const stray = vi.fn();
+const quiet = { isPaused: () => false, see: () => undefined, stray };
+
 afterEach(() => {
+  stray.mockClear();
   vi.unstubAllGlobals();
+});
+
+it("un toucher refusé se dit, au doigt comme au clavier, pas un toucher juste (ADR 0289)", () => {
+  const { isRefused } = guideScreen();
+  const shown = new FakeElement(["button"]);
+  const held = { ...newHold(), element: shown } as unknown as ReturnType<typeof newHold>;
+  const stop = watchTouches({ held, ...quiet });
+  isRefused("click", shown);
+  expect(stray).not.toHaveBeenCalled();
+  isRefused("click", new FakeElement(["button"]));
+  isRefused("keydown", new FakeElement(["button"]), "Enter");
+  expect(stray.mock.calls).toEqual(Array(2).fill([{ isWait: false, isLit: true }]));
+  stop();
 });
 
 it("un bouton voisin permis répond aussi, sans toucher celui qui est montré (ADR 0289)", () => {
@@ -14,7 +31,7 @@ it("un bouton voisin permis répond aussi, sans toucher celui qui est montré (A
   const beside = new FakeElement(["button", ".scene"]);
   const aim = { at: "#all", also: ".scene", say: "guide.chests" } as const;
   const held = { ...newHold(), aim, element: shown } as unknown as ReturnType<typeof newHold>;
-  const stop = watchTouches({ held, isPaused: () => false, see: () => undefined });
+  const stop = watchTouches({ held, ...quiet });
   for (const type of ["pointerdown", "click"]) expect(isRefused(type, beside)).toBe(false);
   expect(isRefused("click", new FakeElement(["button"]))).toBe(true);
   expect(shown.clicks).toBe(0);
@@ -26,7 +43,7 @@ it("toucher ce qui est éclairé compte comme toucher ce qui est montré", () =>
   const shown = new FakeElement(["button"]);
   const lit = new FakeElement();
   const held = { ...newHold(), lit, element: shown } as unknown as ReturnType<typeof newHold>;
-  const stop = watchTouches({ held, isPaused: () => false, see: () => undefined });
+  const stop = watchTouches({ held, ...quiet });
   const look = (now: number) => {
     held.lock = nextLock(held.lock, { key: "chests", now, reachable: true });
   };

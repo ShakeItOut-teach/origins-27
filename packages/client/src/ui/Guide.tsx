@@ -3,6 +3,9 @@ import type { TutorialId } from "@o27/data";
 import { useRef, useSyncExternalStore } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { guideDesk } from "../game/guideDesk";
+import { placeSays } from "../game/guideGoal";
+import { useRefusal } from "../game/guideRefusal";
+import { GUIDE_CHAPTERS } from "../game/guideSteps";
 import { guideText } from "../game/guideText";
 import type { SoundSettingsStore } from "../game/soundSettings";
 import { translate } from "../game/text";
@@ -13,6 +16,7 @@ import { useSettled } from "../game/useSettled";
 import { Dialog } from "./Dialog";
 import { GlyphButton } from "./GlyphButton";
 import { GuideLine } from "./GuideLine";
+import { GuideSaid } from "./GuideSaid";
 import { GuideWait } from "./GuideWait";
 import { LineIcon } from "./LineIcon";
 import { NoteHead } from "./NoteHead";
@@ -51,10 +55,11 @@ function GuideSound({ lang, sound }: Pick<GuideProps, "lang" | "sound">) {
 function GuideEnd(props: {
   readonly lang: Lang;
   readonly text: string;
+  readonly place: string | null;
   readonly onEnd: () => void;
   readonly children: ReactNode;
 }) {
-  const { lang, text } = props;
+  const { lang, text, place } = props;
   const ready = useSettled("guide-end");
   const go = useRef<HTMLButtonElement>(null);
   const close = {
@@ -72,6 +77,11 @@ function GuideEnd(props: {
               <GuideLine text={text} />
             </p>
           </NoteHead>
+          {place !== null && (
+            <p className="guide-place" data-testid="guide-place">
+              <GuideLine text={place} />
+            </p>
+          )}
           <button
             ref={go}
             type="button"
@@ -140,9 +150,20 @@ function GuideActs(props: {
   );
 }
 
+function GuideThread({ at }: { readonly at: number }) {
+  return (
+    <span className="guide-thread" aria-hidden="true" data-testid="guide-thread">
+      {GUIDE_CHAPTERS.map((chapter, index) => (
+        <i key={chapter} className={index < at ? "is-reached" : undefined} />
+      ))}
+    </span>
+  );
+}
+
 export function Guide({ lang, sound, onWords, left, ...input }: GuideProps) {
   const desk = guideDesk();
-  const [shown, onRead] = useGuide({ ...input, desk });
+  const [refusal, stray] = useRefusal();
+  const [shown, onRead] = useGuide({ ...input, desk, stray });
   if (shown === null) return null;
   const { aim, step, open, chapter } = shown;
   const see = (): void => {
@@ -163,31 +184,39 @@ export function Guide({ lang, sound, onWords, left, ...input }: GuideProps) {
       {guideText(lang, "guide.leave")}
     </button>
   );
-  if (step === WINDOW && aim.ok !== undefined)
+  if (step === WINDOW && aim.ok !== undefined) {
+    const said = placeSays(input.state, lang);
+    const place = said === null ? null : guideText(lang, said.say, said.fill);
     return (
       <div {...mark}>
-        <GuideEnd {...{ lang, text }} onEnd={see}>
+        <GuideEnd {...{ lang, text, place }} onEnd={see}>
           {leave}
         </GuideEnd>
       </div>
     );
+  }
+  const at = GUIDE_CHAPTERS.indexOf(chapter) + 1;
+  const stage = guideText(lang, "guide.stage", { n: at, total: GUIDE_CHAPTERS.length });
   return (
     <aside
       className={`guide is-band${aim.waits === undefined ? "" : " is-wait"}`}
-      aria-label={guideText(lang, "guide.name")}
+      aria-label={`${guideText(lang, "guide.name")}, ${stage}`}
       {...mark}
     >
       <span className="guide-figure" aria-hidden="true" />
-      {aim.waits === undefined ? (
-        <p role="status" data-testid="guide-text">
-          <GuideLine text={text} />
-        </p>
-      ) : (
-        <GuideWait
-          key={step}
-          {...{ lang, desk, onRead, state: input.state, kind: aim.waits, line: text }}
-        />
-      )}
+      <GuideSaid {...{ lang, refusal }}>
+        {aim.waits === undefined ? (
+          <p role="status" data-testid="guide-text">
+            <GuideLine text={text} />
+          </p>
+        ) : (
+          <GuideWait
+            key={step}
+            {...{ lang, desk, onRead, state: input.state, kind: aim.waits, line: text }}
+          />
+        )}
+      </GuideSaid>
+      <GuideThread at={at} />
       <GuideActs {...{ lang, shown, onWords }} onSeen={see}>
         {leave}
       </GuideActs>

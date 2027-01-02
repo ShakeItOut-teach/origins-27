@@ -26,7 +26,13 @@ export const ARRIVAL_FILM_GESTURES = [
   "arriveFilmTouch",
 ] as const;
 
-export const WELCOME_GESTURES = ["welcomeSeen", "welcomeFollow", "welcomeNo"] as const;
+export const WELCOME_GESTURES = [
+  "welcomeSeen",
+  "welcomeFollow",
+  "welcomeNo",
+  "welcomeAgain",
+  "guideStray",
+] as const;
 
 export const ARRIVAL_GESTURES = [
   "arriveSkip",

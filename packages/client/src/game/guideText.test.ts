@@ -20,7 +20,7 @@ const KEYS = (Object.keys(frGuidePage) as GuideTextKey[]).filter(
 );
 const LANGS = ["fr", "en"] as const;
 const WORDS = [true, false];
-const WINDOW: GuideTextKey = "guide.end";
+const WINDOW: readonly GuideTextKey[] = ["guide.end", "guide.place", "guide.placeFirst"];
 const SOUND_BUTTON = 8 + 44 + 4;
 const ROOM_AT_360 = 360 - 12 - 32 - 8 - SOUND_BUTTON;
 const ROOM_AT_320 = 320 - 12 - SOUND_BUTTON;
@@ -34,6 +34,8 @@ const longest = (lang: Lang) =>
 
 const fillFor = (lang: Lang, key: GuideTextKey): Readonly<Record<string, GuideHole>> => ({
   n: 2_500,
+  total: 500,
+  name: "Spécimen 214",
   d: 27,
   t: { ms: key === NIGHT ? 30_600_000 : 24_000 },
   prey: "soft",
@@ -114,7 +116,7 @@ describe("les phrases du guide (ADR 0279, 0283)", () => {
 
   it("deux lignes au plus à 360 px de large, même avec le plus long nom de héros", () => {
     each((lang, key, real) => {
-      if (key === WINDOW) return;
+      if (WINDOW.includes(key)) return;
       const lines = guideLines(guideText(lang, key, fillFor(lang, key)), ROOM_AT_360);
       expect([lang, real, key, lines <= 2]).toEqual([lang, real, key, true]);
     });

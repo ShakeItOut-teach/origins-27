@@ -16,6 +16,7 @@ import {
 import type { Hold } from "./guideHold";
 import { dueChapter, guideStep } from "./guideSteps";
 import type { GuideAim, GuideStep } from "./guideAim";
+import type { Stray } from "./guideRefusal";
 import { watchTouches } from "./guideTouch";
 import { moveFrame } from "./tutorialFrame";
 import type { Box } from "./tutorialReveal";
@@ -38,6 +39,7 @@ export interface GuideInput {
   readonly desk: GuideDesk;
   readonly paused: boolean;
   readonly learned: (chapter: TutorialId) => void;
+  readonly stray: (stray: Stray) => void;
 }
 
 export function liftOver(box: Box | null, height: number): number {
@@ -138,6 +140,9 @@ export function useGuide(
         isPaused: () => latest.current.paused || isBehindFront(),
         see: (step) => {
           latest.current.desk.see(step);
+        },
+        stray: (stray) => {
+          latest.current.stray(stray);
         },
       }),
     [held],

@@ -336,6 +336,8 @@ export const frGuardGestures = {
   "gesture.welcomeSeen": "Accueil du guide\u00A0: fenêtre montrée",
   "gesture.welcomeFollow": "Accueil du guide\u00A0: «\u00A0Je te suis\u00A0»",
   "gesture.welcomeNo": "Accueil du guide\u00A0: «\u00A0Non merci\u00A0»",
+  "gesture.welcomeAgain": "Guide proposé une seconde fois",
+  "gesture.guideStray": "Guide\u00A0: toucher à côté, le mot montré",
   "gesture.arriveFilmStart": "Film de l’arrivée\u00A0: commencé",
   "gesture.arriveFilmEnd": "Film de l’arrivée\u00A0: vu jusqu’au bout",
   "gesture.arriveFilmSound": "Film de l’arrivée\u00A0: son mis",

@@ -1,6 +1,9 @@
 export const frGuidePage = {
   "guide.name": "Votre guide",
   "guide.ok": "Continuer",
+  "guide.stage": "étape {n} sur {total}",
+  "guide.refused": "D’abord ce qui est éclairé.",
+  "guide.refusedWait": "Attendez leur retour.",
   "guide.leave": "Continuer sans guide",
   "guide.close": "Fermez cette fenêtre.",
   "guide.word.sugar": "[sucre|sugar]",
@@ -60,6 +63,9 @@ export const frGuidePage = {
   "guide.quest": "Dans [Cellule|cell], ouvrez [le coffre|chest] de votre quête finie.",
   "guide.end":
     "En {d} jours, grandissez et devenez l’APEX, l’espèce qui domine l’océan. À vous de jouer.",
+  "guide.place":
+    "Vous êtes n°\u00A0{n} sur {total}. Prochaine place à prendre\u00A0: celle de [{name}|rival].",
+  "guide.placeFirst": "Vous êtes n°\u00A0{n} sur {total}\u00A0: gardez cette place.",
   "guide.endOk": "Jouer librement",
 } as const;
 

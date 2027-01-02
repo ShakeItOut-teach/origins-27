@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guideDesk } from "../game/guideDesk";
 import { frontVeil } from "../game/guideHold";
+import { WORD_MS } from "../game/guideRefusal";
 import { mountLive } from "../game/liveHooks.fixture";
 import { declared } from "../game/sheetRules";
 import { soundSettings } from "../game/soundSettings";
@@ -153,6 +154,39 @@ describe("la bande du guide (ADR 0283)", () => {
     const css = readSheet("../ui/Guide.css");
     expect(declared(css, ".guide-sound", "pointer-events")).toBe("auto");
     expect(declared(css, ".guide-sound", "height")).toBe("44px");
+    unmount();
+  });
+
+  const named = (tree: unknown, name: string) =>
+    walk(tree).find(({ type }) => typeof type === "function" && type.name === name);
+
+  it("un toucher refusé s'écrit dans la bande, puis s'en va (ADR 0289)", () => {
+    const { after, isRefused, unmount } = guided(born);
+    const word = () =>
+      (named(after(0), "GuideSaid")?.props as { refusal: { word: string | null } } | undefined)
+        ?.refusal.word;
+    after(400);
+    expect(word()).toBeNull();
+    isRefused("click", new FakeElement(["button"]));
+    expect(word()).toBe("guide.refused");
+    after(WORD_MS);
+    expect(word()).toBeNull();
+    const css = readSheet("../ui/Guide.css");
+    expect(declared(css, ".guide-said > :is(p, .guide-refused)", "grid-area")).toBe("1 / 1");
+    unmount();
+  });
+
+  it("le fil dit la grande étape par l'épaisseur, et la voix par son numéro (ADR 0289, G-57)", () => {
+    const { after, unmount } = guided(born);
+    const tree = after(400);
+    expect((named(tree, "GuideThread")?.props as { at: number } | undefined)?.at).toBe(1);
+    expect((tree?.props as { "aria-label"?: string })["aria-label"]).toBe(
+      "Votre guide, étape 1 sur 9",
+    );
+    const css = readSheet("../ui/Guide.css");
+    expect(declared(css, ".guide-thread i", "height")).toBe("1px");
+    expect(declared(css, ".guide-thread .is-reached", "height")).toBe("3px");
+    expect(declared(css, ".guide-thread", "position")).toBe("absolute");
     unmount();
   });
 

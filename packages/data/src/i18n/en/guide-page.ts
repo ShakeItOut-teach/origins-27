@@ -3,6 +3,9 @@ import type { GuideTextKey } from "../fr/guide-page";
 export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.name": "Your guide",
   "guide.ok": "Continue",
+  "guide.stage": "stage {n} of {total}",
+  "guide.refused": "First, what is lit.",
+  "guide.refusedWait": "Wait for their return.",
   "guide.leave": "Continue without the guide",
   "guide.close": "Close this window.",
   "guide.word.sugar": "[sugar|sugar]",
@@ -62,5 +65,7 @@ export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.quest": "In [Cell|cell], open [the chest|chest] of your finished quest.",
   "guide.end":
     "In {d} days, grow and become the APEX, the species that rules the ocean. Your turn to play.",
+  "guide.place": "You are no. {n} of {total}. Next place to take, held by [{name}|rival].",
+  "guide.placeFirst": "You are no. {n} of {total}: keep this place.",
   "guide.endOk": "Play on your own",
 };

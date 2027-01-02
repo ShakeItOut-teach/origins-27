@@ -10,11 +10,12 @@ import {
   visiblePrey,
 } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
-import { BALANCE, FIRST_TROOP_COUNT, SEASON_DAYS, TUTORIALS, tutorialChapter } from "@o27/data";
+import { BALANCE, FIRST_TROOP_COUNT, TUTORIALS, tutorialChapter } from "@o27/data";
 import type { OrganelleId, PreyKind, TutorialId } from "@o27/data";
 import type { GuideTextKey, GuideWait } from "@o27/data/guide";
 import type { GuideAim, GuideLook, GuideStep } from "./guideAim";
 import { openingAims } from "./guideChests";
+import { goalDays } from "./guideGoal";
 import { EVERYONE, firstMarch } from "./guideMarch";
 import type { Tab } from "./tabs";
 
@@ -321,7 +322,9 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     id: "end",
     chapter: "Chest",
     done: ({ seen }) => seen.has("end"),
-    aims: () => [{ at: null, say: "guide.end", fill: { d: SEASON_DAYS }, ok: "guide.endOk" }],
+    aims: ({ state }) => [
+      { at: null, say: "guide.end", fill: { d: goalDays(state) }, ok: "guide.endOk" },
+    ],
   },
 ];
 

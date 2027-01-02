@@ -1,6 +1,7 @@
 import { CLOSERS, comeIntoView } from "./guideHold";
 import type { Hold } from "./guideHold";
 import { isControl, readTouch, touched } from "./guideLock";
+import type { Stray } from "./guideRefusal";
 
 const SHAKE = "data-tuto-shake";
 const SHAKE_MS = 720;
@@ -9,6 +10,7 @@ interface Watch {
   readonly held: Hold;
   readonly isPaused: () => boolean;
   readonly see: (step: string) => void;
+  readonly stray: (stray: Stray) => void;
 }
 
 const DRAG_PX = 10;
@@ -20,11 +22,12 @@ const refuse = (event: Event): void => {
   event.stopImmediatePropagation();
 };
 
-export function watchTouches({ held, isPaused, see }: Watch): () => void {
+export function watchTouches({ held, isPaused, see, stray }: Watch): () => void {
   let shaking = 0;
   let pressed = { x: 0, y: 0 };
   const shake = (): void => {
     const { element } = held;
+    stray({ isWait: held.aim?.waits !== undefined, isLit: element !== null });
     if (element !== null) comeIntoView(element);
     const moved = [element, document.querySelector("[data-guide]")];
     for (const one of moved) one?.setAttribute(SHAKE, "");
