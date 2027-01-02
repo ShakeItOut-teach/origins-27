@@ -17,17 +17,15 @@ const MONTRE = ["[data-tuto-ring] .guide-word", ".guide-word[data-tuto-ring]", "
 const SUIVANTE = parNom("guide-tip-next");
 const PASSER = parNom("guide-tip-skip");
 
-const etapesDeLaTable = (avecFins) => {
-  const table = fs.readFileSync(ETAPES, "utf8");
-  const noms = (motif) => [...table.matchAll(motif)].map(([, id]) => id);
-  const chantiers = noms(/\bworks\("\w+", "([a-z]+)"/g);
-  return [
-    ...noms(/^ {4}id: "([a-z-]+)"/gm),
-    ...noms(/\bmeets\("([a-z-]+)"/g),
-    ...chantiers.map((id) => `${id}-start`),
-    ...(avecFins ? chantiers.map((id) => `${id}-finish`) : []),
-  ];
-};
+const dansLaTable = (motif) =>
+  [...fs.readFileSync(ETAPES, "utf8").matchAll(motif)].map(([, id]) => id);
+const chantiers = (suite) =>
+  dansLaTable(/\bworks\("\w+", "([a-z]+)"/g).map((id) => `${id}-${suite}`);
+const etapesDeLaTable = () => [
+  ...dansLaTable(/^ {4}id: "([a-z-]+)"/gm),
+  ...dansLaTable(/\bmeets\("([a-z-]+)"/g),
+  ...chantiers("start"),
+];
 
 const REGARD = `(() => {
   const guide = document.querySelector("[data-guide]");
@@ -192,12 +190,19 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
   await jusqua(page, quoi, atteint);
 }
 
-function controlerSuivi({ etapes, attentes, bilans }, avecFins = false) {
-  const oubliees = etapesDeLaTable(avecFins).filter((id) => !etapes.has(id));
+function exigerEtapes(voulues, vues) {
+  const oubliees = voulues.filter((id) => !vues.has(id));
   if (oubliees.length > 0) throw new Error(`étapes jamais vues : ${oubliees.join(", ")}`);
+}
+
+const controlerFins = (suivis) =>
+  exigerEtapes(chantiers("finish"), new Set(suivis.flatMap(({ etapes }) => [...etapes])));
+
+function controlerSuivi({ etapes, attentes, bilans }) {
+  exigerEtapes(etapesDeLaTable(), etapes);
   if (attentes.size !== 3) throw new Error(`${String(attentes.size)} attentes au lieu de 3`);
   if (bilans.length !== 2) throw new Error(`bilans du guide : ${bilans.join(" / ")}`);
   console.log(`  ${bilans.join("\n  ")}`);
 }
 
-module.exports = { controlerSuivi, suiviNeuf, suivreJusqua };
+module.exports = { controlerFins, controlerSuivi, suiviNeuf, suivreJusqua };

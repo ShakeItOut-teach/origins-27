@@ -3,7 +3,7 @@ const path = require("node:path");
 const { serveSite } = require("../essais/site.cjs");
 const { open } = require("../video/navigateur.cjs");
 const { estLa, jusqua, ouvrirJoueur, parNom, toucherJusqua } = require("./joueur.cjs");
-const { controlerSuivi, suiviNeuf, suivreJusqua } = require("./guide.cjs");
+const { controlerFins, controlerSuivi, suiviNeuf, suivreJusqua } = require("./guide.cjs");
 const sauvegardes = require("./sauvegardes.cjs");
 
 const { appareilAvec, appareilNeuf, gardee } = sauvegardes;
@@ -107,6 +107,7 @@ async function naitreEtRevenir({ page, site }) {
 }
 
 async function guiderPartout({ navigateur }) {
+  const suivis = [];
   const suivre = async (taille) => {
     const site = await serveSite(SITE);
     const avant = `${appareilNeuf};${ralentir(true)};${horlogeLente}`;
@@ -123,8 +124,9 @@ async function guiderPartout({ navigateur }) {
         repit: 200,
       });
       const suivi = suiviNeuf();
+      suivis.push(suivi);
       await suivreJusqua(page, suivi, "le guide fini", guideFini);
-      controlerSuivi(suivi, true);
+      controlerSuivi(suivi);
       if (pannes.length > 0) throw new Error(pannes.join("\n"));
       return null;
     } catch (erreur) {
@@ -139,6 +141,7 @@ async function guiderPartout({ navigateur }) {
   };
   const echecs = (await Promise.all(TAILLES_DU_GUIDE.map(suivre))).filter((un) => un !== null);
   if (echecs.length > 0) throw new Error(echecs.join("\n"));
+  controlerFins(suivis);
 }
 
 async function ameliorer({ page, site }) {
