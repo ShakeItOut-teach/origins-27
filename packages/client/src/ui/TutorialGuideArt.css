@@ -9,6 +9,7 @@
   height: var(--tuto-guide-size);
   -webkit-mask: var(--tuto-guide-shape) center / contain no-repeat;
   mask: var(--tuto-guide-shape) center / contain no-repeat;
+  translate: var(--tuto-guide-middle) var(--tuto-guide-middle);
   rotate: var(--tuto-guide-turn);
   pointer-events: none;
   transition: opacity var(--dur-appear) var(--ease-enter);
@@ -200,6 +201,7 @@
   z-index: var(--layer-tuto);
   width: var(--tuto-guide-size);
   height: var(--tuto-guide-size);
+  translate: var(--tuto-guide-middle) var(--tuto-guide-middle);
   rotate: var(--tuto-guide-turn);
   pointer-events: none;
 }

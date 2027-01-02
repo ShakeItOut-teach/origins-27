@@ -64,9 +64,9 @@
 
 .guide-thread {
   position: absolute;
-  right: 0;
+  right: max(0px, 50% - 210px);
   bottom: -1px;
-  left: 0;
+  left: max(0px, 50% - 210px);
   display: flex;
   align-items: end;
   gap: 2px;
@@ -175,6 +175,10 @@
   pointer-events: auto;
 }
 
+.note .button[data-guide-go] {
+  padding-inline: var(--space-6);
+}
+
 .guide .button-quiet {
   background: var(--panel);
 }
@@ -185,7 +189,15 @@
 }
 
 .guide-answers {
-  grid-template-columns: 1fr 1fr;
+  flex: none;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.guide-answers .button {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  font-size: var(--font-size-2);
 }
 
 .guide-words {

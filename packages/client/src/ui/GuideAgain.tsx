@@ -32,7 +32,7 @@ export function GuideAgain(props: {
       <div className="guide-said">
         <p role="status">{guideText(lang, "guide.again")}</p>
       </div>
-      <div className="guide-acts guide-answers">
+      <div className="guide-answers">
         <button
           type="button"
           className="button button-quiet"

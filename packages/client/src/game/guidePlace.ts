@@ -1,7 +1,7 @@
 import type { Span } from "./tutorialReveal";
 
 export const GUIDE_SIZE = 52;
-const UNIT = GUIDE_SIZE / 32;
+const SHAPE_UNITS = 32;
 const TIP_UNITS = 15.9;
 const LEAN = -35;
 const BODY: readonly (readonly [along: number, radius: number])[] = [
@@ -39,6 +39,7 @@ export interface Ground {
   readonly blocks: readonly Block[];
   readonly room: Span;
   readonly round?: boolean;
+  readonly size?: number;
 }
 
 interface Disc {
@@ -52,12 +53,13 @@ function heading(turn: number): { readonly x: number; readonly y: number } {
   return { x: Math.sin(angle), y: -Math.cos(angle) };
 }
 
-export function bodyAt({ x, y, turn }: Place): readonly Disc[] {
+export function bodyAt({ x, y, turn }: Place, size = GUIDE_SIZE): readonly Disc[] {
   const way = heading(turn);
+  const unit = size / SHAPE_UNITS;
   return BODY.map(([along, radius]) => ({
-    x: x - way.x * along * UNIT,
-    y: y - way.y * along * UNIT,
-    r: radius * UNIT,
+    x: x - way.x * along * unit,
+    y: y - way.y * along * unit,
+    r: radius * unit,
   }));
 }
 
@@ -72,10 +74,10 @@ const isInside = ({ x, y, r }: Disc, room: Span): boolean =>
 
 export function costOf(
   place: Place,
-  { target, blocks, room }: Ground,
+  { target, blocks, room, size }: Ground,
   most = Number.POSITIVE_INFINITY,
 ): number {
-  const body = bodyAt(place);
+  const body = bodyAt(place, size);
   const count = (span: Span): number => body.filter((disc) => !isInside(disc, span)).length;
   let sum = count(room) * OUTSIDE + count(target) * BESIDE;
   if (sum >= most) return sum;
@@ -92,7 +94,8 @@ const ON_ROUND = ANGLES.map((angle) => {
   return { x: (1 + x) / 2, y: (1 + y) / 2 };
 });
 
-function* placesOn({ target, round }: Ground): Generator<Place> {
+function* placesOn({ target, round, size = GUIDE_SIZE }: Ground): Generator<Place> {
+  const tip = (TIP_UNITS * size) / SHAPE_UNITS;
   for (const angle of ANGLES) {
     const turn = angle - LEAN;
     const way = heading(turn);
@@ -101,8 +104,8 @@ function* placesOn({ target, round }: Ground): Generator<Place> {
       const high = target.bottom - target.top - 2 * inset;
       for (const at of round === true ? ON_ROUND : IN_BOX)
         yield {
-          x: target.left + inset + wide * at.x - way.x * TIP_UNITS * UNIT,
-          y: target.top + inset + high * at.y - way.y * TIP_UNITS * UNIT,
+          x: target.left + inset + wide * at.x - way.x * tip,
+          y: target.top + inset + high * at.y - way.y * tip,
           turn,
         };
     }

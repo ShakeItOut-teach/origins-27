@@ -116,6 +116,16 @@ describe("le guide du tuto (ADR 0137, ADR 0235)", () => {
     expect(root("./TutorialGuideShape.css")).toContain("--tuto-guide-size: 52px;");
   });
 
+  it("plus petite sous 360 px, elle garde son milieu : ses réglages de place valent toujours (ADR 0289)", () => {
+    const narrow = sheet("./TutorialGuideShape.css").split("@media (max-width: 359px) {")[1] ?? "";
+    expect(narrow).toContain("--tuto-guide-size: 40px;");
+    expect(root("./TutorialGuideShape.css")).toContain(
+      "--tuto-guide-middle: calc((52px - var(--tuto-guide-size)) / 2);",
+    );
+    const moved = "  translate: var(--tuto-guide-middle) var(--tuto-guide-middle);";
+    expect(sheet("./TutorialGuideArt.css").split(moved)).toHaveLength(3);
+  });
+
   it("il ne change la marge d'aucun bouton : aucun libellé ne bouge quand il se pose (G-51)", () => {
     const css = sheet("./TutorialGuideArt.css");
     const spaced = [...css.matchAll(/([^{}]+)\{[^{}]*(?:padding|margin)[^{}]*\}/g)];

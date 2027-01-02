@@ -257,6 +257,14 @@ describe("la bande du guide (ADR 0283)", () => {
     expect(declared(narrow, sound, "visibility")).toBe("hidden");
   });
 
+  it("reproposée, l'aide se répond dans la bande : rien du jeu n'est caché (ADR 0289)", () => {
+    const css = readSheet("../ui/Guide.css");
+    expect(declared(css, ".guide-answers", "display")).toBe("flex");
+    expect(declared(css, ".guide-answers", "position")).toBeNull();
+    expect(declared(css, ".guide-answers .button", "min-height")).toBe("44px");
+    expect(readSheet("../ui/GuideAgain.tsx")).not.toContain("guide-acts");
+  });
+
   it("les deux boutons d'une astuce font 44 px, avec un texte de 13 px (G-11)", () => {
     const css = readSheet("../ui/Guide.css");
     expect(declared(css, ".guide-tips .button", "min-height")).toBe("44px");

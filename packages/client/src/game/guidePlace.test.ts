@@ -50,6 +50,24 @@ describe("la petite cellule touche sa cible et ne couvre rien d'autre (ADR 0283)
     expect(gap(place, MAP_TAB)).toBeLessThanOrEqual(0);
   });
 
+  it("sous 360 px, plus petite, elle tient dans l'onglet sans toucher son nom (ADR 0289)", () => {
+    const target = box(1, 581, 105, 54);
+    const room = box(0, 0, 320, 640);
+    const blocks = [
+      part(box(0, 480, 320, 95)),
+      part(box(107, 581, 106, 54)),
+      { box: box(29, 609, 48, 28), weight: WEIGHT.own },
+      { box: box(40, 588, 26, 26), weight: WEIGHT.own },
+      { box: box(54, 578, 24, 24), weight: WEIGHT.own },
+    ];
+    const rest: Place = { x: 60, y: 553, turn: -110 };
+    const ground = { target, blocks, room, size: 40 };
+    const place = placeGuide(rest, ground);
+    expect(costOf(place, ground)).toBeLessThan(WEIGHT.text);
+    const [small = [], tall = []] = [40, 52].map((size) => bodyAt(place, size).map(({ r }) => r));
+    expect(small.map((r) => r * 1.3)).toEqual(tall.map((r) => expect.closeTo(r) as number));
+  });
+
   it.each([
     ["en haut à gauche", box(12, 100, 60, 60)],
     ["en haut à droite", box(340, 100, 60, 60)],

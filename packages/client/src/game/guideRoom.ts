@@ -105,7 +105,8 @@ export function groundOf(target: Element): Ground {
     ...textBlocks(root, target, near),
   ];
   const round = getComputedStyle(target).borderRadius === "50%";
-  return { target: box, blocks, room: roomAround(target), round };
+  const size = Number.parseFloat(getComputedStyle(target, "::after").width) || GUIDE_SIZE;
+  return { target: box, blocks, room: roomAround(target), round, size };
 }
 
 function originOf(target: HTMLElement): { x: number; y: number; scale: number } {
