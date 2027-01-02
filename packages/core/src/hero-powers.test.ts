@@ -55,36 +55,33 @@ function guardedBy(state: PlayerState, hero: HeroId, owned = OWN): PlayerState {
 }
 
 describe("le pouvoir des Légendaires et des Mythiques (ADR 0293)", () => {
-  it("les trois premiers, de zéro à cinq étoiles : un point de plus à chaque étoile", () => {
-    expect(STARS.map((stars) => giftOf(LIOPLEURODON, stars, "attack"))).toEqual([
-      12, 13, 14, 15, 16, 17,
+  it("les neuf pouvoirs, de zéro à cinq étoiles : une seule pente, du simple au double au moins", () => {
+    const ends = (hero: HeroId) =>
+      Object.fromEntries(
+        heroGifts(hero, 0).map(({ stat, percent }) => [
+          stat,
+          [percent, giftOf(hero, 2, stat), giftOf(hero, HEROES.maxStars, stat)],
+        ]),
+      );
+    expect(POWERFUL.map(ends)).toEqual([
+      { attack: [10, 18, 30], losses: [-4, -6, -9] },
+      { losses: [-7, -11, -17] },
+      { attack: [10, 16, 25], losses: [-10, -16, -25] },
+      { travelTime: [-10, -16, -25], losses: [-6, -10, -16] },
+      { attack: [12, 20, 32], losses: [-8, -12, -18] },
+      { attack: [16, 26, 41], defense: [16, 26, 41] },
+      { defense: [10, 16, 25], losses: [-7, -11, -17] },
+      { attack: [14, 22, 34], defense: [14, 22, 34] },
+      { defense: [14, 24, 39], losses: [-8, -12, -18] },
     ]);
-    expect(STARS.map((stars) => giftOf(MOSASAURE, stars, "losses"))).toEqual([
-      -15, -16, -17, -18, -19, -20,
-    ]);
-    expect(STARS.map((stars) => giftOf(MEGALODON, stars, "attack"))).toEqual([
-      15, 16, 17, 18, 19, 20,
-    ]);
-    expect(STARS.map((stars) => giftOf(MEGALODON, stars, "losses"))).toEqual([
-      -20, -21, -22, -23, -24, -25,
-    ]);
-  });
-
-  it("les autres effets, de zéro à cinq étoiles", () => {
-    const ends = (hero: HeroId) => [heroGifts(hero, 0), heroGifts(hero, HEROES.maxStars)];
-    const one = (stat: StatId, from: number, to: number) => [
-      [{ stat, percent: from }],
-      [{ stat, percent: to }],
-    ];
-    const two = (first: [StatId, number, number], second: [StatId, number, number]) =>
-      [1, 2].map((end) => [first, second].map((gift) => ({ stat: gift[0], percent: gift[end] })));
-    expect(ends(LIOPLEURODON)).toEqual(two(["attack", 12, 17], ["losses", -7, -12]));
-    expect(ends("heros-xiphactinus")).toEqual(two(["travelTime", -15, -20], ["losses", -10, -15]));
-    expect(ends("heros-sarcosuchus")).toEqual(two(["defense", 14, 19], ["losses", -10, -15]));
-    expect(ends("heros-jaekelopterus")).toEqual(one("losses", -15, -20));
-    expect(ends("heros-livyatan")).toEqual(two(["attack", 20, 25], ["losses", -16, -21]));
-    expect(ends("heros-spinosaure")).toEqual(two(["attack", 20, 25], ["defense", 20, 25]));
-    expect(ends(LEEDSICHTHYS)).toEqual(two(["defense", 15, 20], ["losses", -20, -25]));
+    for (const hero of POWERFUL) {
+      for (const { stat, percent } of heroGifts(hero, 0)) {
+        const climb = STARS.map((stars) => Math.abs(giftOf(hero, stars, stat) ?? 0));
+        const steps = new Set(climb.slice(1).map((value, at) => value - (climb[at] ?? 0)));
+        expect(steps.size, hero).toBe(1);
+        expect(climb.at(-1), hero).toBeGreaterThanOrEqual(2 * Math.abs(percent));
+      }
+    }
   });
 
   it("chaque défenseur sert en défense : plus de force, ou moins de pertes", () => {
@@ -100,12 +97,12 @@ describe("le pouvoir des Légendaires et des Mythiques (ADR 0293)", () => {
   it("les pertes évitées par les deux héros réunis s'arrêtent à 25 %", () => {
     const best = { ...OWN, stars: HEROES.maxStars };
     const both = guardedBy(ledBy(player(), MEGALODON, best), LEEDSICHTHYS, best);
-    expect(heroPercent(both, "losses")).toBe(-50);
+    expect(heroPercent(both, "losses")).toBe(-43);
     expect(heroArmyPercent(both, "losses")).toBe(-HEROES.maxPowerPercent);
     const alone = ledBy(player(), MEGALODON, best);
-    expect(modifierPercent(both, "losses")).toBe(modifierPercent(alone, "losses"));
+    expect(heroArmyPercent(alone, "losses")).toBe(-25);
     const today = guardedBy(ledBy(player(), MOSASAURE), "heros-coelacanthe");
-    expect(heroArmyPercent(today, "losses")).toBe(-23);
+    expect(heroArmyPercent(today, "losses")).toBe(-15);
   });
 
   it("les onze autres gardent leur bonus propre, sans pouvoir, que leurs étoiles ne changent pas", () => {
@@ -136,7 +133,7 @@ describe("le pouvoir des Légendaires et des Mythiques (ADR 0293)", () => {
       for (const state of [base, fierce]) {
         const spared = (stars: number) =>
           heroPercent(ledBy(state, MOSASAURE, { ...OWN, level, stars }), "losses");
-        expect([spared(0), spared(3)]).toEqual([-15, -18]);
+        expect([spared(0), spared(3)]).toEqual([-7, -13]);
       }
     }
   });

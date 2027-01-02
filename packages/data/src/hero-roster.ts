@@ -115,8 +115,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "critical",
       effects: [
-        { stat: "attack", percent: 12, perStar: 1 },
-        { stat: "losses", percent: -7, perStar: -1 },
+        { stat: "attack", percent: 10, perStar: 4 },
+        { stat: "losses", percent: -4, perStar: -1 },
       ],
     },
   },
@@ -124,7 +124,7 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     rarity: "legendary",
     role: "attack",
     unique: null,
-    power: { id: "dodge", effects: [{ stat: "losses", percent: -15, perStar: -1 }] },
+    power: { id: "dodge", effects: [{ stat: "losses", percent: -7, perStar: -2 }] },
   },
   "heros-megalodon": {
     rarity: "mythic",
@@ -133,8 +133,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "jaws",
       effects: [
-        { stat: "attack", percent: 15, perStar: 1 },
-        { stat: "losses", percent: -20, perStar: -1 },
+        { stat: "attack", percent: 10, perStar: 3 },
+        { stat: "losses", percent: -10, perStar: -3 },
       ],
     },
   },
@@ -145,8 +145,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "sprint",
       effects: [
-        { stat: "travelTime", percent: -15, perStar: -1 },
-        { stat: "losses", percent: -10, perStar: -1 },
+        { stat: "travelTime", percent: -10, perStar: -3 },
+        { stat: "losses", percent: -6, perStar: -2 },
       ],
     },
   },
@@ -157,8 +157,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "scales",
       effects: [
-        { stat: "defense", percent: 14, perStar: 1 },
-        { stat: "losses", percent: -10, perStar: -1 },
+        { stat: "defense", percent: 10, perStar: 3 },
+        { stat: "losses", percent: -7, perStar: -2 },
       ],
     },
   },
@@ -166,7 +166,13 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     rarity: "legendary",
     role: "defense",
     unique: null,
-    power: { id: "dodge", effects: [{ stat: "losses", percent: -15, perStar: -1 }] },
+    power: {
+      id: "claws",
+      effects: [
+        { stat: "attack", percent: 14, perStar: 4 },
+        { stat: "defense", percent: 14, perStar: 4 },
+      ],
+    },
   },
   "heros-livyatan": {
     rarity: "mythic",
@@ -175,8 +181,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "jaws",
       effects: [
-        { stat: "attack", percent: 20, perStar: 1 },
-        { stat: "losses", percent: -16, perStar: -1 },
+        { stat: "attack", percent: 12, perStar: 4 },
+        { stat: "losses", percent: -8, perStar: -2 },
       ],
     },
   },
@@ -187,8 +193,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "sail",
       effects: [
-        { stat: "attack", percent: 20, perStar: 1 },
-        { stat: "defense", percent: 20, perStar: 1 },
+        { stat: "attack", percent: 16, perStar: 5 },
+        { stat: "defense", percent: 16, perStar: 5 },
       ],
     },
   },
@@ -199,8 +205,8 @@ export const ROSTER: Readonly<Record<HeroId, z.infer<typeof HeroSchema>>> = {
     power: {
       id: "colossus",
       effects: [
-        { stat: "defense", percent: 15, perStar: 1 },
-        { stat: "losses", percent: -20, perStar: -1 },
+        { stat: "defense", percent: 14, perStar: 5 },
+        { stat: "losses", percent: -8, perStar: -2 },
       ],
     },
   },

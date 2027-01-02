@@ -7484,3 +7484,90 @@ qu'un Mythique. Le joueur de l'essai reçoit toujours 70 essences mythiques, par
 Le plus petit qui passe est « un sur deux ». Aucun ne donne une étoile : il en faut 500, et aucun des 400 joueurs n'atteint 100. La dernière ligne sort des « 3 à 10 » essences choisies par le propriétaire.
 
 **À surveiller.** Huit pouvoirs sur neuf évitent maintenant des pertes : c'est ce que le tournoi récompense, et cela les rend un peu moins différents. La défense du pilleur face au petit monte de 2,30 à 2,46.
+
+## 2027-01-02 — Les étoiles changent plus le héros (ADR 0293, proposé)
+
+**Intention :** le propriétaire, devant le tableau des neuf : « Le nombre d'étoiles change trop peu le héros. J'aimerais partir de plus bas mais augmenter plus avec les étoiles en plus ». Lu pour les pouvoirs
+seulement (lecture de la session qui coordonne). Chaque pouvoir au moins doublé en cinq étoiles, sa valeur à 2 étoiles proche du réglage d'avant, les Légendaires devant Dunkleosteus dès 2 étoiles, chaque Mythique au-dessus de chaque
+Légendaire à étoiles égales.
+
+**Changement :** les neuf pouvoirs (tableau de l'ADR 0293). Jaekelopterus passe d'Esquive à « Pinces » : attaque et défense. Dans le schéma, un Mythique pèse plus lourd qu'un Légendaire à zéro et à cinq étoiles, un point de
+pertes comptant pour trois ; un effet double au moins ; deux effets au plus ; la limite de 25 % ne porte plus sur l'attaque et la défense, déjà tenues par le plafond de l'armée.
+
+**Mesure, chaque héros, niveau 8** (valeur au tournoi, en pour cent d'armée en plus ; 16 armées ; le pas est de 0,2 environ) :
+
+| Héros, réglage d'avant → nouveau | 0 étoile   | 1          | 2           | 3           | 5           |
+| -------------------------------- | ---------- | ---------- | ----------- | ----------- | ----------- |
+| Dunkleosteus, Épique, non touché | 6,6        | 6,6        | 6,7         | 6,8         | 7,1         |
+| Liopleurodon                     | 6,9 → 6,0  | 7,4 → 6,8  | 7,5 → 7,6   | 8,3 → 8,1   | 9,1 → 9,4   |
+| Mosasaure                        | 7,9 → 6,1  | 8,3 → 6,7  | 8,6 → 7,5   | 9,2 → 8,2   | 9,9 → 9,2   |
+| Xiphactinus                      | 6,8 → 6,1  | 7,3 → 6,7  | 7,5 → 7,2   | 8,2 → 7,7   | 9,0 → 9,2   |
+| Sarcosuchus                      | 6,7 → 5,7  | 7,3 → 6,5  | 7,5 → 7,5   | 8,3 → 8,3   | 9,0 → 9,6   |
+| Jaekelopterus                    | 6,9 → 5,8  | 7,4 → 6,4  | 7,6 → 7,3   | 8,1 → 8,3   | 8,9 → 9,6   |
+| Mégalodon                        | 10,2 → 7,7 | 11,0 → 9,0 | 11,4 → 10,0 | 12,0 → 10,8 | 13,1 → 13,1 |
+| Livyatan                         | 9,7 → 7,4  | 10,0 → 8,3 | 10,7 → 9,1  | 11,2 → 10,2 | 12,2 → 11,4 |
+| Spinosaure                       | 7,4 → 6,9  | 7,8 → 7,8  | 8,3 → 8,8   | 8,8 → 9,0   | 8,9 → 9,7   |
+| Leedsichthys                     | 8,9 → 6,7  | 9,5 → 7,5  | 10,0 → 8,7  | 10,5 → 9,3  | 11,6 → 11,2 |
+
+Au niveau 1, même héros, 0, 1, 2, 3 et 5 étoiles : Dunkleosteus 6,3 6,3 6,5 6,6 6,6 ; le plus faible des Légendaires 5,4 5,8 6,5 6,8 8,0. Sans étoile, un Légendaire vaut donc 0,5 à 0,9 de moins que l'Épique ; à deux
+étoiles il est au moins à égalité au niveau 1, et devant de 0,4 à 0,9 au niveau 8. Au niveau 15, à partir de 3 étoiles, Spinosaure passe sous certains Légendaires : sa force bute sur le plafond de 25 %.
+
+**Mesure, les saisons** (8 mondes, médianes au jour 27, 10 parties par jour pour le joueur présent ; 24 mondes là où c'est écrit) :
+
+|                                                                                | Avant les pouvoirs | Réglage d'avant | Nouveau     |
+| ------------------------------------------------------------------------------ | ------------------ | --------------- | ----------- |
+| Attaque du pilleur face au petit                                               | × 2,87             | × 2,78          | × 2,83      |
+| Défense du pilleur face au petit                                               | × 2,16             | × 2,46          | × 2,25      |
+| Cellules perdues en sortie, pilleur                                            | 20 923             | 15 931          | 16 970      |
+| Part des héros dans la force du pilleur                                        | 18,5 %             | 20,4 %          | 21,4 %      |
+| Jour où le joueur présent a tout au rang 20, moyenne de 24 mondes              | 23,71              | 23,71           | 23,79       |
+| Jours en tête du joueur présent, 8 premiers mondes, médiane basse (limite 9)   | 8                  | 9               | 9           |
+| Jours en tête du joueur présent, 8 premiers mondes, moyenne                    | 8,9                | 9,1             | 8,6         |
+| Jours en tête du joueur présent, 24 mondes, médiane et moyenne                 | 7,5 et 7,71        | 9 et 7,96       | 8 et 7,67   |
+| Tournoi, duels gagnés par le pilleur, le même contre les quatre autres profils | 256 sur 256        | 256 sur 256     | 256 sur 256 |
+| `test:mondes`                                                                  | 38 sur 38          | 38 sur 38       | 38 sur 38   |
+
+**Le classement n'a pas de vraie marge sur les huit mondes de l'essai.** Quinze réglages essayés donnent 9 ou 9,5 ; aucun ne descend à 8. Sur 24 mondes, le joueur présent mène aussi longtemps qu'avant les pouvoirs. La limite
+n'a pas été touchée.
+
+**Cas extrême** (armées du jour 27, héros au niveau 8 contre niveau 2) :
+
+| Le pilleur face au petit                                                        | Attaque | Défense | Pertes | Tournoi |
+| ------------------------------------------------------------------------------- | ------- | ------- | ------ | ------- |
+| Sans héros                                                                      | × 3,03  | × 2,00  | × 1,00 | 8 sur 8 |
+| Mêmes géants, 0 étoile des deux côtés                                           | × 2,97  | × 1,99  | × 1,00 | 8 sur 8 |
+| Mégalodon 5 étoiles contre Liopleurodon 0 étoile                                | × 3,44  | × 2,01  | × 0,78 | 8 sur 8 |
+| Mégalodon et Leedsichthys 5 étoiles contre Liopleurodon et Sarcosuchus 0 étoile | × 3,44  | × 2,43  | × 0,85 | 8 sur 8 |
+
+Avec le réglage d'avant, la dernière ligne donnait × 3,36 et × 2,25. L'armée fait l'écart, les héros y ajoutent un huitième.
+
+**Les étoiles atteintes** sur le meilleur géant, à la fin de la saison. Modèle : 1 500 saisons de coffres par profil, un joueur qui mise tout sur son meilleur choix. C'est un plafond : les robots, qui dispersent leurs
+essences, font moins (petit 6, 3, 0, 0, 0 mondes sur 8 pour 1, 2, 3, 4, 5 étoiles ; moyen 7, 4, 3, 0, 0 ; pilleur 8, 5, 3, 1, 0).
+
+| Au moins     | 1 étoile | 2    | 3    | 4   | 5   |
+| ------------ | -------- | ---- | ---- | --- | --- |
+| Petit joueur | 93 %     | 31 % | 4 %  | 0 % | 0 % |
+| Joueur moyen | 99 %     | 55 % | 13 % | 2 % | 0 % |
+| Gros joueur  | 100 %    | 95 % | 42 % | 8 % | 0 % |
+
+Un Mythique atteint 1 étoile chez 18 à 23 % des joueurs, 2 étoiles chez 2 à 3 %. La 5e étoile est hors de portée : elle demande 1 500 d'ambre en tout, une saison en donne 1 208 à 1 498.
+
+**Proposé, non appliqué : l'étoile légendaire à 70 essences au lieu de 100**, former un héros restant à 100.
+
+| Au moins 2, 3, 4 étoiles | 100 (aujourd'hui) | 80           | 70           |
+| ------------------------ | ----------------- | ------------ | ------------ |
+| Petit joueur             | 31, 4, 0 %        | 40, 24, 4 %  | 82, 29, 4 %  |
+| Joueur moyen             | 55, 13, 2 %       | 95, 42, 8 %  | 95, 44, 37 % |
+| Gros joueur              | 95, 42, 8 %       | 95, 63, 40 % | 99, 94, 42 % |
+
+À 80, la montée se voit chez le joueur moyen ; à 70, chez le petit aussi. Coût mesuré à 70 sur 8 mondes : écart d'attaque entre pilleur et petit × 2,88 au lieu de × 2,83, part des héros du pilleur 22,4 % au lieu de 21,4 %. Dans cette mesure le
+double d'un héros rend aussi 70 au lieu de 100, et les robots petits n'y gagnent rien. Il faut un champ à part dans les données, donc une petite règle du moteur : `cells` sert aujourd'hui aux deux. Le classement à 70 n'a pas été mesuré.
+
+**Ce que j'ai essayé de casser :**
+
+- Mythique contre Légendaire : au niveau 15, dès 3 étoiles, Spinosaure passe sous Sarcosuchus et les autres (jusqu'à 1,0). Aucun robot n'y arrive. Au niveau 8, à 5 étoiles, l'avance n'est que de 0,1, dans le bruit.
+- Niveau 1, 2 étoiles : Jaekelopterus est à égalité avec Dunkleosteus (6,5), pas devant.
+- Mosasaure, déjà en ligne avec −15 % de pertes, tomberait à −7 % sans étoile. Une mise en ligne en pleine saison retirerait un acquis.
+- L'essai « les essences seules ne forment presque jamais un Légendaire » reste rouge (27 contre 30 attendu) depuis l'ajout des six géants. Seuil non touché.
+
+**À surveiller :** les jours en tête après la mise en ligne, et la part des joueurs à 2 étoiles et plus au jour 14.

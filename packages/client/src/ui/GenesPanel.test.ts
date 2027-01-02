@@ -48,7 +48,7 @@ const MOBILITY: readonly MutationId[] = ["swiftCilia", "quickDivision", "flagell
 
 function led(base: PlayerState): PlayerState {
   const hero = { level: 1, stars: 0, experience: 0 };
-  const owned = { "heros-mosasaure": hero, "heros-coelacanthe": hero };
+  const owned = { "heros-mosasaure": { ...hero, stars: 4 }, "heros-coelacanthe": hero };
   const slots = { offense: "heros-mosasaure", defense: "heros-coelacanthe" } as const;
   return { ...base, heroes: { ...base.heroes, owned, ...slots } };
 }

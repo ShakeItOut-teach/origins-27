@@ -6,6 +6,7 @@ export const HERO_POWERS = [
   "dodge",
   "sprint",
   "scales",
+  "claws",
   "jaws",
   "sail",
   "colossus",
@@ -49,6 +50,9 @@ interface PowerRules {
 }
 
 const POWER_RARITIES: readonly string[] = ["legendary", "mythic"];
+const MOST_EFFECTS = 2;
+const LOSSES_WEIGHT = 3;
+const CAPPED_BY_THE_ARMY: ReadonlySet<string> = new Set(["attack", "defense"]);
 
 const powersOf = (rules: PowerRules): readonly (PoweredHero & { readonly power: HeroPower })[] =>
   Object.values(rules.heroes).flatMap((hero) =>
@@ -68,10 +72,16 @@ export function powersGrowUnderTheirCap(rules: PowerRules): boolean {
     const stats = new Set(effects.map(({ stat }) => stat));
     return (
       effects.length > 0 &&
+      effects.length <= MOST_EFFECTS &&
       stats.size === effects.length &&
-      effects.every(({ percent, perStar }) => {
-        const top = percent + perStar * rules.maxStars;
-        return percent * perStar > 0 && Math.abs(top) <= rules.maxPowerPercent;
+      effects.every(({ stat, percent, perStar }) => {
+        const gained = perStar * rules.maxStars;
+        const capped = CAPPED_BY_THE_ARMY.has(stat);
+        return (
+          percent * perStar > 0 &&
+          Math.abs(gained) >= Math.abs(percent) &&
+          (capped || Math.abs(percent + gained) <= rules.maxPowerPercent)
+        );
       })
     );
   });
@@ -85,25 +95,19 @@ export function samePowerSameStats(rules: PowerRules): boolean {
   );
 }
 
-const weight = (effects: Effects): number =>
-  effects.reduce((sum, { percent }) => sum + Math.abs(percent), 0);
-
-const strictlyAbove = (mythic: Effects, legendary: Effects): boolean =>
-  mythic.length >= legendary.length &&
-  weight(mythic) > weight(legendary) &&
-  legendary.every(({ stat, percent, perStar }) => {
-    const same = mythic.find((effect) => effect.stat === stat);
-    return (
-      same === undefined ||
-      (Math.abs(same.percent) > Math.abs(percent) && Math.abs(same.perStar) >= Math.abs(perStar))
-    );
-  });
+const weight = (effects: Effects, stars: number): number =>
+  effects.reduce((sum, { stat, percent, perStar }) => {
+    const grown = Math.abs(percent + perStar * stars);
+    return sum + grown * (stat === "losses" ? LOSSES_WEIGHT : 1);
+  }, 0);
 
 export function rarerPowersAreStronger(rules: PowerRules): boolean {
   const of = (rarity: string) =>
     powersOf(rules).flatMap((hero) => (hero.rarity === rarity ? [hero.power.effects] : []));
-  return of("mythic").every((mythic) =>
-    of("legendary").every((legendary) => strictlyAbove(mythic, legendary)),
+  return [0, rules.maxStars].every((stars) =>
+    of("mythic").every((mythic) =>
+      of("legendary").every((legendary) => weight(mythic, stars) > weight(legendary, stars)),
+    ),
   );
 }
 

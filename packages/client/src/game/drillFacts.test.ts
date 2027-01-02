@@ -38,7 +38,7 @@ function hardened(survival: number, led = false): PlayerState {
   const hero = { level: 1, stars: 0, experience: 0 };
   const team = {
     ...base.heroes,
-    owned: { "heros-mosasaure": hero, "heros-coelacanthe": hero },
+    owned: { "heros-mosasaure": { ...hero, stars: 4 }, "heros-coelacanthe": hero },
     offense: "heros-mosasaure",
     defense: "heros-coelacanthe",
   } as const;
