@@ -59,6 +59,13 @@ describe("les phrases du guide (ADR 0279, 0283)", () => {
       expect([key, marks(enGuidePage[key])]).toEqual([key, marks(frGuidePage[key])]);
   });
 
+  it("devant les troupes, chaque phrase dit le geste (ADR 0288)", () => {
+    for (const key of ["guide.defense", "guide.carry", "guide.attack"] as const) {
+      expect(frGuidePage[key]).toMatch(/^Touchez /);
+      expect(enGuidePage[key]).toMatch(/^Tap /);
+    }
+  });
+
   it("sans point d'exclamation, sans félicitations, et aucun trou laissé vide", () => {
     each((lang, key) => {
       expect(bare(lang, key)).not.toMatch(/[!{}*[\]|]|élicitation|ongratulation/);

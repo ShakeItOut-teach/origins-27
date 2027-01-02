@@ -6,7 +6,8 @@ coffres), l'ordre des premiers paliers de l'ADR 0112 (gènes), et la date du pal
 l'ADR 0236 (point 3 et « À l'écran » : l'heure offerte est donnée à la naissance et sert aussi aux
 premières troupes) et l'ADR 0235 (le message d'accueil, et ce que le guide montre ensuite). La place et les
 phrases du guide sont changées par l'ADR 0283. L'ADR 0284 change le point 9 : à la première chasse et à la
-première attaque, plus de « Marche 1 » ni de « Tout » à toucher.
+première attaque, plus de « Marche 1 » ni de « Tout » à toucher. L'ADR 0288 change l'ordre des trois rôles
+devant les troupes.
 
 ## Contexte
 

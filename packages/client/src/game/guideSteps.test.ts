@@ -47,7 +47,7 @@ describe("l'ordre du guide (ADR 0279)", () => {
     const path = [
       ...["mitochondrion-start", "mitochondrion-finish", "ribosome-start", "ribosome-finish"],
       ...["names", "nucleus-start", "nucleus-finish", "nursery-start", "nursery-finish"],
-      ...["attack", "defense", "carry", "train", "send", "marches", "harvest"],
+      ...["defense", "carry", "attack", "train", "send", "marches", "harvest"],
       ...["harvest-report", "symbiosome-start", "symbiosome-finish", "chests", "march"],
       ...["hunt", "hunt-report", "raid", "raid-report", "night", "quest", "end"],
     ];

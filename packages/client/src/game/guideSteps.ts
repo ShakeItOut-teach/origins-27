@@ -162,9 +162,9 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
   },
   ...works("Nucleus", "nucleus", 2, "guide.nucleus"),
   ...works("Divide", "nursery", 1, "guide.nursery"),
-  meets("attack", role("frappe"), "guide.attack"),
   meets("defense", role("defend"), "guide.defense"),
   meets("carry", role("porte", "file"), "guide.carry"),
+  meets("attack", role("frappe"), "guide.attack"),
   {
     id: "train",
     chapter: "Divide",
