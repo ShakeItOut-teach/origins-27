@@ -17,6 +17,8 @@ export const CLOSERS: readonly GuideAim[] = [
 ];
 const COMING = '[data-sheet-wait], [data-testid="on-demand-wait"]';
 
+const ATTACK = '.of-nursery [data-testid="troop-role-frappe"][aria-pressed="true"]';
+
 const isShown = (element: Element): boolean => element.getClientRects().length > 0;
 
 export const frontVeil = (): Element | null =>
@@ -154,5 +156,6 @@ export const lookOf = (state: PlayerState, seen: ReadonlySet<string>): GuideLook
   seen,
   scene: frontVeil()?.matches(".capsule-veil") === true,
   late: false,
+  isAttack: document.querySelector(ATTACK) !== null,
   opening: openingShown(),
 });

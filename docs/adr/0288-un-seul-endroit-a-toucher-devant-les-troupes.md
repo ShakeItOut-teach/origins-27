@@ -14,8 +14,9 @@ neuve. La phrase disait « La tueuse attaque. », ce qui n'est pas une action ; 
 
 ## Décision
 
-1. L'ordre des trois rôles devient défense, transport, attaque. Chaque toucher change ce qu'on voit, et
-   le dernier laisse la cellule qui attaque choisie, prête à naître.
+1. L'ordre des trois rôles devient défense, vitesse, attaque. Chaque toucher change ce qu'on voit, et
+   le dernier laisse la cellule qui attaque choisie, prête à naître. Fiche rouverte sur « Attaque » déjà
+   choisi : le guide passe tout de suite à la naissance.
 2. Chaque phrase commence par l'action et reprend le mot écrit sur l'onglet à toucher : « Touchez
    « Blindage » : la Cuirassée défend. » Avec « Touchez la protectrice », 31 parties sur 130 se
    sont encore arrêtées ici : ce mot n'est écrit nulle part à l'écran, et le joueur refermait la fiche.

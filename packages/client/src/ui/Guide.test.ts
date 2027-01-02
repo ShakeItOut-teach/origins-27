@@ -6,7 +6,7 @@ import type { ComponentProps, FunctionComponent, ReactElement, ReactNode } from 
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { guideDesk } from "../game/guideDesk";
-import { frontVeil } from "../game/guideHold";
+import { frontVeil, lookOf } from "../game/guideHold";
 import { mountLive } from "../game/liveHooks.fixture";
 import { declared } from "../game/sheetRules";
 import { soundSettings } from "../game/soundSettings";
@@ -98,6 +98,17 @@ describe("une fenêtre de devant (ADR 0279)", () => {
     shown.delete(".veil");
     shown.set(TAB, [new FakeElement(["button"])]);
     expect(after(400)?.props["data-step"]).toBe("mitochondrion-start");
+    unmount();
+  });
+});
+
+describe("l'onglet « Attaque » déjà choisi (ADR 0288)", () => {
+  it("se lit dans la fiche ouverte", () => {
+    const { shown, unmount } = guided(born);
+    expect(lookOf(born, new Set()).isAttack).toBe(false);
+    const tab = '.of-nursery [data-testid="troop-role-frappe"][aria-pressed="true"]';
+    shown.set(tab, [new FakeElement(["button"])]);
+    expect(lookOf(born, new Set()).isAttack).toBe(true);
     unmount();
   });
 });

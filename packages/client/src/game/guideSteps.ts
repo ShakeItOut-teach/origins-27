@@ -80,15 +80,19 @@ const trained = (state: PlayerState): boolean =>
 
 const TO_TROOPS = through([onCell("nursery"), CELL], { say: "guide.troops" });
 
-const meets = (id: string, at: string, say: GuideTextKey): GuideStep => ({
+const meets = (
+  id: string,
+  at: string,
+  say: GuideTextKey,
+  isMet: GuideStep["done"] = () => false,
+): GuideStep => ({
   id,
   chapter: "Divide",
-  done: ({ state, seen }) => seen.has(id) || trained(state),
+  done: (look) => look.seen.has(id) || trained(look.state) || isMet(look),
   aims: () => [{ at, say, marks: true }, ...TO_TROOPS],
 });
 
-const role = (...roles: readonly string[]): string =>
-  roles.map((one) => inSheet("nursery", `troop-role-${one}`)).join(", ");
+const role = (one: string): string => inSheet("nursery", `troop-role-${one}`);
 
 const leastOf = <T>(list: readonly T[], cost: (one: T) => number): T | undefined =>
   [...list].sort((one, other) => cost(one) - cost(other))[0];
@@ -163,8 +167,8 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
   ...works("Nucleus", "nucleus", 2, "guide.nucleus"),
   ...works("Divide", "nursery", 1, "guide.nursery"),
   meets("defense", role("defend"), "guide.defense"),
-  meets("carry", role("porte", "file"), "guide.carry"),
-  meets("attack", role("frappe"), "guide.attack"),
+  meets("carry", role("file"), "guide.carry"),
+  meets("attack", role("frappe"), "guide.attack", ({ isAttack }) => isAttack === true),
   {
     id: "train",
     chapter: "Divide",
