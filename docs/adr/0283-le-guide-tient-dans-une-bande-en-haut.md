@@ -3,7 +3,7 @@
 Date : 2027-01-01 · État : décidé par le propriétaire (01/01/2027) ; ce qui n'est pas entre guillemets
 est de Claude. Change les points 1, 4, 9 et 12 de l'ADR 0279. Change en partie l'ADR 0235 (point 5, la
 place de la petite cellule, et la mesure dans la page qu'il écartait), l'ADR 0281 (point 5, la place de la
-petite cellule) et l'ADR 0277 (point 1, les parties jouées). L'ADR 0288 change
+petite cellule), l'ADR 0092 (point 2, la place du cadre) et l'ADR 0277 (point 1, les parties jouées). L'ADR 0288 change
 les phrases des trois rôles.
 
 ## Contexte
@@ -51,7 +51,9 @@ l'onglet « Carte » :
 9. **La petite cellule touche sa cible et ne couvre rien d'autre** : ni bouton, ni image, ni jauge, ni chiffre, et pas
    non plus les mots, l'image et les chiffres de sa propre cible. Elle garde la place de sa feuille si elle est libre ;
    sinon `guidePlace.ts` cherche dans le vide de la cible, puis à cheval sur son bord, la place la moins gênante dans
-   l'écran. Au Centrosome, la rangée « Finir » laisse 40 px sous elle pendant cette étape, pour lui faire cette place.
+   l'écran. Le cadre, lui, se dessine dans l'élément, au lieu de 2 px autour (ADR 0092, point 2), sur les boutons du
+   bord de la carte, les rôles du Centrosome, les pages d'un onglet et la barre des onglets : dehors, il était
+   coupé par le bord de l'écran ou par un voisin. Au Centrosome, la rangée « Finir » laisse 40 px sous elle pendant cette étape, pour lui faire cette place.
 
 ## Conséquences
 

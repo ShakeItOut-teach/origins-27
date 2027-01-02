@@ -210,6 +210,8 @@ jamais la proie qu'il faut toucher pendant le combat.
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
   carte (le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Si cette place gêne, il prend la moins gênante, dans sa cible ou à cheval sur son bord (ADR 0283, point 9). Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.
+  Le cadre se dessine dans l'élément, au lieu de 2 px autour, là où un bord ou un voisin le couperait : bord de la
+  carte, rôles du Centrosome, pages d'un onglet, barre des onglets (ADR 0283, point 9).
   Quand plusieurs choix se valent (les rivaux à attaquer), il reste sur le premier. Tous portent un cadre
   double de 4 px, posé sur leur filet : il respire sur le premier, il est fixe sur les autres (ADR 0241). Au clavier, le
   cadre de l'élément montré passe à l'accent et ne respire plus tant qu'il a le focus.

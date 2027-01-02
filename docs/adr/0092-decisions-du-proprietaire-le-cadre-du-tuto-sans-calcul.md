@@ -8,6 +8,8 @@ Changé en partie par l'ADR 0235 (27/12/2026) : cette petite bactérie est plus 
 avance vers l'élément au rythme du cadre.
 Changé en partie par l'ADR 0241 (28/12/2026) : le cadre d'un rival (point 2) fait 4 points, posé sur
 son filet ; au clavier, le cadre prend la couleur du focus et ne respire plus tant qu'il l'a.
+Changé en partie par l'ADR 0283 (point 9) : là où un bord ou un voisin le coupait, le cadre (point 2) se
+dessine dans l'élément.
 
 ## Contexte
 

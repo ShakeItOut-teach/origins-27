@@ -27,6 +27,14 @@
   background: var(--signature);
 }
 
+.map-dock [data-tuto-ring],
+.map-tools .glyph-button[data-tuto-ring],
+.army-role[data-tuto-ring],
+.page-tabs [data-tuto-ring],
+.tabbar [data-tuto-ring] {
+  --tuto-offset: -5px;
+}
+
 .page:has([data-tuto-ring]) {
   overflow-x: clip;
 }
