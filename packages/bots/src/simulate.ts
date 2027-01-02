@@ -25,6 +25,7 @@ import type { PlayerState } from "@o27/core";
 import { BALANCE, energyShown, ORGANELLE_IDS, STRONG_AGAINST, TROOP_IDS } from "@o27/data";
 import type { Order } from "@o27/data";
 import { countEvents, emptyTally } from "./tally";
+import type { Tally } from "./tally";
 import { dueTutorials, earlyBoost, guidedOrder } from "./first-steps";
 import { genesToChoose } from "./genes";
 import {
@@ -146,6 +147,9 @@ const toUpgrade = (state: PlayerState): readonly Order[] =>
     organelle,
   }));
 
+const genesAfterRaid = (state: PlayerState, tally: Tally): Order | null =>
+  tally.firstRaidResultSeconds === null ? null : genesToChoose(state);
+
 /** Fait jouer un robot jusqu'à son but, ou jusqu'à `maxSeconds`. */
 export function simulate(
   profile: Profile,
@@ -218,7 +222,7 @@ export function simulate(
       });
       // Et les coffres de récompense qui l'attendent (ligue, quête de la veille), un par décision.
       if (state.chests.length > 0 && send({ type: "openReward", index: 0 }, now)) acted = true;
-      const genes = tally.firstRaidResultSeconds === null ? null : genesToChoose(state);
+      const genes = genesAfterRaid(state, tally);
       if (genes !== null && send(genes, now)) {
         mutationSeconds ??= second;
         acted = true;
