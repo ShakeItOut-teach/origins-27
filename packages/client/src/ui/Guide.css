@@ -80,6 +80,16 @@
   .guide-figure {
     display: none;
   }
+
+  [data-tuto-shake] .guide-figure {
+    display: block;
+    position: absolute;
+    right: 10px;
+  }
+
+  [data-tuto-shake] .guide-sound .line-icon {
+    visibility: hidden;
+  }
 }
 
 .guide-sound {

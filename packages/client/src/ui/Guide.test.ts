@@ -195,6 +195,15 @@ describe("la bande du guide (ADR 0283)", () => {
     expect(declared(css, shaken, "transform")).toBe("rotate(16deg)");
   });
 
+  it("sous 360 px, un toucher refusé fait revenir la petite cellule (G-15)", () => {
+    const narrow = readSheet("../ui/Guide.css").split("@media (max-width: 359px) {")[1] ?? "";
+    const figure = "[data-tuto-shake] .guide-figure";
+    expect(declared(narrow, figure, "display")).toBe("block");
+    expect(declared(narrow, figure, "position")).toBe("absolute");
+    const sound = "[data-tuto-shake] .guide-sound .line-icon";
+    expect(declared(narrow, sound, "visibility")).toBe("hidden");
+  });
+
   it("les deux boutons d'une astuce font 44 px, avec un texte de 13 px (G-11)", () => {
     const css = readSheet("../ui/Guide.css");
     expect(declared(css, ".guide-tips .button", "min-height")).toBe("44px");
