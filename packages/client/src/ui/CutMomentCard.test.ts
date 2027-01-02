@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { formatFactor } from "../game/cutText";
 import { fillText, translate } from "../game/text";
+import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { CutMomentCard } from "./CutMomentCard";
 import { state } from "./mapView.fixture";
 
@@ -50,6 +51,14 @@ describe("votre cellule, le jour où la carte change", () => {
       expect(html, moment.type).toMatch(/cut-moment-cell"[^>]*><canvas/);
       expect(html, moment.type).not.toContain("/portrait/");
     }
+  });
+});
+
+describe("l'anneau de sa cellule (ADR 0281)", () => {
+  it("a la même épaisseur dans la fenêtre que sur la carte", () => {
+    const line = "border: 2.5px solid transparent";
+    expect(ruleOf(readSheet("../ui/CutMomentCard.css"), ".cut-moment-cell")).toContain(line);
+    expect(ruleOf(readSheet("../ui/MapView.css"), ".map-home-ring")).toContain(line);
   });
 });
 
