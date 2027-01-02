@@ -1,4 +1,4 @@
-import { createPlayer } from "@o27/core";
+import { createPlayer, deserializeState, serializeState } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type * as React from "react";
 import type { ComponentProps, ReactElement } from "react";
@@ -25,6 +25,11 @@ vi.mock("../cell/stillFace", async (original) => ({
 }));
 
 const state = createPlayer(1, 0, 0);
+const attach = (tree: unknown): void => {
+  const canvas = walk(tree).find((node) => node.type === "canvas") as
+    ReactElement<{ ref: { current: unknown } }> | undefined;
+  if (canvas !== undefined) canvas.props.ref.current = {};
+};
 
 beforeEach(() => {
   vi.mocked(paintFace).mockClear();
@@ -71,6 +76,18 @@ describe("la vraie cellule en haut à droite (ADR 0281)", () => {
   it("sans animation, l'ancien dessin ne reste pas posé sur la vraie cellule", () => {
     const styles = readSheet("../ui/TrueCell.css");
     expect(styles).toMatch(/\.true-cell-before \{[^}]*opacity: 0;/);
+  });
+
+  it("une réponse du serveur identique ne redessine pas la cellule", () => {
+    const given = { size: "icon", before: null } as const;
+    const mine: PlayerState = { ...state, pigment: "cobalt", mutations: ["thickWall"] };
+    const board = mountLive(TrueCellBoard, { ...given, state: mine }, attach);
+    expect(paintFace).toHaveBeenCalledTimes(1);
+    const again = deserializeState(serializeState(mine));
+    board.set({ ...given, state: again });
+    expect(paintFace).toHaveBeenCalledTimes(1);
+    board.set({ ...given, state: { ...again, mutations: ["thickWall", "swiftCilia"] } });
+    expect(paintFace).toHaveBeenCalledTimes(2);
   });
 
   it("ne se redessine que si la cellule change, pas quand une réserve bouge", () => {

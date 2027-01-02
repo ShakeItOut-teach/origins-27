@@ -6,10 +6,12 @@ export const frMarchesPage = {
   "march.ready": "Prête",
   "march.short": "Il manque {n}",
   "march.empty": "Vide",
-  "march.out": "En route\u00A0: {t}",
   "march.noHero": "Sans héros",
   "march.save": "Enregistrer",
   "march.pick": "Partir avec une marche",
+  "march.whyOut": "{m} · {s}. Prête à son retour.",
+  "march.whyEmpty":
+    "Une marche vide attend des cellules filles. Vos marches se règlent au {o:symbiosome}.",
   "march.leads": "Mène la marche {n}",
   "march.noteBalanced":
     "Équilibrée\u00A0: le jeu partage vos cellules libres en marches égales, avec de quoi attaquer et transporter. Celles qui défendent restent à la maison.",

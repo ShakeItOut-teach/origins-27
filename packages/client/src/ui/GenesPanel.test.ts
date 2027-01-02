@@ -68,6 +68,7 @@ const panel = (state: PlayerState, families = false, lang: Lang = "fr"): string 
       title: "Gènes",
       help: { text: "La règle.", gesture: "foldHelpGenes" },
       onOrder: nothing,
+      onOpenStore: nothing,
     }),
   );
 
@@ -118,6 +119,7 @@ const take = (state: PlayerState, picks: readonly MutationId[]): string =>
       picks,
       onPicks: nothing,
       onTake: nothing,
+      onOpenStore: nothing,
     }),
   );
 
@@ -179,6 +181,7 @@ describe("prendre une ligne", () => {
       picks,
       onPicks: nothing,
       onTake: nothing,
+      onOpenStore: nothing,
     });
     const view = mountLive(GeneRowTake, props(["swiftCilia", "thickWall"]));
     const find = (id: string): Marked | undefined =>

@@ -18,6 +18,7 @@ import { useBackKey } from "../game/useBackKey";
 import { CostLine } from "./CostLine";
 import { MissingBuildings } from "./MissingBuildings";
 import { MissingHint } from "./MissingHint";
+import { StorageHint } from "./StorageHint";
 import { WaitBadge } from "./WaitBadge";
 import "../theme/buttons.css";
 import "./GeneRowTake.css";
@@ -31,6 +32,7 @@ interface Props {
   readonly onPicks: (picks: readonly MutationId[]) => void;
   /** Prendre les gènes touchés, pour toujours. */
   readonly onTake: (picks: readonly MutationId[]) => void;
+  readonly onOpenStore: () => void;
 }
 
 /**
@@ -102,6 +104,7 @@ export function GeneRowTake(props: Props) {
       {offer.blocked === "needsOrganelle" && (
         <MissingBuildings lang={lang} missing={offer.missing} />
       )}
+      <StorageHint {...{ state, cost, lang }} onOpenStore={props.onOpenStore} />
       <MissingHint state={state} cost={cost} lang={lang} />
       <div className="gene-take-line">
         {picks.length > 1 && (

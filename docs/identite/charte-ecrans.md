@@ -139,7 +139,7 @@ lit est un minuteur, une pilule sur `--panel`, au filet, et les niveaux, des chi
 
 ### Carte
 
-La cellule du joueur, au centre de la goutte et à sa case dans l'océan, est celle de l'onglet Cellule (`cell/draw.ts`) : sa teinte, ses organites, ses évolutions, peinte une fois, immobile (`ui/MapCell.tsx`, ADR 0281), dans un anneau signature de 2,5 px sur la nuit.
+La cellule du joueur, au centre de la goutte et à sa case dans l'océan, est celle de l'onglet Cellule (`cell/draw.ts`) : sa teinte, ses organites, ses évolutions, peinte une fois, immobile (`ui/MapCell.tsx`, ADR 0281), dans un anneau signature de 2,5 px, sur l'eau sombre de la lame (`--slide-water`).
 
 La carte (ADR 0169) : la goutte, puis l'océan vu d'en haut, chaque zone une eau sombre de son palier (`--cut-water-*`). Les êtres sont des gravures dans l'anneau de leur couleur (§ 3) ; ce qui s'y lit est une étiquette (`--cut-pill`). Ni disque, ni couronne graduée, ni double filet.
 

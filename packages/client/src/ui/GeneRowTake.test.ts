@@ -13,6 +13,7 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { GeneGrid } from "./GeneGrid";
 import { GeneRowTake } from "./GeneRowTake";
 import { GenesPanel } from "./GenesPanel";
+import { StorageHint } from "./StorageHint";
 import { WaitBadge } from "./WaitBadge";
 import { propsOf, walk } from "./heldHooks.fixture";
 
@@ -75,6 +76,7 @@ function takeProps(picks: readonly MutationId[] = pair) {
     picks,
     onPicks: () => undefined,
     onTake: () => undefined,
+    onOpenStore: () => undefined,
   };
 }
 const press = (view: { readonly tree: () => unknown }, id: string): void => {
@@ -114,6 +116,7 @@ describe("le point or des gènes se pose sur ce qu'il faut toucher (ADR 0177)", 
       title: "Gènes",
       help: { text: "La règle.", gesture: "foldHelpGenes" as const },
       onOrder: () => undefined,
+      onOpenStore: () => undefined,
     });
     for (const id of touched) {
       const cell = geneGrid(start, [])
@@ -150,6 +153,34 @@ describe("le point or des gènes se pose sur ce qu'il faut toucher (ADR 0177)", 
   });
 });
 
+describe("un prix que la réserve ne peut pas contenir (G-13, G-38, ADR 0285)", () => {
+  const hintOf = (vacuole: number, onOpenStore: () => void) => {
+    const late: PlayerState = {
+      ...{ ...state, tier: 11 },
+      mutations: ["swiftCilia", "thickWall", "quickDivision", "thrift"],
+      organelles: { ...base.organelles, plasmid: 1, vacuole },
+    };
+    const panel = mountLive(GenesPanel, {
+      ...{ state: late, lang: "fr" as const, families: false, community: null, title: "Gènes" },
+      help: { text: "La règle.", gesture: "foldHelpGenes" as const },
+      ...{ onOrder: () => undefined, onOpenStore },
+    });
+    const take = propsOf(panel.tree(), GeneRowTake);
+    if (take === null) throw new Error("ligne attendue");
+    const hint = propsOf(mountLive(GeneRowTake, take).tree(), StorageHint);
+    return hint === null ? null : StorageHint(hint);
+  };
+
+  it("un prix de gènes plus grand que la réserve mène à la Vacuole", () => {
+    const opened = vi.fn();
+    const hint = hintOf(10, opened);
+    expect(part(hint, "storage-hint")).toBeDefined();
+    part(hint, "storage-hint-open")?.props.onClick?.();
+    expect(opened).toHaveBeenCalledTimes(1);
+    expect(part(hintOf(25, opened), "storage-hint")).toBeUndefined();
+  });
+});
+
 describe("la confirmation des gènes au clavier (F-11)", () => {
   it("la confirmation des gènes : le focus va à Revenir, revient sur Prendre, et reste dans la rubrique après la prise", () => {
     const view = mountLive(GeneRowTake, takeProps(), attach);
@@ -173,6 +204,7 @@ describe("la confirmation des gènes au clavier (F-11)", () => {
         title: "Gènes",
         help: { text: "La règle.", gesture: "foldHelpGenes" as const },
         onOrder: (order: unknown) => orders.push(order),
+        onOpenStore: () => undefined,
       },
       attach,
     );

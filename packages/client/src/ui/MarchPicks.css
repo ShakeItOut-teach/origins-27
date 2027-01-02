@@ -68,7 +68,8 @@
 }
 
 .march-pick:disabled {
-  background: transparent;
+  border-style: dashed;
+  background: var(--raised);
   color: var(--text-soft);
   cursor: default;
 }
@@ -78,11 +79,11 @@
 }
 
 @container send (max-width: 420px) {
-  .march-pick[data-status="out"] .hero-medal {
+  .march-pick:disabled :is(.hero-medal, .lead-none) {
     display: none;
   }
 
-  .march-pick[data-status="out"] .march-pick-count {
+  .march-pick:disabled .march-pick-count {
     grid-column: 1 / -1;
   }
 }

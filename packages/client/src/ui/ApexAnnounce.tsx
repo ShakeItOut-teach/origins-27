@@ -24,7 +24,7 @@ export function ApexAnnounce({ store, state, lang }: Props) {
   useEffect(
     () =>
       store.onEvents((events) => {
-        if (announcesApex(events)) setPhase("due");
+        if (announcesApex(events, store.getState())) setPhase("due");
       }),
     [store, setPhase],
   );

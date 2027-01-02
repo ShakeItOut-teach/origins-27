@@ -315,6 +315,8 @@ export function choosableRow(state: PlayerState): GeneRowOffer | null {
 }
 
 /** La dernière ligne de la grille vient d'être prise : les gènes sont tous choisis, l'APEX s'annonce. */
-export function announcesApex(events: readonly GameEvent[]): boolean {
-  return events.some((event) => event.type === "genesChosen" && event.row === GENE_ROWS);
+export function announcesApex(events: readonly GameEvent[], state: PlayerState): boolean {
+  const isLast = (event: GameEvent): boolean =>
+    event.type === "genesChosen" && event.row === GENE_ROWS;
+  return events.some(isLast) && rowDone(state, GENE_ROWS);
 }

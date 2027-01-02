@@ -279,6 +279,28 @@ describe("un « Finir » refusé dit pourquoi (F-05, G-38)", () => {
     );
   });
 
+  it("un lot de naissances déjà fini ne parle pas d'un chantier", () => {
+    const heard = hearing();
+    const born: PlayerState = {
+      ...working,
+      training: { troop: "armored", remaining: 5, nextAt: NOW + HOUR },
+    };
+    const view = mountLive(BoostTools, {
+      ...{ state: born, lang: "fr" as const, target: "training" as const, onOrder: () => true },
+    });
+    const finish: Order = {
+      ...{ type: "useBoost", target: "training" },
+      through: { goal: "finish", what: "hunter", level: 5 },
+    };
+    for (const listener of heard) listener(finish, "nothingToBoost");
+    const said = (walk(view.tree()) as Node[]).find(
+      ({ props }) => props["data-testid"] === "boost-refused-training",
+    )?.props.children;
+    expect(said).toBe(translate("fr", "boost.refused"));
+    expect(said).not.toMatch(/chantier/);
+    expect(translate("en", "boost.refused")).not.toMatch(/worksite/);
+  });
+
   it("refusé pendant que la fiche montre encore son chantier, qui a fini : la phrase suit le chantier suivant", () => {
     const heard: ((order: Order, code: string | null) => void)[] = [];
     held._currentValue = ((_: string, listener: (order: Order, code: string | null) => void) => {

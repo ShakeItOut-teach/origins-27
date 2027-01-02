@@ -10,14 +10,15 @@ import {
 } from "@o27/core/marches-page";
 import { contenders } from "@o27/core/hero-page";
 import { TROOP_IDS } from "@o27/data";
-import type { Order, TroopId } from "@o27/data";
+import type { HeroId, Order, TroopId } from "@o27/data";
 import { useState } from "react";
 import { factIcons, legendOf } from "../game/facts";
 import { noteGesture } from "../game/gestures";
 import { joinLegend, stripLegend } from "../game/heroStrip";
+import { heroName, rarityName, rarityOf } from "../game/heroView";
 import { leadMoveText, marchFacts, marchName } from "../game/marchFacts";
 import { marchText } from "../game/marchText";
-import { fillText } from "../game/text";
+import { fillText, formatCount, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { useParty } from "../game/useParty";
 import { FactView } from "./FactView";
@@ -31,11 +32,21 @@ import { SendSheet } from "./SendSheet";
 
 function elsewhereText(lang: Lang, others: number, posted: number): string | null {
   const said = [
-    ...(others > 0 ? [fillText(marchText(lang, "march.elsewhere"), { n: others })] : []),
-    ...(posted > 0 ? [fillText(marchText(lang, "march.posted"), { n: posted })] : []),
+    ...(others > 0
+      ? [fillText(marchText(lang, "march.elsewhere"), { n: formatCount(others, lang) })]
+      : []),
+    ...(posted > 0
+      ? [fillText(marchText(lang, "march.posted"), { n: formatCount(posted, lang) })]
+      : []),
   ];
   return said.length === 0 ? null : said.join(", ");
 }
+
+const leadText = (lang: Lang, hero: HeroId): string =>
+  fillText(translate(lang, "hero.stripLabel"), {
+    a: heroName(lang, hero),
+    b: rarityName(lang, rarityOf(hero)),
+  });
 
 export function MarchSheet(props: {
   readonly state: PlayerState;
@@ -57,7 +68,7 @@ export function MarchSheet(props: {
     (id) => pick.party[id] === Math.min(first.party[id], pool.troops[id]),
   );
   const same = hero === first.hero && isKept;
-  const party = isKept ? first.party : pick.party;
+  const party = isKept && state.marches.custom ? first.party : pick.party;
   const move = hero === null || hero === first.hero ? null : leadMove(state, hero, march);
   const facts = marchFacts(lang, marchForce(state, hero, pick.party));
   const led = contenders(state, "offense").length > 0;
@@ -67,10 +78,19 @@ export function MarchSheet(props: {
       testId="march-sheet"
       gesture="legendForecast"
       title={marchName(lang, march)}
-      figure={led && <LeadFigure hero={hero} stage="sheet" />}
-      facts={facts.map((fact) => (
-        <FactView key={fact.label} fact={fact} className="send-fact" />
-      ))}
+      figure={led && <LeadFigure hero={hero} stage="sheet" moves={hero === first.hero} />}
+      facts={
+        <>
+          {led && (
+            <span className="send-note send-empty" data-testid="march-hero">
+              {hero !== null && leadText(lang, hero)}
+            </span>
+          )}
+          {facts.map((fact) => (
+            <FactView key={fact.label} fact={fact} className="send-fact" />
+          ))}
+        </>
+      }
       entries={() =>
         joinLegend(
           lang,
@@ -87,7 +107,7 @@ export function MarchSheet(props: {
           label={marchText(lang, "march.save")}
           onSave={() => {
             if (!same && !onOrder({ type: "setMarch", march, hero, party })) return;
-            if (!same && hero !== null) noteGesture("heroPicked");
+            if (hero !== null && hero !== first.hero) noteGesture("heroPlaced");
             onClose();
           }}
         />
@@ -101,7 +121,8 @@ export function MarchSheet(props: {
             <HeroStrip
               {...{ state, lang, onOrder }}
               slot="offense"
-              gesture="heroPicked"
+              gesture="heroPlaced"
+              planned
               lead={hero}
               onLead={setHero}
             />

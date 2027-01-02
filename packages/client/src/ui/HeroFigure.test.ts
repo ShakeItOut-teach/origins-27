@@ -1,14 +1,29 @@
 import { HERO_IDS } from "@o27/data";
 import type { PlayerState } from "@o27/core";
+import type * as React from "react";
 import { createElement } from "react";
+import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { mayLive } from "../game/heroLife";
+import { heroName, rarityName, rarityOf } from "../game/heroView";
+import { mountLive } from "../game/liveHooks.fixture";
 import { servingImage } from "../game/marchFacts";
 import { DefenseView } from "./DefenseView";
+import { Dialog } from "./Dialog";
+import { GuardSheet } from "./GuardSheet";
+import { HeroFigure } from "./HeroFigure";
+import { HeroStrip } from "./HeroStrip";
 import { HeroTeam } from "./HeroTeam";
 import { MarchSheet } from "./MarchSheet";
+import { SendSheet } from "./SendSheet";
+import { propsOf } from "./heldHooks.fixture";
 import { growing, grown } from "./heroGrowth.fixture";
+
+vi.mock("react", async (original) => {
+  const real = await original<typeof React>();
+  return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
+});
 
 const disk = (
   globalThis as unknown as {
@@ -47,6 +62,24 @@ const team = (state: PlayerState): string =>
     createElement(HeroTeam, { ...common, state, onCollection: idle, help: null }),
   );
 
+const TIKTAALIK = "heros-tiktaalik";
+const drawn = (node: unknown): string =>
+  renderToStaticMarkup(createElement("div", null, node as ReactNode));
+const setting = () => {
+  const state = played();
+  const owned = { ...OWNED, [TIKTAALIK]: grown(1) };
+  const live = mountLive(MarchSheet, {
+    ...{ ...common, march: 0, onClose: idle },
+    state: { ...state, heroes: { ...state.heroes, owned } },
+  });
+  return {
+    lead: (hero: typeof TIKTAALIK | typeof LIMULE | null) =>
+      propsOf(live.tree(), HeroStrip)?.onLead?.(hero),
+    figure: () => drawn(propsOf(live.tree(), SendSheet)?.figure),
+    facts: () => drawn(propsOf(live.tree(), SendSheet)?.facts),
+  };
+};
+
 afterEach(() => {
   vi.unstubAllGlobals();
 });
@@ -71,6 +104,49 @@ describe("un héros obtenu et utilisé bouge (demande du 01/01/2027)", () => {
       expect(html).toContain(`src="/heros/${hero}.webp"`);
     }
     expect(wall(bare(played()))).not.toContain("/heros/anime/");
+  });
+
+  it("un héros seulement essayé dans le réglage d'une marche reste fixe", () => {
+    const march = setting();
+    expect(march.figure()).toContain(MOVING);
+    march.lead(TIKTAALIK);
+    expect(march.figure()).not.toContain("/heros/anime/");
+    expect(march.figure()).toContain(`src="/heros/${TIKTAALIK}.webp"`);
+    march.lead(LIMULE);
+    expect(march.figure()).toContain(MOVING);
+  });
+
+  it("la rareté du héros en place est écrite, à la Paroi et dans le réglage d'une marche (G-57)", () => {
+    expect(wall(played())).toContain(`hero-rarity-tag">${rarityName("fr", rarityOf(AMMONITE))}<`);
+    const march = setting();
+    for (const hero of [LIMULE, TIKTAALIK] as const) {
+      march.lead(hero);
+      const rarity = rarityName("fr", rarityOf(hero));
+      expect(march.facts()).toContain(`>${heroName("fr", hero)}, ${rarity}<`);
+    }
+    march.lead(null);
+    expect(march.facts()).toContain('class="send-note send-empty" data-testid="march-hero"></');
+  });
+
+  it("la fiche des cellules placées arrête le héros de la Paroi (F-16)", () => {
+    vi.stubGlobal("window", { visualViewport: null });
+    vi.stubGlobal("document", {});
+    const figure = { hero: AMMONITE, moving: `/heros/anime/${AMMONITE}.webp` } as const;
+    const place = mountLive(HeroFigure, { ...figure, stage: "place" });
+    const sheetOne = mountLive(HeroFigure, { ...figure, stage: "sheet" });
+    const moves = () => [place, sheetOne].map((one) => drawn(one.tree()).includes("/heros/anime/"));
+    const guard = mountLive(GuardSheet, { ...common, state: played(), onClose: idle });
+    const sending = propsOf(guard.tree(), SendSheet);
+    if (sending === null) throw new Error("fiche attendue");
+    const inside = propsOf(mountLive(SendSheet, sending).tree(), Dialog);
+    if (inside === null) throw new Error("dialogue attendu");
+    const beside = mountLive(Dialog, { ...inside, modal: false });
+    expect(moves()).toEqual([true, true]);
+    beside.unmount();
+    const open = mountLive(Dialog, inside);
+    expect(moves()).toEqual([false, true]);
+    open.unmount();
+    expect(moves()).toEqual([true, true]);
   });
 
   it("les lignes de marche gardent un petit portrait fixe", () => {

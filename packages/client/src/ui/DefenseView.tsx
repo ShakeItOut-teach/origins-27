@@ -44,7 +44,7 @@ function Defender({ state, lang, onOrder, onChests }: Props) {
       {contenders(state, "defense").length > 0 ? (
         <>
           <div className="guard-lead">
-            <LeadFigure hero={hero} stage="place" />
+            <LeadFigure {...{ hero, lang }} stage="place" />
             {hero !== null && <strong>{heroName(lang, hero)}</strong>}
           </div>
           <HeroSwap {...{ state, lang, onOrder }} slot="defense" gesture="heroPlaced">

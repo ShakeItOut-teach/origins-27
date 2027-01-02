@@ -82,6 +82,7 @@ describe("un choix pas encore envoyé se signale : le voyage au coffre l'attend 
       title: "Gènes",
       help: { text: "La règle.", gesture: "foldHelpGenes" },
       onOrder: nothing,
+      onOpenStore: nothing,
     });
     expect(drafted(live)).toBe(false);
     const grid = propsOf(live.tree(), GeneGrid);

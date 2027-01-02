@@ -1,10 +1,11 @@
 import { TROOP_IDS } from "@o27/data";
 import type { HeroId, Order, TroopId } from "@o27/data";
 import { describe, expect, it } from "vitest";
-import { createPlayer, marchLeads, marchViews, partyOf, partySize } from "./index";
+import { createPlayer, marchLeads, partyOf, partySize } from "./index";
 import type { OrderErrorCode, PlayerState } from "./index";
 import { applyOrder } from "./apply";
 import { balancedParties, marchPlans, marchPool, marchRoom, newMarches } from "./marches";
+import { marchViews } from "./march-view";
 import { troopRole } from "./troop-role";
 import { ATTACKER, NOW, OTHER, OWNED, PREYS, led, ok, player } from "./sorties.fixture";
 
@@ -130,6 +131,26 @@ describe("la marche personnalisée (ADR 0280)", () => {
     const free = { ...back, heroes: { ...back.heroes, offense: null } };
     const again = ok(free, { type: "setMarchMode", mode: "custom" });
     expect(marchLeads(again)).toEqual([null, THIRD, null]);
+  });
+
+  it("en Équilibrée, régler une marche garde les deux autres marches enregistrées", () => {
+    const mine = ok(
+      ok(ok(three(), set(0, ATTACKER, partyOf({ hunter: 7 }))), set(1, THIRD)),
+      set(2, null, partyOf({ swift: 3 })),
+    );
+    const back = ok(mine, { type: "setMarchMode", mode: "balanced" });
+    const again = ok(back, set(1, null, partyOf({ hunter: 2 })));
+    const [first, , last] = mine.marches.plans;
+    expect(again.marches).toEqual({
+      custom: true,
+      plans: [first, { hero: null, party: partyOf({ hunter: 2 }) }, last],
+    });
+    expect(marchLeads(again)).toEqual([ATTACKER, null, null]);
+    const taken = ok(back, set(2, THIRD, partyOf({ swift: 3 })));
+    expect(marchLeads(taken)).toEqual([ATTACKER, null, THIRD]);
+    expect(taken.marches.plans.map(({ party }) => size(party))).toEqual([7, 20, 3]);
+    const led = ok(back, set(2, ATTACKER, partyOf({ swift: 3 })));
+    expect(marchLeads(led)).toEqual([null, THIRD, ATTACKER]);
   });
 
   it("son cas : 10 tueuses, 8 ailleurs, la troisième n'en prend que 2", () => {

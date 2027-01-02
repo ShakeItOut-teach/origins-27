@@ -1,5 +1,6 @@
-import { boostsReady, marchViews } from "@o27/core";
+import { boostsReady } from "@o27/core";
 import type { PlayerState } from "@o27/core";
+import { marchViews } from "@o27/core/marches-page";
 import { BALANCE } from "@o27/data";
 import { GUIDE_TIPS } from "@o27/data/guide";
 import type { GuideTip, GuideWait } from "@o27/data/guide";

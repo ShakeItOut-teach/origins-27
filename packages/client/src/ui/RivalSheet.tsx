@@ -85,7 +85,7 @@ export function RivalSheet({ state, rival, lang, onClose, onOrder }: Props) {
   const unseen = unseenKey(rival, spying, fight.guard);
   const why =
     unseen === null
-      ? (firstOdds(state, fight, lang) ??
+      ? (firstOdds(led, fight, lang) ??
         notEnoughText(fight.guard, lang, !failed && spyTellsGuard(state, rival, spying)))
       : translate(lang, unseen);
   const report = rivalFacts(state, lang, rival, offer);

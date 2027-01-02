@@ -1,6 +1,8 @@
 import { sortieViews } from "@o27/core";
 import type { PlayerState, SortieView } from "@o27/core";
 import type { HeroId } from "@o27/data";
+import { marchStatus } from "./cutText";
+import { MARCH_PHASES } from "./cutTrips";
 import { line } from "./facts";
 import type { Fact } from "./facts";
 import { fillText, formatDuration, translate } from "./text";
@@ -16,12 +18,11 @@ export function awayFact(lang: Lang, state: PlayerState, hero: HeroId): Fact | n
   if (led.returnsAt <= state.now) {
     return { label: translate(lang, "versus.waiting"), parts: [{ icon: line("homeward") }] };
   }
-  const t = formatDuration(led.returnsAt - state.now, lang);
-  const label = fillText(translate(lang, "cut.statusTime"), {
-    s: translate(lang, "state.away"),
-    t,
-  });
-  return { label, parts: [{ icon: line("homeward"), text: t }] };
+  const left = led.returnsAt - state.now;
+  return {
+    label: marchStatus(lang, MARCH_PHASES[led.phase], left),
+    parts: [{ icon: line("homeward"), text: formatDuration(left, lang) }],
+  };
 }
 
 export function awayText(lang: Lang, state: PlayerState, hero: HeroId): string | null {

@@ -177,3 +177,26 @@ export function holdDialog(hold: DialogHold): () => void {
     }
   };
 }
+
+let sheets = 0;
+const told = new Set<() => void>();
+
+export function onSheets(listener: () => void): () => void {
+  told.add(listener);
+  return () => {
+    told.delete(listener);
+  };
+}
+
+export const sheetOpen = (): boolean => sheets > 0;
+
+export function openSheet(): () => void {
+  const change = (by: number): void => {
+    sheets += by;
+    for (const tell of told) tell();
+  };
+  change(1);
+  return () => {
+    change(-1);
+  };
+}

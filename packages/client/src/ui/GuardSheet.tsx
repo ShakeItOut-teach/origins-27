@@ -1,11 +1,11 @@
-import { marchViews, partyOf } from "@o27/core";
+import { partyOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { bestGuards } from "@o27/core/marches-page";
+import { bestGuards, marchViews } from "@o27/core/marches-page";
 import type { Order } from "@o27/data";
 import { line, legendOf } from "../game/facts";
 import { keepKeyboard } from "../game/keyboardRoom";
 import { marchText } from "../game/marchText";
-import { fillText, pluralForm } from "../game/text";
+import { fillText, formatCount, pluralForm } from "../game/text";
 import type { Lang } from "../game/text";
 import { useParty } from "../game/useParty";
 import { PartyRows, PartyShortcuts } from "./PartyPicker";
@@ -26,7 +26,7 @@ export function GuardSheet(props: {
   const pick = useParty(home, { start: state.guards });
   const short = missingIn({ ...state, guards: pick.party }) - missingIn(state);
   const key = `guard.leaves.${pluralForm(short, lang)}` as const;
-  const shortText = fillText(marchText(lang, key), { n: short });
+  const shortText = fillText(marchText(lang, key), { n: formatCount(short, lang) });
   return (
     <SendSheet
       lang={lang}

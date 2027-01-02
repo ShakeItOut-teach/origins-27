@@ -23,6 +23,7 @@ const html = (): string =>
       title: "Gènes",
       help: { text: "La règle.", gesture: "foldHelpGenes" },
       onOrder: () => undefined,
+      onOpenStore: () => undefined,
     }),
   );
 
