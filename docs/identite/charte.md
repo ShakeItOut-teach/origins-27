@@ -579,15 +579,16 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
   se lit à un seul endroit du code (`game/motion.ts`), et se relit s'il change en cours de partie. —
   _Machine._
 - **G-54 — Toujours le budget du téléphone** : une animation ne fait bouger que `transform` et
-  `opacity` ; jamais une animation sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
-  à la fois hors de la planche ; une vue cachée arrête sa boucle (F-16). Les exceptions :
-  - sur la carte, les troupes en route sont peintes sur une seule toile, gravées d'avance, sans flou :
+  `opacity` ; jamais sur une forme floutée ou mélangée ; au plus 12 choses qui bougent
+  à la fois hors de la planche ; une vue cachée arrête sa boucle (F-16). Exceptions :
+  - sur la carte, les troupes en route, peintes sur une seule toile, gravées d'avance, sans flou :
     douze cellules au plus par sortie, trente-six pour trois sorties (propriétaire, ADR 0181,
-    décision 10), chacune avec, tant qu'elle avance, un sillage de trois petites bulles au plus ;
+    décision 10), chacune suivie, tant qu'elle avance, de trois petites bulles au plus ;
   - le halo du chapeau du coffre champignon (G-30), un lavis flou qui respire dans sa scène d'ouverture
     (propriétaire, ADR 0152, décision 11) ;
   - à l'ouverture d'un coffre, les essences, leurs gains, le voile de la goutte et la jauge, jusqu'à
-    quinze choses pour dix essences (ADR 0166).
+    quinze choses pour dix essences (ADR 0166) ;
+  - les organites construits de la lame (ADR 0292).
 
   — _Machine, à construire ; Gardien._
 

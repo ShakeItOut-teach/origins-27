@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.livingOrganelles":
+    "Dans l’eau de votre cellule, les organites construits bougent un peu\u00A0: des replis ondulent, des cils battent, des bactéries remuent. Si votre appareil réduit les animations, ils restent fixes.",
   "update.clearStart":
     "Le début du jeu se comprend mieux. Le guide nomme l’onglet à ouvrir, répond quand on touche ailleurs et montre le chemin déjà fait. Après le premier coffre du départ, un bouton ouvre tous les autres. Une partie neuve commence avec les mots simples\u00A0; la vôtre garde les siens.",
   "update.guideAndMarches":

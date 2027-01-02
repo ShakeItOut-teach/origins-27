@@ -36,6 +36,12 @@ tranche.
   | Un tour complet                  | 16 s      | `--dur-spin`         | les cellules de la Sphère tournent sur elles-mêmes, sans à-coup                                                                              |
   | Un onglet nouveau s'annonce      | 6 s       | `--dur-story`        | l'annonce reste le temps d'être lue, puis s'en va d'elle-même (ADR 0147) ; le nom du jeton date des récits en images, retirés par l'ADR 0168 |
 
+  Un organite construit de la lame bouge aussi dans son dessin (propriétaire, « Léger pour les bâtiments »,
+  ADR 0292) : chacun a son geste, lent et de deux points au plus, en décalage avec ses voisins. Ses vitesses ne sont pas
+  des jetons : elles sont dans les formules qu'il a vues (`cell/livingShader.ts`). Le mouvement monte en
+  `--dur-appear` quand la toile prend la place de l'image. Un emplacement vide, un chantier, une fiche ou une
+  liste gardent l'image fixe. Sous une fiche, un menu ou un coffre, tout s'arrête et reprend où c'en était.
+
   Un coffre seul se ferme d'un toucher, et le bilan des héros par « Continuer », après `--dur-read`
   seulement : le temps de lire (G-17) (choix de Claude, ADR 0185). Les dix essences d'un coffre (G-54) : le
   propriétaire les a vues au repos, pas en mouvement (ADR 0166). Le sillage de trois bulles des troupes en

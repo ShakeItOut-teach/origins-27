@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.livingOrganelles":
+    "In the water of your cell, the organelles you have built move a little: folds ripple, cilia beat, bacteria stir. If your device reduces motion, they stay still.",
   "update.clearStart":
     "The start of the game is easier to follow. The guide names the tab to open, answers when you tap elsewhere and shows how far you have come. After the first chest of the start, a button opens all the others. A new game begins with simple words; yours keeps its own.",
   "update.guideAndMarches":
