@@ -25,6 +25,8 @@ function tierOf(order: string): number | undefined {
   return UNLOCKS.find((unlock) => unlock.orders.some((entry) => entry === order))?.tier;
 }
 
+type HeroId = (typeof HERO_IDS)[number];
+
 describe("les héros (ADR 0135)", () => {
   it("quatorze héros, rangés par rareté comme le propriétaire l'a dit", () => {
     expect(HERO_IDS).toHaveLength(14);
@@ -62,9 +64,46 @@ describe("les héros (ADR 0135)", () => {
     for (const hero of HERO_IDS) {
       const { rarity, unique } = HEROES.heroes[hero];
       if (rarity === "common" || rarity === "uncommon") {
-        expect(income, hero).not.toContain(unique.stat);
+        expect(unique, hero).not.toBeNull();
+        expect(income, hero).not.toContain(unique?.stat);
       }
     }
+  });
+
+  it("un pouvoir aux Légendaires et au Mythique seulement, à la place du bonus propre (ADR 0293)", () => {
+    const powers = HERO_IDS.map((id) => [HEROES.heroes[id].rarity, HEROES.heroes[id].power]);
+    expect(powers.filter(([, power]) => power !== null)).toEqual([
+      ["legendary", "critical"],
+      ["legendary", "dodge"],
+      ["mythic", "jaws"],
+    ]);
+    const withHero = (id: HeroId, patch: object) =>
+      HeroRulesSchema.safeParse({
+        ...HEROES,
+        heroes: { ...HEROES.heroes, [id]: { ...HEROES.heroes[id], ...patch } },
+      }).success;
+    expect(withHero("heros-limule", { power: "dodge" })).toBe(false);
+    expect(withHero("heros-limule", { power: "dodge", unique: null })).toBe(false);
+    expect(withHero("heros-mosasaure", { power: null })).toBe(false);
+    expect(withHero("heros-mosasaure", { unique: { stat: "losses", percent: -15 } })).toBe(false);
+    expect(withHero("heros-liopleurodon", { power: "dodge" })).toBe(true);
+  });
+
+  it("le schéma garde les pouvoirs sous 25 % à cinq étoiles, et le Mythique au-dessus (ADR 0293)", () => {
+    const withPowers = (patch: object) =>
+      HeroRulesSchema.safeParse({ ...HEROES, powers: { ...HEROES.powers, ...patch } }).success;
+    const critical = { stat: "attack", percent: 10, perStar: 1 };
+    const dodge = { stat: "losses", percent: -15, perStar: -1 };
+    expect(withPowers({ critical: [critical] })).toBe(true);
+    expect(withPowers({ critical: [{ stat: "carry", percent: 20, perStar: 1 }] })).toBe(true);
+    expect(withPowers({ critical: [] })).toBe(false);
+    expect(withPowers({ critical: [{ ...critical, perStar: 0 }] })).toBe(false);
+    expect(withPowers({ critical: [{ ...critical, perStar: -1 }] })).toBe(false);
+    expect(withPowers({ critical: [{ ...critical, percent: 21 }] })).toBe(false);
+    expect(withPowers({ critical: [{ ...critical, percent: 15 }] })).toBe(false);
+    expect(withPowers({ critical: [critical, critical] })).toBe(false);
+    expect(withPowers({ critical: [critical, dodge] })).toBe(false);
+    expect(withPowers({ jaws: [{ stat: "attack", percent: 20, perStar: 1 }] })).toBe(false);
   });
 
   it("les chiffres du propriétaire : cellules, chances, dévorer, étoiles, coffres", () => {

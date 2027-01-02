@@ -50,7 +50,7 @@ function Bonuses({ state, lang, hero }: Pick<Props, "state" | "lang" | "hero">) 
           <LineIcon name="unique" size={20} />
         </dt>
         <dd>
-          <FactView fact={uniqueBonusFact(lang, hero)} />
+          <FactView fact={uniqueBonusFact(lang, hero, state.heroes.owned[hero]?.stars ?? 0)} />
         </dd>
       </div>
     </dl>

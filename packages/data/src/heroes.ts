@@ -7,6 +7,14 @@
  * Tout changement se note dans docs/equilibrage/journal.md, avec la mesure avant et après.
  */
 import { z } from "zod/mini";
+import {
+  HERO_POWERS,
+  POWERS,
+  PowersSchema,
+  powersForTheRarest,
+  powersGrowUnderTheirCap,
+  rarerPowersAreStronger,
+} from "./hero-powers";
 import { STAT_IDS } from "./ids";
 
 /** Les raretés, de la plus courante à la plus rare. */
@@ -56,7 +64,10 @@ const HeroSchema = z.strictObject({
   rarity: z.enum(HERO_RARITIES),
   role: z.enum(HERO_ROLES),
   /** Le bonus propre à chaque héros, selon ses affinités : fixe, tant qu'il tient une place. */
-  unique: z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int().check(z.gte(-50), z.lte(50)) }),
+  unique: z.nullable(
+    z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int().check(z.gte(-50), z.lte(50)) }),
+  ),
+  power: z.nullable(z.enum(HERO_POWERS)),
 });
 
 const RaritySchema = z.strictObject({
@@ -108,6 +119,8 @@ const HeroRulesShape = z.strictObject({
       typeof RaritySchema
     >,
   ),
+  powers: PowersSchema,
+  maxPowerPercent: z.int().check(z.gte(1), z.lte(25)),
   maxLevel: positiveInt,
   maxStars: positiveInt,
   starPercent: positiveInt,
@@ -176,6 +189,12 @@ function humanTeachesMore(rules: HeroRules): boolean {
 }
 
 export const HeroRulesSchema = HeroRulesShape.check(
+  z.refine((rules) => powersForTheRarest(rules), "un pouvoir aux Légendaires et Mythiques seuls"),
+  z.refine((rules) => powersGrowUnderTheirCap(rules), "un pouvoir grandit sous le plafond"),
+  z.refine(
+    (rules) => rarerPowersAreStronger(rules),
+    "un Mythique fait plus de choses, et plus fort",
+  ),
   z.refine((rules) => sums(rules, "cellsPercent") === 100, "parts des cellules"),
   z.refine((rules) => sums(rules, "guaranteedPercent") === 100, "parts du héros garanti"),
   z.refine(
@@ -273,60 +292,81 @@ export const HEROES = HeroRulesSchema.parse({
       rarity: "common",
       role: "defense",
       unique: { stat: "storage", percent: 5 },
+      power: null,
     },
-    "heros-limule": { rarity: "common", role: "attack", unique: { stat: "losses", percent: -5 } },
+    "heros-limule": {
+      rarity: "common",
+      role: "attack",
+      unique: { stat: "losses", percent: -5 },
+      power: null,
+    },
     "heros-bothriolepis": {
       rarity: "common",
       role: "defense",
       unique: { stat: "upkeep", percent: -5 },
+      power: null,
     },
     "heros-coelacanthe": {
       rarity: "uncommon",
       role: "mixed",
       unique: { stat: "losses", percent: -8 },
+      power: null,
     },
     "heros-tiktaalik": {
       rarity: "uncommon",
       role: "mixed",
       unique: { stat: "travelTime", percent: -8 },
+      power: null,
     },
     "heros-archelon": {
       rarity: "uncommon",
       role: "defense",
       unique: { stat: "storage", percent: 8 },
+      power: null,
     },
     "heros-helicoprion": {
       rarity: "rare",
       role: "attack",
       unique: { stat: "huntProteins", percent: 10 },
+      power: null,
     },
     "heros-ichtyosaure": {
       rarity: "rare",
       role: "movement",
       unique: { stat: "gather", percent: 10 },
+      power: null,
     },
-    "heros-plesiosaure": { rarity: "rare", role: "attack", unique: { stat: "carry", percent: 10 } },
+    "heros-plesiosaure": {
+      rarity: "rare",
+      role: "attack",
+      unique: { stat: "carry", percent: 10 },
+      power: null,
+    },
     "heros-dunkleosteus": {
       rarity: "epic",
       role: "attack",
       unique: { stat: "losses", percent: -10 },
+      power: null,
     },
     "heros-basilosaurus": {
       rarity: "epic",
       role: "movement",
       unique: { stat: "huntProteins", percent: 15 },
+      power: null,
     },
     "heros-liopleurodon": {
       rarity: "legendary",
       role: "attack",
-      unique: { stat: "carry", percent: 15 },
+      unique: null,
+      power: "critical",
     },
     "heros-mosasaure": {
       rarity: "legendary",
       role: "attack",
-      unique: { stat: "losses", percent: -15 },
+      unique: null,
+      power: "dodge",
     },
-    "heros-megalodon": { rarity: "mythic", role: "attack", unique: { stat: "carry", percent: 25 } },
+    "heros-megalodon": { rarity: "mythic", role: "attack", unique: null, power: "jaws" },
   },
   rarities: {
     common: {
@@ -384,6 +424,8 @@ export const HEROES = HeroRulesSchema.parse({
       guaranteedPercent: 0,
     },
   },
+  powers: POWERS,
+  maxPowerPercent: 25,
   maxLevel: 30,
   maxStars: 5,
   starPercent: 30,

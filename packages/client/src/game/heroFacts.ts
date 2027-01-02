@@ -4,6 +4,7 @@ import {
   chestsToLegendary,
   essencesOf,
   essencesOpen,
+  heroGifts,
   slotBonusWith,
 } from "@o27/core/hero-page";
 import type { Heroes, PlayerState } from "@o27/core";
@@ -86,16 +87,18 @@ export function slotBonusFact(
   return bonus === null ? null : heroBonusFact(lang, bonus.stat, bonus.hundredths);
 }
 
-/** Le bonus propre du héros, tant qu'il tient une place : ce qu'il touche et son chiffre. */
-export function uniqueBonusFact(lang: Lang, hero: HeroId): Fact {
-  const { stat, percent } = HEROES.heroes[hero].unique;
-  const bonus = bonusFact(lang, stat, percent);
-  return { ...bonus, label: fillText(t(lang, "hero.uniqueLabel"), { bonus: bonus.label }) };
+export function uniqueBonusFact(lang: Lang, hero: HeroId, stars: number): Fact {
+  const gifts = heroGifts(hero, stars).map(({ stat, percent }) => bonusFact(lang, stat, percent));
+  const bonus = gifts.map(({ label }) => label).join(", ");
+  return {
+    label: fillText(t(lang, "hero.uniqueLabel"), { bonus }),
+    parts: gifts.flatMap(({ parts }) => parts),
+  };
 }
 
 /** Le bonus propre, précédé de la couronne. */
-export function uniqueFact(lang: Lang, hero: HeroId): Fact {
-  const bonus = uniqueBonusFact(lang, hero);
+export function uniqueFact(lang: Lang, hero: HeroId, stars: number): Fact {
+  const bonus = uniqueBonusFact(lang, hero, stars);
   return { ...bonus, parts: [{ icon: line("unique") }, ...bonus.parts] };
 }
 

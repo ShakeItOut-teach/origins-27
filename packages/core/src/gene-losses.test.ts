@@ -1,6 +1,7 @@
 import { BALANCE, HEROES, HERO_IDS, HERO_SLOTS, MUTATION_IDS, ORGANELLE_IDS } from "@o27/data";
 import type { HeroId, HeroSlot, MutationId } from "@o27/data";
 import { describe, expect, it } from "vitest";
+import { heroGifts } from "./hero-page";
 import { drillMaxLevel } from "./drills";
 import { slotAccepts } from "./heroes";
 import { resolveHunt } from "./hunt";
@@ -236,11 +237,14 @@ describe("une partie déjà en cours", () => {
   });
 });
 
+const lossesOf = (id: HeroId): number =>
+  heroGifts(id, 0).find(({ stat }) => stat === "losses")?.percent ?? 0;
+
 function strongest(slot: HeroSlot, not: HeroId | null): HeroId {
   const best = HERO_IDS.filter((id) => id !== not)
     .filter((id) => slotAccepts(HEROES.heroes[id].role, slot))
-    .filter((id) => HEROES.heroes[id].unique.stat === "losses")
-    .sort((a, b) => HEROES.heroes[a].unique.percent - HEROES.heroes[b].unique.percent)[0];
+    .filter((id) => lossesOf(id) < 0)
+    .sort((a, b) => lossesOf(a) - lossesOf(b))[0];
   if (best === undefined) throw new Error("héros attendu");
   return best;
 }

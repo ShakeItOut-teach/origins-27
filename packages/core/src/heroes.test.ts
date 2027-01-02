@@ -15,7 +15,7 @@ import {
   serializeState,
 } from "./index";
 import type { GameEvent, Heroes, OrderResult, PlayerState } from "./index";
-import { addCells, gainHero } from "./heroes";
+import { addCells, gainHero, giftPercent } from "./heroes";
 import { boostsKept } from "./boost";
 
 const T0 = 1_800_000_000_000;
@@ -490,10 +490,13 @@ describe("les places, le bonus connu (ADR 0018)", () => {
       Math.trunc(guardPower / 10),
     );
     expect(modifierPercent(guarded, "attack") - modifierPercent(without, "attack")).toBe(
-      Math.trunc(heroPower("heros-megalodon", OWN) / 10),
+      Math.trunc(heroPower("heros-megalodon", OWN) / 10) +
+        giftPercent("heros-megalodon", 0, "attack"),
     );
     // Le bonus propre du Bothriolepis : moins d’entretien.
-    expect(heroPercent(guarded, "upkeep")).toBe(HEROES.heroes["heros-bothriolepis"].unique.percent);
+    expect(heroPercent(guarded, "upkeep")).toBe(
+      HEROES.heroes["heros-bothriolepis"].unique?.percent,
+    );
     // Le même pour toutes les graines : aucun tirage dans le bonus (règle B-25).
     for (const seed of [1, 2, 3]) {
       const other = { ...guarded, seed, rngState: seed };

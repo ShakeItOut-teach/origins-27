@@ -9,7 +9,7 @@ import { playerAnoxia } from "./events";
 import { drillPercent } from "./drills";
 import { evolutionPercent } from "./evolutions";
 import { lineagePercent } from "./genes";
-import { heroHundredths, heroPercent, heroSlotForce } from "./heroes";
+import { giftPercent, heroHundredths, heroPercent, heroSlotForce } from "./heroes";
 import type { SlotForce } from "./heroes";
 import { firstDuration, firstPrice } from "./first-build";
 import { earlyNucleusDuration, earlyNucleusPrice, isEarlyNucleusRank } from "./nucleus-price";
@@ -146,7 +146,7 @@ export function heroSlotBonusIn(state: PlayerState, slot: HeroSlot): SlotForce |
   if (hero === null || owned === undefined) return null;
   const { stat, hundredths: strength } = heroSlotForce(state, slot, hero, owned);
   const house = slot === "offense" ? heroHousePercent(state, stat) * 100 : 0;
-  const force = strength + house;
+  const force = strength + house + giftPercent(hero, owned.stars, stat) * 100;
   if (force < 0) return { stat, hundredths: aboveFloor(state, stat, force) };
   return { stat, hundredths: Math.max(0, force - overCap(state, stat)) };
 }

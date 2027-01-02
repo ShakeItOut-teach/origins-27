@@ -30,6 +30,7 @@ import {
   travelMs,
 } from "./index";
 import type { OwnedHero, PlayerState } from "./index";
+import { heroGifts } from "./hero-page";
 import { compoundPercent, withAttackBonus } from "./stats";
 
 const T0 = 1_800_000_000_000;
@@ -72,6 +73,9 @@ function travelOf(state: PlayerState, slot: HeroSlot): number {
   return heroHundredths(alone, "travelTime");
 }
 
+const jaws = (stat: "attack" | "losses"): number =>
+  heroGifts("heros-megalodon", BEST.stars).find((gift) => gift.stat === stat)?.percent ?? 0;
+
 describe("les recherches renforcent le héros de leur place", () => {
   it("la Férocité : de la force au héros offensif, selon son niveau, rien d'autre", () => {
     for (const level of [0, 1, 7, TOP]) {
@@ -82,15 +86,14 @@ describe("les recherches renforcent le héros de leur place", () => {
         stat: "attack",
         percent: expected,
       });
-      expect(heroPercent(state, "attack")).toBe(expected);
-      // Le bonus propre ne grandit pas.
-      expect(heroPercent(state, "carry")).toBe(HEROES.heroes["heros-megalodon"].unique.percent);
+      expect(heroPercent(state, "attack")).toBe(expected + jaws("attack"));
+      expect(heroPercent(state, "losses")).toBe(jaws("losses"));
     }
     // Sans partie, le chiffre d'avant ; une autre recherche ne le change pas.
     const base = Math.trunc(heroPower("heros-megalodon", BEST) / 10);
     expect(heroSlotBonus("heros-megalodon", BEST, "offense").percent).toBe(base);
     const other = placed({ offense: ["heros-megalodon", BEST] }, { rampart: TOP, current: TOP });
-    expect(heroPercent(other, "attack")).toBe(base);
+    expect(heroPercent(other, "attack")).toBe(base + jaws("attack"));
   });
 
   it("la Ténacité : de la force au héros défensif, selon son niveau, son bonus propre non", () => {
@@ -101,7 +104,9 @@ describe("les recherches renforcent le héros de leur place", () => {
       expect(heroPercent(state, "defense")).toBe(
         Math.trunc((power * (100 + evolutionBonus("rampart", level))) / 1000),
       );
-      expect(heroPercent(state, "upkeep")).toBe(HEROES.heroes["heros-bothriolepis"].unique.percent);
+      expect(heroPercent(state, "upkeep")).toBe(
+        HEROES.heroes["heros-bothriolepis"].unique?.percent,
+      );
     }
     const wrong = placed({ defense: ["heros-bothriolepis", owned] }, { ferocity: TOP });
     expect(heroPercent(wrong, "defense")).toBe(Math.trunc(power / 10));

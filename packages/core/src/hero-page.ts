@@ -14,6 +14,8 @@ import type { Heroes, OwnedHero, PlayerState } from "./types";
 
 export type { DevourRefusal } from "./hero-devour";
 export { starPlan, starUpCost, withStar } from "./hero-stars";
+export { heroGifts } from "./heroes";
+export type { HeroGift } from "./heroes";
 
 export interface HeroProgress {
   readonly level: number;

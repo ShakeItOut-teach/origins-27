@@ -7324,3 +7324,46 @@ du jeu n'a été changé pour cela. Le jeu en ligne donne déjà 8,2 ou 9,9 selo
 Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier au présent, au-dessus du seuil : elle est donc gardée.
 
 **À surveiller.** Le seuil des jours premier : n'importe quel petit changement peut le faire passer ou échouer sans raison.
+
+## 2027-01-02 — Un pouvoir aux héros Légendaires et Mythiques (ADR 0293, proposé)
+
+**Intention :** donner à Liopleurodon, Mosasaure et Mégalodon un effet propre, sûr et calculé d'avance, qui grandit d'un point par étoile, sans
+creuser l'écart entre petits et grands joueurs ni rendre un héros obligatoire.
+
+**Changement :** Liopleurodon, charge +15 % → Critique, attaque +10 à +15 %. Mosasaure, pertes −15 % → Esquive, −15 à −20 %. Mégalodon, charge +25 % →
+Mâchoires, attaque +15 à +20 % et pertes −20 à −25 %. Les onze autres ne changent pas.
+
+**Mesure, la saison** (huit mondes, médianes, mêmes graines ; « avant » est le commit 9dcede4f6). Attaque réelle, pouvoirs face à aujourd'hui :
+
+| Joueur               | jour 1 | jour 3 | jour 10 | jour 20 | jour 27 | puissance, jour 27 | pertes en sortie |
+| -------------------- | ------ | ------ | ------- | ------- | ------- | ------------------ | ---------------- |
+| petit, 2 visites     | 0 %    | +8,6 % | +4,4 %  | +4,7 %  | +3,1 %  | 123 206 → 119 396  | 207 → 177        |
+| moyen, 4 visites     | 0 %    | +5,9 % | +3,9 %  | +3,8 %  | +4,0 %  | 196 285 → 200 317  | 3 599 → 3 058    |
+| présent, 10 visites  | +3,3 % | +7,9 % | +7,4 %  | +5,7 %  | +5,2 %  | 229 101 → 230 277  | 6 958 → 6 255    |
+| récolteur, 0 attaque | +4,5 % | +7,1 % | +5,5 %  | +0,3 %  | +4,2 %  | 199 458 → 199 800  | 295 → 231        |
+| pilleur, 6 attaques  | +6,8 % | +7,1 % | +8,1 %  | +5,1 %  | +7,0 %  | 260 439 → 260 561  | 20 923 → 18 003  |
+
+| Contrôle                                                          | avant            | après            |
+| ----------------------------------------------------------------- | ---------------- | ---------------- |
+| attaque du pilleur face au petit, jours 3, 10, 27                 | 1,83 2,06 2,87   | 1,81 2,13 2,97   |
+| tout au maximum, jour (petit, moyen, présent, récolteur, pilleur) | 23 22 24 26 24   | 23 21 24 26 24   |
+| tournoi : le pilleur bat petit, moyen, présent, récolteur         | 64 sur 64 chacun | 64 sur 64 chacun |
+| meilleure lignée, victoires sur 9 (les cinq joueurs)              | 5,5 à 7,25       | 6 à 7,5          |
+| part des héros dans la force, pilleur                             | 18,5 %           | 20,6 %           |
+
+**Mesure, chaque héros** (ce qu'il vaut en tournoi, en pour cent d'armée en plus face à une équipe jumelle sans héros ; 16 armées) :
+
+| Héros                       | niveau 1, 0 étoile | niveau 8, 2 étoiles | niveau 30, 5 étoiles |
+| --------------------------- | ------------------ | ------------------- | -------------------- |
+| Helicoprion, sans pouvoir   | 4,0                | 4,4                 | 6,3                  |
+| Dunkleosteus, sans pouvoir  | 6,2                | 6,6                 | 8,2                  |
+| Liopleurodon, avant → après | 4,0 → 4,5          | 4,8 → 5,7           | 7,6 → 7,6            |
+| Mosasaure, avant → après    | 7,2 → 7,2          | 8,2 → 8,5           | 10,6 → 11,6          |
+| Mégalodon, avant → après    | 4,0 → 9,5          | 5,3 → 11,3          | 7,6 → 13,0           |
+
+**Mesure, avec ou sans Légendaire** (premier Légendaire ou Mythique garanti au jour 1 pour qui joue beaucoup, au jour 2 ou 3 pour le petit joueur). Attaque du joueur
+présent face au même joueur qui n'en reçoit jamais de garanti : Critique +8,6 % au jour 1 et +8,1 % au jour 27 ; Mâchoires +13,3 % puis +12,4 % ;
+Esquive −0,1 % puis +3,5 %. Aujourd'hui : −0,1 à +0,5 % au jour 1, +3,4 à +5,1 % au jour 27.
+
+**À surveiller.** Le meilleur score de lignée passe de 7,25 à 7,5 chez le pilleur, pour un seuil à 8. Liopleurodon reste derrière Dunkleosteus en tournoi.
+Les robots affrontent surtout des rivaux simulés : la force des pouvoirs entre vrais joueurs n'est mesurée que par le tournoi et les armées jumelles.

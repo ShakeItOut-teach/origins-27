@@ -76,7 +76,7 @@ export function sheetLegend(
     const bonus = slotBonusFact(lang, state, hero, slot);
     if (bonus !== null) facts.push(bonus);
   }
-  facts.push(uniqueFact(lang, hero));
+  facts.push(uniqueFact(lang, hero, owned.stars));
   const extra: FactIcon[] = [];
   if (servesFact(lang, state, hero) !== null) extra.push(line("done"));
   if (isVisible("heroGrowth", state.tier)) {

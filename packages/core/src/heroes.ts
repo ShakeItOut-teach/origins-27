@@ -37,6 +37,29 @@ export function heroPower(hero: HeroId, owned: OwnedHero): number {
   return Math.floor((grown * (100 + HEROES.starPercent * owned.stars)) / 100);
 }
 
+export interface HeroGift {
+  readonly stat: StatId;
+  readonly percent: number;
+}
+
+export function heroGifts(hero: HeroId, stars: number): readonly HeroGift[] {
+  const { unique, power } = HEROES.heroes[hero];
+  const own = unique === null ? [] : [unique];
+  if (power === null) return own;
+  const grown = HEROES.powers[power].map(({ stat, percent, perStar }) => ({
+    stat,
+    percent: percent + perStar * stars,
+  }));
+  return [...own, ...grown];
+}
+
+export function giftPercent(hero: HeroId, stars: number, stat: StatId): number {
+  return heroGifts(hero, stars).reduce(
+    (sum, gift) => (gift.stat === stat ? sum + gift.percent : sum),
+    0,
+  );
+}
+
 /** Une place accepte-t-elle ce rôle : l'attaque devant, la défense derrière, les autres partout. */
 export function slotAccepts(role: HeroRole, slot: HeroSlot): boolean {
   if (role === "attack") return slot === "offense";
@@ -122,8 +145,7 @@ export function heroHundredths(state: PlayerState, stat: StatId): number {
     if (hero === null || owned === undefined || leftDefense(state, slot)) continue;
     const force = heroSlotForce(state, slot, hero, owned);
     if (force.stat === stat) total += force.hundredths;
-    const unique = HEROES.heroes[hero].unique;
-    if (unique.stat === stat) total += unique.percent * 100;
+    total += giftPercent(hero, owned.stars, stat) * 100;
   }
   return total;
 }
@@ -136,8 +158,7 @@ export function heroPercent(state: PlayerState, stat: StatId): number {
     if (hero === null || owned === undefined || leftDefense(state, slot)) continue;
     const bonus = heroSlotBonus(hero, owned, slot, state);
     if (bonus.stat === stat) total += bonus.percent;
-    const unique = HEROES.heroes[hero].unique;
-    if (unique.stat === stat) total += unique.percent;
+    total += giftPercent(hero, owned.stars, stat);
   }
   return total;
 }
