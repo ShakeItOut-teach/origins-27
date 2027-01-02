@@ -102,6 +102,7 @@ function cappedHeroPart(hero: number, others: number, unit = 1): number {
 /** Ce que les héros en place ajoutent à une statistique, plafond compris, sachant les autres parts. */
 function heroPart(state: PlayerState, stat: StatId, others: readonly number[]): number {
   const hero = heroPercent(state, stat);
+  if (stat === "losses") return Math.max(hero, -HEROES.maxPowerPercent);
   if (!ARMY_STATS.has(stat)) return hero;
   return cappedHeroPart(
     hero,

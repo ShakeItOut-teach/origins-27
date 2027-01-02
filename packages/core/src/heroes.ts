@@ -46,7 +46,7 @@ export function heroGifts(hero: HeroId, stars: number): readonly HeroGift[] {
   const { unique, power } = HEROES.heroes[hero];
   const own = unique === null ? [] : [unique];
   if (power === null) return own;
-  const grown = HEROES.powers[power].map(({ stat, percent, perStar }) => ({
+  const grown = power.effects.map(({ stat, percent, perStar }) => ({
     stat,
     percent: percent + perStar * stars,
   }));

@@ -7325,7 +7325,7 @@ Retirer la quête au lieu de la faire compter la carte donnait 10 jours premier 
 
 **À surveiller.** Le seuil des jours premier : n'importe quel petit changement peut le faire passer ou échouer sans raison.
 
-## 2027-01-02 — Un pouvoir aux héros Légendaires et Mythiques (ADR 0293, proposé)
+## 2027-01-02 — Un pouvoir aux héros Légendaires et Mythiques, à quatorze héros (ADR 0293, proposé)
 
 **Intention :** donner à Liopleurodon, Mosasaure et Mégalodon un effet propre, sûr et calculé d'avance, qui grandit d'un point par étoile, sans
 creuser l'écart entre petits et grands joueurs ni rendre un héros obligatoire.
@@ -7367,3 +7367,60 @@ Esquive −0,1 % puis +3,5 %. Aujourd'hui : −0,1 à +0,5 % au jour 1, +3,4 à 
 
 **À surveiller.** Le meilleur score de lignée passe de 7,25 à 7,5 chez le pilleur, pour un seuil à 8. Liopleurodon reste derrière Dunkleosteus en tournoi.
 Les robots affrontent surtout des rivaux simulés : la force des pouvoirs entre vrais joueurs n'est mesurée que par le tournoi et les armées jumelles.
+
+## 2027-01-02 — Six géants de plus, neuf porteurs de pouvoir (ADR 0293, proposé)
+
+**Intention :** faire entrer six géants d'un coup, chacun avec un pouvoir qui sert, sans creuser l'écart entre petits et gros joueurs, sans toucher aux chances
+des coffres, et sans qu'une paire de héros écrase les autres.
+
+**Changement :** trois Légendaires (Xiphactinus en attaque, Sarcosuchus et Jaekelopterus en défense), trois Mythiques (Livyatan et Spinosaure en attaque, Leedsichthys
+en défense). Les pertes évitées par les deux héros réunis s'arrêtent à 25 %. Voile est passé de 15 à 20 % pendant le réglage.
+
+**Mesure, la saison** (huit mondes, médianes, mêmes graines). « Avant » : commit 9dcede4f6. « Trois » : l'entrée précédente. « Neuf » : ce changement.
+
+| Contrôle                                   | avant       | trois       | neuf        |
+| ------------------------------------------ | ----------- | ----------- | ----------- |
+| petit : attaque, jour 27                   | 85 229      | 87 870      | 87 585      |
+| moyen : attaque, jour 27                   | 154 251     | 160 447     | 155 376     |
+| présent : attaque, jour 27                 | 194 934     | 205 144     | 200 500     |
+| récolteur : attaque, jour 27               | 157 556     | 164 138     | 163 079     |
+| pilleur : attaque, jour 27                 | 244 365     | 261 367     | 251 141     |
+| pilleur face au petit : attaque, jour 3    | 1,83        | 1,81        | 1,86        |
+| pilleur face au petit : attaque, jour 10   | 2,06        | 2,13        | 2,08        |
+| pilleur face au petit : attaque, jour 20   | 3,16        | 3,17        | 3,22        |
+| pilleur face au petit : attaque, jour 27   | 2,87        | 2,97        | 2,87        |
+| pilleur face au petit : défense, jour 27   | 2,16        | 2,26        | 2,30        |
+| pilleur : puissance, jour 27               | 260 439     | 260 561     | 258 527     |
+| pilleur : cellules perdues en sortie       | 20 923      | 18 003      | 16 573      |
+| pilleur : tout au maximum, jour            | 24          | 24          | 24          |
+| meilleure lignée, la plus haute des cinq   | 7,25        | 7,5         | 7,5         |
+| part des héros, pilleur                    | 18,5 %      | 20,6 %      | 20,5 %      |
+| tournoi : le pilleur bat les quatre autres | 256 sur 256 | 256 sur 256 | 256 sur 256 |
+
+**Mesure, chaque géant** (ce qu'il vaut en tournoi, en pour cent d'armée en plus, niveau 8 et 2 étoiles ; 16 armées) : Xiphactinus 4,8 ; Sarcosuchus 4,9 ; Liopleurodon 5,7 ;
+Jaekelopterus 7,5 ; Spinosaure 8,1 ; Mosasaure 8,5 ; Leedsichthys 9,9 ; Livyatan 10,5 ; Mégalodon 11,3. Repères : Archelon 3,4, Dunkleosteus 6,6. Défense ajoutée :
+Jaekelopterus +6,4 %, Sarcosuchus +11,0 %, Leedsichthys +15,4 % ; Archelon +2,2 %.
+
+**Mesure, les paires** (même unité). Sans la limite de 25 % sur les pertes évitées, Mégalodon avec Leedsichthys valait 17,7. Avec elle : Mégalodon 13,9, Livyatan 14,2, Spinosaure 14,3, chacun avec
+Leedsichthys. Un Épique avec un Peu commun : 6,9.
+
+**Mesure, les coffres** (3 000 saisons par ligne, vrais tirages, avec les coffres ouverts par les robots). Étoiles : les saisons complètes des robots, moyenne de huit mondes.
+
+| Joueur                                                    | petit, 355 coffres | moyen, 378 | gros, 406 |
+| --------------------------------------------------------- | ------------------ | ---------- | --------- |
+| géants obtenus                                            | 2,6 → 4,3          | 2,7 → 4,7  | 2,7 → 4,7 |
+| chance d'avoir un Légendaire précis                       | 95 → 65 %          | 97 → 71 %  | 97 → 71 % |
+| chance d'avoir un Mythique précis                         | 73 → 26 %          | 79 → 30 %  | 79 → 30 % |
+| essences de coffre du Légendaire le mieux doté            | 254 → 123          | 338 → 132  | 341 → 134 |
+| essences de coffre du Mythique le mieux doté              | 76 → 26            | 91 → 28    | 95 → 30   |
+| étoiles du meilleur géant, jour 27                        | 1,8 → 1,1          | 2,1 → 1,8  | 2,5 → 2,1 |
+| les mêmes, étoile légendaire à 70 essences au lieu de 100 | 1,1                | 2,4        | 3,1       |
+
+**À surveiller.** Les étoiles du petit joueur. Liopleurodon et Xiphactinus, derrière Dunkleosteus en tournoi. Les robots choisissent leur héros à sa seule force, sans regarder les pouvoirs.
+
+**Deux essais des robots échouent, leurs seuils n'ont pas été touchés** (`packages/bots/src/human.test.ts`) :
+
+- « tous ses organites au rang 20 au jour 23, à un jour près » : jour 25 dans son seul monde. Sur 24 mondes, 23,71 jours avant et 23,75 après, écart +0,04 (erreur type
+  0,20) ; 2 mondes sur 24 dépassent le jour 24, avant comme après. Ce n'est pas un retard, c'est le tirage de ce monde.
+- « les essences seules ne forment presque jamais un Légendaire » : le Mythique le mieux doté finit à 27 essences sur 500, l'essai en veut plus de 30. C'est l'éparpillement
+  du tableau ci-dessus. Seul le versement des essences au héros suivi le ramènerait au-dessus (39 dans le modèle, pour le petit joueur).

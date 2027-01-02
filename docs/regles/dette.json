@@ -987,7 +987,7 @@
       "packages/data/src/gestures.ts": 80,
       "packages/data/src/hero-research.test.ts": 2,
       "packages/data/src/heroes.test.ts": 9,
-      "packages/data/src/heroes.ts": 71,
+      "packages/data/src/heroes.ts": 64,
       "packages/data/src/higher-ranks.test.ts": 1,
       "packages/data/src/i18n-modules.test.ts": 7,
       "packages/data/src/i18n/address.ts": 5,

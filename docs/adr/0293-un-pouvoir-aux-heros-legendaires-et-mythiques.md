@@ -1,8 +1,8 @@
-# ADR 0293 — Un pouvoir aux héros Légendaires et Mythiques
+# ADR 0293 — Six nouveaux géants, et un pouvoir aux héros Légendaires et Mythiques
 
-Date : 2027-01-02 · État : proposé. Le propriétaire a fixé le cadre (ses mots sont entre guillemets) ; les trois
-pouvoirs, leurs noms et leurs chiffres sont de Claude, et attendent son oui. Change en partie l'ADR 0135 : le bonus propre
-de trois héros devient un pouvoir.
+Date : 2027-01-02 · État : proposé. Les mots du propriétaire sont entre guillemets ; les pouvoirs, leurs noms et leurs
+chiffres sont de Claude, et attendent son oui. Change en partie l'ADR 0135 : vingt héros au lieu de quatorze, et le bonus propre
+de trois d'entre eux devient un pouvoir.
 
 ## Contexte
 
@@ -17,6 +17,12 @@ Le propriétaire, le 02/01/2027, mot pour mot :
 
 > « Oui, les étoiles renforcent les statistiques et le pouvoir »
 
+Il a fourni les dessins de six nouveaux géants. Entre deux maintenant et quatre à la saison suivante, ou les six d'un coup, il a choisi le 02/01/2027 :
+
+> « B six »
+
+Les raretés et les rôles des six ont été proposés par la session qui coordonne, et montrés au propriétaire sur la planche, sans objection de sa part.
+
 Et sur le hasard, plus tôt (ADR 0018) :
 
 > « pas de chance. QUE DU TALENT et de la puissance. »
@@ -25,38 +31,56 @@ Une « chance de critique » serait un tirage au sort. Elle devient un effet sû
 
 ## Décision proposée
 
-| Héros        | Rareté     | Pouvoir             | Ce qu'il fait                                                                      | 0 étoile     | 5 étoiles    |
-| ------------ | ---------- | ------------------- | ---------------------------------------------------------------------------------- | ------------ | ------------ |
-| Liopleurodon | Légendaire | Critique / Critical | « Ajoute 10 % au bonus d'attaque. » / "Adds 10% to the attack bonus."              | +10 %        | +15 %        |
-| Mosasaure    | Légendaire | Esquive / Dodge     | « Perd 15 % de cellules en moins au combat. » / "Loses 15% fewer cells in battle." | −15 %        | −20 %        |
-| Mégalodon    | Mythique   | Mâchoires / Jaws    | « Les deux à la fois, en plus fort. » / "Both at once, and stronger."              | +15 et −20 % | +20 et −25 % |
+| Héros         | Rareté, place       | Pouvoir             | Ce qu'il fait                                   | 0 étoile     | 5 étoiles    |
+| ------------- | ------------------- | ------------------- | ----------------------------------------------- | ------------ | ------------ |
+| Liopleurodon  | Légendaire, attaque | Critique / Critical | Ajoute au bonus d'attaque.                      | +10 %        | +15 %        |
+| Mosasaure     | Légendaire, attaque | Esquive / Dodge     | Moins de cellules perdues au combat.            | −15 %        | −20 %        |
+| Xiphactinus   | Légendaire, attaque | Sprint / Sprint     | Raccourcit les trajets.                         | −15 %        | −20 %        |
+| Sarcosuchus   | Légendaire, défense | Cuirasse / Armor    | Ajoute au bonus de défense.                     | +10 %        | +15 %        |
+| Jaekelopterus | Légendaire, défense | Esquive / Dodge     | Moins de cellules perdues au combat.            | −15 %        | −20 %        |
+| Mégalodon     | Mythique, attaque   | Mâchoires / Jaws    | Plus d'attaque, moins de pertes.                | +15 et −20 % | +20 et −25 % |
+| Livyatan      | Mythique, attaque   | Mâchoires / Jaws    | Plus d'attaque, moins de pertes.                | +20 et −16 % | +25 et −21 % |
+| Spinosaure    | Mythique, attaque   | Voile / Sail        | Plus d'attaque, et plus de défense à la maison. | +20 et +20 % | +25 et +25 % |
+| Leedsichthys  | Mythique, défense   | Colosse / Colossus  | Plus de défense, moins de pertes.               | +15 et −20 % | +20 et −25 % |
 
-1. **Le pouvoir remplace le bonus propre de ces trois héros, il ne s'y ajoute pas.** Mosasaure garde son −15 %, qui devient
-   son pouvoir. Liopleurodon perd +15 % de charge et Mégalodon +25 % : la charge n'a manqué que dans 9 à 19 % des attaques des robots, et aucun gain
-   n'a été mesuré. Les onze autres gardent leur bonus propre, sans pouvoir.
+1. **Sept pouvoirs pour neuf porteurs.** Le pouvoir remplace le bonus propre, il ne s'y ajoute pas. Mosasaure garde son −15 %, qui devient son
+   pouvoir. Liopleurodon perd +15 % de charge et Mégalodon +25 % : la charge n'a manqué que dans 9 à 19 % des attaques des robots, et aucun gain n'a été
+   mesuré. Les onze autres héros gardent leur bonus propre, sans pouvoir.
 2. **Un point par étoile, toujours en nombre entier.** Le niveau et les recherches ne montent jamais un pouvoir. Les étoiles
    continuent de multiplier la force de tous les héros, comme aujourd'hui.
-3. **Le plafond de 25 % tient, pouvoir compris.** L'attaque du pouvoir entre dans la part du héros, plafonnée à 25 % de la force
-   de l'armée. Les pertes évitées n'ajoutent aucune force : elles n'y entrent pas, et ont leur propre limite,
-   `maxPowerPercent`, 25 aussi. Le schéma refuse un pouvoir qui la dépasserait à 5 étoiles.
-4. **Des données prêtes pour la suite.** `packages/data/src/hero-powers.ts` tient les pouvoirs ; chaque héros nomme le sien. Le schéma exige
-   un pouvoir à chaque Légendaire et Mythique, le refuse aux autres, et veut qu'un Mythique ait plus d'effets qu'un Légendaire, et
-   plus forts. Ajouter un héros, c'est une ligne. Un pouvoir sur la défense, la charge, les chasses ou la récolte s'écrit déjà.
-5. **La sauvegarde ne change pas de version.** Elle garde déjà le niveau et les étoiles ; le pouvoir s'en déduit.
+3. **Le plafond de 25 % tient, pouvoir compris.** L'attaque et la défense d'un pouvoir entrent dans la part du héros, plafonnée à 25 % de la force de l'armée.
+   Les pertes évitées n'ajoutent aucune force : elles ont leur propre limite, `maxPowerPercent`, 25 aussi, pour les deux héros réunis. Sans elle,
+   Mégalodon et Leedsichthys évitaient ensemble jusqu'à 50 % des pertes, parce que le défenseur compte aussi quand l'armée sort. Aucune paire d'aujourd'hui
+   n'y touchait (23 % au plus).
+4. **Le schéma garde les règles** (`packages/data/src/hero-powers.ts`) : un pouvoir à chaque Légendaire et Mythique, à eux seuls ; un Mythique a plus d'effets
+   qu'un Légendaire, et plus forts ; deux héros au même pouvoir agissent sur les mêmes choses ; à rareté et place égales, aucun n'est simplement moins bon.
+   Ajouter un héros, c'est une entrée dans `hero-roster.ts`.
+5. **Les coffres ne changent pas.** Les chances de chaque rareté et la garantie du 50e coffre restent les mêmes ; dans une rareté, chaque héros a la même chance,
+   comme aujourd'hui. Le même coffre peut donc donner un autre géant qu'avant la mise à jour ; un coffre déjà ouvert ne change pas.
+
+## Sauvegarde
+
+- **Une nouvelle version est nécessaire à la mise en ligne, sans migration des données.** Elle n'est pas montée ici : la 58 est visée par une autre branche. Sans
+  elle, un site resté ouvert reçoit un héros qu'il ne connaît pas, refuse la partie et réessaie sans fin. Avec elle, il propose de recharger (C-16).
+- Une partie d'avant s'ouvre sans rien perdre : des essences absentes pour un des six valent zéro. Elles ne s'écrivent que s'il y en a. Les 40 parties simulées
+  d'aujourd'hui se relisent et se réécrivent au caractère près.
 
 ## Conséquences
 
-- Mesures dans le journal d'équilibrage, entrée « Un pouvoir aux héros Légendaires et Mythiques ».
-- « +10 % au bonus d'attaque » n'est pas « 10 % plus fort » : comme tous les bonus du jeu, il s'additionne aux autres. L'attaque réelle
-  monte de 9 % au premier jour et de 4 à 5 % au dernier.
-- Au niveau 30 avec 5 étoiles, un Légendaire atteint déjà le plafond : Critique n'y ajoute plus rien. Aucun robot n'y arrive (niveau 8 au plus).
-- En tournoi, Liopleurodon reste derrière Dunkleosteus, un Épique, comme aujourd'hui. Critique sert surtout aux attaques et aux chasses.
-- Le mot « Carapace » est déjà une recherche, et « Pouvoirs » nomme déjà les entraînements : l'écran devra choisir un autre mot, ou renommer.
-- Reste à faire si c'est oui : les noms et les phrases à l'écran, et la note de nouveautés. La fiche du héros montre déjà le bon chiffre.
+- Mesures dans le journal d'équilibrage, deux entrées du 02/01/2027.
+- **Les essences s'éparpillent.** Un joueur a 4 à 5 géants au lieu de 2 à 3, mais le meilleur a moins d'étoiles : 2,1 au lieu de 2,5 pour le gros joueur, 1,1 au lieu de 1,8 pour le petit.
+- **Liopleurodon et Xiphactinus restent faibles en tournoi**, derrière Dunkleosteus, un Épique. Liopleurodon y était déjà. Critique sert aux attaques et aux chasses,
+  Sprint au confort : les robots ne lui trouvent aucun gain de force.
+- « +10 % au bonus d'attaque » n'est pas « 10 % plus fort » : comme tous les bonus du jeu, il s'additionne aux autres.
+- Au niveau 30 avec 5 étoiles, un Légendaire atteint déjà le plafond de force : Critique et Cuirasse n'y ajoutent presque rien. Aucun robot n'y arrive.
+- « Cuirasse » est déjà une cellule fille, « Carapace » une recherche et « Pouvoirs » les entraînements : l'écran devra trancher les noms.
+- Reste à faire si c'est oui : les images des six (trois essais du site les réclament), les noms et les phrases des pouvoirs, la note de nouveautés, la version de sauvegarde.
 
 ## Écarté
 
-- **Ajouter le pouvoir au bonus propre** : deux lignes de plus à lire chez Mégalodon, pour une charge qui ne rapporte rien.
+- **Ajouter le pouvoir au bonus propre** : plus de lignes à lire, pour une charge qui ne rapporte rien.
 - **Butin comme pouvoir** : sans effet mesurable contre les rivaux simulés, et interdit entre joueurs (ADR 0129).
 - **Critique à 15 ou 20 %** : en tournoi, Liopleurodon passe de 5,7 à 6,1 ou 6,3 % d'armée, alors que l'avance du premier jour grandit.
-- **Un pouvoir fixe que les étoiles ne touchent pas** : écarté par le propriétaire.
+- **L'étoile légendaire à 70 essences au lieu de 100** : elle rend ses étoiles au gros joueur (3,1), mais rien au petit, et change un chiffre du propriétaire. C'est le
+  réglage le plus simple s'il juge les étoiles trop lentes.
+- **Les essences d'un coffre versées au héros suivi** : 0,3 à 0,6 étoile de plus dans le modèle des coffres, pour une règle de plus à expliquer.

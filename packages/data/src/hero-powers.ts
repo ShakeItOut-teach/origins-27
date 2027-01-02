@@ -1,64 +1,70 @@
 import { z } from "zod/mini";
 import type { STAT_IDS } from "./ids";
 
-export const HERO_POWERS = ["critical", "dodge", "jaws"] as const;
+export const HERO_POWERS = [
+  "critical",
+  "dodge",
+  "sprint",
+  "armor",
+  "jaws",
+  "sail",
+  "colossus",
+] as const;
 export type HeroPowerId = (typeof HERO_POWERS)[number];
 
 export const POWER_STATS = [
   "attack",
   "defense",
   "losses",
+  "travelTime",
   "carry",
   "huntProteins",
   "gather",
 ] as const satisfies readonly (typeof STAT_IDS)[number][];
 
-const PowerSchema = z.array(
-  z.strictObject({
-    stat: z.enum(POWER_STATS),
-    percent: z.int().check(z.gte(-50), z.lte(50)),
-    perStar: z.int().check(z.gte(-5), z.lte(5)),
-  }),
-);
+export const PowerSchema = z.strictObject({
+  id: z.enum(HERO_POWERS),
+  effects: z.array(
+    z.strictObject({
+      stat: z.enum(POWER_STATS),
+      percent: z.int().check(z.gte(-50), z.lte(50)),
+      perStar: z.int().check(z.gte(-5), z.lte(5)),
+    }),
+  ),
+});
+export type HeroPower = z.infer<typeof PowerSchema>;
+type Effects = HeroPower["effects"];
 
-export const PowersSchema = z.strictObject(
-  Object.fromEntries(HERO_POWERS.map((id) => [id, PowerSchema])) as Record<
-    HeroPowerId,
-    typeof PowerSchema
-  >,
-);
-
-type Powers = z.infer<typeof PowersSchema>;
+interface PoweredHero {
+  readonly rarity: string;
+  readonly role: string;
+  readonly unique: object | null;
+  readonly power: HeroPower | null;
+}
 
 interface PowerRules {
-  readonly powers: Powers;
   readonly maxStars: number;
   readonly maxPowerPercent: number;
-  readonly heroes: Readonly<
-    Record<
-      string,
-      {
-        readonly rarity: string;
-        readonly unique: object | null;
-        readonly power: HeroPowerId | null;
-      }
-    >
-  >;
+  readonly heroes: Readonly<Record<string, PoweredHero>>;
 }
 
 const POWER_RARITIES: readonly string[] = ["legendary", "mythic"];
 
+const powersOf = (rules: PowerRules): readonly (PoweredHero & { readonly power: HeroPower })[] =>
+  Object.values(rules.heroes).flatMap((hero) =>
+    hero.power === null ? [] : [{ ...hero, power: hero.power }],
+  );
+
 export function powersForTheRarest(rules: PowerRules): boolean {
-  return Object.values(rules.heroes).every(({ rarity, unique, power }) => {
-    return POWER_RARITIES.includes(rarity)
+  return Object.values(rules.heroes).every(({ rarity, unique, power }) =>
+    POWER_RARITIES.includes(rarity)
       ? power !== null && unique === null
-      : power === null && unique !== null;
-  });
+      : power === null && unique !== null,
+  );
 }
 
 export function powersGrowUnderTheirCap(rules: PowerRules): boolean {
-  return HERO_POWERS.every((id) => {
-    const effects = rules.powers[id];
+  return powersOf(rules).every(({ power: { effects } }) => {
     const stats = new Set(effects.map(({ stat }) => stat));
     return (
       effects.length > 0 &&
@@ -71,32 +77,46 @@ export function powersGrowUnderTheirCap(rules: PowerRules): boolean {
   });
 }
 
-export function rarerPowersAreStronger(rules: PowerRules): boolean {
-  const of = (rarity: string) =>
-    Object.values(rules.heroes).flatMap(({ rarity: own, power }) => {
-      return own === rarity && power !== null ? [rules.powers[power]] : [];
-    });
-  return of("mythic").every((mythic) =>
-    of("legendary").every(
-      (legendary) =>
-        mythic.length > legendary.length &&
-        legendary.every(({ stat, percent, perStar }) => {
-          const same = mythic.find((effect) => effect.stat === stat);
-          return (
-            same === undefined ||
-            (Math.abs(same.percent) > Math.abs(percent) &&
-              Math.abs(same.perStar) >= Math.abs(perStar))
-          );
-        }),
-    ),
+export function samePowerSameStats(rules: PowerRules): boolean {
+  const shape = ({ effects }: HeroPower) => effects.map(({ stat }) => stat).join();
+  const all = powersOf(rules).map(({ power }) => power);
+  return all.every((one) =>
+    all.every((other) => one.id !== other.id || shape(one) === shape(other)),
   );
 }
 
-export const POWERS: Powers = {
-  critical: [{ stat: "attack", percent: 10, perStar: 1 }],
-  dodge: [{ stat: "losses", percent: -15, perStar: -1 }],
-  jaws: [
-    { stat: "attack", percent: 15, perStar: 1 },
-    { stat: "losses", percent: -20, perStar: -1 },
-  ],
-};
+const strictlyAbove = (mythic: Effects, legendary: Effects): boolean =>
+  mythic.length > legendary.length &&
+  legendary.every(({ stat, percent, perStar }) => {
+    const same = mythic.find((effect) => effect.stat === stat);
+    return (
+      same === undefined ||
+      (Math.abs(same.percent) > Math.abs(percent) && Math.abs(same.perStar) >= Math.abs(perStar))
+    );
+  });
+
+export function rarerPowersAreStronger(rules: PowerRules): boolean {
+  const of = (rarity: string) =>
+    powersOf(rules).flatMap((hero) => (hero.rarity === rarity ? [hero.power.effects] : []));
+  return of("mythic").every((mythic) =>
+    of("legendary").every((legendary) => strictlyAbove(mythic, legendary)),
+  );
+}
+
+const covers = (one: Effects, other: Effects): boolean =>
+  other.every(({ stat, percent }) =>
+    one.some((effect) => effect.stat === stat && Math.abs(effect.percent) >= Math.abs(percent)),
+  );
+
+export function noPowerIsOutclassed(rules: PowerRules): boolean {
+  const all = powersOf(rules);
+  return all.every((one) =>
+    all.every(
+      (other) =>
+        one === other ||
+        one.rarity !== other.rarity ||
+        one.role !== other.role ||
+        !covers(one.power.effects, other.power.effects),
+    ),
+  );
+}

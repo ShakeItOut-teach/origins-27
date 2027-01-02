@@ -12,7 +12,7 @@ Elle complète l'ADR 0018 (combats sans hasard), l'ADR 0069 (rejouabilité), l'A
 construit avant d'être ouvert) et l'ADR 0108 (décision 3, le compagnon devient le héros ; plan
 BP-07). Les cinq onglets de la refonte, dont « Héros », sont l'ADR 0134.
 
-Changé en partie par l'ADR 0293 (02/01/2027), seulement proposé à cette date : le bonus propre du Liopleurodon, du Mosasaure et du Mégalodon y devient un pouvoir.
+Changé en partie par l'ADR 0293 (02/01/2027), seulement proposé à cette date : six héros de plus, et le bonus propre du Liopleurodon, du Mosasaure et du Mégalodon devient un pouvoir.
 
 Changé en partie par l'ADR 0256 (28/12/2026) : les essences viennent aussi des combats, pour le héros que le joueur suit.
 

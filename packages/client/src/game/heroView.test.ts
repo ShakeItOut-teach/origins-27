@@ -34,11 +34,14 @@ describe("les pages des héros rangent et écrivent, sans calculer (ADR 0139)", 
     ]);
   });
 
-  it("la collection va du Mythique au Commun et compte les quatorze héros", () => {
+  it("la collection va du Mythique au Commun et compte tous les héros", () => {
     const shelves = collectionShelves(createPlayer(1, 0, 1000).heroes);
     expect(shelves.map((shelf) => shelf.rarity)).toEqual([...HERO_RARITIES].reverse());
     expect(shelves.flatMap((shelf) => shelf.heroes).sort()).toEqual([...HERO_IDS].sort());
-    expect(collectionCount(createPlayer(1, 0, 1000).heroes)).toEqual({ found: 0, all: 14 });
+    expect(collectionCount(createPlayer(1, 0, 1000).heroes)).toEqual({
+      found: 0,
+      all: HERO_IDS.length,
+    });
   });
 
   it("une chance s'écrit en pour cent, à la française comme à l'anglaise", () => {

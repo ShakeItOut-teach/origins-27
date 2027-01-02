@@ -50,6 +50,9 @@ import { SAVE_V44 } from "./saves-amis.fixture";
 import { compoundPercent } from "./stats";
 import { LATER_BUILDINGS } from "./save-organelles";
 import { BOOST_MS, boostsKept } from "./boost";
+import { writeHeroes } from "./save-heroes";
+
+const bornHeroes = () => writeHeroes({ heroes: newHeroes() }).heroes;
 
 function rewritten(former: string, version: number): string {
   const save = inThisVersion(withSorties(former));
@@ -67,7 +70,7 @@ function rewritten(former: string, version: number): string {
       : housed(ranked);
   return withDuration(
     withHeroResearch(
-      placed.replace(',"reports":', `,"heroes":${JSON.stringify(newHeroes())},"reports":`),
+      placed.replace(',"reports":', `,"heroes":${JSON.stringify(bornHeroes())},"reports":`),
     ),
     deserializeState(former),
   );
@@ -130,7 +133,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       // Palier 8 : le rang 2 des cellules filles, qu'il avait déjà (version 26, lot 3).
       troopRank: 2,
       // Les coffres d'arrivée des héros (version 27, ADR 0135).
-      heroes: newHeroes(),
+      heroes: bornHeroes(),
       // Les trois recherches des héros, à 0 (version 32).
       evolutions: { ...(before.evolutions as object), ferocity: 0, rampart: 0, current: 0 },
       // Palier 8 : le Plasmide, le Réticulum et le Symbiosome sont ouverts, pas les Jonctions.
@@ -392,7 +395,7 @@ describe("les sauvegardes figées se relisent toujours (B-20)", () => {
       withHeroResearch(
         renumbered(housed(withSorties(SAVE_V26)), 26, deserializeState(SAVE_V26)).replace(
           ',"reports":',
-          `,"heroes":${JSON.stringify(newHeroes())},"reports":`,
+          `,"heroes":${JSON.stringify(bornHeroes())},"reports":`,
         ),
       ),
     );

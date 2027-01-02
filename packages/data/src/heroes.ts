@@ -1,6 +1,6 @@
 /**
  * Les héros, leurs coffres et l'ambre (ADR 0135, décisions du propriétaire du 19/12/2026).
- * Quatorze êtres aquatiques de la préhistoire, du Commun au Mythique, gagnés dans des coffres
+ * Vingt êtres aquatiques de la préhistoire, du Commun au Mythique, gagnés dans des coffres
  * (jamais achetés). Le hasard n'est que dans les coffres ; le bonus d'un héros est connu et
  * entre dans la prévision des combats (ADR 0018).
  * Les chiffres marqués « à valider » dans l'ADR 0135 sont des propositions de maquette.
@@ -8,25 +8,17 @@
  */
 import { z } from "zod/mini";
 import {
-  HERO_POWERS,
-  POWERS,
-  PowersSchema,
+  noPowerIsOutclassed,
   powersForTheRarest,
   powersGrowUnderTheirCap,
   rarerPowersAreStronger,
+  samePowerSameStats,
 } from "./hero-powers";
-import { STAT_IDS } from "./ids";
+import { HERO_IDS, HERO_RARITIES, HeroSchema, ROSTER } from "./hero-roster";
+import type { HeroId, HeroRarity } from "./hero-roster";
 
-/** Les raretés, de la plus courante à la plus rare. */
-export const HERO_RARITIES = ["common", "uncommon", "rare", "epic", "legendary", "mythic"] as const;
-export type HeroRarity = (typeof HERO_RARITIES)[number];
-
-/**
- * Le rôle d'un héros : ce que sa force renforce. `mixed` va aux deux places ; `movement` aussi,
- * et sa force raccourcit les trajets au lieu de renforcer l'attaque ou la défense.
- */
-export const HERO_ROLES = ["attack", "defense", "mixed", "movement"] as const;
-export type HeroRole = (typeof HERO_ROLES)[number];
+export { HERO_IDS, HERO_RARITIES, HERO_ROLES } from "./hero-roster";
+export type { HeroId, HeroRarity, HeroRole } from "./hero-roster";
 
 /** Les rangs d'un coffre de héros, du courant à l'exceptionnel (ADR 0139). */
 export const CHEST_RANKS = ["standard", "rare", "precious", "exceptional"] as const;
@@ -36,39 +28,10 @@ export type ChestRank = (typeof CHEST_RANKS)[number];
 export const HERO_SLOTS = ["offense", "defense"] as const;
 export type HeroSlot = (typeof HERO_SLOTS)[number];
 
-/** Les quatorze héros ; les gravures portent le même nom. */
-export const HERO_IDS = [
-  "heros-ammonite",
-  "heros-limule",
-  "heros-bothriolepis",
-  "heros-coelacanthe",
-  "heros-tiktaalik",
-  "heros-archelon",
-  "heros-helicoprion",
-  "heros-ichtyosaure",
-  "heros-plesiosaure",
-  "heros-dunkleosteus",
-  "heros-basilosaurus",
-  "heros-liopleurodon",
-  "heros-mosasaure",
-  "heros-megalodon",
-] as const;
-export type HeroId = (typeof HERO_IDS)[number];
-
 const positiveInt = z.int().check(z.positive());
 const nonNegativeInt = z.int().check(z.nonnegative());
 const percent = z.int().check(z.gte(0), z.lte(100));
 const positivePercent = percent.check(z.gte(1));
-
-const HeroSchema = z.strictObject({
-  rarity: z.enum(HERO_RARITIES),
-  role: z.enum(HERO_ROLES),
-  /** Le bonus propre à chaque héros, selon ses affinités : fixe, tant qu'il tient une place. */
-  unique: z.nullable(
-    z.strictObject({ stat: z.enum(STAT_IDS), percent: z.int().check(z.gte(-50), z.lte(50)) }),
-  ),
-  power: z.nullable(z.enum(HERO_POWERS)),
-});
 
 const RaritySchema = z.strictObject({
   /** La force du héros au niveau 1, sans étoile, en dixièmes de pour cent. */
@@ -119,7 +82,6 @@ const HeroRulesShape = z.strictObject({
       typeof RaritySchema
     >,
   ),
-  powers: PowersSchema,
   maxPowerPercent: z.int().check(z.gte(1), z.lte(25)),
   maxLevel: positiveInt,
   maxStars: positiveInt,
@@ -195,6 +157,8 @@ export const HeroRulesSchema = HeroRulesShape.check(
     (rules) => rarerPowersAreStronger(rules),
     "un Mythique fait plus de choses, et plus fort",
   ),
+  z.refine((rules) => samePowerSameStats(rules), "un même pouvoir agit sur les mêmes choses"),
+  z.refine((rules) => noPowerIsOutclassed(rules), "aucun pouvoir n'est simplement moins bon"),
   z.refine((rules) => sums(rules, "cellsPercent") === 100, "parts des cellules"),
   z.refine((rules) => sums(rules, "guaranteedPercent") === 100, "parts du héros garanti"),
   z.refine(
@@ -287,87 +251,7 @@ function climbs(rules: HeroRules): boolean {
 }
 
 export const HEROES = HeroRulesSchema.parse({
-  heroes: {
-    "heros-ammonite": {
-      rarity: "common",
-      role: "defense",
-      unique: { stat: "storage", percent: 5 },
-      power: null,
-    },
-    "heros-limule": {
-      rarity: "common",
-      role: "attack",
-      unique: { stat: "losses", percent: -5 },
-      power: null,
-    },
-    "heros-bothriolepis": {
-      rarity: "common",
-      role: "defense",
-      unique: { stat: "upkeep", percent: -5 },
-      power: null,
-    },
-    "heros-coelacanthe": {
-      rarity: "uncommon",
-      role: "mixed",
-      unique: { stat: "losses", percent: -8 },
-      power: null,
-    },
-    "heros-tiktaalik": {
-      rarity: "uncommon",
-      role: "mixed",
-      unique: { stat: "travelTime", percent: -8 },
-      power: null,
-    },
-    "heros-archelon": {
-      rarity: "uncommon",
-      role: "defense",
-      unique: { stat: "storage", percent: 8 },
-      power: null,
-    },
-    "heros-helicoprion": {
-      rarity: "rare",
-      role: "attack",
-      unique: { stat: "huntProteins", percent: 10 },
-      power: null,
-    },
-    "heros-ichtyosaure": {
-      rarity: "rare",
-      role: "movement",
-      unique: { stat: "gather", percent: 10 },
-      power: null,
-    },
-    "heros-plesiosaure": {
-      rarity: "rare",
-      role: "attack",
-      unique: { stat: "carry", percent: 10 },
-      power: null,
-    },
-    "heros-dunkleosteus": {
-      rarity: "epic",
-      role: "attack",
-      unique: { stat: "losses", percent: -10 },
-      power: null,
-    },
-    "heros-basilosaurus": {
-      rarity: "epic",
-      role: "movement",
-      unique: { stat: "huntProteins", percent: 15 },
-      power: null,
-    },
-    "heros-liopleurodon": {
-      rarity: "legendary",
-      role: "attack",
-      unique: null,
-      power: "critical",
-    },
-    "heros-mosasaure": {
-      rarity: "legendary",
-      role: "attack",
-      unique: null,
-      power: "dodge",
-    },
-    "heros-megalodon": { rarity: "mythic", role: "attack", unique: null, power: "jaws" },
-  },
+  heroes: ROSTER,
   rarities: {
     common: {
       base: 10,
@@ -424,7 +308,6 @@ export const HEROES = HeroRulesSchema.parse({
       guaranteedPercent: 0,
     },
   },
-  powers: POWERS,
   maxPowerPercent: 25,
   maxLevel: 30,
   maxStars: 5,

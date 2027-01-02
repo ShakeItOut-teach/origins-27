@@ -216,6 +216,12 @@ export const HERO_NAME_KEYS = {
   "heros-liopleurodon": "hero.heros-liopleurodon.name",
   "heros-mosasaure": "hero.heros-mosasaure.name",
   "heros-megalodon": "hero.heros-megalodon.name",
+  "heros-xiphactinus": "hero.heros-xiphactinus.name",
+  "heros-sarcosuchus": "hero.heros-sarcosuchus.name",
+  "heros-jaekelopterus": "hero.heros-jaekelopterus.name",
+  "heros-livyatan": "hero.heros-livyatan.name",
+  "heros-spinosaure": "hero.heros-spinosaure.name",
+  "heros-leedsichthys": "hero.heros-leedsichthys.name",
 } as const satisfies Readonly<Record<HeroId, TextKey>>;
 
 /** Le nom de chaque rareté de héros (ADR 0135). */

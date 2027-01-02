@@ -25,11 +25,25 @@ const FORMER_LEVEL_STRENGTH: Readonly<Record<HeroRarity, number>> = {
 const FORMER_AMBER_PER_STRENGTH = 2;
 const FORMER_GUARANTEED_EVERY = 100;
 
+const NEWCOMERS: ReadonlySet<HeroId> = new Set([
+  "heros-xiphactinus",
+  "heros-sarcosuchus",
+  "heros-jaekelopterus",
+  "heros-livyatan",
+  "heros-spinosaure",
+  "heros-leedsichthys",
+]);
+
 function invalid(): never {
   throw new TypeError("sauvegarde invalide : héros");
 }
 
-export function writeHeroes(state: PlayerState): { heroes: Heroes } {
+function writeCells(cells: Heroes["cells"]): Heroes["cells"] {
+  const kept = HERO_IDS.filter((id) => !NEWCOMERS.has(id) || cells[id] > 0);
+  return Object.fromEntries(kept.map((id) => [id, cells[id]])) as Heroes["cells"];
+}
+
+export function writeHeroes(state: Pick<PlayerState, "heroes">): { heroes: Heroes } {
   const heroes = state.heroes;
   const owned: Partial<Record<HeroId, OwnedHero>> = {};
   for (const hero of HERO_IDS) {
@@ -47,10 +61,7 @@ export function writeHeroes(state: PlayerState): { heroes: Heroes } {
       bonusOpened: heroes.bonusOpened,
       ...(heroes.promisedChest === undefined ? {} : { promisedChest: heroes.promisedChest }),
       ...(heroes.leviathanDay === undefined ? {} : { leviathanDay: heroes.leviathanDay }),
-      cells: Object.fromEntries(HERO_IDS.map((id) => [id, heroes.cells[id]])) as Record<
-        HeroId,
-        number
-      >,
+      cells: writeCells(heroes.cells),
       owned,
       offense: heroes.offense,
       defense: heroes.defense,
@@ -117,7 +128,7 @@ function readCells(value: unknown): Record<HeroId, number> {
   if (!isRecord(value)) return invalid();
   return Object.fromEntries(
     HERO_IDS.map((id) => {
-      const count = value[id];
+      const count = value[id] ?? (NEWCOMERS.has(id) ? 0 : undefined);
       return [id, isCount(count) ? count : invalid()];
     }),
   ) as Record<HeroId, number>;

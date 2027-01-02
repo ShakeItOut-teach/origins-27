@@ -135,7 +135,7 @@ describe("les recherches renforcent le héros de leur place", () => {
   it("chaque étoile, chaque niveau et chaque niveau de recherche d'un héros d'attaque ou de défense change la force, même quand le pour cent affiché ne bouge pas (ADR 0173)", () => {
     const crowd = partyOf({ hunter: 1_000_000 });
     const fighters = HERO_IDS.filter((hero) => HEROES.heroes[hero].role !== "movement");
-    expect(fighters).toHaveLength(12);
+    expect(fighters).toHaveLength(HERO_IDS.length - 2);
     for (const hero of fighters) {
       const slot = HEROES.heroes[hero].role === "defense" ? "defense" : "offense";
       const research = slot === "offense" ? "ferocity" : "rampart";
