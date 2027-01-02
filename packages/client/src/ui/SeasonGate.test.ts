@@ -7,6 +7,7 @@ import { PRELOAD_MS } from "../game/lazyPart";
 import { mountLive } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
 import { accountSheet } from "./LazyAccountSheet";
+import { closedSeason } from "./LazyClosedSeason";
 import { FriendLink } from "./LazyFriendLink";
 import { GlyphButton } from "./GlyphButton";
 import { propsOf, walk } from "./heldHooks.fixture";
@@ -20,7 +21,7 @@ vi.mock("react", async (original) => {
   return { ...real, ...(await import("../game/liveHooks.fixture")).liveHooks({ ...real }) };
 });
 vi.mock("../App", () => ({ App: () => null }));
-vi.mock("../game/season-close", () => ({ seasonClosed: () => season.closed }));
+vi.mock("../game/season-end", () => ({ seasonClosed: () => season.closed }));
 
 const state = {};
 const nothing = (): void => undefined;
@@ -35,7 +36,7 @@ const props = {
 } as unknown as ComponentProps<typeof SeasonGate>;
 
 const listenParts = () =>
-  [accountSheet, profileTab, settingsTab].map((part) =>
+  [accountSheet, profileTab, settingsTab, closedSeason].map((part) =>
     vi.spyOn(part, "start").mockResolvedValue(),
   );
 
@@ -53,7 +54,7 @@ describe("la porte du jeu", () => {
     ["dans le jeu", false],
     ["saison close", true],
   ] as const)(
-    "« Ma partie » et ses deux onglets sont préparés en arrière-plan peu après l'ouverture (F-15) : %s",
+    "« Ma partie », ses deux onglets et l'écran de fermeture sont préparés en arrière-plan peu après l'ouverture (F-15) : %s",
     (_, closed) => {
       season.closed = closed;
       const asked = listenParts();

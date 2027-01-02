@@ -17,14 +17,14 @@ import { App } from "../App";
 import { cellScene } from "../cell/scene";
 import { profileTab, settingsTab } from "../game/accountTabParts";
 import { preload } from "../game/lazyPart";
-import { seasonClosed } from "../game/season-close";
+import { seasonClosed } from "../game/season-end";
 import type { SessionStatus } from "../game/session";
 import { translate } from "../game/text";
 import { ChatPanel } from "./ChatPanel";
-import { ClosedSeason } from "./ClosedSeason";
 import { CrashScreen } from "./CrashScreen";
 import { GlyphButton } from "./GlyphButton";
 import { AccountSheet, accountSheet } from "./LazyAccountSheet";
+import { ClosedSeason, closedSeason } from "./LazyClosedSeason";
 import { FriendLink } from "./LazyFriendLink";
 import { ScreenGlyph } from "./ScreenGlyph";
 
@@ -48,7 +48,12 @@ export function SeasonGate(props: Props) {
   const silent = useSyncExternalStore(store.subscribe, store.isSilent);
   useEffect(() => store.start(), [store]);
   useEffect(() => {
-    const stops = [preload(accountSheet), preload(profileTab), preload(settingsTab)];
+    const stops = [
+      preload(accountSheet),
+      preload(profileTab),
+      preload(settingsTab),
+      preload(closedSeason),
+    ];
     return () => {
       for (const stop of stops) stop();
     };

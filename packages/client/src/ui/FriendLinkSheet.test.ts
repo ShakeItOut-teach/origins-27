@@ -10,7 +10,7 @@ import { answersIn, mountLive } from "../game/liveHooks.fixture";
 import type { Live } from "../game/liveHooks.fixture";
 import { allied } from "../game/neighbours.fixture";
 import { createPlayedLink } from "../game/playedLink";
-import { seasonClosed } from "../game/season-close";
+import { seasonClosed } from "../game/season-end";
 import type { GameStore } from "../game/store";
 import { Dialog } from "./Dialog";
 import { FriendLinkSheet } from "./FriendLinkSheet";

@@ -8,15 +8,14 @@ import {
   apexPlace,
   bannerLine,
   choicesLine,
-  closingCountdown,
   frozenLevels,
   levelTag,
   organelleLevel,
   podiumPending,
-  seasonClosed,
   speciesDetails,
   worldLine,
 } from "./season-close";
+import { closingCountdown, seasonClosed } from "./season-end";
 
 const START = 1_000_000;
 const at = (now: number) => ({ ...createPlayer(1, START, START), now });

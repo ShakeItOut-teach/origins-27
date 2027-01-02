@@ -7,7 +7,7 @@
 import { seasonDay } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { SEASON_DAYS, zoneNameKey } from "@o27/data";
-import { closingCountdown } from "../game/season-close";
+import { closingCountdown } from "../game/season-end";
 import { fillText, translate } from "../game/text";
 import type { Lang } from "../game/text";
 import { isVisible } from "../game/unlock";

@@ -315,7 +315,7 @@
       "packages/client/src/game/screenBusy.test.ts": 1,
       "packages/client/src/game/screenBusy.ts": 15,
       "packages/client/src/game/season-close.test.ts": 2,
-      "packages/client/src/game/season-close.ts": 32,
+      "packages/client/src/game/season-close.ts": 20,
       "packages/client/src/game/serverPoll.ts": 10,
       "packages/client/src/game/session.test.ts": 13,
       "packages/client/src/game/session.ts": 59,

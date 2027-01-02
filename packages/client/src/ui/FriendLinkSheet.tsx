@@ -8,7 +8,7 @@ import type { AskFriends } from "../game/friendsBook";
 import { SOMEONE, friendsText } from "../game/friendsText";
 import { noteGesture } from "../game/gestures";
 import { useAnnounce } from "../game/screenBusy";
-import { seasonClosed } from "../game/season-close";
+import { seasonClosed } from "../game/season-end";
 import type { GameStore } from "../game/store";
 import { translate } from "../game/text";
 import type { Lang } from "../game/text";

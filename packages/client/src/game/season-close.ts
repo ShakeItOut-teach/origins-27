@@ -1,41 +1,11 @@
-/**
- * La fermeture de la saison à l'écran (R-139, tâche A5 ; spécification fin de saison, parties 4
- * et 7) : le compte à rebours du dernier jour, et les lignes qui disent une espèce du podium.
- * Chaque ligne est une seule phrase à trous de `data` (règle F-07).
- */
-import { seasonDay, seasonEndsAt, seasonOver } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { SEASON_DAYS, zoneNameKey } from "@o27/data";
+import { zoneNameKey } from "@o27/data";
 import { ORGANELLE_IDS, RETIRED_ORGANELLES } from "@o27/data";
 import type { ApexLineage, BannerId, OrganelleId } from "@o27/data";
 import type { ClosedSpecies, PodiumBanner, PodiumReply } from "./podium";
-import { formatCountdown, translate } from "./text";
+import { translate } from "./text";
 import { isVisible } from "./unlock";
 import type { Lang } from "./text";
-
-/** La saison est close : plus aucune action, l'écran de fermeture prend la place du jeu. */
-export function seasonClosed(state: PlayerState): boolean {
-  return seasonOver(state, state.now);
-}
-
-/**
- * Le dernier jour, l'heure exacte de la fermeture et le temps qui reste ; `null` avant ce jour et
- * après la fermeture. L'heure est dite à l'heure de l'appareil du joueur : proposition, pas de
- * lui. L'ADR 0056 (section 3) n'a pas encore de décision ; c'est sa « lecture 2 », à lui faire
- * confirmer, et la fermeture reste le même instant pour tous.
- */
-export function closingCountdown(
-  state: PlayerState,
-  lang: Lang,
-  hour: (at: number) => string = (at) =>
-    new Date(at).toLocaleTimeString(lang, { hour: "2-digit", minute: "2-digit" }),
-): string | null {
-  const end = seasonEndsAt(state);
-  if (state.now >= end || seasonDay(state, state.now) < SEASON_DAYS) return null;
-  return translate(lang, "closing.countdown")
-    .replace("{at}", hour(end))
-    .replace("{left}", formatCountdown(end - state.now, lang));
-}
 
 /**
  * Pourquoi cette lignée : ses familles de gènes les plus fortes, puis la lignée. Par exemple :
