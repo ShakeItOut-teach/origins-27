@@ -285,6 +285,8 @@ describe("le bandeau des héros rares (ADR 0291)", () => {
     expect(rule).toMatch(/pointer-events: none;/);
     for (const page of [".is-over-map", ".edge-tabs"])
       expect(ruleOf(sheet, `.page:has(${page}) .hero-news`)).toMatch(/right: calc\(var\(--touch\)/);
+    const wide = sheet.slice(sheet.indexOf("@media (min-width: 1100px)"));
+    expect(wide).toMatch(/:has\(\.edge-tabs\) \.hero-news \{\s*right: [^;]*\+ var\(--touch\)/);
     expect(ruleOf(sheet, ".page:has(.page-tabs) .hero-news")).toMatch(/top: [^;]*var\(--touch\)/);
   });
 });

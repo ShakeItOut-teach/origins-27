@@ -88,8 +88,12 @@
   }
 
   .page:not(:has(.is-over-map)):has(.lens.is-aside) .hero-news {
-    right: var(--page-side);
-    left: var(--page-side);
+    right: max(var(--page-side), 50% - 320px);
+    left: max(var(--page-side), 50% - 320px);
+  }
+
+  .page:not(:has(.is-over-map)):has(.lens.is-aside):has(.edge-tabs) .hero-news {
+    right: calc(max(var(--page-side), 50% - 320px) + var(--touch) - var(--space-2));
   }
 }
 
