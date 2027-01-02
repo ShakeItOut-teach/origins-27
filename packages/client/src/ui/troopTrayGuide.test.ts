@@ -21,8 +21,9 @@ describe("le plateau « Naître » pendant la présentation des rôles (ADR 0288
     expect(hides(`:root${LOCKED}`)).toBe("hidden");
   });
 
-  it("verrou ouvert, « Continuer sans guide » a sa place et ne cache aucun nombre", () => {
-    const room = ':root:has(.guide-leave, .guide[data-step="train"]) .births';
+  it("la file garde 40 px sous elle, des rôles à la naissance, verrou fermé ou ouvert (ADR 0196, 0288)", () => {
+    const held = [...ROLES, "train"].map((id) => `[data-step="${id}"]`).join(", ");
+    const room = `:root:has( .guide-leave, .guide:is(${held}) ) .births`;
     expect(declared(css, room, "margin-bottom")).toBe("40px");
   });
 });
