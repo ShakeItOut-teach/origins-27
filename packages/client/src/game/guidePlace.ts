@@ -76,12 +76,13 @@ export function costOf(
 ): number {
   const body = bodyAt(place);
   const count = (span: Span): number => body.filter((disc) => !isInside(disc, span)).length;
-  const around = count(room) * OUTSIDE + count(target) * BESIDE;
-  if (around >= most) return around;
-  return blocks.reduce(
-    (sum, { box, weight }) => sum + weight * body.filter((disc) => meets(disc, box)).length,
-    around,
-  );
+  let sum = count(room) * OUTSIDE + count(target) * BESIDE;
+  if (sum >= most) return sum;
+  for (const { box, weight } of blocks) {
+    sum += weight * body.filter((disc) => meets(disc, box)).length;
+    if (sum >= most) return sum;
+  }
+  return sum;
 }
 
 function* placesOn(target: Span): Generator<Place> {

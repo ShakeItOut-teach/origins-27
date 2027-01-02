@@ -8,7 +8,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { gainLines } from "../game/gainLines";
 import { APEX_RACE_PLACE } from "../game/landRank";
 import { levelView } from "../game/levelButton";
-import { fillText, formatShort, setScience, translate } from "../game/text";
+import { fillText, formatDuration, formatShort, setScience, translate } from "../game/text";
 import { readSheet } from "../game/tokenSheet.fixture";
 import { FurtherNote } from "./FurtherNote";
 import { LevelNotes } from "./LevelNotes";
@@ -80,6 +80,19 @@ describe("ce que le bouton de niveau ne peut pas dire, juste dessous", () => {
     const state = player({ vacuole: 4, nursery: 4 }, { ...site("wall", 1), ...full });
     for (const id of ["vacuole", "nursery"] as const)
       expect(notes(state, id)).toContain('data-testid="sheet-queue-full"');
+  });
+
+  it("au palier 0, un chantier ailleurs éteint le bouton et le dit", () => {
+    const resources = { sugar: 139 * MICRO, bricks: 0, proteins: 0 };
+    const young = { ...createPlayer(7, NOW, NOW, { worldSeed: 27, slot: 4 }), resources };
+    const state = { ...young, ...site("mitochondrion", 1) };
+    expect(levelView(state, "ribosome").step).toMatchObject({ kind: "offer", blocked: true });
+    const d = formatDuration(90_000, "fr");
+    expect(words(notes(state, "ribosome"))).toContain(`Chantier en cours, encore ${d}`);
+    expect(notes(state, "ribosome")).not.toContain("sheet-queue-full");
+    expect(notes(young, "ribosome")).not.toContain("Chantier en cours");
+    const open = player({ vacuole: 4 }, site("wall", 1));
+    expect(notes(open, "vacuole")).not.toContain("Chantier en cours");
   });
 
   it("pendant son chantier, le niveau d'après se met en file juste sous la jauge", () => {

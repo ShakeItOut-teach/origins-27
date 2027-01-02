@@ -1,5 +1,6 @@
 import {
   firstSortie,
+  isAlly,
   nearRivals,
   placeOffer,
   preyOffer,
@@ -105,7 +106,7 @@ const easyPrey = (state: PlayerState): { id: string; kind: PreyKind } | undefine
 export const guidePrey = (state: PlayerState): string | undefined => easyPrey(state)?.id;
 
 export function guideRival(state: PlayerState): string | undefined {
-  const robots = nearRivals(state).filter((rival) => !rival.human);
+  const robots = nearRivals(state).filter((rival) => !rival.human && !isAlly(state, rival));
   return leastOf(robots, (rival) => raidOffer(state, rival, state.now).guard)?.id;
 }
 
@@ -284,7 +285,7 @@ export const GUIDE_STEPS: readonly GuideStep[] = [
     id: "raid-report",
     chapter: "Attack",
     reports: true,
-    done: ({ seen }) => seen.has("raid-report"),
+    done: ({ state, seen }) => seen.has("raid-report") || lastReport(state, "raid") === undefined,
     aims: ({ state, late }) => fightReport(raidReport(state), late),
   },
   {
@@ -327,11 +328,8 @@ export const GUIDE_CHAPTERS: readonly TutorialId[] = [
   ...new Set(GUIDE_STEPS.map((step) => step.chapter)),
 ];
 
-const LAST_TIER = Math.max(...GUIDE_CHAPTERS.map(tierOf));
-
 export function guideStep(look: GuideLook): GuideStep | null {
-  const { tier, tutorialRewards } = look.state;
-  if (tier > LAST_TIER) return null;
+  const { tutorialRewards } = look.state;
   return (
     GUIDE_STEPS.find((step) => !tutorialRewards.includes(step.chapter) && !step.done(look)) ?? null
   );

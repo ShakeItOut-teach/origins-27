@@ -12,6 +12,11 @@ export interface WelcomeView {
   readonly answer: () => void;
 }
 
+const isNew = (state: PlayerState): boolean => {
+  const shelf = deviceShelf();
+  return shelf !== null && greetsAtBirth(readWelcome(shelf), readTutorialMemory(shelf, state.tier));
+};
+
 export function useWelcome(state: PlayerState): WelcomeView {
   const [due, setDue] = useState(() => stillDue(readWelcome(deviceShelf()), state));
   const opened = arrivalChestOpened(state);
@@ -23,14 +28,13 @@ export function useWelcome(state: PlayerState): WelcomeView {
   return {
     due: due && !opened,
     born: () => {
-      const shelf = deviceShelf();
-      if (shelf === null) return;
-      if (!greetsAtBirth(readWelcome(shelf), readTutorialMemory(shelf, state.tier))) return;
-      saveWelcome(shelf, "due");
+      if (!isNew(state)) return;
+      saveWelcome(deviceShelf(), "due");
       setDue(true);
       guideDesk().begin();
     },
     answer: () => {
+      if (isNew(state)) guideDesk().begin();
       saveWelcome(deviceShelf(), "answered");
       setDue(false);
     },

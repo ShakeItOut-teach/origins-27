@@ -141,10 +141,12 @@ partout : dans une vue PixiJS, la planche est alors dessinée une fois, immobile
 
 Toute fiche ou modale passe par un seul composant de dialogue : titre relié, focus posé à
 l'ouverture, gardé dedans, rendu à la fermeture ; la touche Échap ferme ce qui se ferme.
-Une seule exception, la fiche non modale, qui laisse libre une région de la page pour qu'on y
+Deux exceptions. La première, la fiche non modale, qui laisse libre une région de la page pour qu'on y
 touche (la lame, pendant le réglage des couleurs, ADR 0152, décision 16) : le focus est gardé
 dans la fiche et dans cette région, Tab passe de l'une à l'autre, Échap la ferme depuis l'une ou
-l'autre, et un toucher ailleurs la ferme d'abord.
+l'autre, et un toucher ailleurs la ferme d'abord. La seconde, pendant le guide : Tab va de la
+dernière commande de la fiche aux boutons du guide (« Continuer sans guide »), puis revient dans
+la fiche, et Échap la ferme de là aussi (ADR 0279).
 
 - **Pourquoi :** sans cela, un joueur au clavier ou au lecteur d'écran est enfermé ou perdu.
 - **Contrôle :** Machine, à construire (test du composant de dialogue) ; Gardien.

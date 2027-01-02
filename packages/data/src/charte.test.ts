@@ -288,12 +288,29 @@ describe("la voix de la charte", () => {
   });
 });
 
+describe("G-14 : un verbe sur chaque bouton", () => {
+  it("G-14 : les boutons du guide et de la Paroi disent ce qu'ils font", () => {
+    const buttons = ["guide.tipNext", "guard.best", "guide.endOk"];
+    const verbs = { fr: /^(Lire|Choisir|Jouer) /, en: /^(Read|Pick|Play) / };
+    const said = TEXT_SETS.flatMap(([set, texts]) =>
+      Object.entries(texts)
+        .filter(([key]) => buttons.includes(key))
+        .map(([key, text]) => {
+          const isVerb = verbs[set.startsWith("fr") ? "fr" : "en"].test(text ?? "");
+          return `${key} ${isVerb ? "dit l'action" : `: ${text ?? ""}`}`;
+        }),
+    );
+    const told = buttons.map((key) => `${key} dit l'action`);
+    expect(said.sort()).toEqual([...told, ...told].sort());
+  });
+});
+
 const BANNED_FR =
   /(?<!\p{L})(expéditions?|sorties?|améliorations?|constructions?|bâtiments?|soldats?|troupes?|armées?|unités?|raids?|matériaux|caisses?|loot|farm(?:er)?|upgrades?|level|e-mail|mail|joueurs?|voisins?|paliers?)(?!\p{L})/iu;
 const BANNED_EN =
   /(?<!\p{L})(expeditions?|outings?|troops?|soldiers?|army|armies|units?|buildings|raids?|materials|loot|crates?|players?|neighbou?rs?|e-mail)(?!\p{L})/iu;
 const isChecked = (key: string): boolean =>
-  /^(quest|tuto|know|cut|map|ranking|contest|points|update)\./.test(key);
+  /^(quest|tuto|know|cut|map|ranking|contest|points|update|guide)\./.test(key);
 
 describe("G-34 : les mots du jeu dans les tâches, la carte, les classements et les nouveautés", () => {
   it("les tâches, leurs « À savoir », la carte, les classements et les nouveautés n'emploient aucun mot banni, en français et en anglais", () => {

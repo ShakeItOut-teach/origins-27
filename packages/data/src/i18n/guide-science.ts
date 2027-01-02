@@ -9,6 +9,11 @@ export const frGuideTerms: GuideTerms = {
   "guide.word.someBricks": "[des lipides|bricks]",
   "guide.word.ribosome": "[le {o:ribosome}|ribosome]",
   "guide.word.nursery": "[le {o:nursery}|nursery]",
+  "guide.word.hunter": "[le Phagocyte|hunter]",
+  "guide.word.hunters": "[{n} Phagocytes|hunter]",
+  "guide.word.armored": "[le Dinoflagellé cuirassé|armored]",
+  "guide.word.swift": "[le Flagellé|swift]",
+  "guide.word.it": "il",
 };
 
 export const enGuideTerms: GuideTerms = {
@@ -16,4 +21,8 @@ export const enGuideTerms: GuideTerms = {
   "guide.word.theSugar": "[ATP|sugar]",
   "guide.word.someSugar": "[ATP|sugar]",
   "guide.word.someBricks": "[lipids|bricks]",
+  "guide.word.hunter": "[the Phagocyte|hunter]",
+  "guide.word.hunters": "[{n} Phagocytes|hunter]",
+  "guide.word.armored": "[the Armoured dinoflagellate|armored]",
+  "guide.word.swift": "[the Flagellate|swift]",
 };

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { guideDesk } from "../game/guideDesk";
 import { createPart } from "../game/lazyPart";
+import { soundSettings } from "../game/soundSettings";
 import type { GuideProps } from "./Guide";
 import { OnDemand } from "./OnDemand";
 
@@ -13,7 +14,8 @@ function GuideGone() {
   return null;
 }
 
-export function LazyGuide(props: GuideProps) {
+export function LazyGuide(given: Omit<GuideProps, "sound">) {
+  const props = { ...given, sound: soundSettings() };
   return (
     <OnDemand
       part={guide}

@@ -42,9 +42,13 @@ export function dialogKey(key: string, closable: boolean): "close" | "tab" | nul
 export function focusablesIn(rings: readonly HTMLElement[]): HTMLElement[] {
   return rings
     .flatMap((ring) => Array.from(ring.querySelectorAll<HTMLElement>(FOCUSABLE)))
-    .filter((element) => element.closest("[hidden]") === null);
+    .filter(
+      (element) =>
+        element.closest("[hidden]") === null && getComputedStyle(element).visibility === "visible",
+    );
 }
 
+const GUIDE_ACTS = ".guide-acts";
 const PRECEDING = 2;
 const FOLLOWING = 4;
 
@@ -97,8 +101,13 @@ export interface DialogHold {
   readonly closer: () => (() => void) | undefined;
   /** À qui rendre le focus à la fermeture ; `null` : à l'élément qui l'avait à l'ouverture. */
   readonly returnTo: () => HTMLElement | null;
-  readonly page: Pick<Document, "activeElement" | "addEventListener" | "removeEventListener">;
+  readonly page: Pick<
+    Document,
+    "activeElement" | "addEventListener" | "removeEventListener" | "querySelector"
+  >;
 }
+
+const opened: DialogHold[] = [];
 
 /**
  * Ouvre un dialogue (règle F-12) : le focus posé, Tab qui tourne dans ses anneaux (la région qu'il
@@ -125,19 +134,28 @@ export function holdDialog(hold: DialogHold): () => void {
       onClose?.();
       return;
     }
-    const focusables = focusablesIn(rings);
-    const index = focusables.findIndex((element) => element === page.activeElement);
-    if (index === -1 && browserMovesOn(panel, page.activeElement, event.shiftKey)) return;
-    const target = tabTarget(index, focusables.length, event.shiftKey);
-    if (target === null) return;
+    const from = page.activeElement;
+    const guide = page.querySelector<HTMLElement>(GUIDE_ACTS);
+    const stops = focusablesIn(guide === null ? rings : [...rings, guide]);
+    const index = stops.findIndex((element) => element === from);
+    if (index === -1 && browserMovesOn(panel, from, event.shiftKey)) return;
+    const beside = stops[index + (event.shiftKey ? -1 : 1)] ?? panel;
+    const target = tabTarget(index, stops.length, event.shiftKey);
+    if (target === null && guide?.contains(beside) === guide?.contains(from)) return;
     event.preventDefault();
-    (focusables[target] ?? panel).focus();
+    (target === null ? beside : (stops[target] ?? panel)).focus();
+  };
+  const onGuideKey = (event: KeyboardEvent): void => {
+    if (page.querySelector(GUIDE_ACTS)?.contains(event.target as Node) !== true) return;
+    if (opened.at(-1) === hold) onKeyDown(event);
   };
   const away = (event: Event): void => {
     const target = event.target instanceof Node ? event.target : null;
     if (rings.some((ring) => ring.contains(target))) return;
     hold.closer()?.();
   };
+  opened.push(hold);
+  page.addEventListener("keydown", onGuideKey);
   for (const ring of rings) ring.addEventListener("keydown", onKeyDown);
   if (!hold.modal) page.addEventListener("pointerdown", away, true);
   const releaseBack = holdBack({
@@ -148,6 +166,8 @@ export function holdDialog(hold: DialogHold): () => void {
   });
   return () => {
     releaseBack();
+    opened.splice(opened.indexOf(hold), 1);
+    page.removeEventListener("keydown", onGuideKey);
     for (const ring of rings) ring.removeEventListener("keydown", onKeyDown);
     if (!hold.modal) page.removeEventListener("pointerdown", away, true);
     const target = hold.returnTo();

@@ -31,7 +31,7 @@ export const frMarchesPage = {
   "guard.placed": "Cellules placées",
   "guard.none": "Aucune",
   "guard.change": "Placer des cellules",
-  "guard.best": "Les meilleures",
+  "guard.best": "Choisir au mieux",
   "guard.stays": "Une cellule placée ne part jamais.",
   "guard.home": "Celles restées à la maison défendent aussi.",
 } as const;

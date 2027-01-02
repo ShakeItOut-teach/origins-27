@@ -2,6 +2,7 @@ import { createPlayer } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import type * as React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { guideDesk } from "./guideDesk";
 import { mountLive } from "./liveHooks.fixture";
 import { TUTORIALS_KEY } from "./tutorial";
 import { useWelcome } from "./useWelcome";
@@ -37,6 +38,7 @@ function visit(state: PlayerState = born) {
 }
 
 afterEach(() => {
+  guideDesk().stop();
   vi.unstubAllGlobals();
 });
 
@@ -66,6 +68,21 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
     expect(again.view().due).toBe(false);
     again.view().born();
     expect(again.view().due).toBe(false);
+  });
+
+  it("un accueil resté en attente d'avant le guide : y répondre l'allume, sauf après un refus", () => {
+    const answered = (memory: Readonly<Record<string, string>>): boolean => {
+      guideDesk().stop();
+      device({ [WELCOME_KEY]: '"due"', ...memory });
+      const { view } = visit();
+      expect([view().due, guideDesk().get().on]).toEqual([true, false]);
+      view().answer();
+      expect(view().due).toBe(false);
+      return guideDesk().get().on;
+    };
+    expect(answered({})).toBe(true);
+    const refused = JSON.stringify({ done: [], skipped: [], refused: true });
+    expect(answered({ [TUTORIALS_KEY]: refused })).toBe(false);
   });
 
   it("le premier coffre ouvert la ferme : elle n'annonce plus rien", () => {

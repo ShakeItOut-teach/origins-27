@@ -69,6 +69,7 @@ function atTier6(day: number, zone = 0): PlayerState {
     {
       ...base,
       tier: 6,
+      firstRaidDone: true,
       zone,
       counters: {
         ...base.counters,

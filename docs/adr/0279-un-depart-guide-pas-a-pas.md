@@ -42,15 +42,19 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 2. **L'étape se lit dans la partie**, pas dans un compteur : recharger reprend au bon endroit. L'appareil
    ne retient que « guide en cours » et les phrases déjà vues (`o27.guide.v1`).
 3. **Le verrou** (`guideLock.ts`) : seul l'élément montré répond, au doigt comme au clavier. Ailleurs, la
-   petite cellule et l'élément montré remuent plus fort ; sans animation, ils grossissent
-   sans bouger. L'élément montré revient toujours à l'écran, au-dessus de la barre des onglets.
+   petite cellule et l'élément montré remuent plus fort ; sans animation, ils restent
+   penchés, sans bouger. Rien ne grossit (G-52). L'élément montré revient toujours à l'écran,
+   au-dessus de la barre des onglets.
 4. **Jamais enfermé** : élément absent ou éteint pendant dix secondes, ou huit touchers à côté : le
    verrou s'ouvre et un bouton « Continuer sans guide » paraît. Qui touche ce qui est montré ne voit pas ce
    bouton : après trois touchers sans effet et dix secondes, tout répond, sans proposer de partir ; le bouton
    ne vient qu'après six touchers et trente secondes, quand l'élément est vraiment mort. Ces durées sont
-   de vraies secondes, même quand le jeu est accéléré. « Ma partie » (son, Réglages) et le geste de
-   retour répondent toujours. « Non merci », à l'arrivée, libère tout.
-   Une fenêtre à refermer montre sa croix, pas le fond caché derrière elle.
+   de vraies secondes, même quand le jeu est accéléré. Le son se coupe dans la bande du guide, et le
+   geste de retour répond toujours ; « Ma partie » est cachée pendant la bande (ADR 0283).
+   « Non merci », à l'arrivée, libère tout.
+   Une fenêtre à refermer montre sa croix, pas le fond caché derrière elle. Une fenêtre qui passe devant tout
+   (session perdue, sanction, partie gardée, lien, adresse) met le guide en pause. Au clavier, Tab va de la fiche
+   ouverte aux boutons du guide, puis y revient : seconde exception à F-12 (`docs/regles/interface.md`).
 5. **La table de déblocage reste la seule source** : production (0), améliorer (1), troupes (2), carte (3),
    héros, chasse, quêtes, gènes (4), rivaux (5). Le palier 5 s'ouvre à la première chasse gagnée, sans
    attendre le jour 2. Les paliers 6 et suivants ne changent pas.
@@ -58,8 +62,9 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 7. **Ce qu'une étape demande est toujours payable.** Les récompenses des premiers tutos deviennent le prix de
    l'étape suivante, et la réserve de base passe de 80 à 160 ATP : arrivé après le jour 10, sans guide, un
    joueur ne pouvait pas mettre de côté les 120 ATP des lipides et restait coincé.
-8. **Les trajets du guide durent 20 à 24 secondes**, une seule fois, et seulement au palier du débutant. La
-   première attaque contre un Spécimen ne retire pas son bouclier au débutant.
+8. **Les trajets du guide durent 20 à 24 secondes**, une seule fois : la récolte et la chasse au palier du débutant,
+   la première attaque contre un Spécimen à tout palier, car le guide va jusqu'au bout même né tard dans la
+   saison. La première attaque contre un Spécimen ne retire pas son bouclier au débutant.
 9. **Après les coffres, la marche 1** (ajouté le 01/01/2027, ADR 0280) : l'étape « march » remplace l'annonce du héros.
    On ouvre la marche 1, on y voit son héros et ses 4 tueuses, on enregistre. À la première chasse
    et à la première attaque, on la choisit puis on touche « Tout » : son héros reste, les dix tueuses partent. Sans héros d'attaque, la phrase dit qui garde la cellule. Sans cellule fille à la
@@ -71,9 +76,9 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
     vous, étoile possible (essences et ambre), double. Le bilan parle de ce lot : au premier, le héros le plus
     proche ; ensuite, un héros débloqué, sinon un héros renforcé, sinon le plus proche. Il nomme
     toujours un héros de la liste. Avant, la phrase cherchait parmi tous les héros, pas parmi ceux du lot.
-12. **Pendant un trajet, une astuce**, en bas, jamais au milieu : deux lignes, le temps de retour, « Une autre » et
+12. **Pendant un trajet, une astuce**, en bas, jamais au milieu : deux lignes, le temps de retour, « Lire une autre » et
     « Passer ». Les astuces (`packages/data/src/guide-tips.ts`) ne parlent que de ce qui est ouvert, et
-    aucune ne revient ; quand il n'y en a plus, « Une autre » disparaît. La carte remonte si la bulle
+    aucune ne revient ; quand il n'y en a plus, « Lire une autre » disparaît. La carte remonte si la bulle
     cachait la cellule du joueur. Au retour, le guide reprend seul, deux secondes au moins après le
     début d'une lecture.
 

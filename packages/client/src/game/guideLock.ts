@@ -57,6 +57,13 @@ export function nextLock(lock: Lock, { key, now, reachable }: LockLook): Lock {
 export const touched = (lock: Lock, hit: boolean): Lock =>
   hit ? { ...lock, taps: lock.taps + 1 } : { ...lock, strays: lock.strays + 1 };
 
+export type Closing = "wait" | "click" | "show";
+
+export function closingNow(lock: Lock, waited: number): Closing {
+  if (lock.free || waited < CLOSE_MS) return "wait";
+  return waited < 2 * CLOSE_MS ? "click" : "show";
+}
+
 const ALWAYS = "[data-guide], .account-open";
 const CONTROL = 'button, a, input, select, textarea, [role="button"], [role="tab"], [tabindex]';
 

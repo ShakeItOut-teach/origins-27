@@ -6,7 +6,7 @@
   color: var(--text);
   font-family: var(--font-text);
   font-size: var(--font-size-3);
-  line-height: 1.3;
+  line-height: 1.35;
   pointer-events: none;
 }
 
@@ -22,22 +22,6 @@
   padding: env(safe-area-inset-top) max(var(--space-3), 50% - 210px) 0;
   border-bottom: var(--line);
   background: var(--bar);
-}
-
-.guide.is-window {
-  top: 34%;
-  left: 50%;
-  display: grid;
-  justify-items: center;
-  gap: var(--space-3);
-  width: min(calc(100vw - 2 * var(--space-3)), 420px);
-  padding: var(--space-4);
-  border: var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  text-align: center;
-  translate: -50% 0;
-  animation: guide-in var(--dur-appear) var(--ease-enter);
 }
 
 :root:has(.guide.is-band)
@@ -90,6 +74,26 @@
   -webkit-mask: var(--tuto-guide) center / contain no-repeat;
   mask: var(--tuto-guide) center / contain no-repeat;
   animation: guide-sway var(--dur-tuto-breath) var(--ease-natural) infinite alternate;
+}
+
+@media (max-width: 359px) {
+  .guide-figure {
+    display: none;
+  }
+}
+
+.guide-sound {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-right: calc(-1 * var(--space-2));
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text);
+  pointer-events: auto;
 }
 
 .guide.is-band .guide-acts {
@@ -165,16 +169,10 @@
 }
 
 .guide-tips .button {
-  position: relative;
   flex: 1;
-  min-height: 34px;
+  min-height: 44px;
   padding: 0;
-}
-
-.guide-tips .button::after {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
+  font-size: var(--font-size-2);
 }
 
 [data-tuto-shake][data-tuto-ring][data-tuto-ring]::before,
@@ -203,12 +201,6 @@
   font-weight: 700;
 }
 
-@keyframes guide-in {
-  from {
-    opacity: 0;
-  }
-}
-
 @keyframes guide-sway {
   to {
     transform: translate(3px, 4px);
@@ -217,16 +209,15 @@
 
 @keyframes guide-shake {
   from {
-    transform: scale(1.5) rotate(-16deg);
+    transform: translateX(-4px) rotate(-16deg);
   }
 
   to {
-    transform: scale(1.5) rotate(16deg);
+    transform: translateX(4px) rotate(16deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guide,
   .guide-figure {
     animation: none;
   }
@@ -235,6 +226,6 @@
   [data-tuto-shake][data-tuto-ring][data-tuto-ring]::after,
   [data-tuto-shake] .guide-figure {
     animation: none;
-    transform: scale(1.5);
+    transform: rotate(16deg);
   }
 }

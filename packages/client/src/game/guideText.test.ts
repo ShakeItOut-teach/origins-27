@@ -7,6 +7,7 @@ import type { GuideHole } from "./guideAim";
 import { guideParts, guideText } from "./guideText";
 import { guideLines } from "./guideWidth.fixture";
 import { heroName } from "./heroView";
+import { readSheet } from "./tokenSheet.fixture";
 import { setScience, translate } from "./text";
 import type { Lang } from "./text";
 
@@ -16,7 +17,9 @@ const KEYS = (Object.keys(frGuidePage) as GuideTextKey[]).filter(
 const LANGS = ["fr", "en"] as const;
 const WORDS = [true, false];
 const WINDOW: GuideTextKey = "guide.end";
-const ROOM_AT_360 = 360 - 2 * 12 - 32 - 8;
+const SOUND_BUTTON = 8 + 44 + 4;
+const ROOM_AT_360 = 360 - 12 - 32 - 8 - SOUND_BUTTON;
+const ROOM_AT_320 = 320 - 12 - SOUND_BUTTON;
 const NIGHT: GuideTextKey = "guide.night";
 
 const longest = (lang: Lang) =>
@@ -70,6 +73,12 @@ describe("les phrases du guide (ADR 0279, 0283)", () => {
     });
   });
 
+  it("deux lignes au plus à 320 px aussi : la petite cellule de la bande y laisse sa place", () => {
+    expect(ROOM_AT_320).toBe(ROOM_AT_360);
+    const css = readSheet("../ui/Guide.css");
+    expect(css).toMatch(/max-width: 359px\) \{\s*\.guide-figure \{\s*display: none;/);
+  });
+
   it("la mesure des lignes refuse bien une phrase trop longue", () => {
     const old =
       "Ammonite est déjà à vous. Grâce à ces essences, vous le renforcerez avec des étoiles neuves.";
@@ -91,8 +100,8 @@ describe("un nom, son image (ADR 0283)", () => {
 
   it("aucun nom de bâtiment, de ressource, de troupe ou d'onglet ne reste sans image", () => {
     const other = {
-      fr: ["tueuse", "protectrice", "porteuse", "accélérateur", "coffre", "essence", "proie"],
-      en: ["killer", "protector", "carrier", "speed-up", "chest", "essence", "prey"],
+      fr: ["accélérateur", "coffre", "essence", "proie"],
+      en: ["speed-up", "chest", "essence", "prey"],
     };
     const spared: readonly GuideTextKey[] = ["guide.tip.weak"];
     each((lang, key) => {
@@ -119,10 +128,50 @@ describe("un nom, son image (ADR 0283)", () => {
     const mito = (real: boolean) => said("guide.mito", real);
     expect(mito(true)).toBe("Produisez l’ATP en construisant la Mitochondrie.");
     expect(mito(false)).toBe("Produisez le sucre en construisant la Centrale.");
-    expect(said("guide.ribo", true)).toContain("des lipides en construisant le Réticulum lisse");
-    expect(said("guide.ribo", false)).toContain("des briques en construisant la Fabrique");
+    expect(said("guide.ribo", true)).toContain("des lipides en bâtissant le Réticulum lisse");
+    expect(said("guide.ribo", false)).toContain("des briques en bâtissant la Fabrique");
     expect(said("guide.nursery", true)).toContain("le Centrosome");
     expect(said("guide.nursery", false)).toContain("la Pouponnière");
+  });
+
+  it("chaque cellule fille porte son nom du jeu (G-34)", () => {
+    const named = {
+      "guide.attack": "hunter",
+      "guide.defense": "armored",
+      "guide.carry": "swift",
+      "guide.train": "hunter",
+    } as const;
+    for (const real of WORDS) {
+      setScience(real);
+      for (const lang of LANGS) {
+        for (const key of [
+          "guide.attack",
+          "guide.defense",
+          "guide.carry",
+          "guide.train",
+        ] as const) {
+          const name = translate(lang, `troop.${named[key]}.name`);
+          const plural = key === "guide.train" ? "s" : "";
+          expect([lang, real, bare(lang, key)]).toEqual([
+            lang,
+            real,
+            expect.stringContaining(` ${name}${plural}`),
+          ]);
+        }
+        const it = { fr: real ? "il" : "elle", en: "it" }[lang];
+        for (const key of ["guide.attack", "guide.defense", "guide.carry"] as const)
+          expect(bare(lang, key)).toMatch(new RegExp(`^(Touchez|Tap) .+: ${it} `));
+        expect(bare(lang, "guide.carry")).not.toMatch(/butin|loot|rapporte|bring/);
+      }
+    }
+  });
+
+  it("la nuit ne protège qu'une fois son heure choisie", () => {
+    each((lang, key) => {
+      if (key !== NIGHT) return;
+      const said = { fr: /protège .+, une fois l’heure choisie\.$/, en: /once you choose/ };
+      expect(bare(lang, key)).toMatch(said[lang]);
+    });
   });
 
   it("les vrais termes ne remplacent que des mots du guide", () => {
