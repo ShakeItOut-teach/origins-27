@@ -250,7 +250,7 @@ describe("la fenêtre dans le jeu", () => {
       ...{ lang: "fr", onGo: nothing, tutorial: { refuseAll: nothing } },
       arrival: {
         ...{ covered, busy: covered || due },
-        welcome: { due, born: nothing, answer: nothing },
+        welcome: { due, refused: false, born: nothing, answer: nothing, again: nothing },
       },
     });
 

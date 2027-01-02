@@ -9,7 +9,7 @@ import type { TutorialView } from "../game/useTutorial";
 import { GenesOpen } from "./GenesOpen";
 import { HeroFormed } from "./HeroFormed";
 import { FriendLink } from "./LazyFriendLink";
-import { GuideWelcome } from "./LazyGuideWelcome";
+import { GuideAgain, GuideWelcome } from "./LazyGuideWelcome";
 
 export function QueuedWindows(props: {
   readonly news: Pick<ReturnNews, "pending">;
@@ -33,6 +33,16 @@ export function QueuedWindows(props: {
       {announcing && <GenesOpen {...{ lang, onGo }} season={state.seasonStart} />}
       {welcome.due && !arrival.covered && (
         <GuideWelcome {...{ lang }} answer={welcome.answer} refuse={refuse} />
+      )}
+      {welcome.refused && (
+        <GuideAgain
+          {...{ lang, state }}
+          paused={isHeld}
+          answer={(yes) => {
+            if (yes) tutorial.refuseAll(false);
+            welcome.again(yes);
+          }}
+        />
       )}
       <FriendLink {...{ lang, store, isHeld }} />
       <HeroFormed {...{ lang, store, state, isHeld }} />

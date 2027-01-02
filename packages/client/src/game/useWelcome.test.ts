@@ -85,6 +85,27 @@ describe("la fenêtre d'accueil du guide (ADR 0235)", () => {
     expect(answered({ [TUTORIALS_KEY]: refused })).toBe(false);
   });
 
+  it("« Non merci » garde une seconde chance, une seule (ADR 0289)", () => {
+    const refused = JSON.stringify({ done: [], skipped: [], refused: true });
+    for (const yes of [true, false]) {
+      const data = device({ [WELCOME_KEY]: '"due"', [TUTORIALS_KEY]: refused });
+      const { view } = visit();
+      view().answer();
+      expect([view().due, view().refused, data.get(WELCOME_KEY)]).toEqual([
+        false,
+        true,
+        '"refused"',
+      ]);
+      expect(visit().view()).toMatchObject({ due: false, refused: true });
+      view().born();
+      expect(view().due).toBe(false);
+      view().again(yes);
+      expect([view().refused, guideDesk().get().on]).toEqual([false, yes]);
+      expect(visit().view().refused).toBe(false);
+      guideDesk().stop();
+    }
+  });
+
   it("le premier coffre ouvert la ferme : elle n'annonce plus rien", () => {
     device();
     const { view, set } = visit();

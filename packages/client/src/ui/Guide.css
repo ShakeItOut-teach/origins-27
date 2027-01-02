@@ -166,6 +166,10 @@
   color: var(--text-soft);
 }
 
+.guide-answers {
+  grid-template-columns: 1fr 1fr;
+}
+
 .guide-words {
   display: grid;
   grid-template-columns: 1fr 1fr;

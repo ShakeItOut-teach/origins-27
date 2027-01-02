@@ -6,7 +6,7 @@ import { arrivalChestOpened } from "./tutorialGoals";
 
 export const WELCOME_KEY = "o27.accueil.v1";
 
-export const WELCOME_STATES = ["due", "answered"] as const;
+export const WELCOME_STATES = ["due", "refused", "answered"] as const;
 export type WelcomeState = (typeof WELCOME_STATES)[number];
 
 export function readWelcome(shelf: Shelf | null): WelcomeState | null {
@@ -20,7 +20,7 @@ export function saveWelcome(shelf: Shelf | null, state: WelcomeState): boolean {
 
 export function greetsAtBirth(saved: WelcomeState | null, memory: TutorialMemory): boolean {
   const met = memory.done.size + memory.skipped.size + (memory.known?.size ?? 0);
-  return saved !== "answered" && met === 0 && memory.refused !== true;
+  return (saved ?? "due") === "due" && met === 0 && memory.refused !== true;
 }
 
 export function stillDue(saved: WelcomeState | null, state: Pick<PlayerState, "heroes">): boolean {

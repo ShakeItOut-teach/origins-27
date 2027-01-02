@@ -31,6 +31,7 @@ export const WELCOME_GESTURES = [
   "welcomeFollow",
   "welcomeNo",
   "welcomeAgain",
+  "welcomeBack",
   "guideStray",
 ] as const;
 

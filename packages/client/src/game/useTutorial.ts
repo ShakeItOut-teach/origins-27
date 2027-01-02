@@ -62,7 +62,7 @@ export interface TutorialView {
   readonly skip: () => void;
   /** « J'ai déjà joué » (QV-19), seulement pendant un tuto fini une saison d'avant. */
   readonly skipAll: (() => void) | null;
-  readonly refuseAll: () => void;
+  readonly refuseAll: (refused?: boolean) => void;
   readonly gotIt: () => void;
   /** « Commencer » ou « Rejouer », depuis l'aide. */
   readonly start: (id: TutorialId) => void;
@@ -318,8 +318,8 @@ export function useTutorial(input: TutorialInput): TutorialView {
           apply(skipAll(current.current, latest.current.state.now));
         }
       : null,
-    refuseAll: () => {
-      apply(refuseAll(current.current, latest.current.state.now));
+    refuseAll: (refused) => {
+      apply(refuseAll(current.current, latest.current.state.now, refused));
     },
     gotIt: () => {
       apply(closeKnow(current.current, latest.current.state.now));

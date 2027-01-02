@@ -296,7 +296,10 @@ describe("le lien d'un ami, chargé à la demande", () => {
         ...{ lang: "fr", onGo: () => undefined, tutorial: { refuseAll: () => undefined } },
         arrival: {
           ...{ covered: false, busy },
-          welcome: { due: false, born: () => undefined, answer: () => undefined },
+          welcome: {
+            ...{ due: false, refused: false, born: () => undefined },
+            ...{ answer: () => undefined, again: () => undefined },
+          },
         },
       });
     for (const [pending, announcing, isHeld] of [

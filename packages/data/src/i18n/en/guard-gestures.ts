@@ -334,6 +334,7 @@ export const enGuardGestures = {
   "gesture.welcomeFollow": "Guide welcome: “I’ll follow you”",
   "gesture.welcomeNo": "Guide welcome: “No thanks”",
   "gesture.welcomeAgain": "Guide offered a second time",
+  "gesture.welcomeBack": "Guide accepted the second time",
   "gesture.guideStray": "Guide: tap elsewhere, word shown",
   "gesture.arriveFilmStart": "Arrival film: started",
   "gesture.arriveFilmEnd": "Arrival film: seen to the end",

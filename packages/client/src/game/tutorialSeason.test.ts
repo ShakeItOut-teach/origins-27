@@ -133,6 +133,12 @@ describe("« Non merci » à la fenêtre d'accueil (ADR 0235)", () => {
     expect(pendingTutorials(12, memory)).toEqual([]);
   });
 
+  it("le guide accepté la seconde fois, les tutos reviennent (ADR 0289)", () => {
+    const back = refuseAll(refuseAll(fresh, S1).session, S1 + 9, false);
+    expect(back.gestures).toEqual([]);
+    expect(pendingTutorials(12, back.session.memory).length).toBeGreaterThan(0);
+  });
+
   it("ni les tutos déjà finis ni leurs récompenses gardées ne se perdent", () => {
     const memory = { ...lastSeason, done: ids("Bricks"), owed: ids("Bricks") };
     const after = refuseAll(openSession(memory, S1), S1).session.memory;

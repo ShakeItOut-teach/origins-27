@@ -332,6 +332,8 @@ export const GUIDE_CHAPTERS: readonly TutorialId[] = [
   ...new Set(GUIDE_STEPS.map((step) => step.chapter)),
 ];
 
+export const LAST_GUIDED_TIER = Math.max(...GUIDE_CHAPTERS.map(tierOf));
+
 export function guideStep(look: GuideLook): GuideStep | null {
   const { tutorialRewards } = look.state;
   return (

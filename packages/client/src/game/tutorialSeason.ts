@@ -33,17 +33,17 @@ export function canSkipAll(session: TutorialSession): boolean {
   return running !== null && !running.replay && (session.memory.known ?? none).has(running.id);
 }
 
-export function refuseAll(session: TutorialSession, now: number): Move {
+export function refuseAll(session: TutorialSession, now: number, refused = true): Move {
   return {
     session: {
       ...session,
-      memory: { ...session.memory, refused: true },
+      memory: { ...session.memory, refused },
       running: null,
       since: now,
       quietAt: now,
       know: null,
     },
-    gestures: ["welcomeNo"],
+    gestures: refused ? ["welcomeNo"] : [],
     save: true,
   };
 }

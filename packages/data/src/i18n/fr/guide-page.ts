@@ -1,6 +1,7 @@
 export const frGuidePage = {
   "guide.name": "Votre guide",
   "guide.ok": "Continuer",
+  "guide.again": "Voulez-vous un peu d’aide\u00A0?",
   "guide.stage": "étape {n} sur {total}",
   "guide.refused": "D’abord ce qui est éclairé.",
   "guide.refusedWait": "Attendez leur retour.",

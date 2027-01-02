@@ -3,6 +3,7 @@ import type { GuideTextKey } from "../fr/guide-page";
 export const enGuidePage: Readonly<Record<GuideTextKey, string>> = {
   "guide.name": "Your guide",
   "guide.ok": "Continue",
+  "guide.again": "Would you like a little help?",
   "guide.stage": "stage {n} of {total}",
   "guide.refused": "First, what is lit.",
   "guide.refusedWait": "Wait for their return.",
