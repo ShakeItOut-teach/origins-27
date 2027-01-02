@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { allied, neighbour, withHuman } from "../game/neighbours.fixture";
 import { noProbeText, notEnoughText } from "../game/sendText";
 import { duel } from "../game/sorties.fixture";
+import { rivalFight } from "../game/targetForecast";
 import { translate } from "../game/text";
 import { RivalSheet } from "./RivalSheet";
 
@@ -129,6 +130,27 @@ describe("espionner depuis la fiche d'un rival", () => {
     expect(html).toContain(translate("fr", "versus.newcomer"));
     const grown = withHuman(state, neighbour(state));
     expect(sheet(grown.state, grown.rival)).toContain('data-testid="rival-spy"');
+  });
+});
+
+describe("la phrase qui encourage", () => {
+  it("première attaque : les cellules placées à la Paroi ne comptent pas dans la phrase qui encourage", () => {
+    const start = ready({ firstRaidDone: false });
+    const rival = neighbour(start);
+    const likely = translate("fr", "cut.fore.likely");
+    const reason = (hunter: number, kept = 0): string => {
+      const armed = { troops: partyOf({ hunter }), guards: partyOf({ hunter: kept }) };
+      const html = sheet({ ...start, ...armed }, rival);
+      return /data-testid="forecast-short"[^>]*>([^<]*)</.exec(html)?.[1] ?? "";
+    };
+    const { force, guard, wins } = rivalFight(start, rival);
+    if (guard.known !== "range") throw new Error("une fourchette attendue");
+    const middle = (guard.low + guard.high) / 2;
+    let few = 1;
+    while (!wins(force(partyOf({ hunter: few })), middle)) few += 1;
+    expect(reason(few)).toBe(likely);
+    expect(reason(few, few - 1)).not.toBe("");
+    expect(reason(few, few - 1)).not.toBe(likely);
   });
 });
 
