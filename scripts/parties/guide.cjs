@@ -1,7 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { sleep } = require("../video/navigateur.cjs");
-const { jusqua, parNom, toucherUn } = require("./joueur.cjs");
+const { auRepos, jusqua, parNom, toucherUn } = require("./joueur.cjs");
 const { defautsDe, lirePetiteCellule } = require("./petite-cellule.cjs");
 const { gardee } = require("./sauvegardes.cjs");
 
@@ -13,6 +13,8 @@ const TOUCHERS_MAX = 12;
 const DERNIERS = 20;
 const MARGE_PX = 2;
 const GENE_MAX_MS = 3_000;
+const VOYAGES = ["send", "marches", "harvest", "hunt", "raid"];
+const ATTENTES_LUES = "essaiAttentesLues";
 const MONTRE = ["[data-tuto-ring] .guide-word", ".guide-word[data-tuto-ring]", "[data-tuto-ring]"];
 const SUIVANTE = parNom("guide-tip-next");
 const PASSER = parNom("guide-tip-skip");
@@ -85,7 +87,14 @@ function controlerBande(suivi, vu) {
   if (vu.lignes > 2) throw new Error(`« ${vu.texte} » prend ${String(vu.lignes)} lignes`);
 }
 
-const regarder = (page) => page.evaluate(REGARD).catch(() => null);
+const regarder = (page) => page.evaluate(auRepos(REGARD)).catch(() => null);
+
+const cleDe = ({ etape, texte, cadre, heros }) => JSON.stringify([etape, texte, cadre, heros]);
+const toucherMontre = (page, vu) =>
+  toucherUn(page, MONTRE, false, {
+    lire: REGARD,
+    estLeMeme: (autre) => autre !== null && cleDe(autre) === cleDe(vu),
+  });
 
 async function controlerBilan(page, vu) {
   const partie = await jusqua(page, "la partie gardée", gardee);
@@ -131,6 +140,7 @@ async function attendre(page, suivi, vu) {
       throw new Error("« Lire une autre » ne montre pas d'autre astuce");
     suivi.astuces.add(autre.astuce);
   }
+  await page.evaluate(`window.${ATTENTES_LUES}.add("${vu.etape}") && null`);
 }
 
 const suiviNeuf = () => ({
@@ -169,13 +179,13 @@ async function suivreJusqua(page, suivi, quoi, atteint) {
     }
     caches = recouverts(vu).length === 0 ? 0 : caches + 1;
     if (caches > 10) throw new Error(`« ${vu.texte} » cache ${recouverts(vu).join(", ")}`);
-    const cle = `${vu.etape}|${vu.texte}|${vu.cadre}`;
+    const cle = cleDe(vu);
     if (cle !== meme.cle) meme = { cle, touchers: 0 };
     const defauts = defautsDe(await lirePetiteCellule(page));
     geneDepuis = defauts.length === 0 ? null : (geneDepuis ?? Date.now());
     if (geneDepuis !== null && Date.now() - geneDepuis > GENE_MAX_MS)
       throw new Error(`à ${vu.etape}, la petite cellule ${defauts.join(", ")}`);
-    if (caches === 0 && geneDepuis === null && (await toucherUn(page, MONTRE, false)) !== null) {
+    if (caches === 0 && geneDepuis === null && (await toucherMontre(page, vu)) !== null) {
       if (vu.heros !== null && !suivi.bilans.includes(vu.texte)) {
         await controlerBilan(page, vu);
         suivi.bilans.push(vu.texte);
@@ -205,4 +215,11 @@ function controlerSuivi({ etapes, attentes, bilans }) {
   console.log(`  ${bilans.join("\n  ")}`);
 }
 
-module.exports = { controlerFins, controlerSuivi, suiviNeuf, suivreJusqua };
+module.exports = {
+  ATTENTES_LUES,
+  VOYAGES,
+  controlerFins,
+  controlerSuivi,
+  suiviNeuf,
+  suivreJusqua,
+};

@@ -42,9 +42,16 @@ const PETITE_CELLULE = `(() => {
     return bottom > mur.bottom ? { left, top: mur.bottom, right, bottom } : null;
   };
   const couvre = (un, b, vide) => { const reste = visible(un, b); return reste !== null && sur(reste, vide); };
+  const carte = cible.closest(".map-view");
+  const sousLaCarte = (un) => {
+    const coin = un.closest(".lens.is-aside");
+    if (carte === null || coin === null) return false;
+    const { left, top, width, height } = coin.getBoundingClientRect();
+    return carte.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+  };
   const caches = [];
   for (const un of racine.querySelectorAll('${PARTIES}')) {
-    if (un === cible || un.contains(cible)) continue;
+    if (un === cible || un.contains(cible) || sousLaCarte(un)) continue;
     const b = un.getBoundingClientRect();
     const fond = !cible.contains(un) && b.left <= boite.left && b.top <= boite.top && b.right >= boite.right && b.bottom >= boite.bottom;
     if (b.width > 0 && !fond && vu(un) && couvre(un, b)) caches.push(nom(un));
@@ -54,7 +61,7 @@ const PETITE_CELLULE = `(() => {
   while (mots.nextNode()) {
     const texte = mots.currentNode;
     const sien = cible.contains(texte);
-    if (texte.textContent.trim() === "" || (!sien && !/\\d/.test(texte.textContent))) continue;
+    if (texte.textContent.trim() === "" || sousLaCarte(texte.parentElement) || (!sien && !/\\d/.test(texte.textContent))) continue;
     portee.selectNodeContents(texte);
     if ([...portee.getClientRects()].some((b) => couvre(texte.parentElement, b, sien ? ${String(VIDE_PX)} : undefined)) && vu(texte.parentElement)) caches.push("« " + texte.textContent.trim() + " »");
   }

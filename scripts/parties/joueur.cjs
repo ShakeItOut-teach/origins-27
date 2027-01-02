@@ -50,12 +50,18 @@ const centreTouchable = (selecteurs, defile) => `(() => {
   return null;
 })()`;
 
-async function toucherUn(page, selecteurs, defile) {
+const auRepos = (expression) =>
+  `scheduler.postTask(() => ${expression}, { priority: "background" })`;
+
+async function toucherUn(page, selecteurs, defile, ecran = null) {
   const point = await page.evaluate(centreTouchable(selecteurs, defile)).catch(() => null);
   if (point === null) return null;
   await sleep(PAS_MS);
-  const encore = await page.evaluate(centreTouchable([point.selecteur], defile)).catch(() => null);
-  if (encore === null) return null;
+  const vise = centreTouchable([point.selecteur], defile);
+  const regard = ecran === null ? vise : auRepos(`({ vu: ${ecran.lire}, point: ${vise} })`);
+  const lu = await page.evaluate(regard).catch(() => null);
+  const encore = ecran === null || lu === null ? lu : lu.point;
+  if (encore === null || (ecran !== null && !ecran.estLeMeme(lu.vu))) return null;
   if (Math.hypot(encore.x - point.x, encore.y - point.y) > IMMOBILE_PX) return null;
   await page.tapAt(encore.x, encore.y);
   return point.selecteur;
@@ -99,4 +105,4 @@ async function ouvrirJoueur(navigateur, site, { taille, avant }) {
   return { page, pannes };
 }
 
-module.exports = { estLa, jusqua, ouvrirJoueur, parNom, toucherJusqua, toucherUn };
+module.exports = { auRepos, estLa, jusqua, ouvrirJoueur, parNom, toucherJusqua, toucherUn };
