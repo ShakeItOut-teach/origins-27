@@ -22,6 +22,10 @@ const refuse = (event: Event): void => {
   event.stopImmediatePropagation();
 };
 
+const settleDown = (): void => {
+  for (const one of document.querySelectorAll(`[${SHAKE}]`)) one.removeAttribute(SHAKE);
+};
+
 export function watchTouches({ held, isPaused, see, stray }: Watch): () => void {
   let shaking = 0;
   let pressed = { x: 0, y: 0 };
@@ -32,9 +36,7 @@ export function watchTouches({ held, isPaused, see, stray }: Watch): () => void 
     const moved = [element, document.querySelector("[data-guide]")];
     for (const one of moved) one?.setAttribute(SHAKE, "");
     window.clearTimeout(shaking);
-    shaking = window.setTimeout(() => {
-      for (const one of document.querySelectorAll(`[${SHAKE}]`)) one.removeAttribute(SHAKE);
-    }, SHAKE_MS);
+    shaking = window.setTimeout(settleDown, SHAKE_MS);
   };
   const isLooking = (event: Event): boolean =>
     held.aim?.waits !== undefined &&

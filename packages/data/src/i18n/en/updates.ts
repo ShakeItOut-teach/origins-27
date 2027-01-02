@@ -2,6 +2,8 @@
 import type { UpdateTextKey } from "../fr/updates";
 
 export const enUpdates = {
+  "update.clearStart":
+    "The start of the game is easier to follow. The guide names the tab to open, answers when you tap elsewhere and shows how far you have come. After the first chest of the start, a button opens all the others. A new game begins with simple words; yours keeps its own.",
   "update.guideAndMarches":
     "Your daughter cells get organised. Your heroes’ page prepares your marches: the game balances them, or you set them one by one, then you tap a march and it leaves. The Wall gathers everything that protects your cell, with your defending hero and the daughter cells that always stay home. Heroes at work come alive, and genes can be taken separately, each at its own price. Last, the start of the game shows step by step what to touch: a friend you invite knows right away what to do. Tapping your cell no longer harvests: your organelles and the map do it. And on the map, a white bubble surrounds protected cells, yours included.",
   "update.samePicture":

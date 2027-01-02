@@ -9,7 +9,8 @@ Des précisions de G-17 et de G-54 passent dans `charte-mouvement-son.md` (limit
 sur la forme de la partie ni sur la base de données ; trois gestes de plus à compter, aucune dépendance.
 
 Remplacé en partie par l'ADR 0279 (01/01/2027) : le message d'accueil n'annonce plus les coffres, il dit « ville » à la demande du
-propriétaire, et le guide commence par deux bâtiments.
+propriétaire, et le guide commence par deux bâtiments. Changé en partie par l'ADR 0289 (02/01/2027) : « Non merci » se repropose une
+fois, et la petite cellule fait 40 px sous 360 px de large.
 Changé en partie par l'ADR 0283 (01/01/2027) : pendant le guide du départ, la petite cellule cherche sa place dans la page (point 5), ce que
 « Écarté » refusait ici.
 

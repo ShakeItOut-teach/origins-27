@@ -2,7 +2,7 @@
 
 Date : 2027-01-02 · État : acceptée (le propriétaire a demandé l'essai qui a trouvé le blocage) ; ce
 qui n'est pas entre guillemets est de Claude, et reste à lui confirmer.
-Change en partie l'ADR 0279 (l'ordre des trois rôles) et l'ADR 0283 (leurs phrases).
+Change en partie l'ADR 0279 (l'ordre des trois rôles) et l'ADR 0283 (leurs phrases). L'ADR 0289 étend son point 2 à toutes les phrases du guide.
 
 ## Contexte
 

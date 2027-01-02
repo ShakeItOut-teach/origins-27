@@ -11,6 +11,8 @@ En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES »
 
 Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px, effacée sous 360 px de large sauf le temps d'un toucher refusé (ADR 0283) ; les boutons du guide restent en bas, à 72 px du bord, sauf le choix des mots, tout en bas tant qu'il n'y a pas de barre d'onglets, et ceux d'une astuce, juste sous la bande, sur la rangée des ressources (ADR 0283, points 5 et 6).
 
+Au bas de la bande, un fil de neuf traits sur la largeur de son texte, un par grande étape : 3 px en `--text-soft` quand elle est atteinte, rien que le filet sinon (ADR 0289). Un toucher refusé remplace la phrase 1,6 seconde par quelques mots en gras, à la même place. L'aide reproposée après « Non merci » tient dans la même bande, sans fil : la question à gauche, les deux réponses à droite, 44 px de haut. La fenêtre de fin dit le but, puis la place du joueur sur une seconde phrase quand le classement est ouvert.
+
 ### Pastille de ressource
 
 Une pilule sur `--panel`, bordée du filet : l'icône au trait de 20 px, le nombre en Plex Mono. L'énergie s'écrit « 7/10 », et « 6,5/10 » à la demie (« 6.5/10 » en anglais, ADR 0272) : la pastille garde la même largeur de l'entier à la demie. Une réserve pleine le dit d'un mot, « Plein », en corail. Le plafond et le gain par minute sont dans la fiche de la ressource, pas dans l'en-tête.
@@ -208,7 +210,7 @@ jamais la proie qu'il faut toucher pendant le combat.
   tableau, 132 en tête de fiche.
 - Arrivée (ADR 0231) : le bouton « lecture » du film, un rond de 96 px et son triangle de 48 ; 80 et 40
   dans une fenêtre de moins de 540 px de large et de 540 px de haut au plus.
-- Guide des tutos (ADR 0235) : 52 px, la couleur de la signature sur un détour de nuit ; 112 px dans la
+- Guide des tutos (ADR 0235) : 52 px, 40 sous 360 px de large (ADR 0289), la couleur de la signature sur un détour de nuit ; 112 px dans la
   fenêtre d'accueil. Il touche ce qu'il montre sans cacher ni son nom, ni son prix, ni son point : debout
   sur le bord droit d'un bouton, à mi-hauteur, à droite d'un médaillon ou d'un repère du haut, au coin opposé au point d'un lieu de la
   carte (le cadre d'un lieu est rond comme lui, ADR 0281), au-dessus de la barre des onglets. Si cette place gêne, il prend la moins gênante, dans sa cible ou à cheval sur son bord (ADR 0283, point 9). Il ne sort ni de l'écran ni de la page, et ne fait bouger aucun libellé.

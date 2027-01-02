@@ -53,6 +53,12 @@ export interface CapsuleRun {
   readonly end: () => void;
 }
 
+function useSummaryNote(summed: boolean): void {
+  useEffect(() => {
+    if (summed) noteGesture("heroSummary");
+  }, [summed]);
+}
+
 const SHAKEN: CapsuleSteps = { ...FIRST_STEP, moment: "shaking" };
 
 export function useCapsuleRun(
@@ -104,11 +110,7 @@ export function useCapsuleRun(
     };
   }, [open, reveal, steps.index, still]);
 
-  const summed = steps.done && summary;
-  useEffect(() => {
-    if (summed) noteGesture("heroSummary");
-  }, [summed]);
-
+  useSummaryNote(steps.done && summary);
   const end = useReadPause(reveal === undefined || steps.done || (calm && !summary), onEnd);
   const cutShort = (): void => {
     ring();

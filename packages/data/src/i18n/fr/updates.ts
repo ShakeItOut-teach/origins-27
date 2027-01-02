@@ -1,5 +1,7 @@
 /** Textes français : les notes de mise à jour (ADR 0100, point 8). */
 export const frUpdates = {
+  "update.clearStart":
+    "Le début du jeu se comprend mieux. Le guide nomme l’onglet à ouvrir, répond quand on touche ailleurs et montre le chemin déjà fait. Après le premier coffre du départ, un bouton ouvre tous les autres. Une partie neuve commence avec les mots simples\u00A0; la vôtre garde les siens.",
   "update.guideAndMarches":
     "Vos cellules filles s’organisent. La page de vos héros prépare vos marches\u00A0: le jeu les équilibre, ou vous les réglez une par une, puis vous touchez une marche et elle part. La Paroi réunit tout ce qui protège votre cellule, avec le héros défenseur et les cellules filles qui restent toujours à la maison. Les héros qui servent prennent vie, et les gènes se prennent séparément, chacun à son prix. Enfin, le début du jeu montre pas à pas ce qu’il faut toucher\u00A0: un ami que vous invitez sait tout de suite quoi faire. Toucher votre cellule ne récolte plus\u00A0: vos organites et la carte s’en chargent. Et sur la carte, une bulle blanche entoure les cellules protégées, la vôtre comprise.",
   "update.samePicture":

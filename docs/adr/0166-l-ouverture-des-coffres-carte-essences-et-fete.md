@@ -11,6 +11,9 @@ d'une étoile ou de l'ambre ; chaque coffre donne un peu d'ambre.
 Remplacé en partie par l'ADR 0185 (24/12/2026) : le bilan est une liste, un seul coffre n'en a
 plus et, une fois posé, se ferme au toucher suivant (décision 7). Le masquage du bilan (décision 12) est gardé.
 
+Changé en partie par l'ADR 0289 (02/01/2027) : pendant le guide du départ, après le premier coffre, le bouton mis en
+avant ouvre tous les autres.
+
 ## Ce que le propriétaire a dit
 
 Le 23/12/2026, mot pour mot :

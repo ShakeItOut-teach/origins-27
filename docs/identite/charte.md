@@ -170,8 +170,8 @@ Le tableau des durées et l'arrivée d'un joueur neuf : `charte-mouvement-son.md
 
 ## 9. Ton des textes
 
-- **Science réelle, mots simples.** Les vrais termes (ATP, mitochondrie), expliqués un par un ;
-  le joueur peut choisir les mots simples.
+- **Science réelle, mots simples.** Une partie neuve commence avec les mots simples ; le joueur peut
+  choisir les vrais termes (ADR 0289).
 - Phrases courtes. La voix est celle d'un naturaliste : elle décrit, elle ne s'exclame pas.
 - Les conventions des figures : « Pl. I », « Fig. 1. — », noms latins en italique, unités
   réelles (µm, m, Ma).

@@ -14,13 +14,13 @@
       "packages/core/src/quests.ts › gain": 66
     },
     "C-03/fichier": {
-      "packages/client/src/App.tsx": 146,
+      "packages/client/src/App.tsx": 143,
       "packages/client/src/cell/draw.ts": 189
     },
     "C-03/fonction": {
       "packages/bots/src/human.ts › simulateHuman": 216,
       "packages/bots/src/simulate.ts › simulate": 117,
-      "packages/client/src/App.tsx › App": 301,
+      "packages/client/src/App.tsx › App": 298,
       "packages/client/src/cell/draw.ts › drawScene": 378,
       "packages/client/src/game/store.ts › createStore": 39,
       "packages/client/src/ui/StatsPanel.tsx › StatsPanel": 42,
@@ -79,7 +79,7 @@
       "packages/client/src/addressBoot.test.ts": 5,
       "packages/client/src/addressBoot.ts": 35,
       "packages/client/src/adr.test.ts": 1,
-      "packages/client/src/App.tsx": 34,
+      "packages/client/src/App.tsx": 33,
       "packages/client/src/cell/angles.ts": 2,
       "packages/client/src/cell/arc.test.ts": 2,
       "packages/client/src/cell/arc.ts": 14,
