@@ -90,7 +90,7 @@ export const frStories = {
   "legend.time": "Durée, ou temps qui reste",
   "legend.boost": "Accélérateurs\u00A0: chacun raccourcit une attente",
   "legend.boostStart":
-    "Accélérateurs\u00A0: {boostStart} minutes de votre premier coffre servent déjà, le reste pas avant le jour {boostDay}",
+    "Accélérateurs\u00A0: {boostStart} minutes offertes au départ servent déjà, le reste pas avant le jour {boostDay}",
   "legend.rank": "Rang du coffre\u00A0: plus il est haut, plus le coffre donne",
   "legend.guaranteed": "Garanti\u00A0: au plus dans ce nombre de coffres",
   "legend.unique": "Bonus propre du héros, tant qu’il tient une place",

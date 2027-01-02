@@ -23,7 +23,7 @@ export const frUpdates = {
   "update.anyOrganelle":
     "Une quête du jour qui imposait l’organite à améliorer vous laisse maintenant le choisir. Le chantier terminé la valide, même pour un organite tout neuf.",
   "update.offeredHour":
-    "Vos chantiers peuvent se finir sans attendre dès le début\u00A0: chaque saison, {boostStart} minutes d’accélérateurs de votre premier coffre servent tout de suite. Touchez «\u00A0Finir\u00A0».",
+    "Vos chantiers peuvent se finir sans attendre dès le début\u00A0: chaque saison, {boostStart} minutes d’accélérateurs offertes au départ servent tout de suite. Touchez «\u00A0Finir\u00A0».",
   "update.shortTrips":
     "Des récoltes proches reviennent bien plus vite, et leurs lieux se reposent moins longtemps.",
   "update.steadyHarvest":

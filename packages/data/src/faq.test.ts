@@ -150,6 +150,15 @@ describe("les questions fréquentes", () => {
     expect(english["faq.Boosts.a"]).not.toContain("later");
   });
 
+  it("l'heure offerte est dite donnée au départ, jamais par un coffre (ADR 0279)", () => {
+    for (const key of ["faq.Boosts.a", "legend.boostStart", "update.offeredHour"] as const) {
+      expect(french[key]).toContain("offertes au départ");
+      expect(french[key]).not.toContain("premier coffre");
+      expect(english[key]).toContain("given at the start");
+      expect(english[key]).not.toContain("first chest");
+    }
+  });
+
   it("la récolte automatique : la première heure, l'absence, et comment la relancer", () => {
     expect(french["faq.Auto.a"]).toMatch(
       /première heure.*\{h:autoAwayHours\} sans vous\. Rappelée/,

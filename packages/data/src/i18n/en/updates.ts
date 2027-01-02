@@ -24,7 +24,7 @@ export const enUpdates = {
   "update.anyOrganelle":
     "A daily quest that told you which organelle to upgrade now lets you choose. Finishing the worksite completes it, even for a brand new organelle.",
   "update.offeredHour":
-    "Your worksites can finish without waiting from the start: each season, {boostStart} minutes of boosters from your first chest work right away. Tap “Finish”.",
+    "Your worksites can finish without waiting from the start: each season, {boostStart} minutes of boosters given at the start work right away. Tap “Finish”.",
   "update.shortTrips":
     "Some nearby harvests come back much sooner, and their places rest for less time.",
   "update.steadyHarvest":

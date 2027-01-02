@@ -163,11 +163,11 @@ describe("accélérer et finir, sur le chantier, l'évolution et la recherche d'
     const told = (now: PlayerState) =>
       sheetLegend(now, "wall", "fr").find(({ id }) => id === "boost")?.text;
     expect(told(state)).toContain(
-      `${String(BALANCE.boost.startMinutes)} minutes de votre premier coffre`,
+      `${String(BALANCE.boost.startMinutes)} minutes offertes au départ`,
     );
     expect(told(state)).toContain(`jour ${String(chapterDay(BALANCE.boost.tier))}`);
     expect(told(state)).not.toMatch(/[{}]/);
-    expect(told({ ...state, tier: BALANCE.boost.tier })).not.toContain("premier coffre");
+    expect(told({ ...state, tier: BALANCE.boost.tier })).not.toContain("offertes au départ");
   });
 });
 

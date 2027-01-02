@@ -29,7 +29,7 @@ export const enFaq: Record<keyof typeof frFaq, string> = {
   "faq.Off.a": "Something is missing: it says so right next to it, with what produces it.",
   "faq.Boosts.q": "What is “Finish” for?",
   "faq.Boosts.a":
-    "It finishes a worksite with your boosters. {boostStart} minutes from your first chest work right away, the rest not before day {boostDay}.",
+    "It finishes a worksite with your boosters. {boostStart} minutes given at the start work right away, the rest not before day {boostDay}.",
   "faq.Faster.q": "How do I go faster?",
   "faq.Faster.a":
     "Upgrade the organelles that produce. The green figure under each counter shows what you earn per minute.",

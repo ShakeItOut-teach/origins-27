@@ -28,7 +28,7 @@ export const frFaq = {
   "faq.Off.a": "Il manque quelque chose : c’est écrit juste à côté, avec ce qui en produit.",
   "faq.Boosts.q": "À quoi sert «\u00A0Finir\u00A0»\u00A0?",
   "faq.Boosts.a":
-    "Il finit un chantier avec vos accélérateurs. {boostStart} minutes de votre premier coffre servent tout de suite, le reste pas avant le jour {boostDay}.",
+    "Il finit un chantier avec vos accélérateurs. {boostStart} minutes offertes au départ servent tout de suite, le reste pas avant le jour {boostDay}.",
   "faq.Faster.q": "Comment aller plus vite ?",
   "faq.Faster.a":
     "Montez les organites qui produisent. Le chiffre vert sous chaque compteur dit ce que vous gagnez par minute.",
