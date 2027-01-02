@@ -189,6 +189,11 @@ l'aller, or au retour). Une attaque qui vient se dit par la bande de l'attaque (
 Les cellules passent sous la cellule du joueur, sous les lieux et leurs noms : elles ne cachent
 jamais la proie qu'il faut toucher pendant le combat.
 
+## Les figures dessinées dans un écran (suite de G-02)
+
+`ui/Shelter.tsx` : la bulle de protection (ADR 0282). `ui/ResearchTree.tsx` : les traits de l'arbre.
+`ui/GeneGrid.tsx` : ses médaillons et ses deux traits (ADR 0112).
+
 ## Les tailles propres à un écran (suite de G-05)
 
 - Centrosome : 40 px dans la case d'un rôle, 24 sous 360 px de large ou à cinq cases ; la grande

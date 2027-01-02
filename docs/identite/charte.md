@@ -224,8 +224,8 @@ code neuf. Seule la question 5 reste ouverte : un son pour un ordre refusé (G-2
 - **G-02 — Jamais de dessin écrit dans un écran.** Aucun `<svg>`, `<path>`, `<circle>`… dans un
   composant de `src/ui/` ou dans `App.tsx`, hors de `ui/LineIcon.tsx` (le trait), `ui/Glyph.tsx` (la
   gravure), `ui/icons.tsx` (ressources et proies) et de six figures : `ui/SporeChest.tsx`,
-  `ui/Portrait.tsx` (ADR 0191), `ui/Shelter.tsx` (la bulle, ADR 0282), `ui/RivalVignette.tsx`, `ui/ResearchTree.tsx` (les traits de l'arbre) et
-  `ui/GeneGrid.tsx` (ses médaillons et ses deux traits, ADR 0112). `ui/TreeGlyph.tsx` reste toléré tant
+  `ui/Portrait.tsx` (ADR 0191), `ui/Shelter.tsx` (ADR 0282), `ui/RivalVignette.tsx`, `ui/ResearchTree.tsx` et
+  `ui/GeneGrid.tsx` (ADR 0112). `ui/TreeGlyph.tsx` reste toléré tant
   que G-01 n'est pas soldée ; la silhouette de `ui/SeasonGate.tsx` est un écart. — _Machine, à
   construire._
 - **G-03 — Jamais d'émoji ni de caractère-dessin pour dire une chose**, ni dans un texte du jeu, ni
