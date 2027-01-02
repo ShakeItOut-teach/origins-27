@@ -19,6 +19,7 @@ interface Props {
   readonly onOrder: (order: Order) => boolean;
   readonly lead?: HeroId | null | undefined;
   readonly onLead?: ((hero: HeroId | null) => void) | undefined;
+  readonly planned?: boolean;
 }
 
 function StripButton(props: {
@@ -55,7 +56,8 @@ function StripButton(props: {
   );
 }
 
-export function HeroStrip({ state, lang, slot, gesture, onOrder, lead, onLead }: Props) {
+export function HeroStrip(props: Props) {
+  const { state, lang, slot, gesture, onOrder, lead, onLead } = props;
   const strip = useRef<HTMLDivElement>(null);
   const heroes = stripHeroes(lang, state, slot, lead);
   const chosen = heroes.find((one) => one.here)?.hero;
@@ -69,6 +71,7 @@ export function HeroStrip({ state, lang, slot, gesture, onOrder, lead, onLead }:
   const pick = ({ hero, here }: StripHero): void => {
     if (onLead !== undefined) onLead(here ? null : hero);
     else if (!here && onOrder({ type: "assignHero", slot, hero })) noteGesture(gesture);
+    else if (here && slot === "defense") onOrder({ type: "assignHero", slot, hero: null });
   };
   return (
     <div
@@ -83,7 +86,7 @@ export function HeroStrip({ state, lang, slot, gesture, onOrder, lead, onLead }:
           key={one.hero}
           one={one}
           slot={slot}
-          planned={onLead !== undefined}
+          planned={props.planned === true}
           onPick={() => {
             pick(one);
           }}

@@ -37,7 +37,8 @@ ligne du héros, dans l'envoi, ne se touchait pas. Des planches lui ont été mo
    trajet. Un héros parti garde son rang. Choix de Claude, à confirmer.
 3. **Un toucher envoie `assignHero`**, l'ordre qui existait déjà. Rien n'est ajouté au serveur, ni à la
    sauvegarde. Le choix vaut donc aussi pour les départs suivants, et se voit au Symbiosome. Toucher celui
-   qui mène déjà ne fait rien ; pour partir sans héros, on le retire dans sa fiche, comme avant.
+   qui mène déjà ne fait rien ; pour partir sans héros, on le retire dans le réglage de la marche 1 ; à la Paroi, un
+   toucher sur le défenseur en place le retire (ADR 0280).
    Choix de Claude, à confirmer.
 4. **Les troupes choisies ne changent pas** quand le héros change. La prévision, elle, se refait avec lui ;
    si « Juste assez » était choisi, le bouton s'éteint quand ce n'est plus le compte juste, et un toucher

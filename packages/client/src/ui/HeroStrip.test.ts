@@ -12,7 +12,9 @@ import { mountLive } from "../game/liveHooks.fixture";
 import { LEADER, hunt, sent, troopPlayer } from "../game/sorties.fixture";
 import { readSheet, ruleOf } from "../game/tokenSheet.fixture";
 import { translate } from "../game/text";
+import type { MarchPick } from "../game/useMarch";
 import { HeroStrip } from "./HeroStrip";
+import { PartyLeader } from "./PartyPicker";
 import { PreySheet } from "./PreySheet";
 import { SendSheet } from "./SendSheet";
 import { propsOf, walk } from "./heldHooks.fixture";
@@ -51,14 +53,18 @@ interface Tap {
   readonly onPick: () => void;
 }
 
-function tap(state: PlayerState, hero: string, ok = true): Order[] {
+function tap(state: PlayerState, hero: string, ok = true, slot: HeroSlot = "offense"): Order[] {
   const orders: Order[] = [];
   const live = mountLive(
     HeroStrip,
-    props(state, (order) => {
-      orders.push(order);
-      return ok;
-    }),
+    props(
+      state,
+      (order) => {
+        orders.push(order);
+        return ok;
+      },
+      slot,
+    ),
   );
   const found = (walk(live.tree()) as ReactElement<Partial<Tap>>[]).find(
     (node) => node.props.one?.hero === hero,
@@ -98,6 +104,29 @@ describe("la rangée des héros (conseil 62)", () => {
     expect(noted).toHaveBeenCalledWith("heroPicked");
     noted.mockClear();
     tap(band(), HUNTER, false);
+    expect(noted).not.toHaveBeenCalled();
+    noted.mockRestore();
+  });
+
+  it("une marche choisie à l'envoi : le héros parti reste éteint", () => {
+    const state = sent(band(), hunt(0));
+    const march = { index: 1, lead: null } as unknown as MarchPick;
+    const page = renderToStaticMarkup(
+      createElement(PartyLeader, { state, lang: "fr", onOrder: () => true, march }),
+    );
+    expect(one(page, LEADER)).toContain('disabled=""');
+    expect(one(page, HUNTER)).not.toContain('disabled=""');
+    const planned = { ...props(state), lead: null, onLead: () => undefined, planned: true };
+    const setting = renderToStaticMarkup(createElement(HeroStrip, planned));
+    expect(one(setting, LEADER)).not.toContain('disabled=""');
+  });
+
+  it("à la Paroi, toucher le défenseur en place le retire ; à l'envoi, toucher le meneur ne fait rien", () => {
+    const noted = vi.spyOn(gestures, "noteGesture").mockImplementation(() => undefined);
+    expect(tap(band(), MIXED, true, "defense")).toEqual([
+      { type: "assignHero", slot: "defense", hero: null },
+    ]);
+    expect(tap(band(), LEADER)).toEqual([]);
     expect(noted).not.toHaveBeenCalled();
     noted.mockRestore();
   });

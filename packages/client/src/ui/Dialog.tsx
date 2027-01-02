@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef } from "react";
 import type { ReactNode, RefObject } from "react";
-import { holdDialog, keepFocus, watchFocus } from "../game/dialogFocus";
+import { holdDialog, keepFocus, openSheet, watchFocus } from "../game/dialogFocus";
 import "./Dialog.css";
 
 /** Ce qui ferme un dialogue : Échap, le clic à côté (libellé pour lecteur d'écran), une croix. */
@@ -67,6 +67,8 @@ export function Dialog(props: {
       page: document,
     });
   }, [initialFocus, around, modal, isFront]);
+
+  useEffect(() => (modal ? openSheet() : undefined), [modal]);
 
   useEffect(() => {
     if (panelRef.current !== null) keepFocus(panelRef.current, document);

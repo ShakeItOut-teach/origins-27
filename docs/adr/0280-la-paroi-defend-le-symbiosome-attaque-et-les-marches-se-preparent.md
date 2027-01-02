@@ -48,7 +48,8 @@ Puis, après l'avoir essayé sur son téléphone, le même jour :
    d'attaque : rien ne bouge pour les parties en cours. Une marche sans héros part quand même.
 5. **Une marche incomplète part avec ce qu'il reste**, et le dit avant le départ.
 6. **À l'envoi**, trois boutons au-dessus de « Tout ». L'envoi à la main reste, et s'ouvre comme avant.
-7. **La fiche d'un héros ne place plus** : elle dit où il sert. Une action, un seul endroit.
+7. **La fiche d'un héros ne place plus** : elle dit où il sert. Une action, un seul endroit. Toucher le
+   défenseur en place, à la Paroi, vide sa place ; celle d'attaque se vide dans le réglage de la marche 1.
 8. Ordres nouveaux : `setMarchMode` et `setMarch` au palier des cellules filles, `placeGuards` au
    palier des rivaux. Un envoi porte en plus, au choix, le numéro de sa marche ; le serveur recalcule
    alors lui-même le héros, et refuse une marche déjà dehors.
@@ -64,7 +65,9 @@ Puis, après l'avoir essayé sur son téléphone, le même jour :
 13. **Un héros déjà pris s'annonce avant d'être déplacé** : la fiche dit quelle marche, ou la Paroi, le perd.
 14. **Revenir à « Équilibrée » refait le partage aussitôt.** Deux causes au défaut vu : le minimum de dix
     cellules par marche, retiré ; et le moteur qui rendait encore les nombres personnalisés en « Équilibrée ».
-    Les marches personnalisées restent gardées, et reviennent si l'on y retourne.
+    Les marches personnalisées restent gardées, et reviennent si l'on y retourne. Régler alors une seule marche
+    repasse en « Personnalisée » sans toucher aux deux autres ; si le total dépasse l'armée, elles disent
+    « Il manque N », comme après des pertes.
 15. **« Tout » et « 1/3 » à l'envoi gardent la marche choisie et son héros.** Une cellule d'une autre marche peut
     partir à la main ; cette marche dit ensuite ce qui lui manque.
 

@@ -1,31 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import type { RefObject } from "react";
+import { onSheets, sheetOpen } from "./dialogFocus";
 import { onReducedMotionChange, reducedMotion } from "./motion";
 
 export type HeroStage = "place" | "sheet";
-
-let sheets = 0;
-const told = new Set<() => void>();
-
-function subscribe(listener: () => void): () => void {
-  told.add(listener);
-  return () => {
-    told.delete(listener);
-  };
-}
-
-const sheetOpen = (): boolean => sheets > 0;
-
-function openSheet(): () => void {
-  const change = (by: number): void => {
-    sheets += by;
-    for (const tell of told) tell();
-  };
-  change(1);
-  return () => {
-    change(-1);
-  };
-}
 
 export function mayLive(stage: HeroStage, covered: boolean, reduced: boolean): boolean {
   return !reduced && (stage === "sheet" || !covered);
@@ -33,9 +11,8 @@ export function mayLive(stage: HeroStage, covered: boolean, reduced: boolean): b
 
 export function useHeroLife(stage: HeroStage, paper: RefObject<HTMLElement | null>): boolean {
   const reduced = useSyncExternalStore(onReducedMotionChange, reducedMotion, reducedMotion);
-  const covered = useSyncExternalStore(subscribe, sheetOpen, sheetOpen);
+  const covered = useSyncExternalStore(onSheets, sheetOpen, sheetOpen);
   const [seen, setSeen] = useState(true);
-  useEffect(() => (stage === "sheet" ? openSheet() : undefined), [stage]);
   useEffect(() => {
     const node = paper.current;
     if (node === null || typeof IntersectionObserver === "undefined") return undefined;
