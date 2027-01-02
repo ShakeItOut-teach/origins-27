@@ -189,6 +189,8 @@ describe("la bande du guide (ADR 0283)", () => {
     const css = readSheet("../ui/Guide.css");
     const words = ":root:not(:has(.tabbar)) .guide.is-band .guide-acts:has(.guide-words)";
     expect(declared(css, words, "bottom")).toBe("max(var(--space-3), env(safe-area-inset-bottom))");
+    const foot = ":root:not(:has(.tabbar)):has(.guide-words) .cell-foot";
+    expect(declared(css, foot, "visibility")).toBe("hidden");
   });
 
   it("« Continuer sans guide » ne cache pas le prix de la naissance", () => {

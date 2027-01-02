@@ -117,6 +117,10 @@
   bottom: max(var(--space-3), env(safe-area-inset-bottom));
 }
 
+:root:not(:has(.tabbar)):has(.guide-words) .cell-foot {
+  visibility: hidden;
+}
+
 .guide-acts {
   display: grid;
   gap: var(--space-2);
