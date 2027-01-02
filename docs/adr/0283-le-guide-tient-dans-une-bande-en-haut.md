@@ -1,7 +1,8 @@
 # ADR 0283 — Décision du propriétaire : le guide tient dans une bande en haut, une phrase par but
 
 Date : 2027-01-01 · État : décidé par le propriétaire (01/01/2027) ; ce qui n'est pas entre guillemets
-est de Claude. Change les points 1, 4, 9 et 12 de l'ADR 0279.
+est de Claude. Change les points 1, 4, 9 et 12 de l'ADR 0279. L'ADR 0288 change les phrases des
+trois rôles.
 
 ## Contexte
 

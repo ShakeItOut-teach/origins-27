@@ -1,0 +1,26 @@
+# ADR 0288 — Devant les troupes, un seul endroit à toucher
+
+Date : 2027-01-02 · État : acceptée (le propriétaire a demandé l'essai qui a trouvé le blocage).
+Change en partie l'ADR 0279 (l'ordre des trois rôles) et l'ADR 0283 (leurs phrases).
+
+## Contexte
+
+Le propriétaire, le 02/01/2027 : « Fais tester à 100 agents différents dans une boucle notre
+tutoriel, j'aimerais qu'ils fassent sans avoir rien lu du jeu et qu'ils doivent trouver quoi faire ».
+Sur les 13 premières parties propres, 8 se sont arrêtées au même écran : la fiche des troupes, toute
+neuve. La phrase disait « La tueuse attaque. », ce qui n'est pas une action ; le cadre entourait
+« Attaque », déjà choisi, donc rien ne montrait qu'il fallait y toucher ; et le bouton blanc
+« Naître », le plus visible, ne répondait pas.
+
+## Décision
+
+1. L'ordre des trois rôles devient défense, transport, attaque. Chaque toucher change ce qu'on voit, et
+   le dernier laisse la cellule qui attaque choisie, prête à naître.
+2. Chaque phrase commence par l'action : « Touchez … : elle défend. »
+3. Le plateau « Naître » est caché pendant ces trois étapes, sans rien décaler. Il revient quand c'est lui
+   qu'il faut toucher.
+
+## Conséquences
+
+- Le nombre d'étapes ne change pas, et une partie en cours reprend à la première étape pas encore vue.
+- Un essai vérifie l'ordre, un autre que chaque phrase dit le geste.

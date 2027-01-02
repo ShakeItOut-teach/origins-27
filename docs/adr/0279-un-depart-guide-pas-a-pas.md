@@ -4,7 +4,8 @@ Date : 2027-01-01 · État : décidé par le propriétaire (01/01/2027) ; ce qui
 est de Claude. Change l'ADR 0139 (héros dès l'arrivée) et l'ADR 0147 (l'arrivée commence par les
 coffres), l'ordre des premiers paliers de l'ADR 0112 (gènes), et la date du palier 5. La place et les
 phrases du guide sont changées par l'ADR 0283. L'ADR 0284 change le point 9 : à la première chasse et à la
-première attaque, plus de « Marche 1 » ni de « Tout » à toucher.
+première attaque, plus de « Marche 1 » ni de « Tout » à toucher. L'ADR 0288 change l'ordre des trois rôles
+devant les troupes.
 
 ## Contexte
 
