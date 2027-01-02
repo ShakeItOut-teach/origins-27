@@ -1,6 +1,7 @@
 # ADR 0288 — Devant les troupes, un seul endroit à toucher
 
-Date : 2027-01-02 · État : acceptée (le propriétaire a demandé l'essai qui a trouvé le blocage).
+Date : 2027-01-02 · État : acceptée (le propriétaire a demandé l'essai qui a trouvé le blocage) ; ce
+qui n'est pas entre guillemets est de Claude, et reste à lui confirmer.
 Change en partie l'ADR 0279 (l'ordre des trois rôles) et l'ADR 0283 (leurs phrases).
 
 ## Contexte
@@ -11,6 +12,16 @@ Sur les 13 premières parties propres, 8 se sont arrêtées au même écran : la
 neuve. La phrase disait « La tueuse attaque. », ce qui n'est pas une action ; le cadre entourait
 « Attaque », déjà choisi, donc rien ne montrait qu'il fallait y toucher ; et le bouton blanc
 « Naître », le plus visible, ne répondait pas.
+
+L'ordre d'avant était le sien. Le propriétaire, le 01/01/2027, mot pour mot :
+
+> « Le centrosome aparaît, il fait cliquer sur la cellule fille attaquante : message : Tueuse,
+> Puis fait cliquer sur la cellule fille défense : message : protectrice et enfin fait cliquer sur la cellule porteuse : message : transporte vos ressources pillées.
+> Refait cliquer sur attaquante, pré règle à 10 troupes, elles se font très rapidement avec un coup forcé sur "finir" […] »
+
+Son premier toucher, sur l'attaquante, est retiré : la fiche s'ouvre sur cet onglet, déjà choisi, et y toucher ne
+change rien à l'écran. La suite garde son ordre. La troisième cellule montrée est la Rapide, pas une porteuse :
+aucune cellule de l'onglet « Transport » n'est encore ouverte à ce moment.
 
 ## Décision
 
