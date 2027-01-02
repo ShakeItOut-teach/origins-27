@@ -1,4 +1,4 @@
-import { BALANCE, PREY_KINDS, STRONG_AGAINST, TROOP_IDS, UNLOCKS } from "@o27/data";
+import { BALANCE, PREY_KINDS, STRONG_AGAINST, TROOP_IDS, chapterDay } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
@@ -544,7 +544,7 @@ describe("la chasse gagnée ouvre le palier 5", () => {
     const back = advance(struck, home);
     expect(back.state.tier).toBe(5);
     expect(back.events).toContainEqual({ type: "tierReached", at: home, tier: 5 });
-    const opens = T0 + ((UNLOCKS[6]?.minDay ?? 0) - 1) * day;
+    const opens = T0 + ((chapterDay(6) ?? 0) - 1) * day;
     expect(advance(struck, opens - 1).state.tier).toBe(5);
     // Revenir trois jours plus tard donne le même instant d'ouverture.
     const late = advance(struck, T0 + 4 * day);

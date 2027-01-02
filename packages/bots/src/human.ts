@@ -41,7 +41,7 @@ import {
   winChance,
 } from "@o27/core";
 import type { GameEvent, OrderResult, OrganelleNeed, PlayerState } from "@o27/core";
-import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, TROOP_IDS } from "@o27/data";
+import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, TROOP_IDS, elementTier } from "@o27/data";
 import type { Order, TroopId } from "@o27/data";
 import {
   affordable,
@@ -281,7 +281,7 @@ export function simulateHuman(options: HumanOptions): HumanReport {
       raidsToday += 1;
       return;
     }
-    if (state.tier >= BALANCE.ranking.tier) {
+    if (state.tier >= elementTier("predators")) {
       const home = playerCell(state);
       const zone = state.zone;
       const predators = oceanPredators(state.worldSeed, now)

@@ -282,6 +282,7 @@ export { cellPower, playerScore, ranking, totalPower, troopPower } from "./power
 export type { RankRow, Ranking } from "./power";
 export { readShownPortrait, shownPortrait, withApexTitle } from "./portrait";
 export { evaluateTier, orderTier, seasonDay, seasonEndOf, seasonEndsAt, tierWait } from "./unlock";
+export { openTier } from "./unlock";
 export type { TierWait } from "./unlock";
 export { familyGenes, hasLineage } from "./genes";
 export { evolutionBonus, evolutionLevels, evolutionPercent, researchOffer } from "./evolutions";

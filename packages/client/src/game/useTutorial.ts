@@ -3,6 +3,7 @@
  * `tutorial.ts`, testé ; ce hook ne fait que lire l'écran (où est le repère, une fiche est-elle
  * ouverte, où est tombé le toucher) et compter les gestes. Il ne bloque aucun toucher : il écoute.
  */
+import { openTier } from "@o27/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { currentStep, readTutorialMemory, ringTarget, saveTutorialMemory } from "./tutorial";
 import { tutorialGoal, tutorialTimely } from "./tutorialGoals";
@@ -92,7 +93,7 @@ const veilOpen = (): boolean => document.querySelector(".veil") !== null;
 
 function sceneOf(input: TutorialInput, asides: Asides): Scene {
   return {
-    tier: input.state.tier,
+    tier: openTier(input.state),
     now: input.state.now,
     isAt: (place) => isAtPlace(input.here, place),
     free: screenFree({
@@ -252,7 +253,7 @@ function useBlocked(
 
 export function useTutorial(input: TutorialInput): TutorialView {
   const [session, setSession] = useState(() =>
-    openSession(readTutorialMemory(window.localStorage, input.state.tier), input.state.now),
+    openSession(readTutorialMemory(window.localStorage, openTier(input.state)), input.state.now),
   );
   const [reward, setReward] = useState<TutorialReward | null>(null);
   const current = useRef(session);

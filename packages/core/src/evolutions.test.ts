@@ -414,7 +414,7 @@ describe("le calendrier de la saison", () => {
     );
     // La terre ferme n'a plus de date à elle (2A) : le palier 12 s'ouvre avec le 11.
     expect(calendar.filter((entry) => entry.kind === "tier").map((entry) => entry.day)).toEqual([
-      3, 4, 5, 9, 13, 17, 17,
+      2, 3, 4, 5, 9, 13, 17, 17,
     ]);
     expect(calendar.filter((entry) => entry.kind === "tier").at(-1)?.index).toBe(12);
     expect(calendar.filter((entry) => entry.kind === "zone").map((entry) => entry.day)).toEqual(

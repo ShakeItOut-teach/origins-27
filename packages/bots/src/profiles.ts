@@ -2,9 +2,9 @@
  * Les profils du joueur au rythme humain (`simulateHuman`), et ce qu'il faut pour celui qui ne
  * vient plus à la fin de la saison (R-139).
  */
-import { advance, ranking, seasonEndsAt, totalPower } from "@o27/core";
+import { advance, openTier, ranking, seasonEndsAt, totalPower } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { BALANCE } from "@o27/data";
+import { elementTier } from "@o27/data";
 
 /** Le rythme d'un joueur : ce que `simulateHuman` reçoit, sans la graine ni la place. */
 export interface HumanProfile {
@@ -75,6 +75,6 @@ export function visitMinutes(profile: HumanProfile, day: number, session: number
 /** La partie avancée seule jusqu'à la fermeture, où elle ne bouge plus : sa puissance, son rang. */
 export function closingAt(state: PlayerState): Closing {
   const frozen = advance(state, seasonEndsAt(state)).state;
-  const board = frozen.tier >= BALANCE.ranking.tier ? ranking(frozen, "power") : null;
+  const board = openTier(frozen) >= elementTier("ranking") ? ranking(frozen, "power") : null;
   return { power: totalPower(frozen), rank: board?.mine.rank ?? 0 };
 }

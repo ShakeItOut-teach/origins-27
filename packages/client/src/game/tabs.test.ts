@@ -62,7 +62,12 @@ describe("le jeu par six onglets (ADR 0172) : chaque onglet arrive avec sa premi
   });
 
   it("la saison arrive avec son classement, l'alliance seulement avec une alliance", () => {
-    expect(tabsOf(at(6))).not.toContain("season");
+    expect(tabsOf(at(5))).not.toContain("season");
+    expect(tabsOf(at(5.5))).toContain("season");
+    for (const tier of [5.5, 6]) {
+      expect(rubricsOf("season", at(tier))).toEqual(["power"]);
+      expect(pageRow("season", at(tier))).toEqual([]);
+    }
     expect(rubricsOf("season", at(7))).toEqual(["power", "contest"]);
     expect(rubricsOf("season", at(12))).toEqual([
       "power",

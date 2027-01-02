@@ -1,3 +1,4 @@
+import { openTier } from "@o27/core";
 import type { PlayerState, Report } from "@o27/core";
 import type { Order, OrganelleId } from "@o27/data";
 import type { ReactNode } from "react";
@@ -101,7 +102,7 @@ export function TabPages(props: Props) {
 
 function PageRow(props: Props & { readonly rubric: Rubric; readonly children: ReactNode }) {
   const { state, lang, place, rubric, waiting, onRubric, children } = props;
-  const pages = pageRow(place.tab, { tier: state.tier, inAlliance: state.alliance !== null });
+  const pages = pageRow(place.tab, { tier: openTier(state), inAlliance: state.alliance !== null });
   const label = translate(lang, `tab.${place.tab}`);
   const tabOf = <T extends Rubric>(id: T) => ({
     id,

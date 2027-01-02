@@ -7,6 +7,7 @@ import {
   playerAnoxia,
   questReady,
   nextOpening,
+  openTier,
   describeCreature,
   netRate,
 } from "@o27/core";
@@ -177,8 +178,8 @@ export function App({
   const openStore = (): void => {
     openOrganelle("vacuole");
   };
-  const show = (element: Parameters<typeof isVisible>[0]): boolean =>
-    isVisible(element, state.tier);
+  const tier = openTier(state);
+  const show = (element: Parameters<typeof isVisible>[0]): boolean => isVisible(element, tier);
   const counters: ResourceId[] = ["sugar"];
   if (show("bricksCounter")) counters.push("bricks");
   if (show("hunt")) counters.push("proteins");
@@ -186,7 +187,7 @@ export function App({
   const chestsReady = (quests?.items ?? []).filter(questReady).length;
   const mutationReady = show("mutationChoice") && geneRowReady(state);
 
-  const tabsContext = { tier: state.tier, inAlliance: state.alliance !== null };
+  const tabsContext = { tier, inAlliance: state.alliance !== null };
   const [here, go] = usePlace(tabsContext);
   const announcing =
     useFirstRowOpen(state, here, show("mutationChoice") && !guide.on) && !news.shown;
@@ -300,7 +301,7 @@ export function App({
         {show("buildSlots") && (
           <HelpButton
             lang={lang}
-            help={{ tier: state.tier, session: tutorial.session }}
+            help={{ tier, session: tutorial.session }}
             onOpen={() => {
               setHelpOpen(true);
               tutorial.helpOpened();
@@ -309,8 +310,7 @@ export function App({
         )}
         {helpOpen && (
           <HelpSheet
-            {...{ t, lang, state }}
-            tier={state.tier}
+            {...{ t, lang, state, tier }}
             memory={tutorial.session.memory}
             onStart={(id) => {
               setHelpOpen(false);
@@ -344,7 +344,7 @@ export function App({
         {accountOpen && (
           <AccountSheet
             {...{ account, community, installer, lang, onSwitchLang }}
-            {...{ tier: state.tier, troopRank: state.troopRank }}
+            {...{ tier, troopRank: state.troopRank }}
             play={{ store, onGo: go }}
             onDeleted={onAccountDeleted}
             onWords={() => {

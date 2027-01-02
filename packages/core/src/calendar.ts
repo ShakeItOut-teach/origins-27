@@ -5,7 +5,7 @@
 import { BALANCE, MAX_RELEASED_TIER, SEASON_DAYS, UNLOCKS, chapterDay } from "@o27/data";
 import { DAY_MS } from "./types";
 import type { PlayerState } from "./types";
-import { seasonDay } from "./unlock";
+import { openTier, seasonDay } from "./unlock";
 
 export interface CalendarEntry {
   /** Ce qui s'ouvre : un palier (de nouvelles mécaniques), une zone de l'océan, la fin. */
@@ -35,7 +35,7 @@ export function seasonCalendar(state: PlayerState): readonly CalendarEntry[] {
       index: unlock.tier,
       day,
       at: startOf(day),
-      open: state.tier >= unlock.tier,
+      open: openTier(state) >= unlock.tier,
     });
   }
   BALANCE.ocean.zones.forEach((zone, index) => {

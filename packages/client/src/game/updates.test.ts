@@ -269,10 +269,8 @@ describe("la page « Nouveautés »", () => {
     expect(tiersShowing("heroStrip")).toEqual(TIERS.filter((tier) => isVisible("hunt", tier)));
   });
 
-  it("ce qui donne des points s'annonce avec les classements, pas avant (F-03)", () => {
-    expect(tiersShowing("pointsTold")).toEqual(
-      TIERS.filter((tier) => rubricsOf("season", { tier, inAlliance: false }).includes("power")),
-    );
+  it("ce qui donne des points s'annonce avec le concours, que la note nomme, pas avant (F-03)", () => {
+    expect(tiersShowing("pointsTold")).toEqual(TIERS.filter((tier) => isVisible("contest", tier)));
   });
 
   it("la fiche d'un rival attend les classements, le contour de défense attend la Cuirasse (F-03)", () => {

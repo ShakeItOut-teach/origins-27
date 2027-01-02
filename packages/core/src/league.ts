@@ -1,4 +1,4 @@
-import { BALANCE } from "@o27/data";
+import { BALANCE, elementTier } from "@o27/data";
 import type { ResourceId } from "@o27/data";
 import { earnChest } from "./chests";
 import { middleProduction } from "./middle-production";
@@ -6,7 +6,7 @@ import { ranking } from "./power";
 import type { Ranking } from "./power";
 import { MICRO } from "./types";
 import type { PlayerState, Step } from "./types";
-import { seasonEndsAt } from "./unlock";
+import { openTier, seasonEndsAt } from "./unlock";
 
 export interface LeagueGain extends Readonly<Record<ResourceId, number>> {
   readonly league: number;
@@ -31,8 +31,11 @@ export function leagueGain({ rows, mine }: Ranking): LeagueGain {
   };
 }
 
+const RANKED_FROM = elementTier("ranking");
+
 export function leagueStep(state: PlayerState, at: number): Step {
-  if (state.tier < BALANCE.ranking.tier || at >= seasonEndsAt(state)) return { state, events: [] };
+  const isRanked = openTier(state, at - 1) >= RANKED_FROM;
+  if (!isRanked || at >= seasonEndsAt(state)) return { state, events: [] };
   const eve = ranking({ ...state, now: at - 1 }, "power");
   const { league, ...loot } = leagueGain(eve);
   const counters = { ...state.counters, leagueEntered: state.counters.leagueEntered + 1 };

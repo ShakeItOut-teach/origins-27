@@ -183,6 +183,8 @@ describe("les notes de mise à jour (ADR 0100, point 8)", () => {
       [/alliance|allié|\bdons?\b/i, /alliance|\bally\b|allies|donat/i, elementTier("alliances")],
       [/prédateur/i, /predator/i, elementTier("predators")],
       [/accélér/i, /speed up|booster/i, orderTier("useBoost")],
+      [/concours/i, /contest/i, elementTier("contest")],
+      [/classement/i, /ranking/i, elementTier("ranking")],
       [/évolution/i, /evolution/i, elementTier("evolutions")],
     ] as const;
     for (const { id, shows } of UPDATES)

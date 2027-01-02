@@ -75,6 +75,13 @@ function conditionMet(state: PlayerState, unlock: Unlock, at: number): boolean {
   return unlock.condition === null || counterReached(state, unlock.condition);
 }
 
+export function openTier(state: PlayerState, at: number = state.now): number {
+  const early = UNLOCKS.find(({ tier }) => tier > state.tier);
+  const { tier, minDay } = early ?? { tier: state.tier, minDay: null };
+  const open = !Number.isInteger(tier) && minDay !== null && dayReached(state, minDay, at);
+  return open ? tier : state.tier;
+}
+
 export interface TierWait {
   readonly minDay: number | null;
   readonly conditions: readonly Condition[];
@@ -101,7 +108,8 @@ export function evaluateTier(state: PlayerState, at: number): Step {
   let current = state;
   const events: GameEvent[] = [];
   for (;;) {
-    const next = UNLOCKS[current.tier + 1];
+    const wanted = current.tier + 1;
+    const next = UNLOCKS.find(({ tier }) => tier === wanted);
     if (next === undefined || next.tier > MAX_RELEASED_TIER) break;
     if (!conditionMet(current, next, at)) break;
     // Un nouveau palier remplit la jauge : le joueur peut essayer tout de suite la nouveauté.

@@ -245,7 +245,6 @@ const BalanceFields = z.strictObject({
    * quelques-uns filent devant, beaucoup suivent, les moins ambitieux abandonnent en route.
    */
   ranking: z.strictObject({
-    tier: positiveInt,
     /**
      * Le score d'un organisme moyen, jour par jour : des points [jour, score], du premier jour
      * au dernier ; entre deux points, la ligne droite. La cellule ne compte pas ses zones, qui

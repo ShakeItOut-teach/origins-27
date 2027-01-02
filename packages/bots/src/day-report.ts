@@ -8,6 +8,7 @@ import {
   capacity,
   contestBoard,
   leagueOf,
+  openTier,
   partySize,
   productionRate,
   ranking,
@@ -19,7 +20,7 @@ import {
   groupsOut,
 } from "@o27/core";
 import type { PlayerState } from "@o27/core";
-import { ALLIANCE_TECH_IDS, BALANCE, EVOLUTION_IDS, ORGANELLE_IDS } from "@o27/data";
+import { ALLIANCE_TECH_IDS, EVOLUTION_IDS, ORGANELLE_IDS, elementTier } from "@o27/data";
 import type { EvolutionId } from "@o27/data";
 
 const MICRO = 1_000_000;
@@ -84,7 +85,7 @@ export interface DayTally {
 /** Le récit du jour, l'état pris le soir. */
 export function dayReport(state: PlayerState, tally: DayTally): DayReport {
   const { counts, before, nothing, poor } = tally;
-  const power = state.tier >= BALANCE.ranking.tier ? ranking(state, "power") : null;
+  const power = openTier(state) >= elementTier("ranking") ? ranking(state, "power") : null;
   const production = productionRate(state, "sugar");
   const view = allianceView(state);
   return {

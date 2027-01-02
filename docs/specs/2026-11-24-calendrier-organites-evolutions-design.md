@@ -16,7 +16,7 @@ Le compagnon à apprivoiser, demandé dans le même message, fera l'objet de sa 
 
 - Les paliers restent notre façon de ranger le travail. Le joueur, lui, voit des **jours**.
 - Jusqu'au palier 5, on avance par ce que l'on accomplit. Ensuite, tout s'ouvre **à date
-  fixe**, pour tout le monde en même temps : jour 3, l'océan ; jour 4, la puissance, les
+  fixe**, pour tout le monde en même temps : jour 2, le classement (ADR 0290) ; jour 3, l'océan ; jour 4, le concours, les
   prédateurs et les évolutions ; jour 5, les gènes et les lignées ; jours 6, 12 et 18, les
   zones de l'océan ; jour 28, la fin de la saison.
 - **Prochaine ouverture** se lit dans l'icône « Événements », dans la barre du haut, à gauche de la bouée (ADR 0085, ADR 0128) :
