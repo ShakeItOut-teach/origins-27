@@ -226,6 +226,7 @@ export const GESTURES = [
   "slideTap",
   "queueSheet",
   "queueBoost",
+  "slideFinish",
   "nucleusMenu",
   "menuSlide",
   "menuColors",

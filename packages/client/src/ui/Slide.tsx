@@ -1,7 +1,7 @@
 import { speciesOf } from "@o27/core";
 import type { PlayerState } from "@o27/core";
 import { zoneNameKey } from "@o27/data";
-import type { OrganelleId, TextKey } from "@o27/data";
+import type { Order, OrganelleId, TextKey } from "@o27/data";
 import { useRef, useState } from "react";
 import type { ReactNode } from "react";
 import { ringSlots } from "../game/cellSlots";
@@ -28,6 +28,8 @@ interface Props {
   readonly shown: boolean;
   /** Un organite touché : il mène à sa page, ou ouvre sa fiche. */
   readonly onPick: (id: OrganelleId) => void;
+  readonly onOpen: (id: OrganelleId) => void;
+  readonly onOrder: (order: Order) => boolean;
   /** Les choix du joueur pour sa lame, gardés sur l'appareil. */
   readonly look: SlideLook;
   readonly onLook: (next: SlideLook) => void;
@@ -111,6 +113,8 @@ export function Slide(props: Props) {
               aimed={props.aimed}
               waiting={props.waiting}
               onPick={props.onPick}
+              onOpen={props.onOpen}
+              onOrder={props.onOrder}
               onChoose={setPicked}
               onLift={props.onLift}
               onHold={setHeld}

@@ -1,4 +1,5 @@
 import { createRng } from "@o27/core";
+import { RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
 import { fieldOf, settleLayout, toPoint } from "./slideLayout";
@@ -7,6 +8,7 @@ import {
   MARK_PX,
   badgeBox,
   fromBox,
+  finishSize,
   fromDisc,
   levelBox,
   seatTimer,
@@ -62,11 +64,19 @@ function carriersOf(shown: Shown, [wide, tall]: Size, waiting: readonly Movable[
   ];
 }
 
-function boxOf(carriers: readonly Carrier[], building: Works, [width, height]: Size): Box {
-  const seat = seatTimer(carriers, building, LONGEST, { width, height });
+const TIMER = timerSize(LONGEST);
+const FINISH = finishSize(LONGEST, "Finish");
+
+function boxOf(
+  carriers: readonly Carrier[],
+  building: Works,
+  [width, height]: Size,
+  size = TIMER,
+): Box {
+  const seat = seatTimer(carriers, building, size, { width, height });
   const at = carriers.find((one) => one.id === building)?.at;
   if (seat === null || at === undefined) throw new Error(`${building} : pas de minuteur`);
-  return { ...timerSize(LONGEST), x: at.x + seat.x, y: at.y + seat.y };
+  return { ...size, x: at.x + seat.x, y: at.y + seat.y };
 }
 
 const outside = (box: Box, [wide, tall]: Size): boolean =>
@@ -75,8 +85,13 @@ const outside = (box: Box, [wide, tall]: Size): boolean =>
   box.x + box.width / 2 > wide + EDGE ||
   box.y + box.height / 2 > tall + EDGE;
 
-function covered(carriers: readonly Carrier[], building: Works, size: Size): string[] {
-  const box = boxOf(carriers, building, size);
+function covered(
+  carriers: readonly Carrier[],
+  building: Works,
+  size: Size,
+  label = TIMER,
+): string[] {
+  const box = boxOf(carriers, building, size, label);
   const wrong = outside(box, size) ? ["le bord de l'eau"] : [];
   for (const other of carriers) {
     if (other.badge !== null && fromBox(box, badgeBox(other)) < 0)
@@ -112,6 +127,26 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
       const carriers = carriersOf(settle({}, size), size, ["symbiosome", "vacuole"]);
       for (const building of ["nucleus", ...RING_ORDER] as const)
         expect(covered(carriers, building, size), building).toEqual([]);
+    },
+  );
+
+  it.each(SCREENS)(
+    "« Finir », 44 px au doigt, disposition d'origine, eau d'un écran de %s : il ne couvre rien (ADR 0290)",
+    (_, size) => {
+      const waiting = ["symbiosome", "vacuole"] as const;
+      const shown = settle({}, size);
+      const open = Object.fromEntries(
+        Object.entries(shown).filter(([id]) => !RETIRED_ORGANELLES.some((one) => one === id)),
+      ) as Shown;
+      const carriers = carriersOf(open, size, waiting);
+      expect(FINISH.height).toBeGreaterThanOrEqual(44);
+      for (const { id } of carriers) {
+        expect(covered(carriers, id, size, FINISH), id).toEqual([]);
+        const box = boxOf(carriers, id, size, FINISH);
+        const own = carriers.find((one) => one.id === id);
+        if (own !== undefined && id !== "nucleus")
+          expect(fromDisc(box, { ...own.at, r: own.r }), id).toBeGreaterThanOrEqual(0);
+      }
     },
   );
 
@@ -155,7 +190,7 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
 
   it("avec de l'eau autour, il se pose juste dessous, centré", () => {
     const alone: Carrier = { id: "cilia", at: { x: 80, y: 80 }, r: 24, level: 0, badge: null };
-    const seat = seatTimer([alone], "cilia", LONGEST, { width: 400, height: 400 });
+    const seat = seatTimer([alone], "cilia", TIMER, { width: 400, height: 400 });
     expect(seat).toEqual<Point>({ x: 0, y: 24 + 2 + MARK_PX.timer / 2 });
   });
 
@@ -178,7 +213,7 @@ describe("le minuteur du chantier se pose selon la place réelle (ADR 0179, 0182
   });
 
   it("l'organite n'est pas là : pas de minuteur", () => {
-    expect(seatTimer([], "cilia", LONGEST, { width: 400, height: 400 })).toBeNull();
+    expect(seatTimer([], "cilia", TIMER, { width: 400, height: 400 })).toBeNull();
   });
 
   it("de « 12 min » à « 45 s », il garde sa taille : rien ne bouge", () => {

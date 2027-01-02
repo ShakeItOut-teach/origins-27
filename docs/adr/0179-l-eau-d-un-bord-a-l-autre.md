@@ -14,6 +14,9 @@ Changée en partie par l'ADR 0244 (28/12/2026) : la fiche de la file montre auss
 cours et les boutons des accélérateurs ; le bouton de la file paraît dès qu'un chantier avance, même
 quand rien n'attend.
 
+Changée en partie par l'ADR 0290 (02/01/2027) : le minuteur devient le bouton « Finir » quand les
+accélérateurs suffisent ; les organites partent rangés par section.
+
 ## Contexte
 
 Ce qui n'est pas entre guillemets n'est pas de lui.

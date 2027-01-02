@@ -199,7 +199,7 @@ describe("poser un organite n'importe où sur la plaque (ADR 0182)", () => {
   });
 
   it("lâché là où le seul point libre est sa propre place, il y glisse, sans rien changer ni compter", () => {
-    const { drag, now, changes } = board();
+    const { drag, now, changes } = board({ cilia: { x: 0, y: 0.2 } });
     drag("cilia", { x: -3, y: 1.5 });
     expect(now().settled).toMatchObject({ id: "cilia" });
     expect(now().settled?.dx).toBeLessThan(0);
@@ -249,7 +249,7 @@ describe("poser un organite n'importe où sur la plaque (ADR 0182)", () => {
   });
 
   it("aux flèches : un petit pas dans le vrai sens, une suite de pas comptée une fois", () => {
-    const { now, at } = board();
+    const { now, at } = board({ cilia: { x: 0, y: 0.2 } });
     const from = at("cilia");
     now().press("cilia", "ArrowDown");
     now().press("cilia", "ArrowRight");

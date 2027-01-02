@@ -1,0 +1,26 @@
+.button.slide-finish {
+  position: absolute;
+  top: calc(var(--y) * (100% - var(--slide-unit)) + var(--slide-unit) / 2 + var(--mark-y));
+  left: calc(var(--x) * (100% - var(--slide-unit)) + var(--slide-unit) / 2 + var(--mark-x));
+  z-index: var(--layer-slide-mark);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: calc(var(--space-1) * 1.5) 0;
+  background-clip: content-box;
+  font-size: var(--font-size-2);
+  white-space: nowrap;
+  translate: -50% -50%;
+  touch-action: manipulation;
+}
+
+.slide-finish > :first-child {
+  margin-left: var(--space-2);
+}
+
+.slide-finish-left {
+  margin-right: var(--space-3);
+  font-family: var(--font-number);
+  font-weight: 500;
+}

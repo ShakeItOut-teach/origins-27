@@ -1,4 +1,5 @@
 import { createRng } from "@o27/core";
+import { RETIRED_ORGANELLES } from "@o27/data";
 import { describe, expect, it } from "vitest";
 import { RING_ORDER } from "../cell/slots";
 import {
@@ -91,26 +92,57 @@ describe("la plaque, mesurée en organites (ADR 0182)", () => {
 });
 
 describe("la disposition d'origine", () => {
-  it("quatorze organites sur le tour de la grille, sans coin ; le Spliceosome à gauche du Centrosome", () => {
+  it("quatorze organites sur le tour de la grille, sans coin, rangés par section ; le Spliceosome à gauche du Centrosome", () => {
     const spots = Object.fromEntries(
       ALL.map((id) => [id, [DEFAULT_LAYOUT[id].x * 5, DEFAULT_LAYOUT[id].y * 5]]),
     );
     expect(spots).toEqual({
       receptor: [0, 4],
-      junctions: [0, 3],
-      lysosome: [0, 2],
-      cilia: [0, 1],
+      golgi: [0, 3],
+      vacuole: [0, 2],
+      ribosome: [0, 1],
       mitochondrion: [1, 0],
-      plasmid: [3, 0],
-      wall: [4, 0],
+      lysosome: [3, 0],
+      plasmid: [4, 0],
       symbiosome: [5, 1],
-      vacuole: [5, 2],
-      golgi: [5, 4],
-      ribosome: [4, 5],
+      wall: [5, 2],
+      junctions: [5, 4],
+      cilia: [4, 5],
       reticulum: [3, 5],
       nursery: [2, 5],
       spliceosome: [1, 5],
     });
+  });
+
+  it("production, héros, troupes : trois groupes d'un seul tenant, un vide entre deux (ADR 0290)", () => {
+    const sections: readonly (readonly Movable[])[] = [
+      ["vacuole", "ribosome", "mitochondrion"],
+      ["plasmid", "symbiosome", "wall"],
+      ["cilia", "reticulum", "nursery", "spliceosome", "receptor"],
+    ];
+    const open = ALL.filter((id) => !RETIRED_ORGANELLES.includes(id));
+    expect(sections.flat().sort()).toEqual([...open].sort());
+    const far = (one: Movable, other: Movable): number =>
+      gap(toPoint(DEFAULT_LAYOUT[one], SQUARE), toPoint(DEFAULT_LAYOUT[other], SQUARE));
+    for (const section of sections) {
+      const others = open.filter((id) => !section.includes(id));
+      for (const [rank, id] of section.entries()) {
+        const next = section[rank + 1];
+        if (next !== undefined) expect(far(id, next), `${id} et ${next}`).toBeLessThan(1.5);
+        for (const other of others)
+          expect(far(id, other), `${id} et ${other}`).toBeGreaterThan(1.9);
+      }
+    }
+  });
+
+  it("un seul organite déplacé : tous ceux qu'il voyait gardent leur place, seul un nouveau prend la neuve (ADR 0290)", () => {
+    const before: Layout = { mitochondrion: { x: 0.2, y: 0 }, ribosome: { x: 0.8, y: 1 } };
+    const seen = settleLayout(["mitochondrion", "ribosome"], before, SQUARE, CELL);
+    const kept = moveTo(before, seen, "mitochondrion", { x: 0.5, y: 0 });
+    const later = settleLayout(["mitochondrion", "ribosome", "nursery"], kept, SQUARE, CELL);
+    expect(later.mitochondrion).toEqual({ x: 0.5, y: 0 });
+    expect(later.ribosome).toEqual({ x: 0.8, y: 1 });
+    expect(later.nursery).toEqual(DEFAULT_LAYOUT.nursery);
   });
 
   it("sans rien de gardé, elle se montre telle quelle, même autour de la plus grande cellule", () => {

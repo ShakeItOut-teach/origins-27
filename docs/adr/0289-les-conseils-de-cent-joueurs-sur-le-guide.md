@@ -5,6 +5,7 @@ est de Claude, et reste à lui confirmer. Change en partie l'ADR 0279 (les coffr
 l'ADR 0283 (ses phrases, et la bande : un fil, un mot quand un toucher est refusé), l'ADR 0288 (point 2, le mot de
 l'onglet s'étend à toutes les phrases), l'ADR 0235 (« Non merci » se repropose une fois) et l'ADR 0166
 (pendant le guide, le lot s'ouvre d'un coup après le premier coffre).
+Changé en partie par l'ADR 0290 (02/01/2027) : « Finir » est codé sur la plaque, et le classement s'ouvre au jour 2.
 
 ## Contexte
 

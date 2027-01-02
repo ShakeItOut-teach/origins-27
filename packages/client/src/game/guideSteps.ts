@@ -33,7 +33,7 @@ const CHANCES = ".hero-chances";
 
 const through = (
   places: readonly string[],
-  aim: Pick<GuideAim, "say" | "fill" | "marks">,
+  aim: Pick<GuideAim, "say" | "fill" | "marks" | "also">,
 ): readonly GuideAim[] => places.map((at) => ({ at, ...aim }));
 
 const reaches = (state: PlayerState, id: OrganelleId, level: number): boolean =>
@@ -67,6 +67,7 @@ function works(
       aims: () =>
         through([...boosts.map((boost) => inSheet(id, boost)), onCell(id), CELL], {
           say: "guide.finish",
+          also: named("slide-finish"),
         }),
     },
   ];

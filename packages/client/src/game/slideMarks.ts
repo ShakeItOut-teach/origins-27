@@ -12,6 +12,7 @@ export const MARK_PX = {
   badgePad: 4,
   level: { right: 4, bottom: 8, digit: 7.8, high: 13 },
   core: 24,
+  finish: { high: 44, around: 50, letter: 7 },
 } as const;
 
 export interface Carrier {
@@ -28,7 +29,9 @@ const BESIDE = 6;
 const ABOVE = 2;
 const BLOCKED = 100;
 const ON_BODY = 10;
+const ON_OWN = 10;
 const TURNS = 12;
+const GAPS = [CLEAR, 8, 18, 28, -4, -8, -12, -16];
 const SIDEWAYS = 0.3;
 const OTHER_SIDE = 6;
 
@@ -37,6 +40,14 @@ export const timerChars = (left: string): number => Math.max(left.length, TIMER_
 export const timerSize = (chars: number): { readonly width: number; readonly height: number } => ({
   width: 2 * (MARK_PX.edge + MARK_PX.pad) + chars * MARK_PX.digit,
   height: MARK_PX.timer,
+});
+
+export const finishSize = (
+  chars: number,
+  word: string,
+): { readonly width: number; readonly height: number } => ({
+  width: MARK_PX.finish.around + word.length * MARK_PX.finish.letter + chars * MARK_PX.digit,
+  height: MARK_PX.finish.high,
 });
 
 export function levelBox({ at, r, level }: Carrier): Box {
@@ -81,7 +92,7 @@ function* around(
 ): Generator<readonly [Box, number]> {
   const round = size.height / 2;
   const flat = size.width / 2 - round;
-  for (const gap of [CLEAR, 4 * CLEAR, 9 * CLEAR, 14 * CLEAR, -round]) {
+  for (const gap of [...GAPS, -round]) {
     const reach = carrier.r + gap + round;
     for (let turn = -TURNS; turn <= TURNS; turn++) {
       const dx = (turn / TURNS) * (flat + reach);
@@ -111,12 +122,11 @@ function rims(carriers: readonly Carrier[], but: Carrier): Rim[] {
 export function seatTimer(
   carriers: readonly Carrier[],
   building: OrganelleId,
-  chars: number,
+  size: { readonly width: number; readonly height: number },
   plate: { readonly width: number; readonly height: number },
 ): Point | null {
   const carrier = carriers.find((one) => one.id === building);
   if (carrier === undefined) return null;
-  const size = timerSize(chars);
   const discs = rims(carriers, carrier);
   const boxes = [
     ...carriers.filter((one) => one.badge !== null).map(badgeBox),
@@ -130,7 +140,7 @@ export function seatTimer(
       x: within(spot.x, size.width / 2, plate.width, BESIDE),
       y: within(spot.y, size.height / 2, plate.height, ABOVE),
     };
-    let total = cost + pressed(fromDisc(at, { ...carrier.at, r: carrier.r }));
+    let total = cost + ON_OWN * pressed(fromDisc(at, { ...carrier.at, r: carrier.r }));
     for (const disc of discs) total += disc.hard * pressed(fromDisc(at, disc));
     for (const box of boxes) total += BLOCKED * pressed(fromBox(at, box));
     if (total < least) {

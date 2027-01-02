@@ -261,6 +261,7 @@ export const enGuardGestures = {
   "gesture.slideLift": "Slide: organelle lifted (long press)",
   "gesture.slideCut": "Slide: drag cut off by the browser",
   "gesture.queueSheet": "Cell: worksite queue opened",
+  "gesture.slideFinish": "Slide: worksite finished with one tap",
   "gesture.queueBoost": "Worksite queue: current worksite sped up or finished",
   "gesture.slideTap": "Slide: organelle placed with a touch",
   "gesture.nucleusMenu": "Slide: nucleus menu opened",

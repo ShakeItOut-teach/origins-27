@@ -166,6 +166,8 @@ describe("un choix pas encore envoyé se signale : le voyage au coffre l'attend 
       lang: "fr",
       shown: true,
       onPick: nothing,
+      onOpen: nothing,
+      onOrder: () => true,
       look: SLIDE_LOOK_DEFAULT,
       onLook: nothing,
       panel: null,

@@ -127,7 +127,7 @@ export function CellStage(props: Props) {
               state={state}
               lang={lang}
               shown={parts.slide}
-              onPick={onPick}
+              {...{ onPick, onOpen, onOrder }}
               aimed={aimed}
               waiting={waiting}
               look={look}
