@@ -274,9 +274,19 @@ describe("les mots de la grille", () => {
       genes: [],
       price: 0,
     });
-    expect(announcesApex([chosen(GENE_ROWS)])).toBe(true);
-    expect(announcesApex([chosen(1)])).toBe(false);
-    expect(announcesApex([])).toBe(false);
+    const all = player({ mutations: [1, 2, 3].flatMap((row) => rowGenes(row).slice(0, 2)) });
+    expect(announcesApex([chosen(GENE_ROWS)], all)).toBe(true);
+    expect(announcesApex([chosen(1)], all)).toBe(false);
+    expect(announcesApex([], all)).toBe(false);
+  });
+
+  it("un seul gène de la dernière ligne n'annonce pas l'APEX, le second l'annonce", () => {
+    const last = { type: "genesChosen", at: T0, row: GENE_ROWS, genes: [], price: 0 } as const;
+    const before = [1, 2].flatMap((row) => rowGenes(row).slice(0, 2));
+    const [one, two] = rowGenes(GENE_ROWS);
+    if (one === undefined || two === undefined) throw new Error("ligne vide");
+    expect(announcesApex([last], player({ mutations: [...before, one] }))).toBe(false);
+    expect(announcesApex([last], player({ mutations: [...before, one, two] }))).toBe(true);
   });
 });
 
