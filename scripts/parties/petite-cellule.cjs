@@ -4,6 +4,8 @@ const MARGE_PX = 1.5;
 const LOIN_PX = 6;
 const VIDE_PX = 2;
 
+const BARRES = ".counters, .page-tabs, .tabbar";
+
 const PETITE_CELLULE = `(() => {
   const cible = document.querySelector("[data-tuto-ring]");
   if (cible === null) return null;
@@ -31,12 +33,21 @@ const PETITE_CELLULE = `(() => {
   const racine = voile ?? document.body;
   const vu = (un) => un.checkVisibility({ opacityProperty: true, visibilityProperty: true });
   const nom = (un) => un.dataset.testid ?? un.getAttribute("aria-label") ?? un.getAttribute("class") ?? un.tagName;
+  const barre = voile === null ? cible.closest("${BARRES}") : null;
+  const mur = barre?.getBoundingClientRect();
+  const visible = (un, { left, top, right, bottom }) => {
+    if (!barre || barre.contains(un) || left >= mur.right || right <= mur.left || top >= mur.bottom || bottom <= mur.top)
+      return { left, top, right, bottom };
+    if (top < mur.top) return { left, top, right, bottom: mur.top };
+    return bottom > mur.bottom ? { left, top: mur.bottom, right, bottom } : null;
+  };
+  const couvre = (un, b, vide) => { const reste = visible(un, b); return reste !== null && sur(reste, vide); };
   const caches = [];
   for (const un of racine.querySelectorAll('${PARTIES}')) {
     if (un === cible || un.contains(cible)) continue;
     const b = un.getBoundingClientRect();
     const fond = !cible.contains(un) && b.left <= boite.left && b.top <= boite.top && b.right >= boite.right && b.bottom >= boite.bottom;
-    if (b.width > 0 && !fond && vu(un) && sur(b)) caches.push(nom(un));
+    if (b.width > 0 && !fond && vu(un) && couvre(un, b)) caches.push(nom(un));
   }
   const mots = document.createTreeWalker(racine, NodeFilter.SHOW_TEXT);
   const portee = document.createRange();
@@ -45,7 +56,7 @@ const PETITE_CELLULE = `(() => {
     const sien = cible.contains(texte);
     if (texte.textContent.trim() === "" || (!sien && !/\\d/.test(texte.textContent))) continue;
     portee.selectNodeContents(texte);
-    if ([...portee.getClientRects()].some((b) => sur(b, sien ? ${String(VIDE_PX)} : undefined)) && vu(texte.parentElement)) caches.push("« " + texte.textContent.trim() + " »");
+    if ([...portee.getClientRects()].some((b) => couvre(texte.parentElement, b, sien ? ${String(VIDE_PX)} : undefined)) && vu(texte.parentElement)) caches.push("« " + texte.textContent.trim() + " »");
   }
   const dehors = corps.some(({ x, y, r }) => x + r < 0 || y + r < 0 || x - r > innerWidth || y - r > innerHeight);
   const rayon = boite.width / 2;

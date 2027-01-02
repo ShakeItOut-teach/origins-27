@@ -5,10 +5,18 @@ import type { Span } from "./tutorialReveal";
 
 const TAB: Span = { left: 125, top: 752, right: 250, bottom: 812 };
 const TICKS: Span = { left: 32, top: 716, right: 343, bottom: 724 };
+const BAR: Span = { left: 0, top: 748, right: 375, bottom: 812 };
 
-function onScreen(borderRadius: string) {
+interface Look {
+  readonly borderRadius?: string;
+  readonly ticks?: Span;
+  readonly bar?: Span;
+}
+
+function onScreen({ borderRadius = "12px", ticks = TICKS, bar }: Look = {}) {
   const shown = (box: Span) => ({
-    ...{ contains: () => false, closest: () => null, parentElement: null },
+    ...{ contains: () => false, parentElement: null },
+    closest: (selector: string) => (bar === undefined || selector === ".veil" ? null : shown(bar)),
     checkVisibility: () => true,
     getBoundingClientRect: () => ({ ...box, width: box.right - box.left }),
   });
@@ -18,7 +26,7 @@ function onScreen(borderRadius: string) {
   vi.stubGlobal("document", {
     body: {
       querySelectorAll: (parts: string) =>
-        parts.split(", ").includes(".hero-ticks") ? [shown(TICKS)] : [],
+        parts.split(", ").includes(".hero-ticks") ? [shown(ticks)] : [],
     },
     querySelectorAll: () => [],
     createRange: () => ({}),
@@ -33,10 +41,21 @@ afterEach(() => {
 
 describe("ce que la petite cellule voit autour d'elle (ADR 0283, point 9)", () => {
   it("les crans du coffre légendaire sont une jauge que la petite cellule évite", () => {
-    expect(onScreen("12px").blocks).toEqual([{ box: TICKS, weight: WEIGHT.part }]);
+    expect(onScreen().blocks).toEqual([{ box: TICKS, weight: WEIGHT.part }]);
   });
 
   it("un organite rond se dit rond, un onglet non", () => {
-    expect([onScreen("50%").round, onScreen("12px").round]).toEqual([true, false]);
+    expect([onScreen({ borderRadius: "50%" }).round, onScreen().round]).toEqual([true, false]);
+  });
+
+  it("une rangée qui passe sous la barre des onglets ne compte que jusqu'au haut de la barre", () => {
+    const seen = (ticks: Span, bar = BAR) => onScreen({ ticks, bar }).blocks.map(({ box }) => box);
+    const row = { left: 16, top: 700, right: 359, bottom: 790 };
+    expect(seen(row)).toEqual([{ ...row, bottom: BAR.top }]);
+    expect(seen({ ...row, top: 760 })).toEqual([]);
+    const high = { ...BAR, top: 740, bottom: 780 };
+    expect(seen({ ...row, top: 760 }, high)).toEqual([{ ...row, top: high.bottom }]);
+    const beside = { left: 260, top: 700, right: 359, bottom: 790 };
+    expect(seen(beside, { ...BAR, right: 255 })).toEqual([beside]);
   });
 });
