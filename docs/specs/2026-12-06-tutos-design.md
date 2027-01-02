@@ -2,6 +2,10 @@
 
 Date : 2026-12-06 · Décision : ADR 0068 · Plan : `docs/plans/2026-12-06-tutos.md`
 
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Le tuto « Récolter » est retiré :
+> toucher la cellule ne donne plus rien. Un départ guidé remplace la suite des premiers tutos, et l'annonce des gènes vient
+> au palier 4, après lui. Les chapitres du catalogue suivent la table de déblocage de `data`.
+
 Le jeu apprend en faisant jouer, pas en faisant lire. Un tuto par mécanique : une ligne
 d'objectif, le jeu montre le geste, deux phrases « À savoir » à la fin. Rien ne bloque, tout se
 passe. L’aide (la bouée en haut de l’écran, « ? » avant l’ADR 0089) rassemble les questions fréquentes et tous les tutos, à rejouer.

@@ -2,6 +2,9 @@
 
 Date : 2026-11-24 · État : **décidé par l'agent en l'absence du propriétaire — à relire et corriger**
 
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Le choix 6 ne vaut plus : les rivaux
+> s'ouvrent à la première chasse gagnée, sans attendre le jour 2 de la saison.
+
 Le propriétaire a demandé d'avancer seul pendant la nuit. Chaque choix ci-dessous est donc
 une proposition déjà construite, pas une décision validée. Tout est réglable.
 

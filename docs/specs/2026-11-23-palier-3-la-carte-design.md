@@ -2,6 +2,9 @@
 
 Date : 2026-11-23 · État : **validé par le propriétaire**
 
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** La carte s'ouvre à dix cellules filles,
+> avant tout gène ; le palier 4 demande une récolte revenue, et non plus cinq ; toucher la cellule ne rapporte plus rien.
+
 Le palier 3 est le moment où le jeu cesse d'être un jeu de clics : la cellule découvre qu'il
 y a un monde autour d'elle, et le joueur commence à **choisir** où dépenser un bien rare.
 

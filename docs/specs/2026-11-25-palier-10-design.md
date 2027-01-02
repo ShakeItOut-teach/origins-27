@@ -5,6 +5,9 @@ vient de la mesure d'une saison au rythme humain
 (`docs/equilibrage/2026-11-24-saison-au-rythme-humain.md`) : la cellule était finie au jour 13,
 l'armée faite le premier jour, et le joueur premier du serveur sans effort.
 
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Le toucher ne vaut plus rien, et la
+> quête « toucher la cellule » compte l'ATP rapporté de la carte.
+
 ## Ce qui s'ouvre au jour 13
 
 - **Les organites montent jusqu'au niveau 10.** Du niveau 6 au niveau 10, le coût grandit de

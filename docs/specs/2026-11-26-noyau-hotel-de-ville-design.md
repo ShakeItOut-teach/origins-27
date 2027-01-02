@@ -4,6 +4,9 @@ Date : 2026-11-26 · État : **demandé par le propriétaire** (« notre noyau [
 notre hôtel de ville […], cher à upgrader, qu'il augmente un peu toutes les stats et qu'il
 bloque l'évolution des bâtiments », puis « Oui, construis »).
 
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Les améliorations apparaissent au palier
+> 1, avec deux organites ; le Noyau au niveau 2 ouvre le palier 2.
+
 ## Les règles
 
 - **Le Noyau est là dès le départ, au niveau 1.** On le touche dès que la cellule a ses

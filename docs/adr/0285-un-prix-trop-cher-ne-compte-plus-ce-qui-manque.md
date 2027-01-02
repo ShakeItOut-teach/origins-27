@@ -1,7 +1,8 @@
 # ADR 0285 — Un prix trop cher ne compte plus ce qui manque
 
 Date : 2027-01-01 · État : demandé par le propriétaire (01/01/2027) ; ce qui est marqué « Choix de Claude » est à
-confirmer par lui. Change l'affichage de l'ADR 0173 (étoiles) et du bouton de niveau ; G-20 et G-38 restent.
+confirmer par lui. Change l'affichage de l'ADR 0173 (étoiles) et du bouton de niveau de l'ADR 0195 (point 3,
+état « Trop cher ») ; G-20 et G-38 restent.
 
 ## Contexte
 

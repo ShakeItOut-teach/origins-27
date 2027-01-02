@@ -11,7 +11,7 @@ comptés).
 Changé en partie par l'ADR 0255 : la recherche des cellules filles s'accélère et se finit aussi, avec ses propres compteurs.
 Changé en partie par l'ADR 0242 : dans le monde 27, le grand pilleur n'a plus à sortir parmi les dix premiers.
 Changé en partie par l'ADR 0251 (2026-12-28) : l'ordre « une heure » nomme lui aussi son travail (`goal: "hour"`), points 5 à 7.
-Changé en partie par l'ADR 0236 (29/12/2026) : l'heure du premier coffre sert aux chantiers dès le palier 1 ; tout le reste attend toujours
+Changé en partie par l'ADR 0236 (29/12/2026) : l'heure offerte sert aux chantiers dès le palier 1 ; tout le reste attend toujours
 le palier 7 (point 11).
 
 **La sauvegarde passe de la version 44 à la 45** (B-20, C-16). Pas de migration de la base, aucun chiffre d'équilibre changé, aucune règle du

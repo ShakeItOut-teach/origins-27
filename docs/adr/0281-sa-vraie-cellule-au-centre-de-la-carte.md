@@ -4,6 +4,9 @@ Date : 2027-01-01 · État : demandé par le propriétaire (01/01/2027) ; ce qui
 confirmer par lui. Remplace un choix de Claude de l'ADR 0193, resté à confirmer : « sa propre cellule porte son portrait
 sur la carte ».
 
+Changé en partie par l'ADR 0283 (01/01/2027) : au point 5, la place de la petite cellule suit la règle 9 de cet ADR ; le
+cadre rond reste.
+
 ## Contexte
 
 « C'est moche faut remplacer la cellule », sur une capture de la goutte au premier jour. Au centre, le joueur voyait son

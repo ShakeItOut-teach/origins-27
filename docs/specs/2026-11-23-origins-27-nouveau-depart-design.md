@@ -27,21 +27,21 @@ Chaque ligne de la table porte : une **condition d'accomplissement** (ce que le 
 une **date minimale** facultative (jour de saison), ce qu'elle rend visible, les ordres qu'elle
 autorise, et la mise en scène du déblocage.
 
-| Palier | Condition (hypothèse à régler par l'agent équilibrage) | Date minimale | Ce qui s'ouvre                                                                                                                  |
-| ------ | ------------------------------------------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| 0      | Arrivée                                                | —             | La cellule vivante, une ressource, toucher pour récolter                                                                        |
-| 1      | Première récolte faite                                 | —             | Construire un organite, production passive                                                                                      |
-| 2      | 3 organites                                            | —             | Deuxième ressource, première mutation à choisir : la créature change                                                            |
-| 3      | Première mutation                                      | —             | La carte proche, envoyer récolter ; énergie                                                                                     |
-| 4      | 5 récoltes sur la carte                                | —             | Premières troupes, chasse de proies neutres ; coffres et quêtes du jour ; Réticulum, cellules filles de niveau 2 à 5 (ADR 0200) |
-| 5      | Première chasse gagnée                                 | Jour 2        | Rivaux, espionnage, pillage, défense et esquive, protections                                                                    |
-| 6      | — (date seule)                                         | Jour 3        | L'océan : zones de profondeur, gisements communs, remonter vers le centre                                                       |
-| 7      | — (date seule)                                         | Jour 4        | Puissance, classements, ligues, prédateurs ; Noyau et évolutions                                                                |
-| 8      | — (date seule)                                         | Jour 5        | Familles de gènes, lignées ; la recherche militaire                                                                             |
-| 9      | — (date seule)                                         | Jour 9        | Événements de zone, alliances, Gazette                                                                                          |
-| 10     | — (date seule)                                         | Jour 13       | Rangs supérieurs des organites                                                                                                  |
-| 11     | — (date seule)                                         | Jour 17       | Crise de saison, fiche d'espèce                                                                                                 |
-| 12     | — (date seule)                                         | Jour 21       | Course à l'APEX, lignées de la terre ferme, Muséum                                                                              |
+| Palier | Condition (hypothèse à régler par l'agent équilibrage) | Date minimale | Ce qui s'ouvre                                                                                                                                                          |
+| ------ | ------------------------------------------------------ | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0      | Arrivée                                                | —             | La cellule, ATP et lipides, bâtir un organite, production passive (ADR 0279, 0284)                                                                                      |
+| 1      | 2 organites                                            | —             | Améliorer, file de chantiers (ADR 0279)                                                                                                                                 |
+| 2      | Noyau au niveau 2                                      | —             | Premières troupes (ADR 0279)                                                                                                                                            |
+| 3      | 10 cellules filles                                     | —             | La carte proche, envoyer récolter ; énergie (ADR 0279)                                                                                                                  |
+| 4      | 1 récolte sur la carte                                 | —             | Héros, chasse de proies neutres, quêtes du jour et coffres, premiers gènes, récolte automatique, amis, rapports (ADR 0279) ; cellules filles de niveau 2 à 5 (ADR 0200) |
+| 5      | Première chasse gagnée                                 | —             | Rivaux, espionnage, pillage, défense, protections (ADR 0279)                                                                                                            |
+| 6      | — (date seule)                                         | Jour 3        | L'océan : zones de profondeur, gisements communs, remonter vers le centre                                                                                               |
+| 7      | — (date seule)                                         | Jour 4        | Puissance, classements, ligues, prédateurs ; Noyau et évolutions                                                                                                        |
+| 8      | — (date seule)                                         | Jour 5        | Familles de gènes, lignées ; la recherche militaire                                                                                                                     |
+| 9      | — (date seule)                                         | Jour 9        | Événements de zone, alliances, Gazette                                                                                                                                  |
+| 10     | — (date seule)                                         | Jour 13       | Rangs supérieurs des organites                                                                                                                                          |
+| 11     | — (date seule)                                         | Jour 17       | Crise de saison, fiche d'espèce                                                                                                                                         |
+| 12     | — (date seule)                                         | Jour 21       | Course à l'APEX, lignées de la terre ferme, Muséum                                                                                                                      |
 
 Règles :
 
@@ -63,10 +63,12 @@ Règles :
   le retiennent pas.
 - Personne ne peut être attaqué avant d'avoir atteint le palier 5.
 - Chaque palier est livré complet et agréable avant de commencer le suivant.
-- L'espèce unique se construit dès le palier 2 ; la planche à partager s'ouvre au palier 7,
+- L'espèce unique se construit dès le palier 4 (ADR 0279) ; la planche à partager s'ouvre au palier 7,
   le Muséum à la fin de la saison.
 
 ## 3. Première version jouable (paliers 0 à 2)
+
+Ce texte raconte la première version, de novembre 2026. Le début d'aujourd'hui est dans les ADR 0279 et 0284.
 
 Ce que le joueur vit : il arrive, voit une cellule qui respire, la touche, récolte. Il construit
 un premier organite, la production démarre seule. Au troisième organite, une deuxième

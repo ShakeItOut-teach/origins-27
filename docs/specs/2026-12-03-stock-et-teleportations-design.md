@@ -195,16 +195,16 @@ première alliance, la candidature et l'alliance créée par un joueur. Quitter 
 Une seule table de déblocage pilote tout (`packages/data/src/unlocks.ts`). **Proposition, pas
 de lui** : chaque morceau arrive avec ce qui lui donne un sens.
 
-| Morceau                         | Palier                                                                                                              | Pourquoi ce palier                                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| Le stock et son point rouge     | 4 (les coffres arrivent)                                                                                            | le premier objet à garder est un coffre           |
-| Les accélérateurs dans le stock | 7 (tous servent dès ce palier ; avant, seule l'heure du premier coffre sert, depuis la fiche du chantier, ADR 0236) | ils n'y apparaissent qu'une fois utiles           |
-| Les coordonnées                 | 6 (la carte de l'océan), choisi                                                                                     | elles servent à se repérer dans l'océan           |
-| Les petits déplacements         | 6 (avec « Remonter »)                                                                                               | on se déplace dans sa zone dès qu'on voit l'océan |
-| La téléportation de l'étage     | 6 (avec « Remonter »)                                                                                               | elle naît d'une montée                            |
-| La téléportation près du chef   | 9 (les alliances)                                                                                                   | elle naît de l'entrée dans une alliance           |
-| Le coin « amis »                | 6, et seulement pour qui a un ami                                                                                   | l'ami se retrouve sur la carte de l'océan         |
-| Les messages du jeu             | dès le premier message reçu                                                                                         | un écran vide n'est jamais montré                 |
+| Morceau                         | Palier                                                                                                                           | Pourquoi ce palier                                |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| Le stock et son point rouge     | 4 (les coffres arrivent)                                                                                                         | le premier objet à garder est un coffre           |
+| Les accélérateurs dans le stock | 7 (tous servent dès ce palier ; avant, seule l'heure offerte à la naissance sert, depuis la fiche du chantier, ADR 0236 et 0279) | ils n'y apparaissent qu'une fois utiles           |
+| Les coordonnées                 | 6 (la carte de l'océan), choisi                                                                                                  | elles servent à se repérer dans l'océan           |
+| Les petits déplacements         | 6 (avec « Remonter »)                                                                                                            | on se déplace dans sa zone dès qu'on voit l'océan |
+| La téléportation de l'étage     | 6 (avec « Remonter »)                                                                                                            | elle naît d'une montée                            |
+| La téléportation près du chef   | 9 (les alliances)                                                                                                                | elle naît de l'entrée dans une alliance           |
+| Le coin « amis »                | 6, et seulement pour qui a un ami                                                                                                | l'ami se retrouve sur la carte de l'océan         |
+| Les messages du jeu             | dès le premier message reçu                                                                                                      | un écran vide n'est jamais montré                 |
 
 Avant son palier, un morceau n'existe pas à l'écran et ses ordres sont refusés, avec la même
 table côté moteur, serveur et écran (`B-23`, `F-03`).

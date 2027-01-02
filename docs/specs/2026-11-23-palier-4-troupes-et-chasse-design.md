@@ -13,6 +13,10 @@ Date : 2026-11-23 · État : **validé par le propriétaire**
 > la « nouvelle mutation » payée en protéines, la ligne « Mutation suivante » des chiffres et la
 > cible « deuxième mutation le premier jour » ne valent plus.
 
+> **Changé en partie par les ADR 0279 et 0284 (01/01/2027).** Les premiers gènes s'ouvrent au palier
+> 4, et non plus au palier 2 ; les troupes, au palier 2 ; la première chasse gagnée ouvre les rivaux tout de suite, sans
+> attendre le jour 2 ; le palier 4 demande une récolte revenue.
+
 Au palier 3, le joueur choisit où envoyer un filament. Au palier 4, il prend son premier
 **risque** : lever des cellules filles et les envoyer chasser. C'est aussi le premier pas vers
 les combats entre joueurs du palier 5.

@@ -9,7 +9,7 @@ Changé en partie par l'ADR 0240 (27/12/2026) : dans la décision 4, le bouclier
 de 7 h 30 ; les pertes de la défense restent à 15,5 %.
 
 Changé en partie par l'ADR 0236 (29/12/2026) : dans la décision 2, l'ordre `useBoost` s'ouvre dès le
-palier 1, pour la seule heure du premier coffre ; le gain contre un nouvel ennemi attend toujours le palier 7.
+palier 1, pour la seule heure offerte ; le gain contre un nouvel ennemi attend toujours le palier 7.
 
 ## Contexte
 

@@ -8,6 +8,9 @@ calme » de l'ADR 0163, le bas de la fiche dans l'ADR 0188 (point 5 et choix de 
 Symbiosome dans l'ADR 0170 (point 2) et la place du bandeau et du « ? » dans l'ADR 0128 (point 3). Le
 reste de ces décisions tient : le toucher qui mène à la page, l'armée d'abord, le « ? » et ses gains.
 
+Changé en partie par l'ADR 0285 (01/01/2027) : trop cher, le bouton ne dit plus « Il manque : » ; le prix
+reste en corail, l'attente se lit sous le geste et la durée reste affichée.
+
 ## Contexte
 
 Trois formes pour un même geste : le bouton collé en bas d'une fiche, une ligne à déplier au

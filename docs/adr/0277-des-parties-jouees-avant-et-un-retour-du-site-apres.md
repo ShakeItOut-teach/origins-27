@@ -3,6 +3,9 @@
 Date : 2027-01-01 · État : décidé par Claude, suite de la méthode choisie par le propriétaire
 (ADR 0276). Complète B-27 et F-22. Vaut dans les deux modes.
 
+Changé en partie par l'ADR 0283 (01/01/2027) : six parties au point 1 ; la première suit tout le guide, la
+nouvelle le suit à quatre tailles d'écran, dont un ordinateur.
+
 Fichiers de la barrière touchés :
 
 - `.github/workflows/ci.yml` : travail `parties`, exigé avant le serveur et le site ; dans `deploy`,

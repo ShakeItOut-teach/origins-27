@@ -8,10 +8,12 @@ plus de gènes.
 
 ## 1. Ce que le joueur vit
 
-1. **Au palier 2**, une fenêtre annonce que les gènes sont ouverts, avec un bouton qui mène à la
+1. **Au palier 4** (ADR 0279 ; palier 2 avant), une fenêtre annonce que les gènes sont ouverts, avec un bouton qui mène à la
    rubrique Gènes (ADR 0162, qui remplace la première version de ce point : le choix s'y faisait).
    Elle se ferme comme toutes les autres (croix, Échap, voile ; G-17) ; fermée, elle ne revient pas
    pendant la visite, et le tutoriel et la pastille d'Évoluer mènent le joueur à la rubrique.
+   Les deux premiers gènes se prennent un par un, chacun à la moitié du prix de la ligne, et une fois le
+   guide du départ fini (ADR 0279, point 6).
    Dans la rubrique, la page dit de choisir deux gènes, que ce choix décide de l'APEX, sans dire
    lequel, et qu'il est définitif. Chaque gène de la ligne montre son effet, en icône et en chiffre.
    Le joueur en touche deux : le premier touché commence son premier trait, le second son second
@@ -20,7 +22,7 @@ plus de gènes.
    autres gènes de cette ligne ne pourront plus être pris. » et le prix. Il confirme ou revient.
 3. Les deux gènes sont à lui. Les deux autres de la ligne passent au gris, en pointillé, avec le
    mot « Écarté » : on ne peut plus les prendre.
-4. **Dans l'onglet Évoluer, rubrique Gènes**, ouverte dès le palier 2, la grille entière :
+4. **Dans l'onglet Évoluer, rubrique Gènes**, ouverte dès le palier 4, la grille entière :
    trois lignes de quatre gènes, une colonne par famille, chaque gène avec son icône gravée. Les
    lignes pas encore ouvertes portent le cadenas gravé et disent quand elles s'ouvrent.
 5. **Au palier 8**, la deuxième ligne s'ouvre ; **au palier 11**, la troisième. Le joueur
@@ -38,16 +40,16 @@ Une colonne par famille, dans l'ordre de `GENE_FAMILIES` ; une ligne par rang.
 
 | Ligne (palier) | Métabolisme        | Prédation       | Mobilité        | Résilience          |
 | -------------- | ------------------ | --------------- | --------------- | ------------------- |
-| 1 (palier 2)   | Métabolisme rapide | Poche digestive | Cils vifs       | Paroi épaisse       |
+| 1 (palier 4)   | Métabolisme rapide | Poche digestive | Cils vifs       | Paroi épaisse       |
 | 2 (palier 8)   | Économe            | Harpons         | Division rapide | Plaques de cuirasse |
 | 3 (palier 11)  | Voracité           | Essaimage       | Flagelle        | Dormance            |
 
 - Les douze gènes restent les mêmes, avec le même effet et le même dessin sur la cellule. La
-  ligne 1 ne garde que des gènes qui servent dès le palier 2 : aucune ne parle d'une chasse ou
-  d'une cellule fille, qui n'existent pas encore (règle n° 1).
+  ligne 1 ne garde que des gènes qui servent tout de suite : aucun ne parle d'une chasse ou
+  d'une cellule fille, qui n'existaient pas encore au palier 2, où elle s'ouvrait avant l'ADR 0279 (règle n° 1).
 - **Deux gènes changent de famille** pour cela : la Poche digestive passe à la Prédation (elle
   digère la proie), la Voracité au Métabolisme (l'appétit). Sans ce changement, la Prédation
-  n'aurait aucun gène utile au palier 2.
+  n'aurait eu aucun gène utile à l'ouverture.
 - **La troisième ligne donne de gros avantages** (« la dernière donne réellement de gros
   avantages ») : ses quatre pourcentages sont relevés (§ 6).
 
@@ -55,14 +57,14 @@ Une colonne par famille, dans l'ordre de `GENE_FAMILIES` ; une ligne par rang.
 
 - **Une ligne à la fois, dans l'ordre.** La ligne ouverte est la première qui a moins de deux
   gènes ; elle ne s'ouvre qu'à son palier. On ne choisit jamais dans une ligne plus haute.
-- **Deux gènes par ligne, choisis ensemble, pour toujours.** L'ordre `chooseGenes` porte les
+- **Deux gènes par ligne, choisis ensemble, pour toujours ; ceux de la ligne 1 aussi un par un (ADR 0279).** L'ordre `chooseGenes` porte les
   gènes dans l'ordre du joueur : le premier prolonge le premier trait, le second le second trait.
   Une fois la ligne validée, ses deux autres gènes sont écartés.
 - **Le prix d'une ligne est le carré du prix de la ligne d'avant** (« Le carré du prix d'avant ») :
   `prix(1) = base`, `prix(2) = base²`, `prix(3) = base⁴`, pour les deux gènes ensemble. Le
   Plasmide garde sa baisse de prix (ADR 0104), appliquée au prix de la ligne.
-- **La ligne 1 ne demande aucun organite** : elle remplace la mutation offerte du tutoriel, qui
-  mène au palier 3. **Les lignes 2 et 3 demandent le Plasmide** (ADR 0104, décision 3A), qui
+- **La ligne 1 ne demande aucun organite** : elle remplace la mutation offerte du
+  tutoriel. **Les lignes 2 et 3 demandent le Plasmide** (ADR 0104, décision 3A), qui
   abritait déjà l'achat des mutations.
 - **Plus de hasard** (ADR 0018) : aucun tirage ne choisit ce que le joueur voit ; les quatre gènes
   de la ligne sont toujours là.

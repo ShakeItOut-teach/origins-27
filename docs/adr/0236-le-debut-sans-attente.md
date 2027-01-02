@@ -9,6 +9,9 @@ où le joueur à dix visites est premier), l'ADR 0240 (la date du récolteur), l
 (décision 2 : l'ordre des accélérateurs s'ouvre dès le palier 1). Complète l'ADR 0255.
 Changée en partie par l'ADR 0272 (30/12/2026) : l'énergie monte d'un demi-point toutes les dix minutes ; la relance manquée garde ses vingt minutes.
 
+Changé en partie par l'ADR 0279 (01/01/2027) : au point 3 et dans « À l'écran », l'heure offerte est donnée à la naissance, « Finir »
+paraît dès le palier 0, et elle finit aussi les naissances de cellules filles avant la carte.
+
 Changé en partie par l'ADR 0266 (29/12/2026) : le rouge du tournoi dans le monde 27 venait de l'outil de mesure, et l'exemple qui fait échouer ce contrôle est remplacé. Les huit mondes et la limite restent.
 
 ## Contexte
@@ -186,7 +189,7 @@ compare l'annonce au vrai instant, sur six mondes.
 
 ## À l'écran
 
-- « Finir » apparaît sur un chantier dès le palier 1, à qui a ouvert son premier coffre. Le Stock ne montre les accélérateurs qu'à leur palier, comme avant.
+- « Finir » apparaît sur un chantier dès le palier 0. Le Stock ne montre les accélérateurs qu'à leur palier, comme avant.
 - Tuto de la récolte automatique : « Récolte automatiquement votre environnement. Se limite à {energyAuto} d'énergie. » Texte du propriétaire, 01/01/2027 :
   « Ce texte n'est pas bon. Mets juste : "Récolte automatiquement votre environnement. Se limite à 4 energie" ». Le détail reste dans l'aide.
 - Refus d'un accélérateur faute de réserve : « … Les coffres en donnent, l'aide dit quand ils servent. »

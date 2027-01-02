@@ -2,7 +2,9 @@
 
 Date : 2027-01-01 · État : décidé par le propriétaire (01/01/2027) ; ce qui n'est pas entre guillemets
 est de Claude. Change l'ADR 0139 (héros dès l'arrivée) et l'ADR 0147 (l'arrivée commence par les
-coffres), l'ordre des premiers paliers de l'ADR 0112 (gènes), et la date du palier 5. La place et les
+coffres), l'ordre des premiers paliers de l'ADR 0112 (gènes), et la date du palier 5. Change en partie
+l'ADR 0236 (point 3 et « À l'écran » : l'heure offerte est donnée à la naissance et sert aussi aux
+premières troupes) et l'ADR 0235 (le message d'accueil, et ce que le guide montre ensuite). La place et les
 phrases du guide sont changées par l'ADR 0283. L'ADR 0284 change le point 9 : à la première chasse et à la
 première attaque, plus de « Marche 1 » ni de « Tout » à toucher.
 
@@ -15,6 +17,9 @@ Sur 101 comptes ouverts, 82 n'ont fait aucune action. Le propriétaire, le 01/01
 >
 > « le joueur ne peut que cliquer sur ce que l'on veut qu'il clic, la cellule rouge se met à bouger
 > plus fort quand le joueur ne clic pas là où on veut qu'il clic. »
+>
+> « le message de la petite cellule qui nous indique qu'elle va nous aider à construire notre ville et les
+> prémisses d'une armée afin de survivre dans ce monde des profondeurs terriblement hostile »
 
 Puis, après l'essai sur son téléphone, le même jour :
 
@@ -32,7 +37,7 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
 
 ## Décision
 
-1. **Un seul chemin**, du premier bâtiment au premier coffre de quête, en 26 étapes
+1. **Un seul chemin**, du premier bâtiment au premier coffre de quête, étape par étape
    (`packages/client/src/game/guideSteps.ts`). Une étape montre une chose et dit une phrase.
 2. **L'étape se lit dans la partie**, pas dans un compteur : recharger reprend au bon endroit. L'appareil
    ne retient que « guide en cours » et les phrases déjà vues (`o27.guide.v1`).
@@ -67,7 +72,7 @@ Et le 30/12/2026 : « le choix des gènes est un poil trop tôt et "force" le ch
     proche ; ensuite, un héros débloqué, sinon un héros renforcé, sinon le plus proche. Il nomme
     toujours un héros de la liste. Avant, la phrase cherchait parmi tous les héros, pas parmi ceux du lot.
 12. **Pendant un trajet, une astuce**, en bas, jamais au milieu : deux lignes, le temps de retour, « Une autre » et
-    « Passer ». Les huit astuces (`packages/data/src/guide-tips.ts`) ne parlent que de ce qui est ouvert, et
+    « Passer ». Les astuces (`packages/data/src/guide-tips.ts`) ne parlent que de ce qui est ouvert, et
     aucune ne revient ; quand il n'y en a plus, « Une autre » disparaît. La carte remonte si la bulle
     cachait la cellule du joueur. Au retour, le guide reprend seul, deux secondes au moins après le
     début d'une lecture.
@@ -88,6 +93,8 @@ sans doute 6 à 9 minutes ; ce chiffre-là est une estimation, pas une mesure.
 ## Conséquences
 
 - L'heure d'accélérateur du premier lot de coffres est donnée dès la naissance, puis déduite de ce lot.
+- Tant que la carte n'est pas ouverte, « Finir » vaut aussi pour les naissances de cellules filles, dès le palier 2, et
+  seulement si l'heure suffit à toutes les finir (choix de Claude). `boostBirth` compte ces emplois, à part des chantiers (C-17).
 - Le Noyau au niveau 2 demande 2 organites au lieu de 3, ceux que le guide vient de faire bâtir : en demander un
   troisième ajoutait une construction que la phrase du guide n'explique pas.
 - Les empreintes figées de `births.test.ts` changent, événements compris, pour trois raisons voulues : la réserve de
@@ -96,6 +103,7 @@ sans doute 6 à 9 minutes ; ce chiffre-là est une estimation, pas une mesure.
   trois réglages remis comme avant, les 108 empreintes redonnent exactement celles de `main`.
 - Les robots suivent le même chemin (`packages/bots/src/first-steps.ts`).
 - Trois cibles des robots changent de sens, leurs chiffres restent : « palier 1 en 15 secondes » devient
-  « premier chantier en 15 secondes » ; « 1 à 3 minutes » pour les gènes devient « après la première
-  récolte, en moins de 3 minutes » ; les dix coffres se comptent en 5 minutes, comme la carte.
+  « premier chantier en 15 secondes » ; « 1 à 3 minutes » pour les gènes se compte avec un robot qui attend, comme
+  le joueur guidé, la fin de sa première attaque (73 secondes mesurées) ; les dix coffres se comptent en 5 minutes,
+  comme la carte.
 - La mesure (C-17) reprend les compteurs des tutos : chaque chapitre fini ou quitté dit où l'on s'arrête.
