@@ -1,5 +1,5 @@
 const PARTIES =
-  'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="progressbar"], .forecast-scale, img, svg';
+  'button, a[href], input, select, textarea, [role="button"], [role="tab"], [role="progressbar"], .forecast-scale, .hero-ticks, img, svg';
 const MARGE_PX = 1.5;
 const LOIN_PX = 6;
 const VIDE_PX = 2;
@@ -48,7 +48,10 @@ const PETITE_CELLULE = `(() => {
     if ([...portee.getClientRects()].some((b) => sur(b, sien ? ${String(VIDE_PX)} : undefined)) && vu(texte.parentElement)) caches.push("« " + texte.textContent.trim() + " »");
   }
   const dehors = corps.some(({ x, y, r }) => x + r < 0 || y + r < 0 || x - r > innerWidth || y - r > innerHeight);
-  const touche = Math.min(...corps.map((rond) => loin(rond, boite))) <= ${String(LOIN_PX)};
+  const rayon = boite.width / 2;
+  const duRond = ({ x, y, r }) => Math.hypot(x - boite.left - rayon, y - boite.top - rayon) - rayon - r;
+  const ecart = getComputedStyle(cible).borderRadius === "50%" ? duRond : (rond) => loin(rond, boite);
+  const touche = Math.min(...corps.map(ecart)) <= ${String(LOIN_PX)};
   return { cible: nom(cible), caches, dehors, touche };
 })()`;
 
