@@ -92,6 +92,10 @@ describe("ce qui peut recevoir le focus", () => {
 class FakePage {
   activeElement: FakeElement | null = null;
   body: FakeElement | null = null;
+  acts: FakeElement | null = null;
+  querySelector(): FakeElement | null {
+    return this.acts;
+  }
   readonly listeners = new Map<string, Set<(event: Event) => void>>();
   addEventListener(type: string, listener: (event: Event) => void): void {
     const set = this.listeners.get(type) ?? new Set();
@@ -117,6 +121,7 @@ class FakeElement extends FakePage {
   off = false;
   readonly order = made++;
   hidden = false;
+  visibility = "visible";
   parent: FakeElement | null = null;
   constructor(
     readonly page: FakePage,
@@ -185,6 +190,7 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
   function open(more: Partial<DialogHold> = {}) {
     vi.stubGlobal("Node", FakePage);
     vi.stubGlobal("HTMLElement", FakeElement);
+    vi.stubGlobal("getComputedStyle", ({ visibility }: FakeElement) => ({ visibility }));
     const page = new FakePage();
     const organite = new FakeElement(page, true);
     const noyau = new FakeElement(page, true);
@@ -337,6 +343,64 @@ describe("un dialogue qui laisse la lame libre (F-12)", () => {
     panel.fire("keydown", back.event);
     expect(page.activeElement === visible).toBe(true);
     expect([forward.seen.prevented, back.seen.prevented]).toEqual([true, true]);
+  });
+
+  function full() {
+    const { page } = open();
+    const aide = new FakeElement(page, true);
+    const niveau = new FakeElement(page, true);
+    const naître = new FakeElement(page, true);
+    aide.visibility = "hidden";
+    const panel = new FakeElement(page, false, [aide, niveau, naître]);
+    let closed = 0;
+    const release = open({
+      ...{ modal: true, around: null, page: page as unknown as Document },
+      panel: panel as unknown as HTMLElement,
+      closer: () => () => {
+        closed += 1;
+      },
+    }).release;
+    const tab = (on: FakePage, backwards = false): boolean => {
+      const pressed = key("Tab", backwards, { target: page.activeElement });
+      on.fire("keydown", pressed.event);
+      return pressed.seen.prevented;
+    };
+    return { page, panel, niveau, naître, release, tab, closed: () => closed };
+  }
+
+  it("un bouton en visibility hidden ne compte pas : ni à l'ouverture, ni pour Tab (F-12)", () => {
+    const { page, panel, niveau, naître, tab } = full();
+    expect(page.activeElement === niveau).toBe(true);
+    naître.focus();
+    expect(tab(panel)).toBe(true);
+    expect(page.activeElement === niveau).toBe(true);
+    expect(tab(panel, true)).toBe(true);
+    expect(page.activeElement === naître).toBe(true);
+  });
+
+  it("Tab va de la fiche au bouton du guide, puis revient (F-11, ADR 0279)", () => {
+    const { page, panel, niveau, naître, tab, closed, release } = full();
+    const partir = new FakeElement(page, true);
+    page.acts = new FakeElement(page, false, [partir]);
+    naître.focus();
+    expect(tab(panel)).toBe(true);
+    expect(page.activeElement === partir).toBe(true);
+    expect(tab(page)).toBe(true);
+    expect(page.activeElement === niveau).toBe(true);
+    expect(tab(panel, true)).toBe(true);
+    expect(page.activeElement === partir).toBe(true);
+    expect(tab(page, true)).toBe(true);
+    expect(page.activeElement === naître).toBe(true);
+    page.fire("keydown", key("Escape", false, { target: naître }).event);
+    expect(closed()).toBe(0);
+    page.fire("keydown", key("Escape", false, { target: partir }).event);
+    expect(closed()).toBe(1);
+    const inner = full();
+    page.fire("keydown", key("Escape", false, { target: partir }).event);
+    expect(closed()).toBe(1);
+    inner.release();
+    release();
+    expect(page.count("keydown")).toBe(1);
   });
 
   it("Échap la ferme depuis la lame comme depuis la fiche", () => {
