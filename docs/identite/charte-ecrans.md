@@ -9,7 +9,7 @@ tranche.
 
 En haut de chaque écran, sur `--bar`, un filet dessous. Ligne 1 : « ABYSSES » et le soleil suivi de « 21 » (la zone en capitales serrées, puis l’icône du jour et le jour de la saison en chiffre, G-60), puis à droite les repères, l'aide et « Ma partie », en icônes au trait de 44 px (« Ma partie » porte le portrait du joueur, 40 px dans la même case ; son icône au trait tant qu'il n'est pas chargé, ADR 0191) ; le compte du tuto se lit à côté de son drapeau, jamais dessus (« 1/2 », ADR 0177). Ligne 2 : les pastilles de ressources, sur une seule ligne à 375 px ; la puissance s'y ajoute quand il y a la place. La barre ne se touche pas, sauf ses boutons, ses pastilles (qui ouvrent la fiche de la ressource, ADR 0098), la languette des héros et la bande de l'attaque.
 
-Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px ; les boutons du guide restent en bas, à 72 px du bord.
+Pendant le guide du départ, sa bande prend la place et la hauteur exactes de la ligne 1, cachée jusqu'à la fin : rien ne se décale (ADR 0283). Une phrase, deux lignes au plus à 360 px de large, et la petite cellule en figure de 32 px ; les boutons du guide restent en bas, à 72 px du bord, sauf le choix des mots, tout en bas tant qu'il n'y a pas de barre d'onglets.
 
 ### Pastille de ressource
 

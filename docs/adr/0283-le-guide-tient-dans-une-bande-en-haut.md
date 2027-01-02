@@ -39,7 +39,8 @@ l'onglet « Carte » :
    ensemble dans les données (`guide.word.*`, `i18n/guide-science.ts`) : « la Centrale », « le Réticulum lisse ».
    Un héros n'a pas d'image dans la phrase : tant qu'il n'est pas gagné, le jeu ne montre que son ombre.
 5. **Les boutons du guide restent en bas**, à 72 px du bord, sans fenêtre autour. « Continuer sans guide » paraît là
-   aussi, et monte seulement s'il cachait ce qu'il faut toucher, ou le prix au-dessus.
+   aussi, et monte seulement s'il cachait ce qu'il faut toucher, ou le prix au-dessus. Le choix des mots se pose
+   tout en bas tant qu'il n'y a pas de barre d'onglets : à 72 px, il cachait l'organite tout juste bâti.
 6. **Une astuce** se lit dans la bande. Ses deux boutons sont juste dessous, sur la rangée des ressources, le
    temps de la lecture : plus bas, ils cachaient la troupe en route une fois sur vingt-cinq. Repliée, la
    bande dit le temps de retour, et les ressources reviennent.
